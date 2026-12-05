@@ -192,6 +192,39 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+  testWidgets('PC con el panel de Windows: no se guarda ni se avisa (aunque responda «unavailable»)', (tester) async {
+    final folder = Directory.systemTemp.createTempSync('kiji_guardadas');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    KijiShare.isDesktop = () => true;
+    KijiShare.share = (params) async {
+      shared.add(params);
+      return ShareResult.unavailable; // lo que responde share_plus en Windows 10/11 al abrir su panel
+    };
+    KijiShare.savedFolder = () async => folder;
+    final image = File('${folder.path}/fuente.png')..writeAsBytesSync(List.filled(2000, 7));
+    Future<void>? sharing;
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => sharing = KijiShare.shareImage(context, image, name: 'kiji-racha'),
+              child: const Text('x'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.text('x'));
+      await sharing!;
+    });
+    await tester.pump();
+    expect(shared, hasLength(1), reason: 'el panel de Windows se abrió');
+    expect(folder.listSync().where((f) => f.path.contains('kiji-racha-')), isEmpty);
+    expect(find.textContaining('Imagen guardada en'), findsNothing);
+  });
+
   testWidgets('Si la imagen no se pudo preparar, se avisa (antes no pasaba nada)', (tester) async {
     await tester.pumpWidget(
       _app(

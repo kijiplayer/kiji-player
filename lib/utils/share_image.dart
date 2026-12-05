@@ -47,9 +47,11 @@ abstract final class KijiShare {
     }
     final desktop = isDesktop();
     try {
-      final result = await share(ShareParams(files: [XFile(file.path, mimeType: 'image/png')], text: text));
-      // En el teléfono, el panel siempre está. En la PC, «unavailable» = no hubo panel.
-      if (!desktop || result.status != ShareResultStatus.unavailable) return;
+      // Si responde, el panel se abrió. En Windows 10/11 el panel nativo responde «unavailable» al
+      // instante (share_plus no sabe qué eligió la persona): igual se abrió, no hay que guardar.
+      // Sin panel (Windows viejo, Linux), share_plus lanza un error con archivos: ahí se guarda.
+      await share(ShareParams(files: [XFile(file.path, mimeType: 'image/png')], text: text));
+      return;
     } catch (error) {
       debugPrint('=== COMPARTIR: el panel no se abrió (${error.runtimeType}) ===');
       if (!desktop) {
