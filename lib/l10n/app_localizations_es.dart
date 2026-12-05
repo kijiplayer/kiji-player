@@ -5714,6 +5714,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get borrarIgual => 'Borrar igual';
 
   @override
+  String get noSePudoPrepararLaImagen =>
+      'No se pudo preparar la imagen. Prueba de nuevo.';
+
+  @override
+  String get noSePudoCompartir => 'No se pudo compartir. Prueba de nuevo.';
+
+  @override
+  String imagenGuardadaEn(String path) {
+    return 'Imagen guardada en $path';
+  }
+
+  @override
+  String get abrirCarpeta => 'Abrir carpeta';
+
+  @override
+  String get rachaCompartirLogro => 'Compartir el logro';
+
+  @override
+  String get rachaLogroTitulo => 'Logro de racha en Kiji';
+
+  @override
   String get frasesDelDia => 'Frase del día en Inicio';
 
   @override

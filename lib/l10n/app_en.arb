@@ -1537,6 +1537,12 @@
   "cambiosSinSubirTitulo": "There are changes not sent to YouTube Music",
   "cambiosSinSubirTexto": "In “{names}” you added or removed songs that aren't in your account yet. If you delete the copies without syncing, those changes are lost.",
   "borrarIgual": "Delete anyway",
+  "noSePudoPrepararLaImagen": "The image couldn't be prepared. Try again.",
+  "noSePudoCompartir": "Couldn't share. Try again.",
+  "imagenGuardadaEn": "Image saved in {path}",
+  "abrirCarpeta": "Open folder",
+  "rachaCompartirLogro": "Share the achievement",
+  "rachaLogroTitulo": "Streak achievement on Kiji",
   "frasesDelDia": "Quote of the day on Home",
   "frasesDelDiaNota": "Public-domain quotes from writers, musicians and poets, picked by the time and what you listen to. All on your device."
 }
