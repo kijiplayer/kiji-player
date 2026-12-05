@@ -14,7 +14,7 @@ import 'package:kiji_player/l10n/l10n.dart';
 
 /// "Hace 5 min", "hace 3 h", "hace 2 días".
 String agoShort(DateTime? when, DateTime now) {
-  if (when == null) return 'nunca';
+  if (when == null) return tx.nunca;
   final d = now.difference(when);
   if (d.inMinutes < 1) return tx.recien;
   if (d.inHours < 1) return tx.haceMin(d.inMinutes);

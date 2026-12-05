@@ -77,17 +77,27 @@ class StreakData {
   /// Lee las dos formas: la de la 0.9 inicial (solo la lista de días) y la de ahora.
   static StreakData fromJson(Object? json) {
     if (json is List) {
-      final days = {for (final d in json) if (d is String) d};
+      final days = {
+        for (final d in json)
+          if (d is String) d,
+      };
       return StreakData(days: days, best: longestStreak(days), achievements: _earnedFrom(days));
     }
     if (json is! Map) return const StreakData();
-    final days = {for (final d in json['days'] as List? ?? const []) if (d is String) d};
+    final days = {
+      for (final d in json['days'] as List? ?? const [])
+        if (d is String) d,
+    };
     final achievements = <int, String>{
       for (final e in (json['achievements'] as Map? ?? const {}).entries)
         if (int.tryParse('${e.key}') case final n? when e.value is String) n: e.value as String,
     };
     final best = json['best'] is int ? json['best'] as int : 0;
-    return StreakData(days: days, best: best > longestStreak(days) ? best : longestStreak(days), achievements: achievements);
+    return StreakData(
+      days: days,
+      best: best > longestStreak(days) ? best : longestStreak(days),
+      achievements: achievements,
+    );
   }
 
   /// Logros que ya se habían ganado según los días guardados (al pasar del formato viejo).
@@ -110,7 +120,8 @@ class StreakData {
 /// Las rachas, solo en este dispositivo (`<appSupport>/streaks.json`; van en la copia de
 /// seguridad completa). Sin notificaciones: la tarjeta de Inicio y un festejo corto al ganar un logro.
 class StreaksNotifier extends Notifier<StreakData> {
-  StreaksNotifier({Future<String> Function()? directory}) : _directory = directory; // ignore: prefer_initializing_formals
+  StreaksNotifier({Future<String> Function()? directory})
+    : _directory = directory; // ignore: prefer_initializing_formals
 
   static const maxDays = 400;
   final Future<String> Function()? _directory;
@@ -192,11 +203,16 @@ class StreaksNotifier extends Notifier<StreakData> {
 final streaksProvider = NotifierProvider<StreaksNotifier, StreakData>(StreaksNotifier.new);
 
 /// Racha actual (0 si no hay).
-final currentStreakProvider = Provider<int>((ref) => currentStreak(ref.watch(streaksProvider).days, DateTime.now()));
+final currentStreakProvider = Provider<int>(
+  (ref) => currentStreak(ref.watch(streaksProvider).days, ref.watch(streakClockProvider)()),
+);
+
+/// La hora de las rachas. Las pruebas la cambian por un reloj fijo (sin depender del día ni de esperas reales).
+final streakClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// Anota el día cuando empieza a sonar algo (se llama una vez, desde la app).
 void watchStreaks(WidgetRef ref) {
   ref.listenManual(playbackProvider.select((p) => p.isPlaying), (_, playing) {
-    if (playing) ref.read(streaksProvider.notifier).markDay(DateTime.now());
+    if (playing) ref.read(streaksProvider.notifier).markDay(ref.read(streakClockProvider)());
   });
 }

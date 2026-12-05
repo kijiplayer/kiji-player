@@ -2407,6 +2407,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get traducirEnElTelefono => 'Translate on the phone';
 
   @override
+  String get nunca => 'never';
+
+  @override
   String get recien => 'just now';
 
   @override

@@ -140,7 +140,7 @@ class StreakCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(settingsProvider.select((s) => s.streakCard))) return const SizedBox.shrink();
-    final now = DateTime.now();
+    final now = ref.watch(streakClockProvider)();
     final current = ref.watch(currentStreakProvider);
     final best = ref.watch(streaksProvider.select((s) => s.best));
     return Glass(
@@ -225,12 +225,13 @@ class StreakScreen extends ConsumerStatefulWidget {
 }
 
 class _StreakScreenState extends ConsumerState<StreakScreen> {
-  late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  late final DateTime _opened = ref.read(streakClockProvider)();
+  late DateTime _month = DateTime(_opened.year, _opened.month);
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(streaksProvider);
     final current = ref.watch(currentStreakProvider);
-    final now = DateTime.now();
+    final now = ref.watch(streakClockProvider)();
     final loc = MaterialLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(tx.rachaTitulo)),

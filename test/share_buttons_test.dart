@@ -27,10 +27,13 @@ const _track = Track(
   source: TrackSource.youtube,
 );
 
+/// Reloj simulado de las rachas: un día fijo.
+final _now = DateTime(2026, 11, 26, 12);
+
 class _Streaks extends StreaksNotifier {
   @override
   StreakData build() {
-    final now = DateTime.now();
+    final now = _now;
     return StreakData(
       days: {for (var i = 0; i < 8; i++) dayKey(DateTime(now.year, now.month, now.day - i))},
       best: 8,
@@ -43,8 +46,15 @@ Widget _app(Widget home) => ProviderScope(
   overrides: [
     settingsProvider.overrideWith(() => SettingsNotifier(directory: _noDisk)),
     streaksProvider.overrideWith(_Streaks.new),
+    streakClockProvider.overrideWithValue(() => _now),
     currentQuoteProvider.overrideWithValue(
-      const Quote(id: 'inventada', author: 'Autora Inventada', source: 'Libro Inventado', es: 'Una frase.', en: 'A quote.'),
+      const Quote(
+        id: 'inventada',
+        author: 'Autora Inventada',
+        source: 'Libro Inventado',
+        es: 'Una frase.',
+        en: 'A quote.',
+      ),
     ),
   ],
   child: MaterialApp(theme: AppTheme.darkWith(), home: home),
@@ -67,11 +77,14 @@ void main() {
     KijiShare.isDesktop = () => Platform.isWindows || Platform.isLinux || Platform.isMacOS;
   });
 
-  /// Toca el botón y espera a que la imagen se dibuje y llegue al panel.
+  /// Toca el botón y espera a que la imagen se dibuje y llegue al panel. Dibujar la imagen es
+  /// trabajo real del motor (no se puede simular): se espera a que llegue, con un tope amplio
+  /// (30 s) para que una PC cargada no la haga fallar.
   Future<void> tapAndShare(WidgetTester tester, Finder button) async {
     await tester.runAsync(() async {
       await tester.tap(button);
-      for (var i = 0; i < 100 && shared.isEmpty; i++) {
+      final limit = DateTime.now().add(const Duration(seconds: 30));
+      while (shared.isEmpty && DateTime.now().isBefore(limit)) {
         await Future<void>.delayed(const Duration(milliseconds: 30));
         await tester.pump();
       }
@@ -117,11 +130,17 @@ void main() {
 
   testWidgets('Tarjeta de canción: «Compartir imagen» abre el panel', (tester) async {
     bigScreen(tester);
-    await tester.pumpWidget(_app(Builder(
-      builder: (context) => Scaffold(
-        body: Center(child: TextButton(onPressed: () => showShareCardScreen(context, _track), child: const Text('abrir'))),
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(onPressed: () => showShareCardScreen(context, _track), child: const Text('abrir')),
+            ),
+          ),
+        ),
       ),
-    )));
+    );
     await tester.tap(find.text('abrir'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -147,14 +166,23 @@ void main() {
     KijiShare.share = (params) async => throw UnimplementedError('sin panel');
     KijiShare.savedFolder = () async => folder;
     final image = File('${folder.path}/fuente.png')..writeAsBytesSync(List.filled(2000, 7));
-    await tester.pumpWidget(_app(Builder(
-      builder: (context) => Scaffold(
-        body: TextButton(onPressed: () => KijiShare.shareImage(context, image, name: 'kiji-racha'), child: const Text('x')),
+    Future<void>? sharing;
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => sharing = KijiShare.shareImage(context, image, name: 'kiji-racha'),
+              child: const Text('x'),
+            ),
+          ),
+        ),
       ),
-    )));
+    );
+    // El guardado es real (disco): se toca y se espera dentro de runAsync, hasta que termine (sin pausas fijas).
     await tester.runAsync(() async {
       await tester.tap(find.text('x'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await sharing!;
     });
     await tester.pump();
     final saved = folder.listSync().whereType<File>().where((f) => f.path.contains('kiji-racha-')).toList();
@@ -164,12 +192,52 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('Si la imagen no se pudo preparar, se avisa (antes no pasaba nada)', (tester) async {
-    await tester.pumpWidget(_app(Builder(
-      builder: (context) => Scaffold(
-        body: TextButton(onPressed: () => KijiShare.shareImage(context, null, name: 'kiji-racha'), child: const Text('x')),
+  testWidgets('PC con el panel de Windows: no se guarda ni se avisa (aunque responda «unavailable»)', (tester) async {
+    final folder = Directory.systemTemp.createTempSync('kiji_guardadas');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    KijiShare.isDesktop = () => true;
+    KijiShare.share = (params) async {
+      shared.add(params);
+      return ShareResult.unavailable; // lo que responde share_plus en Windows 10/11 al abrir su panel
+    };
+    KijiShare.savedFolder = () async => folder;
+    final image = File('${folder.path}/fuente.png')..writeAsBytesSync(List.filled(2000, 7));
+    Future<void>? sharing;
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => sharing = KijiShare.shareImage(context, image, name: 'kiji-racha'),
+              child: const Text('x'),
+            ),
+          ),
+        ),
       ),
-    )));
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.text('x'));
+      await sharing!;
+    });
+    await tester.pump();
+    expect(shared, hasLength(1), reason: 'el panel de Windows se abrió');
+    expect(folder.listSync().where((f) => f.path.contains('kiji-racha-')), isEmpty);
+    expect(find.textContaining('Imagen guardada en'), findsNothing);
+  });
+
+  testWidgets('Si la imagen no se pudo preparar, se avisa (antes no pasaba nada)', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => KijiShare.shareImage(context, null, name: 'kiji-racha'),
+              child: const Text('x'),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('x'));
     await tester.pump();
     expect(find.text('No se pudo preparar la imagen. Prueba de nuevo.'), findsOneWidget);

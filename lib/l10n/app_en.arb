@@ -674,6 +674,7 @@
   "paraTraducirDelEnTuTelefono": "To translate from {p0} on your phone, {p1} needs to be downloaded (only once). The server only knows someone downloaded that language, not which song.",
   "bajar": "Download {p0}",
   "traducirEnElTelefono": "Translate on the phone",
+  "nunca": "never",
   "recien": "just now",
   "haceMin": "{p0} min ago",
   "kiji": "Kiji {p0}",

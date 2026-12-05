@@ -46,15 +46,23 @@ void main() {
   });
 
   test('La mejor racha guardada no se pierde aunque sus días ya no estén', () {
-    final data = StreakData.fromJson({'days': [ago(0)], 'best': 40, 'achievements': {'30': '2025-01-30'}});
+    final data = StreakData.fromJson({
+      'days': [ago(0)],
+      'best': 40,
+      'achievements': {'30': '2025-01-30'},
+    });
     expect(data.best, 40);
     expect(data.achievements[30], '2025-01-30');
   });
 
   test('Al ganar un logro se festeja una vez', () {
-    final c = ProviderContainer(overrides: [
-      streaksProvider.overrideWith(() => StreaksNotifier(directory: () async => Directory.systemTemp.createTempSync('kiji_r').path)),
-    ]);
+    final c = ProviderContainer(
+      overrides: [
+        streaksProvider.overrideWith(
+          () => StreaksNotifier(directory: () async => Directory.systemTemp.createTempSync('kiji_r').path),
+        ),
+      ],
+    );
     addTearDown(c.dispose);
     final n = c.read(streaksProvider.notifier);
     n.markDay(DateTime(2026, 11, 24));
@@ -71,28 +79,22 @@ void main() {
 
   test('Se guarda en el dispositivo y se lee al volver', () async {
     final dir = Directory.systemTemp.createTempSync('kiji_rachas');
-    final c = ProviderContainer(overrides: [
-      streaksProvider.overrideWith(() => StreaksNotifier(directory: () async => dir.path)),
-    ]);
+    final c = ProviderContainer(
+      overrides: [streaksProvider.overrideWith(() => StreaksNotifier(directory: () async => dir.path))],
+    );
     final n = c.read(streaksProvider.notifier);
     await n.loaded;
     n
       ..markDay(DateTime(2026, 11, 25))
       ..markDay(DateTime(2026, 11, 26))
       ..markDay(DateTime(2026, 11, 26, 23));
-    bool saved() {
-      final f = File('${dir.path}/streaks.json');
-      return f.existsSync() && f.readAsStringSync().contains('2026-11-26');
-    }
-
-    for (var i = 0; i < 500 && !saved(); i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    // Sin esperas de reloj: flush() termina cuando se escribió todo lo pendiente.
     await n.flush();
+    expect(File('${dir.path}/streaks.json').readAsStringSync(), contains('2026-11-26'));
     c.dispose();
-    final again = ProviderContainer(overrides: [
-      streaksProvider.overrideWith(() => StreaksNotifier(directory: () async => dir.path)),
-    ]);
+    final again = ProviderContainer(
+      overrides: [streaksProvider.overrideWith(() => StreaksNotifier(directory: () async => dir.path))],
+    );
     addTearDown(again.dispose);
     again.read(streaksProvider);
     await again.read(streaksProvider.notifier).loaded;
@@ -104,6 +106,29 @@ void main() {
     } on FileSystemException {
       // Windows a veces tarda en soltar el archivo: la carpeta temporal se borra sola después.
     }
+  });
+
+  test('Con el reloj simulado: la racha sigue al pasar la medianoche y se corta al saltear un día', () {
+    var clock = DateTime(2026, 11, 26, 23, 59);
+    final c = ProviderContainer(
+      overrides: [
+        streaksProvider.overrideWith(
+          () => StreaksNotifier(directory: () async => throw const FileSystemException('sin disco')),
+        ),
+        streakClockProvider.overrideWithValue(() => clock),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.read(streaksProvider.notifier)
+      ..markDay(DateTime(2026, 11, 25, 10))
+      ..markDay(DateTime(2026, 11, 26, 10));
+    expect(c.read(currentStreakProvider), 2);
+    clock = DateTime(2026, 11, 27, 0, 1);
+    c.invalidate(currentStreakProvider);
+    expect(c.read(currentStreakProvider), 2, reason: 'recién pasada la medianoche, la racha de ayer sigue viva');
+    clock = DateTime(2026, 11, 28, 9);
+    c.invalidate(currentStreakProvider);
+    expect(c.read(currentStreakProvider), 0, reason: 'un día entero sin música la corta');
   });
 
   test('Las rachas y la sincronización van en la copia de seguridad completa', () {

@@ -218,20 +218,26 @@ class PlayerScriptSource {
     }
   }
 
+  /// Sufijo del archivo en caché: distinto del `<hash>.js` de antes (variante principal), para
+  /// no reusar ese código.
+  static const _variant = '-tv';
+
   /// Código del reproductor, guardado en disco por hash (se conservan los
   /// dos últimos).
   Future<String> _script(String hash) async {
     Directory? folder;
     try {
       folder = Directory(p.join((await _directory()).path, 'player_js'));
-      final file = File(p.join(folder.path, '$hash.js'));
+      final file = File(p.join(folder.path, '$hash$_variant.js'));
       if (await file.exists()) return await file.readAsString();
     } catch (error) {
       debugPrint('=== YTM reproductor: sin caché en disco: $error ===');
       folder = null;
     }
     final response = await _dio.get<String>(
-      'https://www.youtube.com/s/player/$hash/player_ias.vflset/en_US/base.js',
+      // Variante TV, como yt-dlp desde 2026.11.23: en la principal (`player_ias.vflset/en_US/base.js`),
+      // desde el 24/11/2026 el solver falla con «a.addOnDisposeCallback is not a function» (yt-dlp#18123).
+      'https://www.youtube.com/s/player/$hash/tv-player-ias.vflset/tv-player-ias.js',
       options: Options(responseType: ResponseType.plain),
     );
     final js = response.data ?? '';
@@ -239,7 +245,7 @@ class PlayerScriptSource {
     if (folder != null) {
       try {
         await folder.create(recursive: true);
-        await File(p.join(folder.path, '$hash.js')).writeAsString(js);
+        await File(p.join(folder.path, '$hash$_variant.js')).writeAsString(js);
         final old = folder.listSync().whereType<File>().toList()
           ..sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
         for (final file in old.skip(2)) {
