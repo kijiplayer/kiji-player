@@ -1568,6 +1568,7 @@
     }
   },
   "traducirEnElTelefono": "Traducir en el teléfono",
+  "nunca": "nunca",
   "recien": "recién",
   "haceMin": "hace {p0} min",
   "@haceMin": {

@@ -4151,6 +4151,12 @@ abstract class AppLocalizations {
   /// **'Traducir en el teléfono'**
   String get traducirEnElTelefono;
 
+  /// No description provided for @nunca.
+  ///
+  /// In es, this message translates to:
+  /// **'nunca'**
+  String get nunca;
+
   /// No description provided for @recien.
   ///
   /// In es, this message translates to:
