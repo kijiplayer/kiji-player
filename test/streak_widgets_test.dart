@@ -22,12 +22,16 @@ Widget _app(StreakData data, Widget home) => ProviderScope(
   overrides: [
     settingsProvider.overrideWith(() => SettingsNotifier(directory: _noDisk)),
     streaksProvider.overrideWith(() => _Streaks(data)),
+    streakClockProvider.overrideWithValue(() => _now),
   ],
   child: MaterialApp(theme: AppTheme.darkWith(), home: home),
 );
 
+/// Reloj simulado: un día fijo (la prueba no depende de la fecha ni de la medianoche).
+final _now = DateTime(2026, 11, 26, 12);
+
 void main() {
-  final now = DateTime.now();
+  final now = _now;
   final days = {for (var i = 0; i < 8; i++) dayKey(DateTime(now.year, now.month, now.day - i))};
   final data = StreakData(days: days, best: 12, achievements: {3: dayKey(now), 7: dayKey(now)});
 
@@ -59,9 +63,17 @@ void main() {
   });
 
   testWidgets('El festejo aparece y se va solo', (tester) async {
-    await tester.pumpWidget(_app(data, Scaffold(
-      body: Builder(builder: (context) => TextButton(onPressed: () => showStreakCelebration(context, 7, calm: true), child: const Text('x'))),
-    )));
+    await tester.pumpWidget(
+      _app(
+        data,
+        Scaffold(
+          body: Builder(
+            builder: (context) =>
+                TextButton(onPressed: () => showStreakCelebration(context, 7, calm: true), child: const Text('x')),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('x'));
     await tester.pump();
     expect(find.byKey(const Key('streak-celebration')), findsOneWidget);
