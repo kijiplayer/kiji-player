@@ -1,4 +1,4 @@
-# Estado de Kiji (16/12/2026, al cerrar la tercera sesión del día)
+# Estado de Kiji (16/12/2026, al cerrar la cuarta sesión del día)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
@@ -11,7 +11,8 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
   `extractor_forms_test.dart` (VISIONOS, WEB_REMIX y TVHTML5_SIMPLY 5/5). Llave pública en la app; solver firmado (serie 2) en `solver/`.
 - **Rama de la 0.9.1:** rama `release/0.9.1`, **PR #52** hacia `master` («LISTO PARA PUBLICAR»), versión
   0.9.1+17, notas ES/EN. CI en verde (Linux falla como siempre, con `continue-on-error`). Sin etiqueta, sin release.
-- **1.0 en curso:** rama `v1.0` (desde la 0.9.1), subida a GitHub, sin PR. Ver «1.0» abajo.
+- **1.0 en curso:** rama `v1.0` (desde la 0.9.1), subida a GitHub, sin PR. Ver «1.0» abajo. **Decisión (16/12):** la 1.0
+  es la versión más grande y la última por un tiempo: todo lo del plan entra en ella.
 - **Issue #51** (prueba diaria del extractor): **cerrado** por la corrida de prueba del 16/12 en `release/0.9.1`
   (VISIONOS «bloqueo» desde la IP de GitHub + solver ✅ → «aviso»).
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
@@ -65,8 +66,12 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   - **Sin silencios entre canciones** (ajuste `gapless`, encendido de fábrica; se apaga solo con mezcla entre
     canciones, temporizador o repetir una): ~12 s antes del final, la siguiente se agrega a la lista del mismo
     reproductor y pasa sin recargar. Locales, descargas, caché y YouTube ya resuelto. En la PC, `prefetch-playlist`.
-  - **8D / espacial: no se hizo.** La libavfilter de mpv en la PC no trae los filtros necesarios (`apulsator`, `pan`,
-    `stereotools`, probados el 16/12: fallan, y un filtro que falla detiene el audio); en Android no se podía probar hoy.
+  - **Sonido 8D (solo Android, apagado de fábrica, sin probar):** en Sonido, con los efectos encendidos. Un
+    `DynamicsProcessing` propio (`SoundEffects.kt`, `Spatial8D`) mueve la ganancia de cada oído cada 30 ms: una
+    vuelta cada 8 s, solo baja (oído lejano hasta −14 dB, −2 dB «detrás») y suma una sala chica si no hay reverb.
+    Compila (APK dev debug). **En la PC no hay forma estable:** la libavfilter de mpv solo trae `equalizer`
+    (`apulsator`, `pan`, `stereotools`, `volume`, `biquad` y otros fallan, y un filtro que falla detiene el
+    audio); `equalizer` por canal funciona fijo, pero cambiarlo en marcha (`af-command`) no tiene efecto.
 - **Reproductor inmersivo de fábrica en el teléfono** solo en instalaciones nuevas (sin `settings.json`); quien ya
   eligió conserva su modo. Selector «Tipo de reproductor» (Clásico / Compacto / Inmersivo) en Ajustes → Reproductor.
   Si en el teléfono no convence, se revierte (`firstRunSettings` en `settings_store.dart`).
@@ -75,8 +80,9 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
     (FLAC, WAV, Ogg Opus/Vorbis, WebM, MP4/ALAC, MP3) o del formato que mandó YouTube.
   - **Ficha de la pista** (menú de la canción → Ficha de la pista): fuente, formato, bitrate, frecuencia,
     profundidad, canales, duración, tamaño y ubicación.
-  - **Rayos X:** espectrograma de 30 s y corte de agudos; con un FLAC dice si parece genuino o hecho desde un
-    MP3/AAC. PC: mpv vuelca PCM (estéreo, se promedia a mono en Dart); Android: `pcm` en `kiji/loudness`
+  - **Rayos X** (solo archivos del dispositivo y descargas; no en streaming): espectrograma de 30 s y corte de
+    agudos; con un FLAC dice si *probablemente* es genuino o viene de un MP3/AAC (nunca lo afirma; la ficha aclara en
+    una línea que es una estimación). PC: mpv vuelca PCM (estéreo, se promedia a mono en Dart); Android: `pcm` en `kiji/loudness`
     (MediaCodec, sin probar).
 - **Pruebas en Windows (16/12, tercera sesión):** automáticas con audio inventado (`audio_lab_test`,
   `rayos_x_test`, `volumen_parejo_test`) y **manuales con música real de la PC** (copias temporales, ya borradas):
@@ -84,14 +90,39 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   encontró un error que la inventada no mostraba (la mezcla a mono de mpv recortaba y un MP3 parecía llegar a 22 kHz);
   arreglado. **No hay FLAC reales en la PC:** el caso «FLAC genuino» solo se probó con audio inventado.
 
+- **Etapa 4, Experiencia (16/12, cuarta sesión):**
+  - **Modo mini (PC):** botón junto a la cola en la barra de arriba. La ventana pasa a 380×172, siempre encima, sin
+    barra de título, con portada, título, onda, anterior/play/siguiente y «Ampliar» (vuelve al tamaño y lugar de antes).
+    La app queda debajo sin desarmarse (`lib/features/desktop/mini_mode.dart`).
+  - **Isla de música** (teléfono y PC, ajuste en Apariencia, encendida): al cambiar de canción baja una cápsula arriba
+    4 s; al tocarla se abre con controles (8 s); tocar el título abre el reproductor. No aparece con el reproductor ni
+    la letra abiertos (`lib/widgets/music_island.dart`).
+  - **«Tu resumen»** (estilo Wrapped, solo en el dispositivo): semana, mes o año, con historial (meses y años
+    anteriores). Tarjetas: minutos, artistas, canciones (con «Escuchar»), tu momento del día y póster para compartir.
+    Se abre desde «Tu semana», el acceso «Estadísticas» y la pantalla Estadísticas. El registro guarda canciones y
+    horas por día y, pasados 120 días, un resumen por mes (`listening_stats.dart`, `wrapped.dart`).
+  - **DJ Kiji** (acceso rápido): mezcla sin servidores con lo que escuchas, en tandas de 3 (tus favoritas, para
+    redescubrir, más de tus artistas, algo distinto), nunca el mismo artista dos veces seguidas; anuncia cada tanda
+    arriba (`lib/features/dj/dj_kiji.dart`).
+  - **Modo auto** (acceso rápido y Más opciones del reproductor): fondo negro, tres botones gigantes, me gusta y salir;
+    en horizontal, en fila (`car_mode.dart`).
+  - **Logros de escucha** (horas, artistas, días) en Estadísticas, cada uno con póster para compartir; también los
+    pósters del resumen. Sin letras.
+  - Probado en la app real de Windows: `integration_test/experiencia_test.dart` (tonos inventados) y a mano con 4 MP3
+    reales de la PC (copias temporales, borradas) y MONACO de YouTube: isla, DJ Kiji, resumen, modo mini y modo auto.
+    Encontró y arregló: avisos desde el Navigator (DJ Kiji y SponsorBlock) que fallaban sin overlay, y desbordes de la
+    ventanita al entrar y salir.
+
 Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
-servidores), 8D/espacial (ver arriba) y todo lo de Android.
+servidores), «Música libre en FLAC» (Internet Archive, solo licencias que permitan descargar, con la licencia de cada
+disco; nunca Qobuz, Deezer, Tidal ni YouTube convertido), salida bit-perfect por DAC USB en Android (experimental,
+apagada, oculta si no queda estable) y todo lo de Android.
 
 ## Qué falla hoy
 
 - **Linux** compila, pero nadie lo abrió todavía en una Linux de verdad.
-- Nada probado en el teléfono el 16/12 (no estaba conectado). En Windows sí: 1018 pruebas, Audio Lab, Rayos X y la
-  0.9.1 con YouTube real.
+- Nada probado en el teléfono el 16/12 (no estaba conectado). En Windows sí: 1029 pruebas, Audio Lab, Rayos X, la
+  etapa 4 y la 0.9.1 con YouTube real.
 - Rayos X con MP3 muy saturados: el recorte llena los agudos y el corte sale alto (un FLAC hecho desde uno así podría
   pasar por genuino). Es un límite del método.
 
@@ -105,7 +136,12 @@ servidores), 8D/espacial (ver arriba) y todo lo de Android.
   YouTube); Volumen parejo con YouTube; reproductor inmersivo de fábrica en una instalación nueva (en emulador: nunca
   `pm clear` en el teléfono) y que una instalación existente conserve su modo; selector «Tipo de reproductor»;
   etiqueta de calidad y ficha de la pista con música del teléfono; Rayos X con el `pcm` de MediaCodec (que no trabe
-  ni tarde más de unos segundos) con un FLAC y un MP3.
+  ni tarde más de unos segundos) con un FLAC y un MP3; que «Ver Rayos X» no aparezca con YouTube.
+- 1.0, cuarta sesión: **8D con auriculares** (que gire suave, sin clics ni saltos de volumen, que se apague bien y no
+  choque con el ecualizador de 10 bandas ni con la reverb elegida; consumo de batería con la pantalla apagada); isla
+  de música (arriba, sin tapar la barra de estado ni el recorte de la cámara); modo auto (pantalla completa
+  `immersiveSticky`, que al salir vuelvan las barras, en horizontal); avisos de DJ Kiji; «Tu resumen» y compartir
+  póster (panel de Android); logros y su póster.
 
 ## Cosas a medias que no son de la 0.9.1 ni de la 1.0 (no se tocan)
 
