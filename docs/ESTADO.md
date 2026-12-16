@@ -44,7 +44,9 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   pestañas Sonando / Letra / Cola, densidad Cómoda/Compacta (Apariencia).
 - **Almacenamiento** (Descargas y almacenamiento → Almacenamiento): descargas, caché de audio, portadas y temporales;
   limpia solo caché de audio y temporales, con confirmación. Las descargas nunca se borran desde ahí.
-- **Linux:** parche para WPE 2.54 (`tool/patch_linux_webview.dart`) y flags para `hotkey_manager_linux` (ver abajo).
+- **Linux compila en verde** en el CI de `v1.0` (16/12, corrida 49830714923): `tool/patch_linux_plugins.dart` (WPE 2.54 y
+  punteros sin iniciar de `hotkey_manager_linux`) y `linux/CMakeLists.txt` sin `-Werror`. Sigue con
+  `continue-on-error` hasta probar el paquete en una Linux de verdad. AppImage: sin hacer.
 
 Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
 servidores), lista de canciones con columnas en la PC, isla del reproductor de la PC, AppImage, Audio Lab y
@@ -52,7 +54,7 @@ Calidad/Rayos X (Etapa 3), decidir si el inmersivo es el reproductor de fábrica
 
 ## Qué falla hoy
 
-- **Linux** todavía no está confirmado en verde (ver el CI de `v1.0`).
+- **Linux** compila, pero nadie lo abrió todavía en una Linux de verdad.
 - Nada probado en el teléfono en esta sesión (no estaba conectado) ni en la app de Windows (Kiji de la PC estaba
   abierto: es de una sola instancia).
 
