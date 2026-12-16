@@ -89,7 +89,7 @@ class ImmersivePlayer extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (lyricsOn) _BigLyrics(track: track),
+                        if (lyricsOn) LyricsPreview(track: track),
                         const SizedBox(height: 16),
                         TrackTitleText(
                           track,
@@ -307,21 +307,28 @@ class _Times extends ConsumerWidget {
 
 /// La línea que suena, grande y palabra por palabra, y la siguiente apagada. Sin letra
 /// sincronizada: nada (la letra completa sigue a un toque, en «Letra»).
-class _BigLyrics extends ConsumerWidget {
-  const _BigLyrics({required this.track});
+class LyricsPreview extends ConsumerWidget {
+  const LyricsPreview({super.key, required this.track, this.size = 28, this.lines = 1});
 
   final Track track;
+
+  /// Tamaño de la línea que suena (la siguiente, un poco más chica).
+  final double size;
+
+  /// Cuántas líneas siguientes se ven, apagadas.
+  final int lines;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lyrics = ref.watch(lyricsProvider(lyricsRequestFor(track))).valueOrNull;
-    final lines = lyrics?.synced ?? const <LyricLine>[];
-    if (lines.isEmpty) return const SizedBox.shrink();
+    final synced = lyrics?.synced ?? const <LyricLine>[];
+    if (synced.isEmpty) return const SizedBox.shrink();
     final offset = ref.watch(lyricsOffsetProvider(track.id)).valueOrNull ?? Duration.zero;
-    final index = ref.watch(playbackProvider.select((s) => currentLineIndex(lines, s.position + offset)));
+    final index = ref.watch(playbackProvider.select((s) => currentLineIndex(synced, s.position + offset)));
     final calm = reduceMotion(context, ref);
-    final line = index >= 0 ? lines[index] : null;
-    final next = index + 1 < lines.length ? lines[index + 1] : null;
+    final line = index >= 0 ? synced[index] : null;
+    final next = index + 1 < synced.length ? synced[index + 1] : null;
+    final after = [for (var i = index + 1; i < min(synced.length, index + 1 + lines); i++) synced[i]];
     return GestureDetector(
       onTap: () => LyricsScreen.open(context),
       child: AnimatedSwitcher(
@@ -333,18 +340,19 @@ class _BigLyrics extends ConsumerWidget {
           children: [
             if (line != null && line.text.trim().isNotEmpty)
               DefaultTextStyle.merge(
-                style: KijiText.title(size: 28, color: KijiColors.text).copyWith(height: 1.2),
+                style: KijiText.title(size: size, color: KijiColors.text).copyWith(height: 1.2),
                 child: KaraokeLine(line: line, next: next?.time, offset: offset, calm: calm),
               ),
-            if (next != null && next.text.trim().isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                next.text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: KijiText.title(size: 20, color: KijiColors.muted, weight: FontWeight.w600),
-              ),
-            ],
+            for (final later in after)
+              if (later.text.trim().isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  later.text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: KijiText.title(size: size * 0.72, color: KijiColors.muted, weight: FontWeight.w600),
+                ),
+              ],
           ],
         ),
       ),

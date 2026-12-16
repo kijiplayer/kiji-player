@@ -374,6 +374,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     ref.watch(homeWidgetsProvider);
     // El ícono de la app a juego con el estilo (si se eligió; 0.8.3).
     ref.watch(appIconSyncProvider);
+    // Densidad (1.0): Cómoda o Compacta.
+    final density = ref.watch(settingsProvider.select((s) => s.density));
     return MaterialApp(
       title: 'Kiji Player', // l10n-ignore
       debugShowCheckedModeBanner: false,
@@ -381,8 +383,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
-      theme: AppTheme.darkWith(reduceMotion: ref.watch(reduceMotionSettingProvider)),
-      darkTheme: AppTheme.darkWith(reduceMotion: ref.watch(reduceMotionSettingProvider)),
+      theme: withDensity(AppTheme.darkWith(reduceMotion: ref.watch(reduceMotionSettingProvider)), density),
+      darkTheme: withDensity(AppTheme.darkWith(reduceMotion: ref.watch(reduceMotionSettingProvider)), density),
       themeMode: KijiColors.palette.isLight ? ThemeMode.light : ThemeMode.dark,
       // Atajos de teclado en todas las pantallas (PC y teclados físicos).
       // El mini-reproductor se ve en todas las pantallas.
@@ -439,3 +441,7 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     );
   }
 }
+
+/// Con densidad «Compacta», filas y botones más juntos (VisualDensity.compact).
+ThemeData withDensity(ThemeData theme, String density) =>
+    density == 'compact' ? theme.copyWith(visualDensity: VisualDensity.compact) : theme;

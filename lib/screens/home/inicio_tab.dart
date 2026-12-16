@@ -29,6 +29,7 @@ import '../../features/shuffle_wheel/presentation/shuffle_wheel_card.dart';
 import '../../features/streaks/streaks.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+
 import '../../features/streaks/streak_widgets.dart';
 import '../../features/settings/data/settings_store.dart';
 
@@ -79,10 +80,7 @@ class InicioTab extends ConsumerWidget {
 
     // Orden de Inicio: nunca se ve vacío. Con un fondo propio, sin la aurora encima.
     return Stack(
-      children: [
-        if (!ref.watch(hasCustomBackgroundProvider)) aurora,
-        _feed(context, ref, playback, recent, isNew),
-      ],
+      children: [if (!ref.watch(hasCustomBackgroundProvider)) aurora, _feed(context, ref, playback, recent, isNew)],
     );
   }
 
@@ -106,33 +104,67 @@ class InicioTab extends ConsumerWidget {
         // Tocar «Inicio» estando en Inicio sube al principio.
         child: ScrollToTopOnReselect(
           tab: ShellTab.home,
-          builder: (context, controller) => ListView(
-            controller: controller,
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 160),
-            // Las secciones entran escalonadas.
-            // Inicio 1.0, de arriba abajo y con mucho aire: saludo, la ruleta «Aleatorio»,
-            // continuar escuchando, tus artistas, accesos rápidos, «Para ti» y tu semana.
-            children: staggered([
-              const _Greeting(),
-              const SizedBox(height: 18),
-              const ShuffleWheelCard(),
-              const SizedBox(height: 28),
-              if (playback.track != null) ...[
-                _ContinueCard(track: playback.track!, isPlaying: playback.isPlaying),
-                const SizedBox(height: 16),
-              ],
-              if (isNew && playback.track == null) ...[
-                _EmptyHome(onSearch: () => ref.read(shellTabProvider.notifier).state = ShellTab.search),
-                const SizedBox(height: 28),
-              ],
-              TrackShelf(title: tx.escuchadoRecientemente, tracks: recent),
-              const ArtistConstellation(),
-              const SizedBox(height: 28),
-              const QuickTiles(),
-              const SizedBox(height: 32),
-              if (isNew) const StartHereSection() else const RecommendationSections(),
-              const YourWeekCard(),
-            ]),
+          builder: (context, controller) => LayoutBuilder(
+            builder: (context, box) {
+              // PC (ventana ancha): la ruleta grande a la izquierda; a la derecha, lo que suena, tu
+              // semana y los accesos rápidos.
+              final wide = box.maxWidth >= 780 && MediaQuery.sizeOf(context).width >= 1000;
+              return ListView(
+                controller: controller,
+                padding: EdgeInsets.fromLTRB(wide ? 32 : 20, 12, wide ? 32 : 20, 160),
+                // Las secciones entran escalonadas.
+                // Inicio 1.0, de arriba abajo y con mucho aire: saludo, la ruleta «Aleatorio»,
+                // continuar escuchando, tus artistas, accesos rápidos, «Para ti» y tu semana.
+                children: staggered([
+                  const _Greeting(),
+                  const SizedBox(height: 18),
+                  if (wide) ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Expanded(flex: 3, child: ShuffleWheelCard(large: true)),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (playback.track != null) ...[const SonandoCard(), const SizedBox(height: 16)],
+                              const YourWeekCard(),
+                              const SizedBox(height: 16),
+                              const QuickTiles(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 32),
+                    TrackShelf(title: tx.escuchadoRecientemente, tracks: recent),
+                    const ArtistConstellation(height: 320),
+                    const SizedBox(height: 28),
+                    if (isNew) const StartHereSection() else const RecommendationSections(),
+                  ] else ...[
+                    const ShuffleWheelCard(),
+                    const SizedBox(height: 28),
+                    if (playback.track != null) ...[
+                      _ContinueCard(track: playback.track!, isPlaying: playback.isPlaying),
+                      const SizedBox(height: 16),
+                    ],
+                    if (isNew && playback.track == null) ...[
+                      _EmptyHome(onSearch: () => ref.read(shellTabProvider.notifier).state = ShellTab.search),
+                      const SizedBox(height: 28),
+                    ],
+                    TrackShelf(title: tx.escuchadoRecientemente, tracks: recent),
+                    const ArtistConstellation(),
+                    const SizedBox(height: 28),
+                    const QuickTiles(),
+                    const SizedBox(height: 32),
+                    if (isNew) const StartHereSection() else const RecommendationSections(),
+                    const YourWeekCard(),
+                  ],
+                ]),
+              );
+            },
           ),
         ),
       ),

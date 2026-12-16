@@ -1588,5 +1588,13 @@
   "limpiarEstoPregunta": "Clear this?",
   "limpiarEstoNota": "Your music and downloads aren't deleted. What gets cleared is created again when needed.",
   "seLibero": "{p0} freed.",
-  "almacenamientoNota": "How much space Kiji uses and what can be cleared."
+  "almacenamientoNota": "How much space Kiji uses and what can be cleared.",
+  "sonando": "Now playing",
+  "densidad": "Density",
+  "densidadComoda": "Comfortable",
+  "densidadCompacta": "Compact",
+  "densidadNota": "How much room there is between rows and buttons.",
+  "mostrarLaLetraAqui": "Show the lyrics here",
+  "mostrarLaLetraAquiNota": "Kiji only looks for it when you ask.",
+  "sinLetraParaEsta": "There are no synced lyrics for this song."
 }

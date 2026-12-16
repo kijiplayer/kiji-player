@@ -152,8 +152,9 @@ void main() {
   Future<void> run(
     WidgetTester tester,
     String mode,
-    Future<void> Function(Future<void> Function(String) shot, Future<void> Function() settle) steps,
-  ) async {
+    Future<void> Function(Future<void> Function(String) shot, Future<void> Function() settle) steps, {
+    Size size = const Size(780, 1688),
+  }) async {
     await tester.runAsync(() async {
       await _font('Inter', 'assets/fonts/inter/Inter-Variable.ttf');
       await _font('JetBrainsMono', 'assets/fonts/jetbrains_mono/JetBrainsMono-Variable.ttf');
@@ -172,7 +173,7 @@ void main() {
     };
     addTearDown(() => FlutterError.onError = previous);
     Directory(_captures).createSync(recursive: true);
-    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final key = GlobalKey();
@@ -237,6 +238,15 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(MiniPlayer), matching: find.text('Canción inventada 3')));
       await settle();
       await shot('reproductor-inmersivo');
+    });
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('capturas de la PC (Inicio ancho y panel derecho)', (tester) async {
+    await run(tester, 'normal', size: const Size(2800, 1800), (shot, settle) async {
+      await shot('pc-inicio');
+      await tester.tap(find.text('Sonando').first);
+      await settle();
+      await shot('pc-panel-sonando');
     });
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

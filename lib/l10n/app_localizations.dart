@@ -9526,6 +9526,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuánto ocupa Kiji y qué se puede limpiar.'**
   String get almacenamientoNota;
+
+  /// PC: tarjeta y pestaña de lo que suena
+  ///
+  /// In es, this message translates to:
+  /// **'Sonando'**
+  String get sonando;
+
+  /// Ajuste de densidad de la interfaz
+  ///
+  /// In es, this message translates to:
+  /// **'Densidad'**
+  String get densidad;
+
+  /// Densidad cómoda
+  ///
+  /// In es, this message translates to:
+  /// **'Cómoda'**
+  String get densidadComoda;
+
+  /// Densidad compacta
+  ///
+  /// In es, this message translates to:
+  /// **'Compacta'**
+  String get densidadCompacta;
+
+  /// Nota del ajuste de densidad
+  ///
+  /// In es, this message translates to:
+  /// **'Cuánto aire hay entre filas y botones.'**
+  String get densidadNota;
+
+  /// PC: panel derecho, pestaña Letra
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar la letra aquí'**
+  String get mostrarLaLetraAqui;
+
+  /// PC: nota de la pestaña Letra
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji la busca solo cuando la pides.'**
+  String get mostrarLaLetraAquiNota;
+
+  /// PC: pestaña Letra sin letra
+  ///
+  /// In es, this message translates to:
+  /// **'No hay letra sincronizada para esta canción.'**
+  String get sinLetraParaEsta;
 }
 
 class _AppLocalizationsDelegate

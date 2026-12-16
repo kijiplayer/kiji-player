@@ -12,7 +12,10 @@ import '../../features/listening_stats/listening_stats.dart';
 import '../../features/shuffle_wheel/data/wheel_pool.dart';
 import '../../features/streaks/streaks.dart';
 import '../../features/yt_music/presentation/extractor_health_screen.dart';
+import '../../providers/appearance_provider.dart';
 import '../../providers/playback_provider.dart';
+import '../../features/customize/presentation/track_text.dart';
+import '../player/player_screen.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/album_cover.dart';
 import '../../widgets/nocturne/glass.dart';
@@ -422,6 +425,130 @@ class StatsScreen extends ConsumerWidget {
                 title: Text(artist, maxLines: 1, overflow: TextOverflow.ellipsis),
                 trailing: Text(tx.nMinutos(minutes), style: KijiText.mono(size: 11)),
               ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sonando (PC)
+// ---------------------------------------------------------------------------
+
+/// Lo que suena, para el Inicio ancho de la PC: un vinilo que gira con la portada al centro y
+/// barras de ecualizador que se mueven mientras suena. Tocarla abre el reproductor. Sin nada
+/// sonando, no ocupa lugar. Con «reducir animaciones», quieto.
+class SonandoCard extends ConsumerStatefulWidget {
+  const SonandoCard({super.key});
+
+  @override
+  ConsumerState<SonandoCard> createState() => _SonandoCardState();
+}
+
+class _SonandoCardState extends ConsumerState<SonandoCard> with SingleTickerProviderStateMixin {
+  late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+
+  @override
+  void dispose() {
+    _spin.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final playback = ref.watch(playbackProvider.select((p) => (track: p.track, playing: p.isPlaying)));
+    final track = playback.track;
+    if (track == null) return const SizedBox.shrink();
+    final moving = playback.playing && !reduceMotion(context, ref);
+    if (moving && !_spin.isAnimating) {
+      _spin.repeat();
+    } else if (!moving && _spin.isAnimating) {
+      _spin.stop();
+    }
+    return Semantics(
+      button: true,
+      label: '${tx.sonando}: ${track.title} · ${track.artist}',
+      excludeSemantics: true,
+      child: Glass(
+        key: const Key('sonando-card'),
+        blur: false,
+        padding: const EdgeInsets.all(16),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: () => PlayerScreen.open(context),
+            child: Row(
+              children: [
+                RotationTransition(
+                  turns: _spin,
+                  child: Container(
+                    width: 92,
+                    height: 92,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(colors: [Colors.black.withValues(alpha: 0.85), const Color(0xFF16161C)]),
+                      border: Border.all(color: KijiColors.glassBorder),
+                    ),
+                    alignment: Alignment.center,
+                    child: ClipOval(child: TrackArtwork(track: track, size: 42, radius: 42, showDownloadState: false)),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tx.sonando.toUpperCase(), style: KijiText.mono(size: 10)),
+                      const SizedBox(height: 4),
+                      TrackTitleText(
+                        track,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: KijiText.title(size: 17),
+                      ),
+                      TrackArtistText(
+                        track,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: KijiColors.muted, fontSize: 13),
+                      ),
+                      const SizedBox(height: 10),
+                      _EqBars(animation: _spin, moving: moving),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EqBars extends AnimatedWidget {
+  const _EqBars({required Animation<double> animation, required this.moving}) : super(listenable: animation);
+
+  final bool moving;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = (listenable as Animation<double>).value * 2 * pi * 6;
+    return SizedBox(
+      height: 18,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < 5; i++)
+            Container(
+              width: 4,
+              margin: const EdgeInsets.only(right: 3),
+              height: moving ? 5 + 13 * (0.5 + 0.5 * sin(t * (1 + i * 0.37) + i)).abs() : 6.0 + (i % 3) * 3,
+              decoration: BoxDecoration(
+                color: Color.lerp(KijiColors.violet, KijiColors.cyan, i / 4),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
         ],
       ),
     );

@@ -21,6 +21,9 @@ import '../../utils/duration_formatter.dart';
 import '../../widgets/album_cover.dart';
 import '../../widgets/nocturne/glass.dart';
 import '../home/home_screen.dart';
+import '../home/home_v1_sections.dart' show SonandoCard;
+import '../player/immersive_player.dart' show LyricsPreview;
+import '../../features/settings/data/settings_store.dart';
 import '../player/player_screen.dart';
 import 'pill_nav_bar.dart';
 import '../../features/customize/presentation/track_text.dart';
@@ -82,7 +85,10 @@ class _Sidebar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(shellTabProvider);
     // Solo las de Kiji: las de YouTube Music tienen su sección en la Biblioteca (0.9).
-    final playlists = [for (final pl in ref.watch(playlistsProvider)) if (pl.yt == null) pl];
+    final playlists = [
+      for (final pl in ref.watch(playlistsProvider))
+        if (pl.yt == null) pl,
+    ];
     // Una sola lista que se desplaza: en ventanas bajas, lo de abajo (Configuración, Salud) ya no
     // se sale de la ventana. En las altas, SliverFillRemaining lo deja pegado abajo como antes.
     return Padding(
@@ -278,19 +284,137 @@ class _SearchBarHint extends ConsumerWidget {
   }
 }
 
-class _QueuePanel extends StatelessWidget {
+/// Pestaña elegida del panel derecho (0 Sonando, 1 Letra, 2 Cola). Empieza en la cola, como antes.
+final rightPanelTabProvider = StateProvider<int>((ref) => 2);
+
+/// Panel derecho de la PC (1.0): Sonando, Letra y Cola.
+class _QueuePanel extends ConsumerWidget {
   const _QueuePanel();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tab = ref.watch(rightPanelTabProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-          child: Text(tx.aContinuacion, style: KijiText.title(size: 18)),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: SegmentedButton<int>(
+            key: const Key('right-panel-tabs'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: 0, label: Text(tx.sonando)),
+              ButtonSegment(value: 1, label: Text(tx.letra)),
+              ButtonSegment(value: 2, label: Text(tx.cola)),
+            ],
+            selected: {tab},
+            onSelectionChanged: (value) => ref.read(rightPanelTabProvider.notifier).state = value.first,
+          ),
         ),
-        const Expanded(child: QueueList(padding: EdgeInsets.only(bottom: 16))),
+        Expanded(
+          child: switch (tab) {
+            0 => const _NowPlayingTab(),
+            1 => const _LyricsTab(),
+            _ => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                  child: Text(tx.aContinuacion, style: KijiText.title(size: 18)),
+                ),
+                const Expanded(child: QueueList(padding: EdgeInsets.only(bottom: 16))),
+              ],
+            ),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _NowPlayingTab extends ConsumerWidget {
+  const _NowPlayingTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final track = ref.watch(playbackProvider.select((p) => p.track));
+    if (track == null) {
+      return Center(
+        child: Text(tx.eligeUnaCancion, style: TextStyle(color: KijiColors.muted)),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) => ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        children: [
+          Center(
+            child: TrackArtwork(
+              track: track,
+              size: box.maxWidth - 40,
+              radius: KijiLook.cover(KijiRadii.cover),
+              showDownloadState: false,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const SonandoCard(),
+          if (ref.watch(settingsProvider.select((s) => s.playerLyrics))) ...[
+            const SizedBox(height: 16),
+            LyricsPreview(track: track, size: 18),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// La letra en el panel: solo si la persona la pidió (la letra nunca se busca sola).
+class _LyricsTab extends ConsumerWidget {
+  const _LyricsTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final track = ref.watch(playbackProvider.select((p) => p.track));
+    if (track == null) {
+      return Center(
+        child: Text(tx.eligeUnaCancion, style: TextStyle(color: KijiColors.muted)),
+      );
+    }
+    if (!ref.watch(settingsProvider.select((s) => s.playerLyrics))) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.lyrics_outlined, size: 40, color: KijiColors.muted),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('right-panel-show-lyrics'),
+              onPressed: () => ref.read(settingsProvider.notifier).update((s) => s.copyWith(playerLyrics: true)),
+              child: Text(tx.mostrarLaLetraAqui),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              tx.mostrarLaLetraAquiNota,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: KijiColors.muted, fontSize: 12),
+            ),
+          ],
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      children: [
+        LyricsPreview(track: track, size: 22, lines: 6),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => LyricsScreen.open(context),
+            icon: const Icon(Icons.open_in_full_rounded, size: 18),
+            label: Text(tx.letra),
+          ),
+        ),
       ],
     );
   }

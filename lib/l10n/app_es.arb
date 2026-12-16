@@ -3387,5 +3387,21 @@
   "seLibero": "Se liberó {p0}.",
   "@seLibero": {"description":"Almacenamiento: aviso tras limpiar","placeholders":{"p0":{"type":"Object?"}}},
   "almacenamientoNota": "Cuánto ocupa Kiji y qué se puede limpiar.",
-  "@almacenamientoNota": {"description":"Configuración: entrada de Almacenamiento"}
+  "@almacenamientoNota": {"description":"Configuración: entrada de Almacenamiento"},
+  "sonando": "Sonando",
+  "@sonando": {"description":"PC: tarjeta y pestaña de lo que suena"},
+  "densidad": "Densidad",
+  "@densidad": {"description":"Ajuste de densidad de la interfaz"},
+  "densidadComoda": "Cómoda",
+  "@densidadComoda": {"description":"Densidad cómoda"},
+  "densidadCompacta": "Compacta",
+  "@densidadCompacta": {"description":"Densidad compacta"},
+  "densidadNota": "Cuánto aire hay entre filas y botones.",
+  "@densidadNota": {"description":"Nota del ajuste de densidad"},
+  "mostrarLaLetraAqui": "Mostrar la letra aquí",
+  "@mostrarLaLetraAqui": {"description":"PC: panel derecho, pestaña Letra"},
+  "mostrarLaLetraAquiNota": "Kiji la busca solo cuando la pides.",
+  "@mostrarLaLetraAquiNota": {"description":"PC: nota de la pestaña Letra"},
+  "sinLetraParaEsta": "No hay letra sincronizada para esta canción.",
+  "@sinLetraParaEsta": {"description":"PC: pestaña Letra sin letra"}
 }

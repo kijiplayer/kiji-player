@@ -1020,6 +1020,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       SettingOption(
         section: SettingsSection.appearance,
+        title: tx.densidad,
+        subtitle: tx.densidadNota,
+        keywords: const ['compacta', 'comoda', 'density', 'compact', 'comfortable', 'espacio'],
+        builder: (context, ref) => choiceTile<String>(
+          context,
+          icon: Icons.density_medium_rounded,
+          title: tx.densidad,
+          value: ref.watch(settingsProvider.select((s) => s.density)),
+          options: AppSettings.densities,
+          label: (option) => option == 'compact' ? tx.densidadCompacta : tx.densidadComoda,
+          onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(density: value)),
+        ),
+      ),
+      SettingOption(
+        section: SettingsSection.appearance,
         title: tx.formatoDeHora,
         subtitle: tx.formatoDeHoraDescripcion,
         keywords: const ['reloj', 'am', 'pm', '12', '24', 'horas'], // l10n-ignore

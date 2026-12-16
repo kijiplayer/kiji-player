@@ -5884,4 +5884,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get almacenamientoNota =>
       'How much space Kiji uses and what can be cleared.';
+
+  @override
+  String get sonando => 'Now playing';
+
+  @override
+  String get densidad => 'Density';
+
+  @override
+  String get densidadComoda => 'Comfortable';
+
+  @override
+  String get densidadCompacta => 'Compact';
+
+  @override
+  String get densidadNota => 'How much room there is between rows and buttons.';
+
+  @override
+  String get mostrarLaLetraAqui => 'Show the lyrics here';
+
+  @override
+  String get mostrarLaLetraAquiNota => 'Kiji only looks for it when you ask.';
+
+  @override
+  String get sinLetraParaEsta => 'There are no synced lyrics for this song.';
 }

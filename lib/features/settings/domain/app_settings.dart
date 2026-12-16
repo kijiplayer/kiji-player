@@ -25,6 +25,7 @@ class AppSettings {
     this.playerMode = 'normal',
     this.playerButtonLabels = true,
     this.playerLyrics = false,
+    this.density = 'comfortable',
     this.librarySort = 'recent',
     this.libraryFilter = 'all',
     this.libraryView = 'list',
@@ -184,6 +185,10 @@ class AppSettings {
   /// Reproductor inmersivo: la letra grande bajo la portada. Apagada hasta que la persona toca
   /// «Letra» (la letra nunca se busca sola).
   final bool playerLyrics;
+
+  /// Densidad de la interfaz: 'comfortable' (de fábrica) o 'compact' (filas y botones más juntos).
+  final String density;
+  static const densities = ['comfortable', 'compact'];
 
   /// Biblioteca → Canciones: el orden ('recent', 'title', 'artist', 'duration'), qué se muestra
   /// ('all', 'downloaded', 'local') y la vista de canciones y playlists ('list' o 'grid').
@@ -403,6 +408,7 @@ class AppSettings {
     String? playerMode,
     bool? playerButtonLabels,
     bool? playerLyrics,
+    String? density,
     String? librarySort,
     String? libraryFilter,
     String? libraryView,
@@ -483,6 +489,7 @@ class AppSettings {
         playerMode: playerMode ?? this.playerMode,
         playerButtonLabels: playerButtonLabels ?? this.playerButtonLabels,
         playerLyrics: playerLyrics ?? this.playerLyrics,
+        density: density ?? this.density,
         librarySort: librarySort ?? this.librarySort,
         libraryFilter: libraryFilter ?? this.libraryFilter,
         libraryView: libraryView ?? this.libraryView,
@@ -562,6 +569,7 @@ class AppSettings {
         'playerMode': playerMode,
         'playerButtonLabels': playerButtonLabels,
         'playerLyrics': playerLyrics,
+        'density': density,
         'librarySort': librarySort,
         'libraryFilter': libraryFilter,
         'libraryView': libraryView,
@@ -651,6 +659,7 @@ class AppSettings {
       playerMode: playerModes.contains(json['playerMode']) ? json['playerMode'] as String : d.playerMode,
       playerButtonLabels: read('playerButtonLabels', d.playerButtonLabels),
       playerLyrics: read('playerLyrics', d.playerLyrics),
+      density: densities.contains(json['density']) ? json['density'] as String : d.density,
       librarySort: librarySorts.contains(json['librarySort']) ? json['librarySort'] as String : d.librarySort,
       libraryFilter: libraryFilters.contains(json['libraryFilter']) ? json['libraryFilter'] as String : d.libraryFilter,
       libraryView: libraryViews.contains(json['libraryView']) ? json['libraryView'] as String : d.libraryView,
