@@ -118,7 +118,7 @@ class _AndroidPcmReader implements PcmReader {
   }
 }
 
-/// PC: libmpv vuelca el tramo a un WAV mono sin sonar (`ao=pcm`), a la frecuencia del archivo.
+/// PC: libmpv vuelca el tramo a un WAV sin sonar (`ao=pcm`), a la frecuencia del archivo.
 class MpvPcmReader implements PcmReader {
   MpvPcmReader({Future<Directory> Function()? tempDirectory}) : _tempDirectory = tempDirectory ?? getTemporaryDirectory;
 
@@ -138,7 +138,9 @@ class MpvPcmReader implements PcmReader {
         ('ao', 'pcm'),
         ('ao-pcm-file', wav.path),
         ('ao-pcm-waveheader', 'yes'),
-        ('audio-channels', 'mono'),
+        // Estéreo y la mezcla a mono la hace [wavToPcm] (promedio): la mezcla de mpv suma los canales y
+        // recorta las canciones fuertes, y ese recorte llena los agudos (un MP3 parecía llegar a 22 kHz).
+        ('audio-channels', 'stereo'),
         ('audio-format', 's16'),
         ('volume', '100'),
         ('start', '${(start * 100).round()}%'),

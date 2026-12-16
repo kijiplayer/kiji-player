@@ -151,5 +151,12 @@ void main() {
       expect(rate, 48000);
       expect(samples, [1, 2, -1, -32768]);
     });
+
+    test('WAV estéreo fuerte: la mezcla a mono promedia y no recorta', () {
+      final header = _wav(rate: 44100, bits: 16, channels: 2, dataBytes: 8);
+      final bytes = Uint8List.fromList([...header, 0x30, 0x75, 0x30, 0x75, 0xD0, 0x8A, 0x30, 0x75]);
+      final (samples, _) = wavToPcm(bytes)!;
+      expect(samples, [30000, 0]);
+    });
   });
 }
