@@ -6145,4 +6145,99 @@ class AppLocalizationsEs extends AppLocalizations {
   String resumenPosterTitulo(Object? p0) {
     return 'Mi resumen · $p0';
   }
+
+  @override
+  String get nadaSonando => 'Nada sonando';
+
+  @override
+  String get ampliar => 'Ampliar';
+
+  @override
+  String get modoMini => 'Modo mini';
+
+  @override
+  String get islaDeMusica => 'Isla de música';
+
+  @override
+  String get islaDeMusicaNota =>
+      'Al cambiar de canción, una cápsula arriba muestra cuál suena. Tócala para ver los controles.';
+
+  @override
+  String islaSonando(Object? p0, Object? p1) {
+    return 'Sonando: $p0, de $p1';
+  }
+
+  @override
+  String get salir => 'Salir';
+
+  @override
+  String get modoAuto => 'Modo auto';
+
+  @override
+  String get modoAutoNota =>
+      'Botones gigantes y el título grande, para usar de un vistazo.';
+
+  @override
+  String get djKiji => 'DJ Kiji';
+
+  @override
+  String get djTusFavoritas => 'tus favoritas de estos días';
+
+  @override
+  String get djParaRedescubrir => 'algo para redescubrir';
+
+  @override
+  String djMasDe(Object? p0) {
+    return 'más de $p0';
+  }
+
+  @override
+  String get djAlgoDistinto => 'algo distinto de tu biblioteca';
+
+  @override
+  String get djSinMusica =>
+      'DJ Kiji necesita algo de música: escucha unas canciones o agrega tu biblioteca.';
+
+  @override
+  String logroHoras(Object? p0) {
+    return '$p0 h de música';
+  }
+
+  @override
+  String logroArtistas(Object? p0) {
+    return '$p0 artistas';
+  }
+
+  @override
+  String logroDias(Object? p0) {
+    return '$p0 días con música';
+  }
+
+  @override
+  String get logroGanado => 'Ganado';
+
+  @override
+  String logroAvance(Object? p0, Object? p1) {
+    return '$p0 de $p1';
+  }
+
+  @override
+  String logroCompartirTexto(Object? p0) {
+    return 'Logro en Kiji: $p0';
+  }
+
+  @override
+  String get logroNuevo => 'Logro en Kiji';
+
+  @override
+  String get logroHorasDeMusica => 'horas de música';
+
+  @override
+  String get logroArtistasDistintos => 'artistas distintos';
+
+  @override
+  String get logroDiasConMusica => 'días con música';
+
+  @override
+  String get logrosDeEscucha => 'Logros de escucha';
 }

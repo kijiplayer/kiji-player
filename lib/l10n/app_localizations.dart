@@ -9958,6 +9958,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mi resumen · {p0}'**
   String resumenPosterTitulo(Object? p0);
+
+  /// Mini mode: no track
+  ///
+  /// In es, this message translates to:
+  /// **'Nada sonando'**
+  String get nadaSonando;
+
+  /// Mini mode: back to the full window
+  ///
+  /// In es, this message translates to:
+  /// **'Ampliar'**
+  String get ampliar;
+
+  /// PC: small always-on-top window
+  ///
+  /// In es, this message translates to:
+  /// **'Modo mini'**
+  String get modoMini;
+
+  /// Setting: pill at the top that shows the new song
+  ///
+  /// In es, this message translates to:
+  /// **'Isla de música'**
+  String get islaDeMusica;
+
+  /// Setting: music island explanation
+  ///
+  /// In es, this message translates to:
+  /// **'Al cambiar de canción, una cápsula arriba muestra cuál suena. Tócala para ver los controles.'**
+  String get islaDeMusicaNota;
+
+  /// Music island screen reader label
+  ///
+  /// In es, this message translates to:
+  /// **'Sonando: {p0}, de {p1}'**
+  String islaSonando(Object? p0, Object? p1);
+
+  /// Car mode: leave
+  ///
+  /// In es, this message translates to:
+  /// **'Salir'**
+  String get salir;
+
+  /// Big-button screen for driving
+  ///
+  /// In es, this message translates to:
+  /// **'Modo auto'**
+  String get modoAuto;
+
+  /// Car mode explanation
+  ///
+  /// In es, this message translates to:
+  /// **'Botones gigantes y el título grande, para usar de un vistazo.'**
+  String get modoAutoNota;
+
+  /// Automatic local mix (brand-like name)
+  ///
+  /// In es, this message translates to:
+  /// **'DJ Kiji'**
+  String get djKiji;
+
+  /// DJ segment announcement
+  ///
+  /// In es, this message translates to:
+  /// **'tus favoritas de estos días'**
+  String get djTusFavoritas;
+
+  /// DJ segment announcement
+  ///
+  /// In es, this message translates to:
+  /// **'algo para redescubrir'**
+  String get djParaRedescubrir;
+
+  /// DJ segment announcement with artist
+  ///
+  /// In es, this message translates to:
+  /// **'más de {p0}'**
+  String djMasDe(Object? p0);
+
+  /// DJ segment announcement
+  ///
+  /// In es, this message translates to:
+  /// **'algo distinto de tu biblioteca'**
+  String get djAlgoDistinto;
+
+  /// DJ Kiji: nothing to mix
+  ///
+  /// In es, this message translates to:
+  /// **'DJ Kiji necesita algo de música: escucha unas canciones o agrega tu biblioteca.'**
+  String get djSinMusica;
+
+  /// Achievement: hours listened
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} h de música'**
+  String logroHoras(Object? p0);
+
+  /// Achievement: distinct artists
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} artistas'**
+  String logroArtistas(Object? p0);
+
+  /// Achievement: active days
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} días con música'**
+  String logroDias(Object? p0);
+
+  /// Achievement earned
+  ///
+  /// In es, this message translates to:
+  /// **'Ganado'**
+  String get logroGanado;
+
+  /// Achievement progress
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} de {p1}'**
+  String logroAvance(Object? p0, Object? p1);
+
+  /// Text shared with an achievement poster
+  ///
+  /// In es, this message translates to:
+  /// **'Logro en Kiji: {p0}'**
+  String logroCompartirTexto(Object? p0);
+
+  /// Achievement poster kicker
+  ///
+  /// In es, this message translates to:
+  /// **'Logro en Kiji'**
+  String get logroNuevo;
+
+  /// Achievement poster: under the number
+  ///
+  /// In es, this message translates to:
+  /// **'horas de música'**
+  String get logroHorasDeMusica;
+
+  /// Achievement poster: under the number
+  ///
+  /// In es, this message translates to:
+  /// **'artistas distintos'**
+  String get logroArtistasDistintos;
+
+  /// Achievement poster: under the number
+  ///
+  /// In es, this message translates to:
+  /// **'días con música'**
+  String get logroDiasConMusica;
+
+  /// Stats section title
+  ///
+  /// In es, this message translates to:
+  /// **'Logros de escucha'**
+  String get logrosDeEscucha;
 }
 
 class _AppLocalizationsDelegate

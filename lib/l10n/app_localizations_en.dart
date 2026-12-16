@@ -6133,4 +6133,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String resumenPosterTitulo(Object? p0) {
     return 'My recap · $p0';
   }
+
+  @override
+  String get nadaSonando => 'Nothing playing';
+
+  @override
+  String get ampliar => 'Expand';
+
+  @override
+  String get modoMini => 'Mini mode';
+
+  @override
+  String get islaDeMusica => 'Music island';
+
+  @override
+  String get islaDeMusicaNota =>
+      'When the song changes, a pill at the top shows what is playing. Tap it for the controls.';
+
+  @override
+  String islaSonando(Object? p0, Object? p1) {
+    return 'Playing: $p0, by $p1';
+  }
+
+  @override
+  String get salir => 'Exit';
+
+  @override
+  String get modoAuto => 'Car mode';
+
+  @override
+  String get modoAutoNota =>
+      'Giant buttons and a big title, usable at a glance.';
+
+  @override
+  String get djKiji => 'DJ Kiji';
+
+  @override
+  String get djTusFavoritas => 'your favorites lately';
+
+  @override
+  String get djParaRedescubrir => 'something to rediscover';
+
+  @override
+  String djMasDe(Object? p0) {
+    return 'more from $p0';
+  }
+
+  @override
+  String get djAlgoDistinto => 'something different from your library';
+
+  @override
+  String get djSinMusica =>
+      'DJ Kiji needs some music: listen to a few songs or add your library.';
+
+  @override
+  String logroHoras(Object? p0) {
+    return '$p0 h of music';
+  }
+
+  @override
+  String logroArtistas(Object? p0) {
+    return '$p0 artists';
+  }
+
+  @override
+  String logroDias(Object? p0) {
+    return '$p0 days with music';
+  }
+
+  @override
+  String get logroGanado => 'Earned';
+
+  @override
+  String logroAvance(Object? p0, Object? p1) {
+    return '$p0 of $p1';
+  }
+
+  @override
+  String logroCompartirTexto(Object? p0) {
+    return 'Kiji achievement: $p0';
+  }
+
+  @override
+  String get logroNuevo => 'Kiji achievement';
+
+  @override
+  String get logroHorasDeMusica => 'hours of music';
+
+  @override
+  String get logroArtistasDistintos => 'different artists';
+
+  @override
+  String get logroDiasConMusica => 'days with music';
+
+  @override
+  String get logrosDeEscucha => 'Listening achievements';
 }

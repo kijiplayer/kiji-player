@@ -10,6 +10,9 @@ import '../../features/history/listening_history.dart';
 import '../../features/listening_stats/constellation.dart';
 import '../../features/listening_stats/listening_stats.dart';
 import '../../features/listening_stats/wrapped_screen.dart';
+import '../../features/dj/dj_kiji.dart';
+import '../../features/listening_stats/achievements.dart';
+import '../../features/playback_extras/car_mode.dart';
 import '../../features/shuffle_wheel/data/wheel_pool.dart';
 import '../../features/streaks/streaks.dart';
 import '../../features/yt_music/presentation/extractor_health_screen.dart';
@@ -224,9 +227,10 @@ class _Star extends ConsumerWidget {
 // Accesos rápidos
 // ---------------------------------------------------------------------------
 
-/// Mosaicos de vidrio: Mezclar, Ecualizador, Estadísticas, Descargas y Red.
+/// Mosaicos de vidrio: Mezclar, DJ Kiji, Ecualizador, Estadísticas, Modo auto, Descargas y Red (1.0: en dos
+/// filas de 4).
 class QuickTiles extends ConsumerWidget {
-  const QuickTiles({super.key, this.columns = 5});
+  const QuickTiles({super.key, this.columns = 4});
 
   final int columns;
 
@@ -243,8 +247,10 @@ class QuickTiles extends ConsumerWidget {
           if (all.isNotEmpty) ref.read(playbackProvider.notifier).playQueue(all, from: tx.mezclar);
         },
       ),
+      (Icons.album_rounded, tx.djKiji, () => startDjKiji(context, ref)),
       (Icons.equalizer_rounded, tx.ecualizador, () => SoundScreen.open(context)),
       (Icons.insights_rounded, tx.estadisticas, () => WrappedScreen.open(context)),
+      (Icons.directions_car_rounded, tx.modoAuto, () => CarModeScreen.open(context)),
       (Icons.download_done_rounded, tx.descargas, () => DownloadsScreen.open(context)),
       // «Red»: cómo está la conexión con YouTube (la Salud del Extractor).
       (Icons.wifi_tethering_rounded, tx.red, () => ExtractorHealthScreen.open(context)),
@@ -430,6 +436,9 @@ class StatsScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           Text(tx.minutosEnSieteDias(week.minutes), style: KijiText.title(size: 16)),
           Text(tx.minutosEnTreintaDias(month.minutes), style: TextStyle(color: KijiColors.muted)),
+          const SizedBox(height: 28),
+          HomeSectionTitle(tx.logrosDeEscucha),
+          AchievementsGrid(achievements: listeningAchievements(log)),
           const SizedBox(height: 28),
           HomeSectionTitle(tx.artistasDelMes),
           if (month.topArtists.isEmpty)

@@ -120,6 +120,8 @@ void main() {
     final container = await _pump(tester, const Size(1280, 800), screen: screen);
     await tester.tap(find.byTooltip('Más opciones'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('player-fullscreen')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('player-fullscreen')));
     await tester.pumpAndSettle();
     expect(screen.calls, [true]);

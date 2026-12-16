@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/playback_extras/car_mode.dart';
 
 import '../../features/audio_quality/presentation/track_info_screen.dart';
 import '../../features/equalizer/presentation/sound_screen.dart';
@@ -321,6 +322,16 @@ class _TopBar extends ConsumerWidget {
                     showTrackStyleSheet(navigator.context, ref, track);
                   },
                 ),
+              ),
+              ListTile(
+                key: const Key('player-car-mode'),
+                leading: const Icon(Icons.directions_car_rounded),
+                title: Text(tx.modoAuto),
+                subtitle: Text(tx.modoAutoNota),
+                onTap: () {
+                  Navigator.pop(context);
+                  CarModeScreen.open(navigator.context);
+                },
               ),
               Consumer(
                 builder: (context, ref, _) => SwitchListTile(

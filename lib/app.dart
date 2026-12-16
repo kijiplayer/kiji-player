@@ -15,6 +15,8 @@ import 'features/style/presentation/custom_background.dart' show hasCustomBackgr
 import 'features/system_media/data/home_widgets.dart';
 import 'features/desktop/desktop_integration.dart';
 import 'features/desktop/desktop_window.dart';
+import 'features/desktop/mini_mode.dart';
+import 'widgets/music_island.dart';
 import 'features/downloads/data/auto_downloads.dart';
 import 'features/playback_extras/data/playback_automation.dart';
 import 'features/extractor/data/auto_tests.dart';
@@ -408,9 +410,17 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
                   RepaintBoundary(
                     key: _screenKey,
                     child: PlaybackShortcuts(
-                      child: GlobalMiniPlayer(observer: _routes, child: child ?? const SizedBox.shrink()),
+                      child: MiniModeHost(
+                        child: GlobalMiniPlayer(observer: _routes, child: child ?? const SizedBox.shrink()),
+                      ),
                     ),
                   ),
+                  // Isla de música (1.0): arriba, sobre todas las pantallas (no en el modo mini).
+                  if (!ref.watch(miniModeProvider))
+                    // Overlay propio (fuera del Navigator; los botones tienen tooltips).
+                    Positioned.fill(
+                      child: Overlay(initialEntries: [OverlayEntry(builder: (_) => MusicIsland(observer: _routes))]),
+                    ),
                   // El velo del cambio de estilo: la pantalla de antes, que se desvanece en 300 ms
                   // (o, sin foto, el color de fondo).
                   ValueListenableBuilder<bool>(

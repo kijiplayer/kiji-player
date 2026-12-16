@@ -1063,6 +1063,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       SettingOption(
         section: SettingsSection.appearance,
+        title: tx.islaDeMusica,
+        subtitle: tx.islaDeMusicaNota,
+        keywords: const ['isla', 'island', 'aviso', 'cancion nueva', 'capsula'], // l10n-ignore
+        builder: (context, ref) => SwitchListTile(
+          key: const Key('setting-music-island'),
+          secondary: const Icon(Icons.horizontal_rule_rounded),
+          title: Text(tx.islaDeMusica),
+          subtitle: Text(tx.islaDeMusicaNota),
+          value: ref.watch(settingsProvider.select((s) => s.musicIsland)),
+          onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(musicIsland: on)),
+        ),
+      ),
+      SettingOption(
+        section: SettingsSection.appearance,
         title: tx.formatoDeHora,
         subtitle: tx.formatoDeHoraDescripcion,
         keywords: const ['reloj', 'am', 'pm', '12', '24', 'horas'], // l10n-ignore

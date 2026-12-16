@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiji_player/features/listening_stats/achievements.dart';
 import 'package:kiji_player/features/listening_stats/listening_stats.dart';
 import 'package:kiji_player/features/listening_stats/wrapped.dart';
 import 'package:kiji_player/features/listening_stats/wrapped_screen.dart';
@@ -136,6 +137,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('wrapped-empty')), findsOneWidget);
       expect(find.byKey(const Key('wrapped-share')), findsNothing);
+    });
+
+    test('logros de escucha: horas, artistas y días de siempre (también lo resumido por mes)', () {
+      final all = listeningAchievements(sample());
+      ListeningAchievement of(AchievementKind k, int goal) => all.firstWhere((a) => a.kind == k && a.goal == goal);
+      expect(of(AchievementKind.hours, 1).earned, isTrue);
+      expect(of(AchievementKind.hours, 10).value, 1);
+      expect(of(AchievementKind.artists, 10).value, 3);
+      expect(of(AchievementKind.days, 7).value, 4);
+      expect(of(AchievementKind.days, 7).earned, isFalse);
     });
   });
 }

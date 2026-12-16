@@ -27,6 +27,7 @@ class AppSettings {
     this.playerLyrics = false,
     this.normalizeVolume = false,
     this.gapless = true,
+    this.musicIsland = true,
     this.density = 'comfortable',
     this.librarySort = 'recent',
     this.libraryFilter = 'all',
@@ -194,6 +195,9 @@ class AppSettings {
 
   /// «Sin silencios entre canciones» (1.0): la siguiente entra sin corte (sin mezcla entre canciones).
   final bool gapless;
+
+  /// Isla de música (1.0): la cápsula de arriba que avisa la canción nueva.
+  final bool musicIsland;
 
   /// Densidad de la interfaz: 'comfortable' (de fábrica) o 'compact' (filas y botones más juntos).
   final String density;
@@ -419,6 +423,7 @@ class AppSettings {
     bool? playerLyrics,
     bool? normalizeVolume,
     bool? gapless,
+    bool? musicIsland,
     String? density,
     String? librarySort,
     String? libraryFilter,
@@ -502,6 +507,7 @@ class AppSettings {
         playerLyrics: playerLyrics ?? this.playerLyrics,
         normalizeVolume: normalizeVolume ?? this.normalizeVolume,
         gapless: gapless ?? this.gapless,
+        musicIsland: musicIsland ?? this.musicIsland,
         density: density ?? this.density,
         librarySort: librarySort ?? this.librarySort,
         libraryFilter: libraryFilter ?? this.libraryFilter,
@@ -584,6 +590,7 @@ class AppSettings {
         'playerLyrics': playerLyrics,
         'normalizeVolume': normalizeVolume,
         'gapless': gapless,
+        'musicIsland': musicIsland,
         'density': density,
         'librarySort': librarySort,
         'libraryFilter': libraryFilter,
@@ -676,6 +683,7 @@ class AppSettings {
       playerLyrics: read('playerLyrics', d.playerLyrics),
       normalizeVolume: read('normalizeVolume', d.normalizeVolume),
       gapless: read('gapless', d.gapless),
+      musicIsland: read('musicIsland', d.musicIsland),
       density: densities.contains(json['density']) ? json['density'] as String : d.density,
       librarySort: librarySorts.contains(json['librarySort']) ? json['librarySort'] as String : d.librarySort,
       libraryFilter: libraryFilters.contains(json['libraryFilter']) ? json['libraryFilter'] as String : d.libraryFilter,

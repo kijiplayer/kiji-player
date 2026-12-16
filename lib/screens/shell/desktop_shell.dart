@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/desktop/mini_mode.dart';
 
 import '../../features/style/presentation/custom_background.dart';
 import '../../features/equalizer/presentation/sound_screen.dart';
@@ -549,6 +550,13 @@ class _PlayerBar extends ConsumerWidget {
               onPressed: () => ref.read(queuePanelVisibleProvider.notifier).state = !showQueue,
               icon: const Icon(Icons.queue_music_rounded),
               color: showQueue ? KijiColors.cyan : KijiColors.muted,
+            ),
+            IconButton(
+              key: const Key('mini-mode-enter'),
+              tooltip: tx.modoMini,
+              onPressed: () => ref.read(miniModeProvider.notifier).enter(),
+              icon: const Icon(Icons.picture_in_picture_alt_rounded),
+              color: KijiColors.muted,
             ),
           ],
         ),
