@@ -182,6 +182,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Parche del WebView de Linux (WPE 2.54)
+        run: dart run tool/patch_linux_webview.dart
       - name: Linux release
         # flutter_inappwebview_linux pide opciones de un clang más nuevo: que no frenen la compilación.
         env:
