@@ -105,7 +105,7 @@ jobs:
     name: Compilar Linux
     # flutter_inappwebview_linux (beta) necesita WebKit WPE 2.50–2.52: ninguna Ubuntu la trae, Debian 13 trae
     # la 2.48 y Debian forky la 2.54 (ya no declara WPE_SETTING_DISABLE_ANIMATIONS: lo agrega
-    # tool/patch_linux_webview.dart). Sigue sin frenar el resto si algo más falla.
+    # tool/patch_linux_plugins.dart). Sigue sin frenar el resto si algo más falla.
     runs-on: ubuntu-latest
     container: debian:forky
     continue-on-error: true
@@ -123,11 +123,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Parche del WebView de Linux (WPE 2.54)
-        run: dart run tool/patch_linux_webview.dart
+      - name: Parches de plugins de Linux (WPE 2.54, hotkey_manager)
+        run: dart run tool/patch_linux_plugins.dart
       - name: Linux release
-        # flutter_inappwebview_linux pide opciones de un clang más nuevo y hotkey_manager_linux tiene
-        # avisos de variables sin iniciar que -Werror vuelve errores: que no frenen la compilación.
+        # flutter_inappwebview_linux pide opciones de un clang más nuevo: que no frenen la compilación.
         env:
-          CXXFLAGS: -Wno-unknown-warning-option -Wno-sometimes-uninitialized
+          CXXFLAGS: -Wno-unknown-warning-option
         run: flutter build linux --release

@@ -182,13 +182,12 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Parche del WebView de Linux (WPE 2.54)
-        run: dart run tool/patch_linux_webview.dart
+      - name: Parches de plugins de Linux (WPE 2.54, hotkey_manager)
+        run: dart run tool/patch_linux_plugins.dart
       - name: Linux release
-        # flutter_inappwebview_linux pide opciones de un clang más nuevo y hotkey_manager_linux tiene
-        # avisos de variables sin iniciar que -Werror vuelve errores: que no frenen la compilación.
+        # flutter_inappwebview_linux pide opciones de un clang más nuevo: que no frenen la compilación.
         env:
-          CXXFLAGS: -Wno-unknown-warning-option -Wno-sometimes-uninitialized
+          CXXFLAGS: -Wno-unknown-warning-option
         run: flutter build linux --release
       - name: Empaquetar (.tar.gz con la carpeta lista para abrir)
         run: |
