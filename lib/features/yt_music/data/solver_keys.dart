@@ -6,5 +6,6 @@
 /// Vacía: Kiji nunca usa un solver bajado (solo el incluido en la app). Se llena con
 /// `dart run tool/solver_sign.dart keygen <ruta en kiji-keys>`, que escribe la pública aquí.
 const solverPublicKeys = <String>[
+  'rdHKd7XEqM5uzmI+f3GBHIcoPee56JaHEh7z+LsAtM4=',
   // llaves-solver
 ];
