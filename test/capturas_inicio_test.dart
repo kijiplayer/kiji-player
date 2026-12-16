@@ -20,6 +20,7 @@ import 'package:kiji_player/features/playlists/domain/playlist.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
 import 'package:kiji_player/features/playlists/playlists_provider.dart';
+import 'package:kiji_player/features/playlists/presentation/playlist_screens.dart';
 import 'package:kiji_player/features/recommendations/data/home_feed_provider.dart';
 import 'package:kiji_player/features/recommendations/domain/home_feed.dart';
 import 'package:kiji_player/features/updates/update_checker.dart';
@@ -55,8 +56,9 @@ final _tracks = [
       artist: _artists[i % _artists.length],
       coverColor: _colors[i],
       audioUrl: '/inventada/$i.mp3',
+      album: 'Álbum inventado ${'ABC'[i % 3]}',
       source: TrackSource.local,
-      durationMs: 200000,
+      durationMs: 150000 + i * 7000,
     ),
 ];
 
@@ -247,6 +249,10 @@ void main() {
       await tester.tap(find.text('Sonando').first);
       await settle();
       await shot('pc-panel-sonando');
+      // La playlist en columnas y la isla del reproductor abajo.
+      PlaylistScreen.open(tester.element(find.byType(Scaffold).first), 'pl').ignore();
+      await settle();
+      await shot('pc-playlist-columnas');
     });
   }, timeout: const Timeout(Duration(minutes: 3)));
 }
