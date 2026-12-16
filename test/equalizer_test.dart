@@ -259,6 +259,29 @@ void main() {
       expect(engine.enabled, isFalse);
     });
 
+    test('Sonido 8D: apagado de fábrica, solo con efectos encendidos y solo donde hay cómo hacerlo', () async {
+      final engine = FakeSoundEngine(caps: const SoundCapabilities(bass: true, reverb: true, spatial: true));
+      final c = container(engine, _FakeMonitor(AudioOutputKind.speaker));
+      final eq = c.read(equalizerProvider.notifier);
+      c.read(equalizerProvider);
+      await _settle();
+      expect(c.read(equalizerProvider).settings.spatial, isFalse);
+      expect(engine.last?.spatial ?? false, isFalse);
+      await eq.setEnabled(true);
+      await eq.setSpatial(true);
+      expect(engine.last!.spatial, isTrue);
+      expect(EqualizerSettings.fromJson(c.read(equalizerProvider).settings.toJson()).spatial, isTrue);
+
+      // La PC (sin 8D): aunque quede guardado, no se pide.
+      final pc = FakeSoundEngine();
+      final c2 = container(pc, _FakeMonitor(AudioOutputKind.speaker));
+      c2.read(equalizerProvider);
+      await _until(() => pc.last != null);
+      await _settle();
+      expect(c2.read(equalizerProvider).settings.spatial, isTrue);
+      expect(pc.last!.spatial, isFalse);
+    });
+
     test('apagado de fábrica: no cambia el sonido', () async {
       final engine = FakeSoundEngine();
       final c = container(engine, _FakeMonitor(AudioOutputKind.speaker));

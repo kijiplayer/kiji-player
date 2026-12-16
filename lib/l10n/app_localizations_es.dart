@@ -6051,4 +6051,98 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get rayosXEstimacion =>
       'Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.';
+
+  @override
+  String get sonido8d => 'Sonido 8D';
+
+  @override
+  String get sonido8dNota =>
+      'La música gira despacio alrededor de tu cabeza. Mejor con auriculares.';
+
+  @override
+  String get tuResumen => 'Tu resumen';
+
+  @override
+  String get resumenHistorial => 'Resúmenes anteriores';
+
+  @override
+  String get resumenSemana => 'Esta semana';
+
+  @override
+  String get resumenMes => 'Este mes';
+
+  @override
+  String get resumenAno => 'Este año';
+
+  @override
+  String minutosCorto(Object? p0) {
+    return '$p0 min';
+  }
+
+  @override
+  String get compartirPoster => 'Compartir póster';
+
+  @override
+  String resumenTexto(Object? p0, Object? p1) {
+    return 'Mi resumen en Kiji ($p0): $p1 minutos de música';
+  }
+
+  @override
+  String get resumenVacio =>
+      'Todavía no hay música en este periodo. Escucha algo y vuelve.';
+
+  @override
+  String get resumenEscuchaste => 'Escuchaste';
+
+  @override
+  String get resumenMinutos => 'minutos';
+
+  @override
+  String resumenDiasYArtistas(Object? p0, Object? p1) {
+    return 'En $p0 días con música, con $p1 artistas distintos.';
+  }
+
+  @override
+  String get resumenTuArtista => 'Tu artista';
+
+  @override
+  String get resumenTusCanciones => 'Tus canciones';
+
+  @override
+  String resumenTopDe(Object? p0) {
+    return 'Tu top: $p0';
+  }
+
+  @override
+  String get resumenEscucharTop => 'Escuchar tu top';
+
+  @override
+  String get resumenTuMomento => 'Tu momento';
+
+  @override
+  String get resumenMadrugada => 'De madrugada';
+
+  @override
+  String get resumenManana => 'Por la mañana';
+
+  @override
+  String get resumenTarde => 'Por la tarde';
+
+  @override
+  String get resumenNoche => 'De noche';
+
+  @override
+  String resumenHoraPico(Object? p0) {
+    return 'Tu hora con más música: $p0';
+  }
+
+  @override
+  String resumenMejorDia(Object? p0, Object? p1) {
+    return 'Tu mejor día: $p0, $p1 minutos';
+  }
+
+  @override
+  String resumenPosterTitulo(Object? p0) {
+    return 'Mi resumen · $p0';
+  }
 }

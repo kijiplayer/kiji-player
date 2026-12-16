@@ -3,6 +3,9 @@ package io.github.kijiplayer.kiji
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.DynamicsProcessing
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.media.audiofx.PresetReverb
@@ -28,6 +31,7 @@ object SoundEffects {
     private var equalizer: Eq? = null
     private var bass: BassBoost? = null
     private var reverb: PresetReverb? = null
+    private var spatial: Spatial8D? = null
 
     /** Lo que ya se avisó en el registro (cada falla, una sola vez hasta que vuelva a andar). */
     private val warned = mutableSetOf<String>()
@@ -43,13 +47,14 @@ object SoundEffects {
                     val gains = call.argument<List<Double>>("gains") ?: emptyList()
                     val strength = call.argument<Double>("bass") ?: 0.0
                     val mode = call.argument<Int>("reverb") ?: 0
-                    result.success(apply(id, enabled, gains, strength, mode))
+                    val spatialOn = call.argument<Boolean>("spatial") ?: false
+                    result.success(apply(id, enabled, gains, strength, mode, spatialOn))
                 }
                 "release" -> {
                     release()
                     result.success(null)
                 }
-                "count" -> result.success(listOfNotNull<Any>(equalizer, bass, reverb).size)
+                "count" -> result.success(listOfNotNull<Any>(equalizer, bass, reverb, spatial).size)
                 else -> result.notImplemented()
             }
         }
@@ -66,6 +71,8 @@ object SoundEffects {
             "equalizer" to types.contains(AudioEffect.EFFECT_TYPE_EQUALIZER),
             "bass" to types.contains(AudioEffect.EFFECT_TYPE_BASS_BOOST),
             "reverb" to types.contains(AudioEffect.EFFECT_TYPE_PRESET_REVERB),
+            "spatial" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                types.contains(AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING)),
         )
     }
 
@@ -184,10 +191,10 @@ object SoundEffects {
     }
 
     /** Devuelve qué quedó andando ("eq", "bass", "reverb"); con la sesión 0, nada. */
-    private fun apply(id: Int, enabled: Boolean, gains: List<Double>, strength: Double, mode: Int): Map<String, Boolean> {
+    private fun apply(id: Int, enabled: Boolean, gains: List<Double>, strength: Double, mode: Int, spatialOn: Boolean): Map<String, Boolean> {
         if (id == 0) {
             release()
-            return mapOf("eq" to false, "bass" to false, "reverb" to false)
+            return mapOf("eq" to false, "bass" to false, "reverb" to false, "spatial" to false)
         }
         useSession(id)
         val eqOn = enabled && gains.any { it != 0.0 }
@@ -213,11 +220,17 @@ object SoundEffects {
             warnOnce("bass", "refuerzo de bajos no disponible: ${e.javaClass.simpleName}")
             false
         }
-        val reverbOn = enabled && mode != 0
+        val eightD = enabled && spatialOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+        // Con 8D y sin reverb elegida, una sala chica: ayuda a que el sonido parezca alrededor y no adentro.
+        val reverbOn = enabled && (mode != 0 || eightD)
         val reverbOk = if (!reverbOn && reverb == null) true else try {
             val effect = reverb ?: PresetReverb(0, id).also { reverb = it }
             // Sala: una sala mediana. Estadio: un salón grande (el más amplio que da Android).
-            effect.preset = if (mode == 2) PresetReverb.PRESET_LARGEHALL else PresetReverb.PRESET_MEDIUMROOM
+            effect.preset = when (mode) {
+                2 -> PresetReverb.PRESET_LARGEHALL
+                1 -> PresetReverb.PRESET_MEDIUMROOM
+                else -> PresetReverb.PRESET_SMALLROOM
+            }
             effect.enabled = reverbOn
             warned.remove("reverb")
             true
@@ -225,12 +238,31 @@ object SoundEffects {
             warnOnce("reverb", "reverb no disponible: ${e.javaClass.simpleName}")
             false
         }
-        return mapOf("eq" to eqOk, "bass" to bassOk, "reverb" to reverbOk)
+        val spatialOk = if (!eightD && spatial == null) true else try {
+            if (eightD) {
+                (spatial ?: Spatial8D(id).also { spatial = it }).start()
+            } else {
+                spatial?.stop()
+            }
+            warned.remove("spatial")
+            true
+        } catch (e: Exception) {
+            warnOnce("spatial", "sonido 8D no disponible: ${e.javaClass.simpleName}")
+            spatial?.release()
+            spatial = null
+            false
+        }
+        return mapOf("eq" to eqOk, "bass" to bassOk, "reverb" to reverbOk, "spatial" to spatialOk)
     }
 
     /** Suelta los tres efectos (cambio de sesión, reproductor cerrado o motor destruido). */
     fun release() {
-        for (release in listOfNotNull(equalizer?.let { it::release }, bass?.let { it::release }, reverb?.let { it::release })) {
+        for (release in listOfNotNull(
+            equalizer?.let { it::release },
+            bass?.let { it::release },
+            reverb?.let { it::release },
+            spatial?.let { it::release },
+        )) {
             try {
                 release()
             } catch (e: Exception) {
@@ -240,6 +272,90 @@ object SoundEffects {
         equalizer = null
         bass = null
         reverb = null
+        spatial = null
         session = 0
+    }
+
+    /**
+     * Sonido 8D (1.0): un DynamicsProcessing aparte, sin etapas, solo con la ganancia de entrada de cada canal.
+     * Cada [TICK_MS] se recalcula: la música da una vuelta cada [PERIOD_MS]. Solo baja (nunca sube, así no
+     * recorta): el oído lejano baja hasta [DEPTH_DB] y, cuando el sonido pasa "por detrás", los dos bajan un poco.
+     */
+    @android.annotation.TargetApi(Build.VERSION_CODES.P)
+    private class Spatial8D(id: Int) {
+        private val effect: DynamicsProcessing
+        private val handler = Handler(Looper.getMainLooper())
+        private var running = false
+        private val startedAt = SystemClock.elapsedRealtime()
+
+        init {
+            val config = DynamicsProcessing.Config.Builder(
+                DynamicsProcessing.VARIANT_FAVOR_TIME_RESOLUTION,
+                2,
+                false, 0,
+                false, 0,
+                false, 0,
+                false,
+            ).build()
+            effect = DynamicsProcessing(1, id, config)
+        }
+
+        private val tick = object : Runnable {
+            override fun run() {
+                if (!running) return
+                val (left, right) = gainsAt(SystemClock.elapsedRealtime() - startedAt)
+                try {
+                    effect.setInputGainbyChannel(0, left)
+                    effect.setInputGainbyChannel(1, right)
+                } catch (e: Exception) {
+                    Log.w(TAG, "=== SONIDO: 8D se detuvo: ${e.javaClass.simpleName} ===")
+                    running = false
+                    return
+                }
+                handler.postDelayed(this, TICK_MS)
+            }
+        }
+
+        fun start() {
+            effect.enabled = true
+            if (running) return
+            running = true
+            handler.post(tick)
+        }
+
+        fun stop() {
+            running = false
+            handler.removeCallbacks(tick)
+            try {
+                effect.setInputGainAllChannelsTo(0f)
+                effect.enabled = false
+            } catch (e: Exception) {
+                Log.w(TAG, "=== SONIDO: al apagar 8D: ${e.javaClass.simpleName} ===")
+            }
+        }
+
+        fun release() {
+            running = false
+            handler.removeCallbacks(tick)
+            effect.release()
+        }
+    }
+
+    private const val TICK_MS = 30L
+    private const val PERIOD_MS = 8000.0
+    private const val DEPTH_DB = -14f
+    private const val BEHIND_DB = -2f
+
+    /** Ganancia (dB) de cada oído a los [elapsedMs] ms: paneo de igual potencia, normalizado para no subir nunca. */
+    @JvmStatic
+    fun gainsAt(elapsedMs: Long): Pair<Float, Float> {
+        val angle = 2 * Math.PI * (elapsedMs % PERIOD_MS.toLong()) / PERIOD_MS
+        val pan = Math.sin(angle) // -1 izquierda … 1 derecha
+        val left = Math.cos((pan + 1) * Math.PI / 4)
+        val right = Math.sin((pan + 1) * Math.PI / 4)
+        val top = maxOf(left, right)
+        fun db(v: Double) = maxOf(DEPTH_DB.toDouble(), 20 * Math.log10(maxOf(v / top, 1e-6))).toFloat()
+        val behind = (BEHIND_DB * (1 - Math.cos(angle)) / 2).toFloat()
+        return Pair(db(left) + behind, db(right) + behind)
     }
 }

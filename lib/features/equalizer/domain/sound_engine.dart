@@ -47,14 +47,23 @@ enum ReverbMode {
 
 /// Qué efectos hay en este dispositivo. Los que no hay no se muestran.
 class SoundCapabilities {
-  const SoundCapabilities({this.bass = false, this.reverb = false});
+  const SoundCapabilities({this.bass = false, this.reverb = false, this.spatial = false});
   final bool bass;
   final bool reverb;
+
+  /// Sonido 8D (Android 9+, con DynamicsProcessing).
+  final bool spatial;
 }
 
 /// Lo que tiene que sonar ahora (ya resuelto el perfil y la salida).
 class SoundMix {
-  const SoundMix({required this.enabled, required this.gains, this.bass = 0, this.reverb = ReverbMode.off});
+  const SoundMix({
+    required this.enabled,
+    required this.gains,
+    this.bass = 0,
+    this.reverb = ReverbMode.off,
+    this.spatial = false,
+  });
 
   /// El interruptor "Efectos": apagado, nada se aplica.
   final bool enabled;
@@ -65,6 +74,9 @@ class SoundMix {
   /// Refuerzo de bajos, 0–1.
   final double bass;
   final ReverbMode reverb;
+
+  /// Sonido 8D: la música gira alrededor de la cabeza.
+  final bool spatial;
 }
 
 /// Los efectos de sonido del sistema, detrás de una interfaz: en Android, los efectos de audio

@@ -137,6 +137,18 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
               onSelectionChanged: (selection) => _notifier.setReverb(selection.first),
             ),
           ],
+          // Sonido 8D (1.0, solo Android: la PC no tiene cómo mover el sonido en marcha). Apagado de fábrica.
+          if (eq.capabilities.spatial)
+            _card(
+              SwitchListTile(
+                key: const Key('sound-spatial'),
+                secondary: const Icon(Icons.surround_sound_rounded),
+                title: Text(tx.sonido8d),
+                subtitle: Text(tx.sonido8dNota),
+                value: settings.spatial,
+                onChanged: settings.enabled ? _notifier.setSpatial : null,
+              ),
+            ),
           _title(tx.mezclaEntreCanciones),
           _crossfade(),
           _card(

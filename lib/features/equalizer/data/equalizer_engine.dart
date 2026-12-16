@@ -54,7 +54,11 @@ class AndroidSoundEngine extends SoundEngine {
   Future<SoundCapabilities> capabilities() async {
     try {
       final found = await _channel.invokeMapMethod<String, bool>('capabilities') ?? const {};
-      return SoundCapabilities(bass: found['bass'] ?? false, reverb: found['reverb'] ?? false);
+      return SoundCapabilities(
+        bass: found['bass'] ?? false,
+        reverb: found['reverb'] ?? false,
+        spatial: found['spatial'] ?? false,
+      );
     } catch (error) {
       debugPrint('=== SONIDO: no se pudo saber qué efectos tiene el teléfono: $error ===');
       return const SoundCapabilities();
@@ -127,6 +131,7 @@ class AndroidSoundEngine extends SoundEngine {
         'gains': mix.gains,
         'bass': mix.bass,
         'reverb': mix.reverb.index,
+        'spatial': mix.spatial,
       });
       final eq = result?['eq'];
       if (eq == false) _setAvailable(false);

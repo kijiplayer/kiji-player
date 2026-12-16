@@ -6039,4 +6039,98 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rayosXEstimacion =>
       'This is an estimate: a heavily clipped recording or a filtered master can fool it.';
+
+  @override
+  String get sonido8d => '8D sound';
+
+  @override
+  String get sonido8dNota =>
+      'The music slowly circles around your head. Best with headphones.';
+
+  @override
+  String get tuResumen => 'Your recap';
+
+  @override
+  String get resumenHistorial => 'Past recaps';
+
+  @override
+  String get resumenSemana => 'This week';
+
+  @override
+  String get resumenMes => 'This month';
+
+  @override
+  String get resumenAno => 'This year';
+
+  @override
+  String minutosCorto(Object? p0) {
+    return '$p0 min';
+  }
+
+  @override
+  String get compartirPoster => 'Share poster';
+
+  @override
+  String resumenTexto(Object? p0, Object? p1) {
+    return 'My Kiji recap ($p0): $p1 minutes of music';
+  }
+
+  @override
+  String get resumenVacio =>
+      'No music in this period yet. Listen to something and come back.';
+
+  @override
+  String get resumenEscuchaste => 'You listened to';
+
+  @override
+  String get resumenMinutos => 'minutes';
+
+  @override
+  String resumenDiasYArtistas(Object? p0, Object? p1) {
+    return 'Across $p0 days with music, with $p1 different artists.';
+  }
+
+  @override
+  String get resumenTuArtista => 'Your artist';
+
+  @override
+  String get resumenTusCanciones => 'Your songs';
+
+  @override
+  String resumenTopDe(Object? p0) {
+    return 'Your top: $p0';
+  }
+
+  @override
+  String get resumenEscucharTop => 'Play your top';
+
+  @override
+  String get resumenTuMomento => 'Your moment';
+
+  @override
+  String get resumenMadrugada => 'Late at night';
+
+  @override
+  String get resumenManana => 'In the morning';
+
+  @override
+  String get resumenTarde => 'In the afternoon';
+
+  @override
+  String get resumenNoche => 'At night';
+
+  @override
+  String resumenHoraPico(Object? p0) {
+    return 'Your peak hour: $p0';
+  }
+
+  @override
+  String resumenMejorDia(Object? p0, Object? p1) {
+    return 'Your best day: $p0, $p1 minutes';
+  }
+
+  @override
+  String resumenPosterTitulo(Object? p0) {
+    return 'My recap · $p0';
+  }
 }

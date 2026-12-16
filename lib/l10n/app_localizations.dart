@@ -9802,6 +9802,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.'**
   String get rayosXEstimacion;
+
+  /// Sound: switch for the rotating 8D effect
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido 8D'**
+  String get sonido8d;
+
+  /// Sound: explanation of 8D sound
+  ///
+  /// In es, this message translates to:
+  /// **'La música gira despacio alrededor de tu cabeza. Mejor con auriculares.'**
+  String get sonido8dNota;
+
+  /// Wrapped-style stats screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Tu resumen'**
+  String get tuResumen;
+
+  /// Wrapped: list of past months and years
+  ///
+  /// In es, this message translates to:
+  /// **'Resúmenes anteriores'**
+  String get resumenHistorial;
+
+  /// Wrapped period chip
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get resumenSemana;
+
+  /// Wrapped period chip
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get resumenMes;
+
+  /// Wrapped period chip
+  ///
+  /// In es, this message translates to:
+  /// **'Este año'**
+  String get resumenAno;
+
+  /// Minutes, short
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} min'**
+  String minutosCorto(Object? p0);
+
+  /// Button to share a poster image
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir póster'**
+  String get compartirPoster;
+
+  /// Text shared with the recap poster
+  ///
+  /// In es, this message translates to:
+  /// **'Mi resumen en Kiji ({p0}): {p1} minutos de música'**
+  String resumenTexto(Object? p0, Object? p1);
+
+  /// Wrapped empty state
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay música en este periodo. Escucha algo y vuelve.'**
+  String get resumenVacio;
+
+  /// Wrapped: before the minutes number
+  ///
+  /// In es, this message translates to:
+  /// **'Escuchaste'**
+  String get resumenEscuchaste;
+
+  /// Wrapped: after the minutes number
+  ///
+  /// In es, this message translates to:
+  /// **'minutos'**
+  String get resumenMinutos;
+
+  /// Wrapped: active days and artist count
+  ///
+  /// In es, this message translates to:
+  /// **'En {p0} días con música, con {p1} artistas distintos.'**
+  String resumenDiasYArtistas(Object? p0, Object? p1);
+
+  /// Wrapped: top artist kicker
+  ///
+  /// In es, this message translates to:
+  /// **'Tu artista'**
+  String get resumenTuArtista;
+
+  /// Wrapped: top songs kicker
+  ///
+  /// In es, this message translates to:
+  /// **'Tus canciones'**
+  String get resumenTusCanciones;
+
+  /// Queue origin when playing the top songs of a period
+  ///
+  /// In es, this message translates to:
+  /// **'Tu top: {p0}'**
+  String resumenTopDe(Object? p0);
+
+  /// Wrapped: play top songs button
+  ///
+  /// In es, this message translates to:
+  /// **'Escuchar tu top'**
+  String get resumenEscucharTop;
+
+  /// Wrapped: time of day kicker
+  ///
+  /// In es, this message translates to:
+  /// **'Tu momento'**
+  String get resumenTuMomento;
+
+  /// Wrapped: most listening before 6 am
+  ///
+  /// In es, this message translates to:
+  /// **'De madrugada'**
+  String get resumenMadrugada;
+
+  /// Wrapped: most listening 6-12
+  ///
+  /// In es, this message translates to:
+  /// **'Por la mañana'**
+  String get resumenManana;
+
+  /// Wrapped: most listening 12-19
+  ///
+  /// In es, this message translates to:
+  /// **'Por la tarde'**
+  String get resumenTarde;
+
+  /// Wrapped: most listening after 19
+  ///
+  /// In es, this message translates to:
+  /// **'De noche'**
+  String get resumenNoche;
+
+  /// Wrapped: peak listening hour
+  ///
+  /// In es, this message translates to:
+  /// **'Tu hora con más música: {p0}'**
+  String resumenHoraPico(Object? p0);
+
+  /// Wrapped: day with most listening
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mejor día: {p0}, {p1} minutos'**
+  String resumenMejorDia(Object? p0, Object? p1);
+
+  /// Wrapped poster header
+  ///
+  /// In es, this message translates to:
+  /// **'Mi resumen · {p0}'**
+  String resumenPosterTitulo(Object? p0);
 }
 
 class _AppLocalizationsDelegate
