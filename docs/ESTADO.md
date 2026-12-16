@@ -5,7 +5,7 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 ## Dónde quedó todo
 
 - **Publicada:** 0.9.0 (05/12/2026, `master` `65609c6`, etiqueta `v0.9.0`).
-- **0.9.1 lista para «publica» (falta prueba en Android).** Probada en la app real de Windows el 17/12:
+- **0.9.1 lista para «publica» (falta prueba en Android).** Probada en la app real de Windows el 16/12:
   `integration_test/app_0_9_1_test.dart` (3 canciones de YouTube suenan seguidas, «Reproduciendo desde» con la playlist,
   interruptor del descifrador), `solver_firmado_test.dart` (baja el firmado, lo usa, rechaza el manipulado) y
   `extractor_forms_test.dart` (VISIONOS, WEB_REMIX y TVHTML5_SIMPLY 5/5). Llave pública en la app; solver firmado (serie 2) en `solver/`.
@@ -26,7 +26,7 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 2. **Respaldo en la PC:** si una forma revienta (solver, PO token), la cadena sigue con la siguiente hasta VISIONOS
    (`test/extractor_fallback_test.dart`).
 3. **Solver actualizable y firmado (Ed25519):** `lib/features/yt_music/data/solver_updates.dart`, herramienta
-   `tool/solver_sign.dart`, pasos en `docs/SOLVER.md`. Interruptor en Privacidad. **La llave pública todavía no está:**
+   `tool/solver_sign.dart`, pasos en `docs/SOLVER.md`. Interruptor en Privacidad. **Llave lista el 16/12 (pública en la app, solver firmado serie 2); antes:**
    sin ella, la app nunca usa un solver bajado (sigue con el incluido).
 4. **Prueba diaria:** prueba también el solver (`tool/solver_check.mjs`). «Suena con respaldo» = aviso (sin correo de
    falla); «no suena nada» = falla.
