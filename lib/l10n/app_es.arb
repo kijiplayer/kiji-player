@@ -3351,5 +3351,13 @@
   "todaviaNoHayDatos": "Todavía no hay datos: aparecen cuando escuchas música.",
   "@todaviaNoHayDatos": {"description":"Estadísticas sin nada registrado."},
   "nMinutos": "{p0} min",
-  "@nMinutos": {"description":"Estadísticas: minutos de un artista.","placeholders":{"p0":{"type":"Object?"}}}
+  "@nMinutos": {"description":"Estadísticas: minutos de un artista.","placeholders":{"p0":{"type":"Object?"}}},
+  "posicionDeLaCancion": "Posición de la canción",
+  "@posicionDeLaCancion": {"description":"Reproductor inmersivo: el arco de progreso (lector de pantalla)"},
+  "meGustaBoton": "Me gusta",
+  "@meGustaBoton": {"description":"Botón de me gusta del reproductor inmersivo"},
+  "reproductorInmersivo": "Reproductor inmersivo",
+  "@reproductorInmersivo": {"description":"Modo del reproductor 1.0"},
+  "reproductorInmersivoNota": "La portada con un arco de progreso, la letra grande y los botones al costado.",
+  "@reproductorInmersivoNota": {"description":"Nota del modo inmersivo"}
 }

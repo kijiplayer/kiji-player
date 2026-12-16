@@ -1570,5 +1570,9 @@
   "minutosEnTreintaDias": "{p0} minutes in the last 30 days",
   "artistasDelMes": "Artists of the month",
   "todaviaNoHayDatos": "No data yet: it shows up as you listen to music.",
-  "nMinutos": "{p0} min"
+  "nMinutos": "{p0} min",
+  "posicionDeLaCancion": "Song position",
+  "meGustaBoton": "Like",
+  "reproductorInmersivo": "Immersive player",
+  "reproductorInmersivoNota": "The cover with a progress arc, big lyrics and the buttons on the side."
 }

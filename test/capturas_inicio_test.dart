@@ -12,6 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/app.dart';
 import 'package:kiji_player/features/extractor/data/auto_tests.dart';
 import 'package:kiji_player/features/history/listening_history.dart';
+import 'package:kiji_player/features/lyrics/domain/lyrics.dart';
+import 'package:kiji_player/features/lyrics/lyrics_provider.dart';
+import 'package:kiji_player/widgets/mini_player.dart';
 import 'package:kiji_player/features/listening_stats/listening_stats.dart';
 import 'package:kiji_player/features/playlists/domain/playlist.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
@@ -27,9 +30,20 @@ import 'package:kiji_player/providers/playback_provider.dart';
 const _captures = String.fromEnvironment('KIJI_CAPTURAS');
 
 const _colors = [
-  Color(0xFF7C5CFF), Color(0xFF22D3EE), Color(0xFFF472B6), Color(0xFFF59E0B), Color(0xFF10B981),
-  Color(0xFF6366F1), Color(0xFFEF4444), Color(0xFF14B8A6), Color(0xFFA855F7), Color(0xFF84CC16),
-  Color(0xFF0EA5E9), Color(0xFFE11D48), Color(0xFFFB923C), Color(0xFF64748B),
+  Color(0xFF7C5CFF),
+  Color(0xFF22D3EE),
+  Color(0xFFF472B6),
+  Color(0xFFF59E0B),
+  Color(0xFF10B981),
+  Color(0xFF6366F1),
+  Color(0xFFEF4444),
+  Color(0xFF14B8A6),
+  Color(0xFFA855F7),
+  Color(0xFF84CC16),
+  Color(0xFF0EA5E9),
+  Color(0xFFE11D48),
+  Color(0xFFFB923C),
+  Color(0xFF64748B),
 ];
 const _artists = ['Glass Harbor', 'The Velvet Tides', 'Paper Lanterns', 'Moss Radio', 'Neon Orchard', 'Quiet Comets'];
 
@@ -51,7 +65,7 @@ class _Playback extends PlaybackNotifier {
   PlaybackState build() => PlaybackState(
     track: _tracks[2],
     isPlaying: false,
-    position: const Duration(minutes: 1),
+    position: const Duration(seconds: 58),
     duration: const Duration(minutes: 3, seconds: 20),
     shuffleEnabled: false,
     isInitialized: true,
@@ -76,7 +90,8 @@ class _Playlists extends PlaylistsNotifier {
 class _History extends ListeningHistoryNotifier {
   @override
   List<HistoryEntry> build() => [
-    for (final (i, t) in _tracks.indexed) HistoryEntry(track: t, lastPlayed: DateTime(2026, 12, 16), playCount: 30 - i * 2),
+    for (final (i, t) in _tracks.indexed)
+      HistoryEntry(track: t, lastPlayed: DateTime(2026, 12, 16), playCount: 30 - i * 2),
   ];
 }
 
@@ -95,9 +110,24 @@ class _Stats extends ListeningStatsNotifier {
 
 /// Kiji ya personalizado: sin el asistente de bienvenida encima.
 class _Settings extends SettingsNotifier {
+  _Settings({this.mode = 'normal'});
+
+  final String mode;
+
   @override
-  AppSettings build() => const AppSettings(personalized: true, styleChosen: true);
+  AppSettings build() => AppSettings(personalized: true, styleChosen: true, playerMode: mode, playerLyrics: true);
 }
+
+/// Letra inventada (nunca una real).
+final _lyrics = Lyrics(
+  synced: [
+    for (var i = 0; i < 12; i++)
+      LyricLine(
+        Duration(seconds: 50 + i * 6),
+        ['Luces de papel sobre el puerto', 'el mar guarda lo que no dijimos', 'y la radio canta sola'][i % 3],
+      ),
+  ],
+);
 
 class _NoAutoTests extends ExtractorAutoTests {
   _NoAutoTests(super.ref);
@@ -119,7 +149,11 @@ void main() {
   if (_captures.isEmpty) return;
   TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.localeTestValue = const Locale('es', 'EC');
 
-  testWidgets('capturas del Inicio 1.0', (tester) async {
+  Future<void> run(
+    WidgetTester tester,
+    String mode,
+    Future<void> Function(Future<void> Function(String) shot, Future<void> Function() settle) steps,
+  ) async {
     await tester.runAsync(() async {
       await _font('Inter', 'assets/fonts/inter/Inter-Variable.ttf');
       await _font('JetBrainsMono', 'assets/fonts/jetbrains_mono/JetBrainsMono-Variable.ttf');
@@ -148,7 +182,9 @@ void main() {
         child: ProviderScope(
           overrides: [
             playbackProvider.overrideWith(_Playback.new),
-            settingsProvider.overrideWith(_Settings.new),
+            settingsProvider.overrideWith(() => _Settings(mode: mode)),
+            lyricsProvider.overrideWith((ref, request) async => _lyrics),
+            lyricsOffsetProvider.overrideWith((ref, id) async => Duration.zero),
             playlistsProvider.overrideWith(_Playlists.new),
             listeningHistoryProvider.overrideWith(_History.new),
             listeningStatsProvider.overrideWith(_Stats.new),
@@ -177,16 +213,30 @@ void main() {
     });
 
     await settle();
-    await shot('inicio-antes');
-    await tester.tap(find.byKey(const Key('shuffle-wheel-spin')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 900));
-    await shot('inicio-girando');
-    await tester.pump(const Duration(milliseconds: 2400));
-    await settle();
-    await shot('inicio-despues');
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
-    await settle();
-    await shot('inicio-abajo');
+    await steps(shot, settle);
+  }
+
+  testWidgets('capturas del Inicio 1.0', (tester) async {
+    await run(tester, 'normal', (shot, settle) async {
+      await shot('inicio-antes');
+      await tester.tap(find.byKey(const Key('shuffle-wheel-spin')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+      await shot('inicio-girando');
+      await tester.pump(const Duration(milliseconds: 2400));
+      await settle();
+      await shot('inicio-despues');
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
+      await settle();
+      await shot('inicio-abajo');
+    });
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('capturas del reproductor inmersivo', (tester) async {
+    await run(tester, 'immersive', (shot, settle) async {
+      await tester.tap(find.descendant(of: find.byType(MiniPlayer), matching: find.text('Canción inventada 3')));
+      await settle();
+      await shot('reproductor-inmersivo');
+    });
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

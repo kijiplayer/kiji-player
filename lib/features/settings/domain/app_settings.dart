@@ -24,6 +24,7 @@ class AppSettings {
     this.personalized = false,
     this.playerMode = 'normal',
     this.playerButtonLabels = true,
+    this.playerLyrics = false,
     this.librarySort = 'recent',
     this.libraryFilter = 'all',
     this.libraryView = 'list',
@@ -175,10 +176,14 @@ class AppSettings {
 
   /// Modo del reproductor: 'normal' o 'compact' (todo en menos espacio, para una ventana chica).
   final String playerMode;
-  static const playerModes = ['normal', 'compact'];
+  static const playerModes = ['normal', 'compact', 'immersive'];
 
   /// La fila de abajo del reproductor muestra el nombre de cada botón (si no, solo los íconos).
   final bool playerButtonLabels;
+
+  /// Reproductor inmersivo: la letra grande bajo la portada. Apagada hasta que la persona toca
+  /// «Letra» (la letra nunca se busca sola).
+  final bool playerLyrics;
 
   /// Biblioteca → Canciones: el orden ('recent', 'title', 'artist', 'duration'), qué se muestra
   /// ('all', 'downloaded', 'local') y la vista de canciones y playlists ('list' o 'grid').
@@ -397,6 +402,7 @@ class AppSettings {
     bool? personalized,
     String? playerMode,
     bool? playerButtonLabels,
+    bool? playerLyrics,
     String? librarySort,
     String? libraryFilter,
     String? libraryView,
@@ -476,6 +482,7 @@ class AppSettings {
         personalized: personalized ?? this.personalized,
         playerMode: playerMode ?? this.playerMode,
         playerButtonLabels: playerButtonLabels ?? this.playerButtonLabels,
+        playerLyrics: playerLyrics ?? this.playerLyrics,
         librarySort: librarySort ?? this.librarySort,
         libraryFilter: libraryFilter ?? this.libraryFilter,
         libraryView: libraryView ?? this.libraryView,
@@ -554,6 +561,7 @@ class AppSettings {
         'personalized': personalized,
         'playerMode': playerMode,
         'playerButtonLabels': playerButtonLabels,
+        'playerLyrics': playerLyrics,
         'librarySort': librarySort,
         'libraryFilter': libraryFilter,
         'libraryView': libraryView,
@@ -642,6 +650,7 @@ class AppSettings {
       personalized: read('personalized', d.personalized),
       playerMode: playerModes.contains(json['playerMode']) ? json['playerMode'] as String : d.playerMode,
       playerButtonLabels: read('playerButtonLabels', d.playerButtonLabels),
+      playerLyrics: read('playerLyrics', d.playerLyrics),
       librarySort: librarySorts.contains(json['librarySort']) ? json['librarySort'] as String : d.librarySort,
       libraryFilter: libraryFilters.contains(json['libraryFilter']) ? json['libraryFilter'] as String : d.libraryFilter,
       libraryView: libraryViews.contains(json['libraryView']) ? json['libraryView'] as String : d.libraryView,

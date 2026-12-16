@@ -5819,4 +5819,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String nMinutos(Object? p0) {
     return '$p0 min';
   }
+
+  @override
+  String get posicionDeLaCancion => 'Song position';
+
+  @override
+  String get meGustaBoton => 'Like';
+
+  @override
+  String get reproductorInmersivo => 'Immersive player';
+
+  @override
+  String get reproductorInmersivoNota =>
+      'The cover with a progress arc, big lyrics and the buttons on the side.';
 }

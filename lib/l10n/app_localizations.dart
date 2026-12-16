@@ -9418,6 +9418,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{p0} min'**
   String nMinutos(Object? p0);
+
+  /// Reproductor inmersivo: el arco de progreso (lector de pantalla)
+  ///
+  /// In es, this message translates to:
+  /// **'Posición de la canción'**
+  String get posicionDeLaCancion;
+
+  /// Botón de me gusta del reproductor inmersivo
+  ///
+  /// In es, this message translates to:
+  /// **'Me gusta'**
+  String get meGustaBoton;
+
+  /// Modo del reproductor 1.0
+  ///
+  /// In es, this message translates to:
+  /// **'Reproductor inmersivo'**
+  String get reproductorInmersivo;
+
+  /// Nota del modo inmersivo
+  ///
+  /// In es, this message translates to:
+  /// **'La portada con un arco de progreso, la letra grande y los botones al costado.'**
+  String get reproductorInmersivoNota;
 }
 
 class _AppLocalizationsDelegate

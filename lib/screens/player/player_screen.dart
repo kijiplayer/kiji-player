@@ -30,6 +30,7 @@ import '../../utils/duration_formatter.dart';
 import '../../widgets/album_cover.dart';
 import '../../widgets/global_mini_player.dart';
 import '../../widgets/mini_player.dart' show coverHeroTag;
+import 'immersive_player.dart';
 import 'lyrics_swipe.dart';
 import 'player_motion.dart';
 import 'museum.dart';
@@ -54,6 +55,9 @@ String playingFromLabel(Track track, {required bool downloaded, AudioOrigin? ori
   if (downloaded) return tx.descargadas2;
   return 'YOUTUBE MUSIC'; // l10n-ignore
 }
+
+/// El menú «Más opciones» del reproductor (también desde el reproductor inmersivo).
+void showPlayerMenu(BuildContext context, Track track) => _TopBar.showMenu(context, track);
 
 /// Reproductor a pantalla completa (Kiji Nocturne).
 class PlayerScreen extends ConsumerWidget {
@@ -91,7 +95,10 @@ class PlayerScreen extends ConsumerWidget {
     final track = playback.track;
     // Modos: pantalla completa (mientras está abierto) o compacto (se recuerda).
     final full = ref.watch(playerFullscreenProvider);
-    final compact = !full && ref.watch(settingsProvider.select((s) => s.playerMode)) == 'compact';
+    final mode = ref.watch(settingsProvider.select((s) => s.playerMode));
+    final compact = !full && mode == 'compact';
+    // Inmersivo (1.0): en una ventana angosta (teléfono); en pantalla completa, el de siempre.
+    final immersive = !full && mode == 'immersive';
     if (track == null) {
       return Scaffold(body: Center(child: Text(tx.eligeUnaCancion)));
     }
@@ -112,6 +119,8 @@ class PlayerScreen extends ConsumerWidget {
                 // Un fondo propio (el de esta canción o el general) reemplaza al del estilo.
                 if (ref.watch(playerHasCustomBackgroundProvider))
                   const CustomBackground(player: true)
+                else if (immersive)
+                  ImmersiveBackground(track: track)
                 else
                   PlayerHalo(track: track, playing: playback.isPlaying),
                 // Deslizar hacia arriba abre la letra, salvo que el gesto empiece en la zona de gestos
@@ -123,6 +132,23 @@ class PlayerScreen extends ConsumerWidget {
                   child: SafeArea(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
+                        if (immersive && constraints.maxHeight >= 560) {
+                          return Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: KijiSizes.playerMaxWidth),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20),
+                                child: ImmersivePlayer(
+                                  track: track,
+                                  topBar: HideWhenIdle(
+                                    child: _TopBar(track: track, downloaded: downloaded, menu: false),
+                                  ),
+                                  controls: const PlaybackControlsRow(playSize: KijiSizes.playButton),
+                                ),
+                              ),
+                            ),
+                          );
+                        }
                         // Pantalla completa: la portada grande. Compacto: chica, al lado del título.
                         // Ventana ancha: todo en una columna centrada (la onda, el título y los controles no
                         // quedan de punta a punta).
@@ -201,10 +227,13 @@ class PlayerScreen extends ConsumerWidget {
 }
 
 class _TopBar extends ConsumerWidget {
-  const _TopBar({required this.track, required this.downloaded});
+  const _TopBar({required this.track, required this.downloaded, this.menu = true});
 
   final Track track;
   final bool downloaded;
+
+  /// Con el botón «Más opciones» (el inmersivo lo tiene en su columna de la derecha).
+  final bool menu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -245,17 +274,20 @@ class _TopBar extends ConsumerWidget {
                   )
                 : const SizedBox.shrink(),
           ),
-          GlassIconButton(
-            icon: Icons.more_horiz_rounded,
-            tooltip: tx.masOpciones,
-            onPressed: () => _showMenu(context, track),
-          ),
+          if (menu)
+            GlassIconButton(
+              icon: Icons.more_horiz_rounded,
+              tooltip: tx.masOpciones,
+              onPressed: () => showMenu(context, track),
+            )
+          else
+            const SizedBox(width: 44),
         ],
       ),
     );
   }
 
-  void _showMenu(BuildContext context, Track track) {
+  static void showMenu(BuildContext context, Track track) {
     final navigator = Navigator.of(context);
     showKijiSheet<void>(
       context: context,
@@ -287,6 +319,18 @@ class _TopBar extends ConsumerWidget {
                     Navigator.pop(context);
                     showTrackStyleSheet(navigator.context, ref, track);
                   },
+                ),
+              ),
+              Consumer(
+                builder: (context, ref, _) => SwitchListTile(
+                  key: const Key('player-immersive'),
+                  secondary: const Icon(Icons.blur_circular_rounded),
+                  title: Text(tx.reproductorInmersivo),
+                  subtitle: Text(tx.reproductorInmersivoNota),
+                  value: ref.watch(settingsProvider.select((s) => s.playerMode)) == 'immersive',
+                  onChanged: (on) => ref
+                      .read(settingsProvider.notifier)
+                      .update((s) => s.copyWith(playerMode: on ? 'immersive' : 'normal')),
                 ),
               ),
               Consumer(
