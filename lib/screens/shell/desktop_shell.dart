@@ -433,108 +433,125 @@ class _PlayerBar extends ConsumerWidget {
     final notifier = ref.read(playbackProvider.notifier);
     final showQueue = ref.watch(queuePanelVisibleProvider);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: KijiColors.surface,
-        border: Border(top: BorderSide(color: KijiColors.glassBorder)),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 280,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(KijiRadii.tile),
-              onTap: () => PlayerScreen.open(context),
-              child: Row(
-                children: [
-                  TrackArtwork(track: track, size: 52, radius: KijiRadii.tile),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TrackTitleText(
-                          track,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        TrackArtistText(
-                          track,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: KijiColors.muted, fontSize: 12),
-                        ),
-                      ],
+    // Isla (1.0): una cápsula que flota sobre el fondo, con un tinte del color de la portada.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: AnimatedContainer(
+        key: const Key('player-island'),
+        duration: KijiMotion.normal,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(KijiRadii.pill),
+          gradient: LinearGradient(
+            colors: [
+              Color.alphaBlend(track.coverColor.withValues(alpha: 0.16), KijiColors.surface),
+              KijiColors.surface,
+            ],
+          ),
+          border: Border.all(color: KijiColors.glassBorder),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 8)),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 280,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(KijiRadii.tile),
+                onTap: () => PlayerScreen.open(context),
+                child: Row(
+                  children: [
+                    TrackArtwork(track: track, size: 52, radius: 26),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TrackTitleText(
+                            track,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          TrackArtistText(
+                            track,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: KijiColors.muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const PlaybackControlsRow(compact: true),
+                  Consumer(
+                    builder: (context, ref, waveform) {
+                      final time = ref.watch(
+                        playbackProvider.select((s) => (position: s.position, duration: s.duration)),
+                      );
+                      return Row(
+                        children: [
+                          Text(formatDuration(time.position), style: KijiText.mono(size: 11)),
+                          const SizedBox(width: 10),
+                          waveform!,
+                          const SizedBox(width: 10),
+                          Text(formatDuration(time.duration), style: KijiText.mono(size: 11)),
+                        ],
+                      );
+                    },
+                    child: const Expanded(child: TimerWaveform(height: 28, barWidth: 2)),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const PlaybackControlsRow(compact: true),
-                Consumer(
-                  builder: (context, ref, waveform) {
-                    final time = ref.watch(
-                      playbackProvider.select((s) => (position: s.position, duration: s.duration)),
-                    );
-                    return Row(
-                      children: [
-                        Text(formatDuration(time.position), style: KijiText.mono(size: 11)),
-                        const SizedBox(width: 10),
-                        waveform!,
-                        const SizedBox(width: 10),
-                        Text(formatDuration(time.duration), style: KijiText.mono(size: 11)),
-                      ],
-                    );
-                  },
-                  child: const Expanded(child: TimerWaveform(height: 28, barWidth: 2)),
-                ),
-              ],
+            const SizedBox(width: 16),
+            Icon(Icons.volume_up_rounded, color: KijiColors.muted, size: 20),
+            SizedBox(
+              width: 120,
+              child: Slider(
+                value: playback.volume,
+                onChanged: (value) => notifier.changeVolume(value - playback.volume),
+                semanticFormatterCallback: (value) => tx.volumen((value * 100).round()),
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Icon(Icons.volume_up_rounded, color: KijiColors.muted, size: 20),
-          SizedBox(
-            width: 120,
-            child: Slider(
-              value: playback.volume,
-              onChanged: (value) => notifier.changeVolume(value - playback.volume),
-              semanticFormatterCallback: (value) => tx.volumen((value * 100).round()),
+            IconButton(
+              tooltip: tx.letra,
+              onPressed: () => LyricsScreen.open(context),
+              icon: const Icon(Icons.lyrics_outlined),
+              color: KijiColors.muted,
             ),
-          ),
-          IconButton(
-            tooltip: tx.letra,
-            onPressed: () => LyricsScreen.open(context),
-            icon: const Icon(Icons.lyrics_outlined),
-            color: KijiColors.muted,
-          ),
-          IconButton(
-            tooltip: tx.sonido,
-            onPressed: () => SoundScreen.open(context),
-            icon: const Icon(Icons.graphic_eq_rounded),
-            color: ref.watch(equalizerProvider.select((e) => e.settings.enabled)) ? KijiColors.cyan : KijiColors.muted,
-          ),
-          IconButton(
-            tooltip: ref.watch(sleepTimerProvider) == null ? tx.temporizador : tx.temporizadorActivo2,
-            onPressed: () => showSleepTimerSheet(context),
-            icon: const Icon(Icons.bedtime_outlined),
-            color: ref.watch(sleepTimerProvider) == null ? KijiColors.muted : KijiColors.cyan,
-          ),
-          IconButton(
-            tooltip: showQueue ? tx.ocultarLaCola : tx.mostrarLaCola,
-            onPressed: () => ref.read(queuePanelVisibleProvider.notifier).state = !showQueue,
-            icon: const Icon(Icons.queue_music_rounded),
-            color: showQueue ? KijiColors.cyan : KijiColors.muted,
-          ),
-        ],
+            IconButton(
+              tooltip: tx.sonido,
+              onPressed: () => SoundScreen.open(context),
+              icon: const Icon(Icons.graphic_eq_rounded),
+              color: ref.watch(equalizerProvider.select((e) => e.settings.enabled))
+                  ? KijiColors.cyan
+                  : KijiColors.muted,
+            ),
+            IconButton(
+              tooltip: ref.watch(sleepTimerProvider) == null ? tx.temporizador : tx.temporizadorActivo2,
+              onPressed: () => showSleepTimerSheet(context),
+              icon: const Icon(Icons.bedtime_outlined),
+              color: ref.watch(sleepTimerProvider) == null ? KijiColors.muted : KijiColors.cyan,
+            ),
+            IconButton(
+              tooltip: showQueue ? tx.ocultarLaCola : tx.mostrarLaCola,
+              onPressed: () => ref.read(queuePanelVisibleProvider.notifier).state = !showQueue,
+              icon: const Icon(Icons.queue_music_rounded),
+              color: showQueue ? KijiColors.cyan : KijiColors.muted,
+            ),
+          ],
+        ),
       ),
     );
   }
