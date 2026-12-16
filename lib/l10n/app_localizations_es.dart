@@ -5934,4 +5934,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sinSilenciosEntreCancionesNota =>
       'La siguiente entra sin corte, como en un disco en vivo. Solo con la mezcla entre canciones apagada.';
+
+  @override
+  String get tipoDeReproductor => 'Tipo de reproductor';
+
+  @override
+  String get tipoDeReproductorNota =>
+      'Clásico, compacto o inmersivo. Puedes volver al clásico cuando quieras.';
+
+  @override
+  String get reproductorClasico => 'Clásico';
+
+  @override
+  String get reproductorCompacto => 'Compacto';
+
+  @override
+  String get reproductorInmersivoCorto => 'Inmersivo';
 }

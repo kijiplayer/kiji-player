@@ -5922,4 +5922,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sinSilenciosEntreCancionesNota =>
       'The next song starts with no gap, like a live album. Only when mixing between songs is off.';
+
+  @override
+  String get tipoDeReproductor => 'Player style';
+
+  @override
+  String get tipoDeReproductorNota =>
+      'Classic, compact or immersive. You can go back to classic anytime.';
+
+  @override
+  String get reproductorClasico => 'Classic';
+
+  @override
+  String get reproductorCompacto => 'Compact';
+
+  @override
+  String get reproductorInmersivoCorto => 'Immersive';
 }

@@ -9598,6 +9598,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La siguiente entra sin corte, como en un disco en vivo. Solo con la mezcla entre canciones apagada.'**
   String get sinSilenciosEntreCancionesNota;
+
+  /// Settings: which full-screen player to use
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de reproductor'**
+  String get tipoDeReproductor;
+
+  /// Settings: player style explanation
+  ///
+  /// In es, this message translates to:
+  /// **'Clásico, compacto o inmersivo. Puedes volver al clásico cuando quieras.'**
+  String get tipoDeReproductorNota;
+
+  /// Settings: classic player style
+  ///
+  /// In es, this message translates to:
+  /// **'Clásico'**
+  String get reproductorClasico;
+
+  /// Settings: compact player style
+  ///
+  /// In es, this message translates to:
+  /// **'Compacto'**
+  String get reproductorCompacto;
+
+  /// Settings: immersive player style
+  ///
+  /// In es, this message translates to:
+  /// **'Inmersivo'**
+  String get reproductorInmersivoCorto;
 }
 
 class _AppLocalizationsDelegate

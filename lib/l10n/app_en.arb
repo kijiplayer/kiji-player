@@ -1600,5 +1600,10 @@
   "volumenParejo": "Even volume",
   "volumenParejoNota": "Turns down louder songs so they all sound alike, YouTube ones too (using the loudness value YouTube already sends).",
   "sinSilenciosEntreCanciones": "No gaps between songs",
-  "sinSilenciosEntreCancionesNota": "The next song starts with no gap, like a live album. Only when mixing between songs is off."
+  "sinSilenciosEntreCancionesNota": "The next song starts with no gap, like a live album. Only when mixing between songs is off.",
+  "tipoDeReproductor": "Player style",
+  "tipoDeReproductorNota": "Classic, compact or immersive. You can go back to classic anytime.",
+  "reproductorClasico": "Classic",
+  "reproductorCompacto": "Compact",
+  "reproductorInmersivoCorto": "Immersive"
 }

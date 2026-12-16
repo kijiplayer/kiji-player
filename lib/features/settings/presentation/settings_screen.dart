@@ -362,6 +362,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           );
         },
       ),
+      // Tipo de reproductor (1.0): el clásico siempre se puede elegir desde aquí.
+      SettingOption(
+        section: SettingsSection.player,
+        title: tx.tipoDeReproductor,
+        subtitle: tx.tipoDeReproductorNota,
+        keywords: const ['inmersivo', 'immersive', 'clasico', 'classic', 'compacto', 'compact', 'modo'], // l10n-ignore
+        builder: (context, ref) {
+          final mode = ref.watch(settingsProvider.select((s) => s.playerMode));
+          return ListTile(
+            key: const Key('setting-player-mode'),
+            title: Text(tx.tipoDeReproductor),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 'normal', label: Text(tx.reproductorClasico)),
+                  ButtonSegment(value: 'compact', label: Text(tx.reproductorCompacto)),
+                  ButtonSegment(value: 'immersive', label: Text(tx.reproductorInmersivoCorto)),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) =>
+                    ref.read(settingsProvider.notifier).update((old) => old.copyWith(playerMode: s.first)),
+              ),
+            ),
+          );
+        },
+      ),
       SettingOption(
         section: SettingsSection.player,
         title: tx.mostrarNombresDeLosBotones,

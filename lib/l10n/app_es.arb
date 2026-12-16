@@ -3411,5 +3411,15 @@
   "sinSilenciosEntreCanciones": "Sin silencios entre canciones",
   "@sinSilenciosEntreCanciones": {"description":"Sound screen: gapless playback switch"},
   "sinSilenciosEntreCancionesNota": "La siguiente entra sin corte, como en un disco en vivo. Solo con la mezcla entre canciones apagada.",
-  "@sinSilenciosEntreCancionesNota": {"description":"Sound screen: gapless explanation"}
+  "@sinSilenciosEntreCancionesNota": {"description":"Sound screen: gapless explanation"},
+  "tipoDeReproductor": "Tipo de reproductor",
+  "@tipoDeReproductor": {"description":"Settings: which full-screen player to use"},
+  "tipoDeReproductorNota": "Clásico, compacto o inmersivo. Puedes volver al clásico cuando quieras.",
+  "@tipoDeReproductorNota": {"description":"Settings: player style explanation"},
+  "reproductorClasico": "Clásico",
+  "@reproductorClasico": {"description":"Settings: classic player style"},
+  "reproductorCompacto": "Compacto",
+  "@reproductorCompacto": {"description":"Settings: compact player style"},
+  "reproductorInmersivoCorto": "Inmersivo",
+  "@reproductorInmersivoCorto": {"description":"Settings: immersive player style"}
 }
