@@ -3403,5 +3403,9 @@
   "mostrarLaLetraAquiNota": "Kiji la busca solo cuando la pides.",
   "@mostrarLaLetraAquiNota": {"description":"PC: nota de la pestaña Letra"},
   "sinLetraParaEsta": "No hay letra sincronizada para esta canción.",
-  "@sinLetraParaEsta": {"description":"PC: pestaña Letra sin letra"}
+  "@sinLetraParaEsta": {"description":"PC: pestaña Letra sin letra"},
+  "volumenParejo": "Volumen parejo",
+  "@volumenParejo": {"description":"Sound screen: switch that lowers louder songs"},
+  "volumenParejoNota": "Baja las canciones más fuertes para que todas suenen parecido. Funciona con la música del dispositivo y las descargas.",
+  "@volumenParejoNota": {"description":"Sound screen: explanation of Even volume"}
 }

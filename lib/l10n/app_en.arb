@@ -1596,5 +1596,7 @@
   "densidadNota": "How much room there is between rows and buttons.",
   "mostrarLaLetraAqui": "Show the lyrics here",
   "mostrarLaLetraAquiNota": "Kiji only looks for it when you ask.",
-  "sinLetraParaEsta": "There are no synced lyrics for this song."
+  "sinLetraParaEsta": "There are no synced lyrics for this song.",
+  "volumenParejo": "Even volume",
+  "volumenParejoNota": "Turns down louder songs so they all sound alike. Works with your device's music and downloads."
 }

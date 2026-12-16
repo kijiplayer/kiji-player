@@ -5908,4 +5908,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sinLetraParaEsta => 'There are no synced lyrics for this song.';
+
+  @override
+  String get volumenParejo => 'Even volume';
+
+  @override
+  String get volumenParejoNota =>
+      'Turns down louder songs so they all sound alike. Works with your device\'s music and downloads.';
 }

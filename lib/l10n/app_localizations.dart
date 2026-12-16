@@ -9574,6 +9574,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No hay letra sincronizada para esta canción.'**
   String get sinLetraParaEsta;
+
+  /// Sound screen: switch that lowers louder songs
+  ///
+  /// In es, this message translates to:
+  /// **'Volumen parejo'**
+  String get volumenParejo;
+
+  /// Sound screen: explanation of Even volume
+  ///
+  /// In es, this message translates to:
+  /// **'Baja las canciones más fuertes para que todas suenen parecido. Funciona con la música del dispositivo y las descargas.'**
+  String get volumenParejoNota;
 }
 
 class _AppLocalizationsDelegate

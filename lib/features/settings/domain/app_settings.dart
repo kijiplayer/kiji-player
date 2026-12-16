@@ -25,6 +25,7 @@ class AppSettings {
     this.playerMode = 'normal',
     this.playerButtonLabels = true,
     this.playerLyrics = false,
+    this.normalizeVolume = false,
     this.density = 'comfortable',
     this.librarySort = 'recent',
     this.libraryFilter = 'all',
@@ -185,6 +186,10 @@ class AppSettings {
   /// Reproductor inmersivo: la letra grande bajo la portada. Apagada hasta que la persona toca
   /// «Letra» (la letra nunca se busca sola).
   final bool playerLyrics;
+
+  /// «Volumen parejo» (1.0): baja las canciones más fuertes para que todas suenen parecido. Solo baja,
+  /// nunca sube (no satura). Apagado de fábrica.
+  final bool normalizeVolume;
 
   /// Densidad de la interfaz: 'comfortable' (de fábrica) o 'compact' (filas y botones más juntos).
   final String density;
@@ -408,6 +413,7 @@ class AppSettings {
     String? playerMode,
     bool? playerButtonLabels,
     bool? playerLyrics,
+    bool? normalizeVolume,
     String? density,
     String? librarySort,
     String? libraryFilter,
@@ -489,6 +495,7 @@ class AppSettings {
         playerMode: playerMode ?? this.playerMode,
         playerButtonLabels: playerButtonLabels ?? this.playerButtonLabels,
         playerLyrics: playerLyrics ?? this.playerLyrics,
+        normalizeVolume: normalizeVolume ?? this.normalizeVolume,
         density: density ?? this.density,
         librarySort: librarySort ?? this.librarySort,
         libraryFilter: libraryFilter ?? this.libraryFilter,
@@ -569,6 +576,7 @@ class AppSettings {
         'playerMode': playerMode,
         'playerButtonLabels': playerButtonLabels,
         'playerLyrics': playerLyrics,
+        'normalizeVolume': normalizeVolume,
         'density': density,
         'librarySort': librarySort,
         'libraryFilter': libraryFilter,
@@ -659,6 +667,7 @@ class AppSettings {
       playerMode: playerModes.contains(json['playerMode']) ? json['playerMode'] as String : d.playerMode,
       playerButtonLabels: read('playerButtonLabels', d.playerButtonLabels),
       playerLyrics: read('playerLyrics', d.playerLyrics),
+      normalizeVolume: read('normalizeVolume', d.normalizeVolume),
       density: densities.contains(json['density']) ? json['density'] as String : d.density,
       librarySort: librarySorts.contains(json['librarySort']) ? json['librarySort'] as String : d.librarySort,
       libraryFilter: libraryFilters.contains(json['libraryFilter']) ? json['libraryFilter'] as String : d.libraryFilter,

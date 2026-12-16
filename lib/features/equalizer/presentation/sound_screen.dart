@@ -139,6 +139,17 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
           ],
           _title(tx.mezclaEntreCanciones),
           _crossfade(),
+          _title(tx.volumenParejo),
+          _card(
+            SwitchListTile(
+              key: const Key('sound-normalize'),
+              secondary: const Icon(Icons.equalizer_rounded),
+              title: Text(tx.volumenParejo),
+              subtitle: Text(tx.volumenParejoNota),
+              value: ref.watch(settingsProvider.select((s) => s.normalizeVolume)),
+              onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(normalizeVolume: on)),
+            ),
+          ),
         ],
       ),
     );

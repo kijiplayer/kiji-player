@@ -38,6 +38,8 @@ import '../models/track.dart';
 import 'downloads_provider.dart';
 import 'system_media_provider.dart';
 import '../features/account/data/account_store.dart';
+import '../features/loudness/data/loudness_analyzer.dart';
+import '../features/loudness/domain/loudness.dart';
 import '../features/account/domain/yt_session.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
@@ -201,6 +203,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       }
     }
   }
+
   bool _wasPlaying = false;
 
   /// Notificación, pantalla de bloqueo y auriculares.
@@ -247,7 +250,12 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       _headroom = gain;
       unawaited(_applyVolume());
       final tail = _tail;
-      if (tail != null && _crossfading) unawaited(tail.setVolume(state.volume * _fade * gain));
+      if (tail != null && _crossfading) unawaited(tail.setVolume(state.volume * _fade * gain * _level));
+    });
+    // «Volumen parejo» (1.0): al prenderlo o apagarlo, vale para la que ya suena.
+    ref.listen(settingsProvider.select((s) => s.normalizeVolume), (_, _) {
+      final track = state.track;
+      if (track != null) _watchLevel(track);
     });
     // "Sonido": velocidad y tono (con "Efectos" apagado, siempre lo normal), en vivo.
     ref.listen(equalizerProvider.select((s) => s.settings.playbackRate), (_, rate) => unawaited(_applyRate(rate)));
@@ -530,6 +538,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       duration: Duration(milliseconds: track.durationMs),
     );
     if (_shownInSystem) unawaited(_showInSystem(track));
+    _watchLevel(track);
 
     try {
       final loading = Stopwatch()..start();
@@ -1188,6 +1197,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   Future<void> _dispose() async {
     await _stopTail();
+    _levelWatch?.close();
     _saveTimer?.cancel();
     _duckTimer?.cancel();
     unawaited(_sessionSubscription?.cancel());
@@ -1269,7 +1279,11 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       _unshuffledIds = [for (final track in state.queue) track.id];
       queue = _queueSnapshot.shuffled(_random);
     }
-    state = state.copyWith(shuffleEnabled: !state.shuffleEnabled, queue: queue.tracks, currentIndex: queue.currentIndex);
+    state = state.copyWith(
+      shuffleEnabled: !state.shuffleEnabled,
+      queue: queue.tracks,
+      currentIndex: queue.currentIndex,
+    );
     unawaited(_saveState());
   }
 
@@ -1318,6 +1332,37 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   /// Margen de seguridad de "Sonido" (1 = nada; menos si el ecualizador o los bajos suben mucho).
   double _headroom = 1;
+
+  /// «Volumen parejo» (1.0): cuánto se baja la canción que suena (1 = nada). Sale de su análisis de
+  /// volumen (el mismo de la onda); mientras no lo hay (por ejemplo, por streaming), 1.
+  double _level = 1;
+  ProviderSubscription<AsyncValue<Loudness?>>? _levelWatch;
+  String? _levelTrack;
+
+  void _watchLevel(Track track) {
+    _levelWatch?.close();
+    _levelWatch = null;
+    if (!ref.read(settingsProvider).normalizeVolume) {
+      _levelTrack = null;
+      _setLevel(1);
+      return;
+    }
+    // La canción nueva arranca sin bajar hasta saber cuánto; la anterior no la arrastra.
+    if (_levelTrack != track.id) _setLevel(1);
+    _levelTrack = track.id;
+    _levelWatch = ref.listen(loudnessProvider(track.id), (_, next) {
+      final loudness = next.value;
+      if (loudness != null) _setLevel(normalizationGain(loudness.levels));
+    }, fireImmediately: true);
+  }
+
+  void _setLevel(double level) {
+    if (level == _level) return;
+    _level = level;
+    debugPrint('=== SONIDO: volumen parejo ${level.toStringAsFixed(2)} ===');
+    unawaited(_applyVolume());
+  }
+
   bool _fadeInPending = false;
   int _fadeInToken = -1;
 
@@ -1399,7 +1444,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     final tail = _tail;
     if (tail == null || _crossfading) return;
     _crossfading = true;
-    final volume = state.volume * _fade * _headroom;
+    final volume = state.volume * _fade * _headroom * _level;
     try {
       await tail.seek(_audioPlayer.position);
       await tail.setVolume(volume);
@@ -1484,7 +1529,8 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     unawaited(_applyVolume());
   }
 
-  Future<void> _applyVolume() => _audioPlayer.setVolume(state.volume * _fade * _transition * _headroom * _duck);
+  Future<void> _applyVolume() =>
+      _audioPlayer.setVolume(state.volume * _fade * _transition * _headroom * _level * _duck);
 
   /// La música baja un poco mientras suena algo encima (la ovación del teatro), para que la suma no
   /// sature, y vuelve sola.
