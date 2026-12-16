@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/audio_quality/presentation/track_info_screen.dart';
 import '../../features/equalizer/presentation/sound_screen.dart';
 import '../../features/equalizer/data/equalizer_notifier.dart';
 import '../../features/sleep_timer/presentation/timer_waveform.dart';
@@ -494,7 +495,11 @@ class _TitleRow extends ConsumerWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [title, const SizedBox(height: 4), artist],
+              children: [
+                title,
+                const SizedBox(height: 4),
+                artist,
+              ],
             ),
           ),
           ...actions,
@@ -512,6 +517,8 @@ class _TitleRow extends ConsumerWidget {
             ...actions,
           ],
         ),
+        // Calidad (1.0): «24-bit / 44,1 kHz», «Opus 133 kbps»; abre la ficha de la pista.
+        Align(alignment: AlignmentDirectional.centerStart, child: QualityBadge(track: track)),
       ],
     );
   }

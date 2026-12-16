@@ -5950,4 +5950,101 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reproductorInmersivoCorto => 'Inmersivo';
+
+  @override
+  String get fichaDeLaPista => 'Ficha de la pista';
+
+  @override
+  String get fichaCalidad => 'Calidad';
+
+  @override
+  String get fichaFuente => 'Fuente';
+
+  @override
+  String get fichaFuenteLocal => 'Archivo del dispositivo';
+
+  @override
+  String get fichaFuenteDescarga => 'YouTube Music (descargada)';
+
+  @override
+  String get fichaFuenteYoutube => 'YouTube Music';
+
+  @override
+  String get fichaBitrate => 'Bitrate';
+
+  @override
+  String get fichaFrecuencia => 'Frecuencia de muestreo';
+
+  @override
+  String get fichaBits => 'Profundidad';
+
+  @override
+  String get fichaCanales => 'Canales';
+
+  @override
+  String get fichaTamano => 'Tamaño';
+
+  @override
+  String get fichaUbicacion => 'Ubicación';
+
+  @override
+  String get fichaSinDatos => 'Todavía no se sabe: suena una vez y aparece.';
+
+  @override
+  String get fichaCalculadoAqui => 'Todo se calcula en este dispositivo.';
+
+  @override
+  String get rayosX => 'Rayos X';
+
+  @override
+  String get rayosXNota =>
+      'Muestra hasta dónde llegan los agudos. Un FLAC hecho desde un MP3 corta antes.';
+
+  @override
+  String get verRayosX => 'Ver Rayos X';
+
+  @override
+  String get rayosXAnalizando => 'Analizando 30 segundos de la canción…';
+
+  @override
+  String get rayosXSinArchivo =>
+      'Rayos X necesita el archivo: descárgala o escúchala entera una vez.';
+
+  @override
+  String get rayosXNoSePudo => 'No se pudo leer el audio de este archivo.';
+
+  @override
+  String rayosXLlegaHasta(Object? p0) {
+    return 'Llega hasta $p0';
+  }
+
+  @override
+  String get rayosXGenuino =>
+      'Parece sin pérdida de verdad: tiene agudos hasta arriba.';
+
+  @override
+  String rayosXFalso(Object? p0) {
+    return 'Probablemente viene de un MP3 o AAC: corta los agudos en $p0.';
+  }
+
+  @override
+  String rayosXConPerdida(Object? p0) {
+    return 'Archivo con pérdida: es normal que corte en $p0.';
+  }
+
+  @override
+  String rayosXDudoso(Object? p0) {
+    return 'No se puede asegurar: corta en $p0, puede ser la grabación.';
+  }
+
+  @override
+  String get canalMono => 'Mono';
+
+  @override
+  String get canalEstereo => 'Estéreo';
+
+  @override
+  String nCanales(Object? p0) {
+    return '$p0 canales';
+  }
 }

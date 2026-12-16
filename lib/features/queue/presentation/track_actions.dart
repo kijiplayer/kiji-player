@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../audio_quality/presentation/track_info_screen.dart';
 import '../../../models/track.dart';
 import '../../../providers/downloads_provider.dart';
 import '../../../providers/playback_provider.dart';
@@ -77,6 +78,16 @@ Future<void> showTrackActions(BuildContext context, WidgetRef ref, Track track) 
             onTap: () {
               Navigator.pop(context);
               showAddToPlaylistSheet(context, ref, [track]);
+            },
+          ),
+          // Ficha de la pista (1.0): calidad, fuente y Rayos X.
+          ListTile(
+            key: const Key('track-action-info'),
+            leading: const Icon(Icons.info_outline_rounded),
+            title: Text(tx.fichaDeLaPista),
+            onTap: () {
+              Navigator.pop(context);
+              TrackInfoScreen.open(outer(), track);
             },
           ),
           // Descargar o, si ya está, «Quitar descarga» (0.9: en el mismo lugar donde se descarga).

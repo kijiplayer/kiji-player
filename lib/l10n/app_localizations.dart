@@ -9628,6 +9628,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Inmersivo'**
   String get reproductorInmersivoCorto;
+
+  /// Track info screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha de la pista'**
+  String get fichaDeLaPista;
+
+  /// Track info: quality row
+  ///
+  /// In es, this message translates to:
+  /// **'Calidad'**
+  String get fichaCalidad;
+
+  /// Track info: where the audio comes from
+  ///
+  /// In es, this message translates to:
+  /// **'Fuente'**
+  String get fichaFuente;
+
+  /// Track info: local file source
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo del dispositivo'**
+  String get fichaFuenteLocal;
+
+  /// Track info: downloaded YouTube source
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube Music (descargada)'**
+  String get fichaFuenteDescarga;
+
+  /// Track info: streaming YouTube source
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube Music'**
+  String get fichaFuenteYoutube;
+
+  /// Track info: bitrate row
+  ///
+  /// In es, this message translates to:
+  /// **'Bitrate'**
+  String get fichaBitrate;
+
+  /// Track info: sample rate row
+  ///
+  /// In es, this message translates to:
+  /// **'Frecuencia de muestreo'**
+  String get fichaFrecuencia;
+
+  /// Track info: bit depth row
+  ///
+  /// In es, this message translates to:
+  /// **'Profundidad'**
+  String get fichaBits;
+
+  /// Track info: channels row
+  ///
+  /// In es, this message translates to:
+  /// **'Canales'**
+  String get fichaCanales;
+
+  /// Track info: file size row
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño'**
+  String get fichaTamano;
+
+  /// Track info: file path row
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación'**
+  String get fichaUbicacion;
+
+  /// Track info: quality unknown
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no se sabe: suena una vez y aparece.'**
+  String get fichaSinDatos;
+
+  /// Track info: privacy note
+  ///
+  /// In es, this message translates to:
+  /// **'Todo se calcula en este dispositivo.'**
+  String get fichaCalculadoAqui;
+
+  /// Spectrogram tool name
+  ///
+  /// In es, this message translates to:
+  /// **'Rayos X'**
+  String get rayosX;
+
+  /// X-ray explanation
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra hasta dónde llegan los agudos. Un FLAC hecho desde un MP3 corta antes.'**
+  String get rayosXNota;
+
+  /// Button that computes the spectrogram
+  ///
+  /// In es, this message translates to:
+  /// **'Ver Rayos X'**
+  String get verRayosX;
+
+  /// X-ray in progress
+  ///
+  /// In es, this message translates to:
+  /// **'Analizando 30 segundos de la canción…'**
+  String get rayosXAnalizando;
+
+  /// X-ray unavailable for streaming
+  ///
+  /// In es, this message translates to:
+  /// **'Rayos X necesita el archivo: descárgala o escúchala entera una vez.'**
+  String get rayosXSinArchivo;
+
+  /// X-ray failed
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer el audio de este archivo.'**
+  String get rayosXNoSePudo;
+
+  /// X-ray: cutoff frequency
+  ///
+  /// In es, this message translates to:
+  /// **'Llega hasta {p0}'**
+  String rayosXLlegaHasta(Object? p0);
+
+  /// X-ray verdict genuine
+  ///
+  /// In es, this message translates to:
+  /// **'Parece sin pérdida de verdad: tiene agudos hasta arriba.'**
+  String get rayosXGenuino;
+
+  /// X-ray verdict fake lossless
+  ///
+  /// In es, this message translates to:
+  /// **'Probablemente viene de un MP3 o AAC: corta los agudos en {p0}.'**
+  String rayosXFalso(Object? p0);
+
+  /// X-ray verdict lossy file
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo con pérdida: es normal que corte en {p0}.'**
+  String rayosXConPerdida(Object? p0);
+
+  /// X-ray verdict unsure
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede asegurar: corta en {p0}, puede ser la grabación.'**
+  String rayosXDudoso(Object? p0);
+
+  /// Track info: one channel
+  ///
+  /// In es, this message translates to:
+  /// **'Mono'**
+  String get canalMono;
+
+  /// Track info: two channels
+  ///
+  /// In es, this message translates to:
+  /// **'Estéreo'**
+  String get canalEstereo;
+
+  /// Track info: more than two channels
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} canales'**
+  String nCanales(Object? p0);
 }
 
 class _AppLocalizationsDelegate

@@ -13,7 +13,8 @@ import '../../yt_music/data/ytm_client.dart' show AudioFormatInfo;
 /// descarga, «Volumen parejo» y la etiqueta de calidad siguen sabiéndolo sin pedir nada. Nada sale del
 /// dispositivo: son datos de la canción, no de quien escucha.
 class YtAudioInfoStore {
-  YtAudioInfoStore({Future<Directory> Function()? directory}) : _directory = directory ?? getApplicationSupportDirectory;
+  YtAudioInfoStore({Future<Directory> Function()? directory})
+    : _directory = directory ?? getApplicationSupportDirectory;
 
   static final instance = YtAudioInfoStore();
 

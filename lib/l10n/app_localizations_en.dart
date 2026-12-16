@@ -5938,4 +5938,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reproductorInmersivoCorto => 'Immersive';
+
+  @override
+  String get fichaDeLaPista => 'Track details';
+
+  @override
+  String get fichaCalidad => 'Quality';
+
+  @override
+  String get fichaFuente => 'Source';
+
+  @override
+  String get fichaFuenteLocal => 'File on this device';
+
+  @override
+  String get fichaFuenteDescarga => 'YouTube Music (downloaded)';
+
+  @override
+  String get fichaFuenteYoutube => 'YouTube Music';
+
+  @override
+  String get fichaBitrate => 'Bitrate';
+
+  @override
+  String get fichaFrecuencia => 'Sample rate';
+
+  @override
+  String get fichaBits => 'Bit depth';
+
+  @override
+  String get fichaCanales => 'Channels';
+
+  @override
+  String get fichaTamano => 'Size';
+
+  @override
+  String get fichaUbicacion => 'Location';
+
+  @override
+  String get fichaSinDatos => 'Not known yet: play it once and it shows up.';
+
+  @override
+  String get fichaCalculadoAqui => 'Everything is worked out on this device.';
+
+  @override
+  String get rayosX => 'X-ray';
+
+  @override
+  String get rayosXNota =>
+      'Shows how high the treble goes. A FLAC made from an MP3 cuts off earlier.';
+
+  @override
+  String get verRayosX => 'Run X-ray';
+
+  @override
+  String get rayosXAnalizando => 'Analyzing 30 seconds of the song…';
+
+  @override
+  String get rayosXSinArchivo =>
+      'X-ray needs the file: download it or play it through once.';
+
+  @override
+  String get rayosXNoSePudo => 'Couldn\'t read the audio of this file.';
+
+  @override
+  String rayosXLlegaHasta(Object? p0) {
+    return 'Goes up to $p0';
+  }
+
+  @override
+  String get rayosXGenuino =>
+      'Looks truly lossless: the treble goes all the way up.';
+
+  @override
+  String rayosXFalso(Object? p0) {
+    return 'Probably made from an MP3 or AAC: the treble cuts off at $p0.';
+  }
+
+  @override
+  String rayosXConPerdida(Object? p0) {
+    return 'Lossy file: cutting off at $p0 is normal.';
+  }
+
+  @override
+  String rayosXDudoso(Object? p0) {
+    return 'Can\'t tell for sure: it cuts off at $p0, it may be the recording.';
+  }
+
+  @override
+  String get canalMono => 'Mono';
+
+  @override
+  String get canalEstereo => 'Stereo';
+
+  @override
+  String nCanales(Object? p0) {
+    return '$p0 channels';
+  }
 }
