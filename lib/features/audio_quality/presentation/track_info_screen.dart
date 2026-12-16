@@ -76,12 +76,15 @@ class TrackInfoScreen extends ConsumerWidget {
               child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()),
             ),
           },
-          const SizedBox(height: 20),
-          Text(tx.rayosX, style: KijiText.section()),
-          const SizedBox(height: 4),
-          Text(tx.rayosXNota, style: TextStyle(color: KijiColors.muted, fontSize: 13)),
-          const SizedBox(height: 12),
-          if (facts.value != null) _XRayPanel(facts: facts.value!),
+          // Rayos X solo con un archivo propio (del dispositivo o descargado); por streaming no se muestra.
+          if (facts.value case final value? when value.origin != TrackAudioOrigin.youtube && value.path != null) ...[
+            const SizedBox(height: 20),
+            Text(tx.rayosX, style: KijiText.section()),
+            const SizedBox(height: 4),
+            Text(tx.rayosXNota, style: TextStyle(color: KijiColors.muted, fontSize: 13)),
+            const SizedBox(height: 12),
+            _XRayPanel(facts: value),
+          ],
           const SizedBox(height: 20),
           Text(tx.fichaCalculadoAqui, style: TextStyle(color: KijiColors.muted, fontSize: 12)),
         ],
@@ -305,6 +308,8 @@ class _XRayPanelState extends State<_XRayPanel> {
           key: Key('xray-verdict-${verdict.name}'),
           style: TextStyle(color: color, fontSize: 15),
         ),
+        const SizedBox(height: 4),
+        Text(tx.rayosXEstimacion, style: TextStyle(color: KijiColors.muted, fontSize: 12)),
       ],
     );
   }

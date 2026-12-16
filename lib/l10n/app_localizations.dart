@@ -9758,7 +9758,7 @@ abstract class AppLocalizations {
   /// X-ray verdict genuine
   ///
   /// In es, this message translates to:
-  /// **'Parece sin pérdida de verdad: tiene agudos hasta arriba.'**
+  /// **'Probablemente sin pérdida de verdad: tiene agudos hasta arriba.'**
   String get rayosXGenuino;
 
   /// X-ray verdict fake lossless
@@ -9796,6 +9796,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{p0} canales'**
   String nCanales(Object? p0);
+
+  /// X-ray: one-line note that the verdict is only an estimate
+  ///
+  /// In es, this message translates to:
+  /// **'Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.'**
+  String get rayosXEstimacion;
 }
 
 class _AppLocalizationsDelegate

@@ -3464,7 +3464,7 @@
   "@rayosXNoSePudo": {"description":"X-ray failed"},
   "rayosXLlegaHasta": "Llega hasta {p0}",
   "@rayosXLlegaHasta": {"description":"X-ray: cutoff frequency","placeholders":{"p0":{"type":"Object?"}}},
-  "rayosXGenuino": "Parece sin pérdida de verdad: tiene agudos hasta arriba.",
+  "rayosXGenuino": "Probablemente sin pérdida de verdad: tiene agudos hasta arriba.",
   "@rayosXGenuino": {"description":"X-ray verdict genuine"},
   "rayosXFalso": "Probablemente viene de un MP3 o AAC: corta los agudos en {p0}.",
   "@rayosXFalso": {"description":"X-ray verdict fake lossless","placeholders":{"p0":{"type":"Object?"}}},
@@ -3477,5 +3477,7 @@
   "canalEstereo": "Estéreo",
   "@canalEstereo": {"description":"Track info: two channels"},
   "nCanales": "{p0} canales",
-  "@nCanales": {"description":"Track info: more than two channels","placeholders":{"p0":{"type":"Object?"}}}
+  "@nCanales": {"description":"Track info: more than two channels","placeholders":{"p0":{"type":"Object?"}}},
+  "rayosXEstimacion": "Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.",
+  "@rayosXEstimacion": {"description":"X-ray: one-line note that the verdict is only an estimate"}
 }

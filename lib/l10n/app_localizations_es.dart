@@ -6020,7 +6020,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rayosXGenuino =>
-      'Parece sin pérdida de verdad: tiene agudos hasta arriba.';
+      'Probablemente sin pérdida de verdad: tiene agudos hasta arriba.';
 
   @override
   String rayosXFalso(Object? p0) {
@@ -6047,4 +6047,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String nCanales(Object? p0) {
     return '$p0 canales';
   }
+
+  @override
+  String get rayosXEstimacion =>
+      'Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.';
 }

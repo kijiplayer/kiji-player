@@ -6008,7 +6008,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rayosXGenuino =>
-      'Looks truly lossless: the treble goes all the way up.';
+      'Probably truly lossless: the treble goes all the way up.';
 
   @override
   String rayosXFalso(Object? p0) {
@@ -6035,4 +6035,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String nCanales(Object? p0) {
     return '$p0 channels';
   }
+
+  @override
+  String get rayosXEstimacion =>
+      'This is an estimate: a heavily clipped recording or a filtered master can fool it.';
 }

@@ -1627,11 +1627,12 @@
   "rayosXSinArchivo": "X-ray needs the file: download it or play it through once.",
   "rayosXNoSePudo": "Couldn't read the audio of this file.",
   "rayosXLlegaHasta": "Goes up to {p0}",
-  "rayosXGenuino": "Looks truly lossless: the treble goes all the way up.",
+  "rayosXGenuino": "Probably truly lossless: the treble goes all the way up.",
   "rayosXFalso": "Probably made from an MP3 or AAC: the treble cuts off at {p0}.",
   "rayosXConPerdida": "Lossy file: cutting off at {p0} is normal.",
   "rayosXDudoso": "Can't tell for sure: it cuts off at {p0}, it may be the recording.",
   "canalMono": "Mono",
   "canalEstereo": "Stereo",
-  "nCanales": "{p0} channels"
+  "nCanales": "{p0} channels",
+  "rayosXEstimacion": "This is an estimate: a heavily clipped recording or a filtered master can fool it."
 }
