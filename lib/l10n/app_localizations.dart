@@ -9286,6 +9286,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Frases de escritores, músicos y poetas de dominio público, elegidas según la hora y lo que escuchas. Todo en el dispositivo.'**
   String get frasesDelDiaNota;
+
+  /// Ruleta Aleatorio de Inicio: no hay ninguna canción posible.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega música o conéctate a internet para girar la ruleta.'**
+  String get ruletaSinCanciones;
+
+  /// Ruleta: la canción ganadora es de la biblioteca («<Canción> · de tu biblioteca»).
+  ///
+  /// In es, this message translates to:
+  /// **'de tu biblioteca'**
+  String get deTuBiblioteca;
+
+  /// Ruleta: la canción ganadora viene de YouTube («<Canción> · nueva en YouTube»).
+  ///
+  /// In es, this message translates to:
+  /// **'nueva en YouTube'**
+  String get nuevaEnYoutube;
+
+  /// Botón redondo de la ruleta Aleatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Girar la ruleta'**
+  String get girarLaRuleta;
+
+  /// Inicio 1.0: título de la constelación de artistas.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus artistas'**
+  String get constelacionDeArtistas;
+
+  /// Constelación: artista parecido que todavía no escuchaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo para ti'**
+  String get nuevoParaTi;
+
+  /// Acceso rápido de Inicio: toda tu biblioteca en orden aleatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Mezclar'**
+  String get mezclar;
+
+  /// Acceso rápido de Inicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Ecualizador'**
+  String get ecualizador;
+
+  /// Acceso rápido y pantalla de estadísticas de escucha.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get estadisticas;
+
+  /// Acceso rápido de Inicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas'**
+  String get descargas;
+
+  /// Acceso rápido de Inicio: cómo está la conexión con YouTube (Salud del Extractor).
+  ///
+  /// In es, this message translates to:
+  /// **'Red'**
+  String get red;
+
+  /// Inicio 1.0: resumen corto de la semana.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu semana'**
+  String get tuSemana;
+
+  /// Tu semana: debajo del número de minutos escuchados.
+  ///
+  /// In es, this message translates to:
+  /// **'minutos'**
+  String get minutosEscuchados;
+
+  /// Tu semana: debajo del artista que más escuchaste.
+  ///
+  /// In es, this message translates to:
+  /// **'artista top'**
+  String get artistaTop;
+
+  /// Tu semana: debajo de los días seguidos escuchando.
+  ///
+  /// In es, this message translates to:
+  /// **'días de racha'**
+  String get diasDeRacha;
+
+  /// Estadísticas: aviso de privacidad arriba de todo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se calcula solo en este dispositivo. Kiji no manda nada a ningún lado.'**
+  String get soloEnEsteDispositivo;
+
+  /// Estadísticas: lectura de una barra del día (TalkBack).
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} minutos'**
+  String minutosDelDia(Object? p0);
+
+  /// Estadísticas.
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} minutos en los últimos 7 días'**
+  String minutosEnSieteDias(Object? p0);
+
+  /// Estadísticas.
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} minutos en los últimos 30 días'**
+  String minutosEnTreintaDias(Object? p0);
+
+  /// Estadísticas: lista de los artistas más escuchados en 30 días.
+  ///
+  /// In es, this message translates to:
+  /// **'Artistas del mes'**
+  String get artistasDelMes;
+
+  /// Estadísticas sin nada registrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay datos: aparecen cuando escuchas música.'**
+  String get todaviaNoHayDatos;
+
+  /// Estadísticas: minutos de un artista.
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} min'**
+  String nMinutos(Object? p0);
 }
 
 class _AppLocalizationsDelegate

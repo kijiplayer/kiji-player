@@ -1,0 +1,371 @@
+import 'dart:math';
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/downloads/presentation/downloads_screen.dart';
+import '../../features/equalizer/presentation/sound_screen.dart';
+import '../../features/history/listening_history.dart';
+import '../../features/listening_stats/constellation.dart';
+import '../../features/listening_stats/listening_stats.dart';
+import '../../features/shuffle_wheel/data/wheel_pool.dart';
+import '../../features/streaks/streaks.dart';
+import '../../features/yt_music/presentation/extractor_health_screen.dart';
+import '../../providers/playback_provider.dart';
+import '../../theme/kiji_tokens.dart';
+import '../../widgets/album_cover.dart';
+import '../../widgets/nocturne/glass.dart';
+import '../../widgets/nocturne/kiji_sheet.dart';
+
+import 'package:kiji_player/l10n/l10n.dart';
+
+/// Título de sección de Inicio (1.0): chico y con aire.
+class HomeSectionTitle extends StatelessWidget {
+  const HomeSectionTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(KijiText.sectionText(text), style: KijiText.section(size: 17)),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Constelación de artistas
+// ---------------------------------------------------------------------------
+
+final constellationProvider = Provider<List<ConstellationStar>>(
+  (ref) => constellationFor(ref.watch(listeningHistoryProvider), ref.watch(wheelYouTubeProvider)),
+);
+
+/// Círculos con la foto de los artistas que más escuchas (más grandes cuanto más los escuchas)
+/// y algunos nuevos parecidos, con borde punteado. Tocar uno abre una ficha con «Reproducir».
+class ArtistConstellation extends ConsumerWidget {
+  const ArtistConstellation({super.key, this.height = 250});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stars = ref.watch(constellationProvider);
+    if (stars.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HomeSectionTitle(tx.constelacionDeArtistas),
+        SizedBox(
+          height: height,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final positions = constellationLayout(stars.length, Size(box.maxWidth, height));
+              return Stack(
+                children: [
+                  for (final (i, star) in stars.indexed)
+                    _Star(star: star, center: positions[i], size: lerpDouble(46, 92, star.weight)!),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Centros de [count] círculos repartidos en [size] (espiral con el ángulo dorado: el primero,
+/// el más escuchado, en el medio). Siempre los mismos lugares para la misma cantidad.
+List<Offset> constellationLayout(int count, Size size) {
+  const golden = 2.399963229728653; // radianes
+  final center = Offset(size.width / 2, size.height / 2);
+  final maxR = min(size.width, size.height) / 2 - 30;
+  return [
+    for (var i = 0; i < count; i++)
+      i == 0
+          ? center
+          : center +
+                Offset(
+                  cos(i * golden) * maxR * sqrt(i / max(count - 1, 1)) * (size.width / size.height).clamp(1.0, 2.2),
+                  sin(i * golden) * maxR * sqrt(i / max(count - 1, 1)),
+                ),
+  ];
+}
+
+class _Star extends ConsumerWidget {
+  const _Star({required this.star, required this.center, required this.size});
+
+  final ConstellationStar star;
+  final Offset center;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Positioned(
+      left: center.dx - size / 2,
+      top: center.dy - size / 2,
+      child: Semantics(
+        button: true,
+        label: star.isNew ? '${star.artist} · ${tx.nuevoParaTi}' : star.artist,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: () => _open(context, ref),
+          child: Container(
+            width: size,
+            height: size,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: star.isNew ? KijiColors.cyan.withValues(alpha: 0.8) : KijiColors.glassBorder,
+                width: star.isNew ? 1.5 : 1,
+              ),
+            ),
+            child: ClipOval(
+              child: TrackArtwork(track: star.tracks.first, size: size - 4, radius: size, showDownloadState: false),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _open(BuildContext context, WidgetRef ref) => showKijiSheet<void>(
+    context: context,
+    builder: (sheet) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        child: Row(
+          children: [
+            ClipOval(child: TrackArtwork(track: star.tracks.first, size: 64, radius: 64, showDownloadState: false)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(star.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: KijiText.title(size: 18)),
+                  const SizedBox(height: 2),
+                  Text(
+                    star.isNew ? tx.nuevoParaTi : tx.nCanciones(star.tracks.length),
+                    style: KijiText.mono(size: 11, color: KijiColors.muted),
+                  ),
+                ],
+              ),
+            ),
+            FilledButton.icon(
+              key: const Key('constellation-play'),
+              onPressed: () {
+                Navigator.of(sheet).pop();
+                ref.read(playbackProvider.notifier).playQueue(star.tracks, from: star.artist);
+              },
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(tx.reproducir),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Accesos rápidos
+// ---------------------------------------------------------------------------
+
+/// Mosaicos de vidrio: Mezclar, Ecualizador, Estadísticas, Descargas y Red.
+class QuickTiles extends ConsumerWidget {
+  const QuickTiles({super.key, this.columns = 5});
+
+  final int columns;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tiles = [
+      (Icons.shuffle_on_rounded, tx.mezclar, () {
+        final all = [...{for (final t in ref.read(wheelLibraryProvider)) t.id: t}.values]..shuffle();
+        if (all.isNotEmpty) ref.read(playbackProvider.notifier).playQueue(all, from: tx.mezclar);
+      }),
+      (Icons.equalizer_rounded, tx.ecualizador, () => SoundScreen.open(context)),
+      (Icons.insights_rounded, tx.estadisticas, () => StatsScreen.open(context)),
+      (Icons.download_done_rounded, tx.descargas, () => DownloadsScreen.open(context)),
+      // «Red»: cómo está la conexión con YouTube (la Salud del Extractor).
+      (Icons.wifi_tethering_rounded, tx.red, () => ExtractorHealthScreen.open(context)),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 10.0;
+        final width = (box.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final (icon, label, onTap) in tiles)
+              SizedBox(
+                width: width,
+                child: Tooltip(
+                  message: label,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(KijiRadii.card),
+                      onTap: onTap,
+                      child: Glass(
+                        blur: false,
+                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+                        child: Column(
+                          children: [
+                            Icon(icon, color: KijiColors.cyan),
+                            const SizedBox(height: 6),
+                            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: KijiText.mono(size: 10)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tu semana
+// ---------------------------------------------------------------------------
+
+/// Resumen corto: minutos escuchados, artista top y racha. Calculado en el dispositivo.
+class YourWeekCard extends ConsumerWidget {
+  const YourWeekCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final week = ref.watch(listeningStatsProvider).summary(ref.watch(listeningClockProvider)());
+    final streak = ref.watch(currentStreakProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HomeSectionTitle(tx.tuSemana),
+        Glass(
+          key: const Key('your-week'),
+          blur: false,
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              _Figure(value: '${week.minutes}', label: tx.minutosEscuchados),
+              _Figure(value: week.topArtist ?? '—', label: tx.artistaTop, small: true),
+              _Figure(value: '$streak', label: tx.diasDeRacha),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Figure extends StatelessWidget {
+  const _Figure({required this.value, required this.label, this.small = false});
+
+  final String value;
+  final String label;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      children: [
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: KijiText.title(size: small ? 15 : 22),
+        ),
+        const SizedBox(height: 4),
+        Text(label, textAlign: TextAlign.center, style: KijiText.mono(size: 10, color: KijiColors.muted)),
+      ],
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Estadísticas
+// ---------------------------------------------------------------------------
+
+/// Estadísticas (1.0): la semana día por día, el mes y los artistas que más escuchas. Todo sale
+/// del registro del dispositivo; nada se manda a ningún lado.
+class StatsScreen extends ConsumerWidget {
+  const StatsScreen({super.key});
+
+  static Future<void> open(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StatsScreen()));
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final log = ref.watch(listeningStatsProvider);
+    final now = ref.watch(listeningClockProvider)();
+    final week = log.summary(now);
+    final month = log.summary(now, span: 30);
+    final peak = max(1, week.perDayMinutes.fold<int>(0, max));
+    return Scaffold(
+      appBar: AppBar(title: Text(tx.estadisticas)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        children: [
+          Text(tx.soloEnEsteDispositivo, style: TextStyle(color: KijiColors.muted)),
+          const SizedBox(height: 20),
+          HomeSectionTitle(tx.tuSemana),
+          SizedBox(
+            height: 120,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final (i, minutes) in week.perDayMinutes.indexed)
+                  Expanded(
+                    child: Semantics(
+                      label: tx.minutosDelDia(minutes),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Container(
+                              height: max(3, 90 * minutes / peak),
+                              decoration: BoxDecoration(
+                                color: i == week.perDayMinutes.length - 1 ? KijiColors.cyan : KijiColors.violet,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text('$minutes', style: KijiText.mono(size: 10, color: KijiColors.muted)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(tx.minutosEnSieteDias(week.minutes), style: KijiText.title(size: 16)),
+          Text(tx.minutosEnTreintaDias(month.minutes), style: TextStyle(color: KijiColors.muted)),
+          const SizedBox(height: 28),
+          HomeSectionTitle(tx.artistasDelMes),
+          if (month.topArtists.isEmpty)
+            Text(tx.todaviaNoHayDatos, style: TextStyle(color: KijiColors.muted))
+          else
+            for (final (i, (artist, minutes)) in month.topArtists.indexed)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Text('${i + 1}', style: KijiText.mono(size: 14, color: KijiColors.cyan)),
+                title: Text(artist, maxLines: 1, overflow: TextOverflow.ellipsis),
+                trailing: Text(tx.nMinutos(minutes), style: KijiText.mono(size: 11)),
+              ),
+        ],
+      ),
+    );
+  }
+}
+

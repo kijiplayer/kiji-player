@@ -45,6 +45,7 @@ import 'features/account/data/account_store.dart';
 import 'features/account/presentation/account_screens.dart';
 import 'features/welcome/data/welcome_store.dart';
 import 'features/yt_music/data/solver_updates.dart';
+import 'features/listening_stats/listening_stats.dart';
 import 'features/welcome/presentation/welcome_screen.dart';
 import 'widgets/nocturne/liquid_glass_pro.dart';
 
@@ -65,7 +66,10 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // PC: al cerrar la ventana, guardar la cola antes de salir (ver DesktopWindow).
-    DesktopWindow.instance.beforeExit = () => ref.read(playbackProvider.notifier).saveNow();
+    DesktopWindow.instance.beforeExit = () async {
+      await ref.read(playbackProvider.notifier).saveNow();
+      await ref.read(listeningStatsProvider.notifier).flush();
+    };
     // PC: bandeja del sistema y atajos globales.
     watchDesktop(ref);
     // Vidrio líquido real (0.9): el ajuste de Configuración, y el shader se carga después del
@@ -119,6 +123,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     watchScrobble(ref);
     // Rachas: el día queda anotado cuando suena algo (solo en el dispositivo).
     watchStreaks(ref);
+    // Minutos escuchados por día y por artista (Tu semana, Estadísticas): solo en el dispositivo.
+    watchListeningStats(ref);
     // Cuenta opcional: se carga la sesión guardada (si hay) y se ofrece cuando una canción la necesita.
     ref.read(accountProvider);
     ref.listenManual(accountOfferProvider, (_, offer) {

@@ -5742,4 +5742,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get frasesDelDiaNota =>
       'Public-domain quotes from writers, musicians and poets, picked by the time and what you listen to. All on your device.';
+
+  @override
+  String get ruletaSinCanciones =>
+      'Add some music or go online to spin the wheel.';
+
+  @override
+  String get deTuBiblioteca => 'from your library';
+
+  @override
+  String get nuevaEnYoutube => 'new on YouTube';
+
+  @override
+  String get girarLaRuleta => 'Spin the wheel';
+
+  @override
+  String get constelacionDeArtistas => 'Your artists';
+
+  @override
+  String get nuevoParaTi => 'New for you';
+
+  @override
+  String get mezclar => 'Shuffle';
+
+  @override
+  String get ecualizador => 'Equalizer';
+
+  @override
+  String get estadisticas => 'Stats';
+
+  @override
+  String get descargas => 'Downloads';
+
+  @override
+  String get red => 'Network';
+
+  @override
+  String get tuSemana => 'Your week';
+
+  @override
+  String get minutosEscuchados => 'minutes';
+
+  @override
+  String get artistaTop => 'top artist';
+
+  @override
+  String get diasDeRacha => 'day streak';
+
+  @override
+  String get soloEnEsteDispositivo =>
+      'Calculated only on this device. Kiji doesn\'t send anything anywhere.';
+
+  @override
+  String minutosDelDia(Object? p0) {
+    return '$p0 minutes';
+  }
+
+  @override
+  String minutosEnSieteDias(Object? p0) {
+    return '$p0 minutes in the last 7 days';
+  }
+
+  @override
+  String minutosEnTreintaDias(Object? p0) {
+    return '$p0 minutes in the last 30 days';
+  }
+
+  @override
+  String get artistasDelMes => 'Artists of the month';
+
+  @override
+  String get todaviaNoHayDatos =>
+      'No data yet: it shows up as you listen to music.';
+
+  @override
+  String nMinutos(Object? p0) {
+    return '$p0 min';
+  }
 }
