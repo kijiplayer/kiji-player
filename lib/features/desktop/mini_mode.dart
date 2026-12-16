@@ -23,7 +23,7 @@ class MiniModeNotifier extends Notifier<bool> {
   Rect? _before;
 
   /// Tamaño de la tarjeta (área de Flutter, sin marco: la barra de título se oculta).
-  static const size = Size(380, 156);
+  static const size = Size(380, 172);
 
   @override
   bool build() => false;
@@ -34,22 +34,25 @@ class MiniModeNotifier extends Notifier<bool> {
     if (state || !DesktopWindow.isDesktop) return;
     try {
       _before = await _window.bounds();
-      await _window.mini(size);
+      // Primero el estado: así la app de abajo ya conserva su tamaño mientras la ventana se achica.
       state = true;
+      await _window.mini(size);
     } catch (error) {
       debugPrint('=== VENTANA: no se pudo pasar al modo mini: $error ===');
       await _window.restore(_before);
+      state = false;
     }
   }
 
   Future<void> exit() async {
     if (!state) return;
-    state = false;
+    // Primero la ventana: la app vuelve cuando ya tiene su tamaño.
     try {
       await _window.restore(_before);
     } catch (error) {
       debugPrint('=== VENTANA: no se pudo salir del modo mini: $error ===');
     }
+    state = false;
   }
 }
 
@@ -66,11 +69,12 @@ class WindowControls {
     await windowManager.setAlwaysOnTop(true);
   }
 
+  /// Primero el tamaño y después la barra de título: con la barra en la ventanita, la tarjeta no entraba.
   Future<void> restore(Rect? before) async {
-    await windowManager.setAlwaysOnTop(false);
-    await windowManager.setTitleBarStyle(TitleBarStyle.normal);
-    await windowManager.setMinimumSize(DesktopWindow.minimumSize);
     if (before != null) await windowManager.setBounds(before);
+    await windowManager.setMinimumSize(DesktopWindow.minimumSize);
+    await windowManager.setTitleBarStyle(TitleBarStyle.normal);
+    await windowManager.setAlwaysOnTop(false);
   }
 }
 
@@ -146,7 +150,7 @@ class MiniModeView extends ConsumerWidget {
                           style: TextStyle(color: KijiColors.muted, fontSize: 12),
                         ),
                       const Spacer(),
-                      const SizedBox(height: 22, child: TimerWaveform(height: 22, barWidth: 2)),
+                      const SizedBox(height: 30, child: TimerWaveform(height: 22, barWidth: 2)),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -181,20 +185,46 @@ class MiniModeView extends ConsumerWidget {
 }
 
 /// Pone [child] (toda la app) debajo y, en modo mini, la tarjeta encima. La app no se desarma
-/// (Offstage): al ampliar vuelve igual que estaba.
-class MiniModeHost extends ConsumerWidget {
+/// (Offstage) y conserva el tamaño de antes (no se acomoda a la ventanita ni cambia de diseño): al
+/// ampliar vuelve igual que estaba. La estructura de widgets es siempre la misma, para no perder estado.
+class MiniModeHost extends ConsumerStatefulWidget {
   const MiniModeHost({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MiniModeHost> createState() => _MiniModeHostState();
+}
+
+class _MiniModeHostState extends ConsumerState<MiniModeHost> {
+  MediaQueryData? _full;
+
+  @override
+  Widget build(BuildContext context) {
     final mini = ref.watch(miniModeProvider);
+    final media = MediaQuery.of(context);
+    if (!mini) _full = media;
+    final kept = mini ? (_full ?? media) : media;
+    // expand: con la app oculta (Offstage mide 0×0) el Stack igual ocupa toda la ventana.
     return Stack(
+      fit: StackFit.expand,
       children: [
         Offstage(
           offstage: mini,
-          child: TickerMode(enabled: !mini, child: child),
+          child: TickerMode(
+            enabled: !mini,
+            child: MediaQuery(
+              data: kept,
+              child: OverflowBox(
+                alignment: Alignment.topLeft,
+                minWidth: mini ? kept.size.width : null,
+                maxWidth: mini ? kept.size.width : null,
+                minHeight: mini ? kept.size.height : null,
+                maxHeight: mini ? kept.size.height : null,
+                child: widget.child,
+              ),
+            ),
+          ),
         ),
         // Overlay propio: está fuera del Navigator y los botones tienen tooltips.
         if (mini)

@@ -89,7 +89,7 @@ void main() {
       expect(c.read(miniModeProvider), isTrue);
       await c.read(miniModeProvider.notifier).toggle();
       expect(c.read(miniModeProvider), isFalse);
-      expect(window.calls, ['mini 380x156', 'restore 1200x800']);
+      expect(window.calls, ['mini 380x172', 'restore 1200x800']);
     });
   });
 }

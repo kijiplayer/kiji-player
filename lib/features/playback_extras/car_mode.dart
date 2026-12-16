@@ -71,8 +71,13 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
                       onTap();
                     },
               child: Center(
-                child: FittedBox(
-                  child: Icon(icon, size: main ? 120 : 96, color: main ? Colors.black : ink),
+                // El ícono, proporcional al botón (más de la mitad del lado corto).
+                child: LayoutBuilder(
+                  builder: (context, box) => Icon(
+                    icon,
+                    size: (box.biggest.shortestSide * (main ? 0.62 : 0.55)).clamp(48.0, 220.0),
+                    color: main ? Colors.black : ink,
+                  ),
                 ),
               ),
             ),
