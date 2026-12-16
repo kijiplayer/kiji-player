@@ -9,6 +9,7 @@ import '../../features/equalizer/presentation/sound_screen.dart';
 import '../../features/history/listening_history.dart';
 import '../../features/listening_stats/constellation.dart';
 import '../../features/listening_stats/listening_stats.dart';
+import '../../features/listening_stats/wrapped_screen.dart';
 import '../../features/shuffle_wheel/data/wheel_pool.dart';
 import '../../features/streaks/streaks.dart';
 import '../../features/yt_music/presentation/extractor_health_screen.dart';
@@ -243,7 +244,7 @@ class QuickTiles extends ConsumerWidget {
         },
       ),
       (Icons.equalizer_rounded, tx.ecualizador, () => SoundScreen.open(context)),
-      (Icons.insights_rounded, tx.estadisticas, () => StatsScreen.open(context)),
+      (Icons.insights_rounded, tx.estadisticas, () => WrappedScreen.open(context)),
       (Icons.download_done_rounded, tx.descargas, () => DownloadsScreen.open(context)),
       // «Red»: cómo está la conexión con YouTube (la Salud del Extractor).
       (Icons.wifi_tethering_rounded, tx.red, () => ExtractorHealthScreen.open(context)),
@@ -307,16 +308,25 @@ class YourWeekCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeSectionTitle(tx.tuSemana),
-        Glass(
-          key: const Key('your-week'),
-          blur: false,
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              _Figure(value: '${week.minutes}', label: tx.minutosEscuchados),
-              _Figure(value: week.topArtist ?? '—', label: tx.artistaTop, small: true),
-              _Figure(value: '$streak', label: tx.diasDeRacha),
-            ],
+        // Tocarla abre «Tu resumen» de la semana (1.0).
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(KijiRadii.card),
+            onTap: () => WrappedScreen.open(context),
+            child: Glass(
+              key: const Key('your-week'),
+              blur: false,
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  _Figure(value: '${week.minutes}', label: tx.minutosEscuchados),
+                  _Figure(value: week.topArtist ?? '—', label: tx.artistaTop, small: true),
+                  _Figure(value: '$streak', label: tx.diasDeRacha),
+                  Icon(Icons.chevron_right_rounded, color: KijiColors.muted),
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -377,6 +387,13 @@ class StatsScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [
           Text(tx.soloEnEsteDispositivo, style: TextStyle(color: KijiColors.muted)),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            key: const Key('stats-open-wrapped'),
+            onPressed: () => WrappedScreen.open(context),
+            icon: const Icon(Icons.auto_awesome_rounded),
+            label: Text(tx.tuResumen),
+          ),
           const SizedBox(height: 20),
           HomeSectionTitle(tx.tuSemana),
           SizedBox(
