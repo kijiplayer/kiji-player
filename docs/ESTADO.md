@@ -1,4 +1,4 @@
-# Estado de Kiji (16/12/2026, al cerrar la segunda sesión del día)
+# Estado de Kiji (16/12/2026, al cerrar la tercera sesión del día)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
@@ -57,20 +57,43 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
 - **PC, listas en columnas** (`lib/widgets/track_columns.dart`): título y artista, álbum y duración con encabezado, en
   playlists y en Canciones de la biblioteca, solo con ventana ancha (≥ 1000 px). El teléfono queda igual.
 - **PC, reproductor tipo isla:** la barra de abajo flota como cápsula con tinte de la portada, sombra y la forma de onda.
-- **Audio Lab (Etapa 3), primer paso:** Sonido ya tenía ecualizador de 10 bandas, velocidad, tono y mezcla entre
-  canciones. Nuevo: **«Volumen parejo»** (apagado de fábrica): usa el mismo análisis de la onda y solo baja las
-  canciones fuertes (hasta −18 dBFS, tope −12 dB). Vale para música del dispositivo y descargas; por streaming,
-  todavía no (no hay archivo que analizar). Probado en Windows con la app real (`integration_test/volumen_parejo_test.dart`).
+- **Audio Lab (Etapa 3):**
+  - **«Volumen parejo»** (apagado de fábrica), solo baja: música del dispositivo y descargas con el análisis de la onda
+    (hasta −18 dBFS, tope −12 dB); **YouTube por streaming** con el dato de volumen que ya manda YouTube en la respuesta
+    del reproductor (`loudnessDb`, o `trackAbsoluteLoudnessLkfs` en VISIONOS), sin pedidos extra. Se guarda en
+    `yt_audio_info.json` (solo el dispositivo). Entre canciones conserva el nivel anterior hasta saber el nuevo.
+  - **Sin silencios entre canciones** (ajuste `gapless`, encendido de fábrica; se apaga solo con mezcla entre
+    canciones, temporizador o repetir una): ~12 s antes del final, la siguiente se agrega a la lista del mismo
+    reproductor y pasa sin recargar. Locales, descargas, caché y YouTube ya resuelto. En la PC, `prefetch-playlist`.
+  - **8D / espacial: no se hizo.** La libavfilter de mpv en la PC no trae los filtros necesarios (`apulsator`, `pan`,
+    `stereotools`, probados el 16/12: fallan, y un filtro que falla detiene el audio); en Android no se podía probar hoy.
+- **Reproductor inmersivo de fábrica en el teléfono** solo en instalaciones nuevas (sin `settings.json`); quien ya
+  eligió conserva su modo. Selector «Tipo de reproductor» (Clásico / Compacto / Inmersivo) en Ajustes → Reproductor.
+  Si en el teléfono no convence, se revierte (`firstRunSettings` en `settings_store.dart`).
+- **Calidad y Rayos X** (`lib/features/audio_quality/`), todo en el dispositivo:
+  - Etiqueta bajo el artista en el reproductor («24-bit / 44,1 kHz», «Opus 148 kbps»), leída de la cabecera
+    (FLAC, WAV, Ogg Opus/Vorbis, WebM, MP4/ALAC, MP3) o del formato que mandó YouTube.
+  - **Ficha de la pista** (menú de la canción → Ficha de la pista): fuente, formato, bitrate, frecuencia,
+    profundidad, canales, duración, tamaño y ubicación.
+  - **Rayos X:** espectrograma de 30 s y corte de agudos; con un FLAC dice si parece genuino o hecho desde un
+    MP3/AAC. PC: mpv vuelca PCM (estéreo, se promedia a mono en Dart); Android: `pcm` en `kiji/loudness`
+    (MediaCodec, sin probar).
+- **Pruebas en Windows (16/12, tercera sesión):** automáticas con audio inventado (`audio_lab_test`,
+  `rayos_x_test`, `volumen_parejo_test`) y **manuales con música real de la PC** (copias temporales, ya borradas):
+  MP3 locales de 128/192/320 kbps, un FLAC hecho desde un MP3 real y dos canciones de YouTube (Opus). La prueba real
+  encontró un error que la inventada no mostraba (la mezcla a mono de mpv recortaba y un MP3 parecía llegar a 22 kHz);
+  arreglado. **No hay FLAC reales en la PC:** el caso «FLAC genuino» solo se probó con audio inventado.
 
 Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
-servidores), del Audio Lab: reproducción sin silencios entre canciones (hoy hay precarga, no gapless real) y Volumen
-parejo por streaming; Calidad/Rayos X (Etapa 3); decidir si el inmersivo es el reproductor de fábrica en el teléfono.
+servidores), 8D/espacial (ver arriba) y todo lo de Android.
 
 ## Qué falla hoy
 
 - **Linux** compila, pero nadie lo abrió todavía en una Linux de verdad.
-- Nada probado en el teléfono el 16/12 (no estaba conectado). En Windows sí: recorrido completo (15/15), 1000 pruebas,
-  Volumen parejo con la app real, la 0.9.1 con YouTube real.
+- Nada probado en el teléfono el 16/12 (no estaba conectado). En Windows sí: 1018 pruebas, Audio Lab, Rayos X y la
+  0.9.1 con YouTube real.
+- Rayos X con MP3 muy saturados: el recorte llena los agudos y el corte sale alto (un FLAC hecho desde uno así podría
+  pasar por genuino). Es un límite del método.
 
 ## Pendiente en Android (cuando se conecte el teléfono)
 
@@ -78,6 +101,11 @@ parejo por streaming; Calidad/Rayos X (Etapa 3); decidir si el inmersivo es el r
   solver firmado (serie 2) con la llave nueva.
 - 1.0: Inicio (ruleta, constelación, Tu semana), reproductor inmersivo, Almacenamiento, Volumen parejo con música del
   teléfono (que el análisis de `kiji/loudness` no trabe la reproducción) y que la lista del teléfono siga sin columnas.
+- 1.0, tercera sesión: sin silencios entre canciones con ExoPlayer (local → local, YouTube → YouTube, descarga →
+  YouTube); Volumen parejo con YouTube; reproductor inmersivo de fábrica en una instalación nueva (en emulador: nunca
+  `pm clear` en el teléfono) y que una instalación existente conserve su modo; selector «Tipo de reproductor»;
+  etiqueta de calidad y ficha de la pista con música del teléfono; Rayos X con el `pcm` de MediaCodec (que no trabe
+  ni tarde más de unos segundos) con un FLAC y un MP3.
 
 ## Cosas a medias que no son de la 0.9.1 ni de la 1.0 (no se tocan)
 
