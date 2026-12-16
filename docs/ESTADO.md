@@ -1,42 +1,60 @@
-# Estado de Kiji (16/12/2026)
+# Estado de Kiji (16/12/2026, al cerrar la sesión)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
 ## Dónde quedó todo
 
-- **Publicada:** 0.9.0 (05/12/2026, `master` `65609c6`, etiqueta `v0.9.0`). `master` limpio, sin stashes.
-- **PR abiertos en Kiji:** ninguno. Muchas ramas viejas ya unidas (bloques de la 0.9, versiones 0.6–0.9): no se tocan.
-- **Issue abierto:** #51 «Prueba diaria del extractor» (`error`, `extractor`), del 06/12. La prueba diaria
-  volvió a pasar del 07/12 al 16/12 (VISIONOS volvió a funcionar), pero el issue sigue abierto: se cierra solo con la
-  próxima corrida en verde que lo detecte, o a mano.
-- **CI:** la última corrida de CI (`master`, 05/12) quedó en verde; Linux tiene `continue-on-error` y todavía no compila
-  (WPE WebKit, ver `CLAUDE.md` §7). La prueba diaria del extractor: verde desde el 07/12.
-- **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) abierto. CLA firmado, validación automática aprobada
-  (`Azure-Pipeline-Passed`), con la etiqueta `Policy-Test-1.2`: espera la revisión manual de un moderador de Microsoft
-  desde el 26/11. Sin cambios desde entonces.
-- **Trabajo previo de la 0.9.1:** no había nada (ni ramas, ni commits, ni archivos a medias).
+- **Publicada:** 0.9.0 (05/12/2026, `master` `65609c6`, etiqueta `v0.9.0`).
+- **0.9.1 lista para «publica»:** rama `release/0.9.1`, **PR #52** hacia `master` («LISTO PARA PUBLICAR»), versión
+  0.9.1+17, notas ES/EN. CI en verde (Linux falla como siempre, con `continue-on-error`). Sin etiqueta, sin release.
+- **1.0 en curso:** rama `v1.0` (desde la 0.9.1), subida a GitHub, sin PR. Ver «1.0» abajo.
+- **Issue #51** (prueba diaria del extractor): **cerrado** por la corrida de prueba del 16/12 en `release/0.9.1`
+  (VISIONOS «bloqueo» desde la IP de GitHub + solver ✅ → «aviso»).
+- **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
+  `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
+
+## 0.9.1 (PR #52)
+
+1. **Solver de yt-dlp/ejs 0.9.0** (sin modificar) y puente nuevo (`require` propio, `jsc.default`). Causa del error
+   `a.addOnDisposeCallback is not a function`: el preprocesado de ejs 0.8.0 borraba las llamadas de herencia del
+   reproductor nuevo (yt-dlp/ejs#79). Probado en Edge sin ventana con el reproductor de hoy (`fa0822aa`), variantes TV y
+   principal: `n` y firma bien (la 0.8.0 fallaba igual que en la app). También en GitHub (Node): ✅.
+2. **Respaldo en la PC:** si una forma revienta (solver, PO token), la cadena sigue con la siguiente hasta VISIONOS
+   (`test/extractor_fallback_test.dart`).
+3. **Solver actualizable y firmado (Ed25519):** `lib/features/yt_music/data/solver_updates.dart`, herramienta
+   `tool/solver_sign.dart`, pasos en `docs/SOLVER.md`. Interruptor en Privacidad. **La llave pública todavía no está:**
+   sin ella, la app nunca usa un solver bajado (sigue con el incluido).
+4. **Prueba diaria:** prueba también el solver (`tool/solver_check.mjs`). «Suena con respaldo» = aviso (sin correo de
+   falla); «no suena nada» = falla.
+5. **«Reproduciendo desde»** dice el nombre de la playlist, álbum o artista.
+
+## 1.0 (rama `v1.0`)
+
+Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.dart`, solo con `KIJI_CAPTURAS`):
+
+- **Inicio nuevo:** saludo con hora y racha → ruleta «Aleatorio» (12 portadas en arco, punto blanco, un solo botón de
+  vidrio, ~3 s frenando, al azar entre biblioteca y YouTube sin pesos, nunca la misma dos veces, vibra en cada tic,
+  fundido con «reducir movimiento», sin red solo biblioteca, suena sola) → Continuar escuchando → Tus artistas
+  (constelación) → accesos rápidos (Mezclar, Ecualizador, Estadísticas, Descargas, Red) → Para ti → Tu semana.
+  Registro de escucha por día y artista, solo en el dispositivo (`listening_stats.json`), y pantalla Estadísticas.
+- **Reproductor inmersivo** (Más opciones → Reproductor inmersivo): degradado del color de la portada, arco de 41
+  marcas que se arrastra, letra grande palabra por palabra (solo después de tocar «Letra»), columna de vidrio (me gusta,
+  cola, letra, compartir, más), título y artista abajo a la izquierda.
+- **PC:** Inicio en dos columnas (ruleta grande; Sonando con vinilo y barras, Tu semana, accesos), panel derecho con
+  pestañas Sonando / Letra / Cola, densidad Cómoda/Compacta (Apariencia).
+- **Almacenamiento** (Descargas y almacenamiento → Almacenamiento): descargas, caché de audio, portadas y temporales;
+  limpia solo caché de audio y temporales, con confirmación. Las descargas nunca se borran desde ahí.
+- **Linux:** parche para WPE 2.54 (`tool/patch_linux_webview.dart`) y flags para `hotkey_manager_linux` (ver abajo).
+
+Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
+servidores), lista de canciones con columnas en la PC, isla del reproductor de la PC, AppImage, Audio Lab y
+Calidad/Rayos X (Etapa 3), decidir si el inmersivo es el reproductor de fábrica en el teléfono.
 
 ## Qué falla hoy
 
-- **El solver (todas las formas que descifran: WEB_REMIX, TVHTML5_SIMPLY…)** falla con
-  `preparar: a.addOnDisposeCallback is not a function`. Kiji suena solo por VISIONOS.
-  - Causa: el preprocesado del solver de yt-dlp/ejs **0.8.0** borra las llamadas de herencia del reproductor
-    (`g.z(Sub, Base)`); el reproductor nuevo crea al cargar un objeto de una de esas clases y revienta
-    (yt-dlp/ejs#79). La variante TV que se bajaba desde la 0.9.0 ya también trae ese patrón.
-  - Arreglo de yt-dlp: **ejs 0.9.0** (05/12/2026, PR yt-dlp/ejs#81, «prototype helper»).
-
-## Qué se hace en esta sesión
-
-Rama `release/0.9.1`:
-1. Solver a ejs 0.9.0 (copiado sin modificar) con el puente nuevo (`require` propio y `jsc.default`).
-2. Respaldo en Windows: si una forma revienta, la cadena sigue hasta VISIONOS.
-3. Solver actualizable y firmado (Ed25519), con interruptor en Ajustes.
-4. Prueba diaria: «suena con respaldo» = aviso; «no suena nada» = falla.
-5. «Reproduciendo desde» con el nombre de la playlist.
-6. Versión 0.9.1, notas ES/EN, APK e instalador. **Sin publicar.**
-
-Después, rama `v1.0` (desde la 0.9.1): Inicio nuevo con la ruleta «Aleatorio», reproductor nuevo, PC compacta,
-almacenamiento y Linux.
+- **Linux** todavía no está confirmado en verde (ver el CI de `v1.0`).
+- Nada probado en el teléfono en esta sesión (no estaba conectado) ni en la app de Windows (Kiji de la PC estaba
+  abierto: es de una sola instancia).
 
 ## Cosas a medias que no son de la 0.9.1 ni de la 1.0 (no se tocan)
 
