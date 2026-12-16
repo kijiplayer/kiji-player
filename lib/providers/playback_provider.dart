@@ -585,6 +585,14 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     }
   }
 
+  void _setPlayingFrom(String? name) {
+    try {
+      ref.read(playingFromProvider.notifier).state = (name == null || name.trim().isEmpty) ? null : name.trim();
+    } catch (error) {
+      debugPrint('=== REPRODUCCION: no se pudo anotar de dónde sale la cola (${error.runtimeType}) ===');
+    }
+  }
+
   Future<LoadResult> _setSource(Track track, Duration initialPosition, int token, Set<String> skipClients) async {
     final videoId = track.youtubeVideoId;
     if (videoId == null) {
@@ -888,6 +896,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// solo elemento. [startAt]: desde qué segundo (un "Momento").
   Future<void> playTrack(Track track, {Duration startAt = Duration.zero}) async {
     await _stopTail();
+    _setPlayingFrom(null);
     _requestedNext.clear();
     _unshuffledIds = null;
     state = state.copyWith(queue: [track], currentIndex: 0);
@@ -897,9 +906,11 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// Reproduce [tracks] como cola completa, empezando en [startIndex].
   /// Esto es lo que usa la Biblioteca al tocar una canción: toda la lista
   /// visible se vuelve la cola, para que Siguiente/Anterior tengan sentido.
-  Future<void> playQueue(List<Track> tracks, {int startIndex = 0}) async {
+  /// [from]: nombre de la playlist, álbum o artista de donde sale la cola («Reproduciendo desde»).
+  Future<void> playQueue(List<Track> tracks, {int startIndex = 0, String? from}) async {
     await _stopTail();
     if (tracks.isEmpty) return;
+    _setPlayingFrom(from);
     var queue = QueueSnapshot(tracks, startIndex.clamp(0, tracks.length - 1));
     _requestedNext.clear();
     _unshuffledIds = null;
@@ -1607,3 +1618,8 @@ enum AudioOrigin { local, download, cache, stream }
 /// De dónde empezó a sonar la canción actual ("Reproduciendo desde"). No cambia si la canción se
 /// descarga sola a mitad (antes pasaba de "YouTube Music" a "Descargadas" sin cambiar nada).
 final audioOriginProvider = StateProvider<({String trackId, AudioOrigin origin})?>((ref) => null);
+
+/// Nombre de la playlist, álbum o artista desde donde se armó la cola («Reproduciendo desde»).
+/// Null si la cola no sale de una colección (búsqueda, una canción suelta…): ahí se muestra el
+/// origen del audio (tu biblioteca, descargadas, YouTube Music).
+final playingFromProvider = StateProvider<String?>((ref) => null);

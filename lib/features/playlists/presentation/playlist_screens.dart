@@ -52,11 +52,11 @@ final smartListInputsProvider = Provider<SmartListInputs>(
 );
 
 /// Reproduce [tracks]; con [shuffle], activa el aleatorio y empieza por una al azar.
-void _play(WidgetRef ref, List<Track> tracks, {bool shuffle = false}) {
+void _play(WidgetRef ref, List<Track> tracks, {bool shuffle = false, String? from}) {
   if (tracks.isEmpty) return;
   final notifier = ref.read(playbackProvider.notifier);
   if (shuffle && !ref.read(playbackProvider).shuffleEnabled) notifier.toggleShuffle();
-  notifier.playQueue(tracks, startIndex: shuffle ? Random().nextInt(tracks.length) : 0);
+  notifier.playQueue(tracks, startIndex: shuffle ? Random().nextInt(tracks.length) : 0, from: from);
 }
 
 /// Pide un nombre (crear o renombrar).
@@ -437,7 +437,7 @@ class _ListHeader extends ConsumerWidget {
                 children: [
                   Flexible(
                     child: FilledButton.icon(
-                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks),
+                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, from: title),
                       icon: const Icon(Icons.play_arrow_rounded),
                       label: Text(tx.reproducir, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
@@ -445,7 +445,7 @@ class _ListHeader extends ConsumerWidget {
                   const SizedBox(width: 10),
                   Flexible(
                     child: OutlinedButton.icon(
-                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, shuffle: true),
+                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, shuffle: true, from: title),
                       icon: const Icon(Icons.shuffle_rounded),
                       label: Text(tx.aleatorio, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
@@ -611,7 +611,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
           }
           _selection.active
               ? _selection.toggle('$index', track)
-              : ref.read(playbackProvider.notifier).playQueue(playlist.tracks, startIndex: index);
+              : ref.read(playbackProvider.notifier).playQueue(playlist.tracks, startIndex: index, from: playlist.name);
         },
         // Mantener presionada: empieza a elegir (con una sola, "Más" trae el menú de siempre).
         onLongPress: () => _selection.toggle('$index', track),
@@ -684,8 +684,8 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
                   context,
                   ref,
                   playlist,
-                  onPlay: () => _play(ref, playlist.tracks),
-                  onShuffle: () => _play(ref, playlist.tracks, shuffle: true),
+                  onPlay: () => _play(ref, playlist.tracks, from: playlist.name),
+                  onShuffle: () => _play(ref, playlist.tracks, shuffle: true, from: playlist.name),
                   onDelete: delete,
                 ),
               ),
@@ -926,7 +926,7 @@ class _SmartListScreenState extends ConsumerState<SmartListScreen> {
                     if (_selection.tapWithKeys(track.id, track, [for (final t in tracks) MapEntry(t.id, t)])) return;
                     _selection.active
                         ? _selection.toggle(track.id, track)
-                        : ref.read(playbackProvider.notifier).playQueue(tracks, startIndex: index);
+                        : ref.read(playbackProvider.notifier).playQueue(tracks, startIndex: index, from: widget.list.title);
                   },
                   // Mantener presionada: empieza a elegir (con una sola, «Más» trae el menú de siempre).
                   onLongPress: () => _selection.toggle(track.id, track),

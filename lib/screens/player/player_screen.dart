@@ -45,8 +45,10 @@ import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
 
 /// De dónde sale la canción, para "REPRODUCIENDO DESDE". Con [origin] (de dónde empezó a sonar),
-/// ese manda: si la canción se descarga sola a mitad, sigue diciendo "YouTube Music".
-String playingFromLabel(Track track, {required bool downloaded, AudioOrigin? origin}) {
+/// ese manda: si la canción se descarga sola a mitad, sigue diciendo "YouTube Music". Con [from]
+/// (la playlist, álbum o artista de donde salió la cola), se muestra su nombre.
+String playingFromLabel(Track track, {required bool downloaded, AudioOrigin? origin, String? from}) {
+  if (from != null && from.trim().isNotEmpty) return from.trim().toUpperCase();
   if (track.source == TrackSource.local || origin == AudioOrigin.local) return tx.tuBiblioteca;
   if (origin != null) return origin == AudioOrigin.download ? tx.descargadas2 : 'YOUTUBE MUSIC'; // l10n-ignore
   if (downloaded) return tx.descargadas2;
@@ -225,6 +227,7 @@ class _TopBar extends ConsumerWidget {
                     track,
                     downloaded: downloaded,
                     origin: ref.watch(audioOriginProvider.select((o) => o?.trackId == track.id ? o!.origin : null)),
+                    from: ref.watch(playingFromProvider),
                   ),
                   style: KijiText.title(size: 13, weight: FontWeight.w600),
                 ),
