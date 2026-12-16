@@ -5832,4 +5832,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reproductorInmersivoNota =>
       'The cover with a progress arc, big lyrics and the buttons on the side.';
+
+  @override
+  String get noSePudoMedirElEspacio => 'Couldn\'t measure the space.';
+
+  @override
+  String kijiOcupa(Object? p0) {
+    return 'Kiji uses $p0';
+  }
+
+  @override
+  String get descargasNotaAlmacenamiento =>
+      'Your music for listening offline. It\'s only deleted from Downloads, and it always asks first.';
+
+  @override
+  String get cacheDeAudio => 'Audio cache';
+
+  @override
+  String get cacheDeAudioNota =>
+      'What played from YouTube recently, so it isn\'t downloaded again. It rebuilds itself.';
+
+  @override
+  String get portadasGuardadas => 'Saved covers';
+
+  @override
+  String get portadasGuardadasNota =>
+      'Covers of what you imported and of your music. They aren\'t cleared: your local music would lose its covers.';
+
+  @override
+  String get archivosTemporales => 'Temporary files';
+
+  @override
+  String get archivosTemporalesNota =>
+      'Leftovers from unfinished downloads and in-between files.';
+
+  @override
+  String get limpiar => 'Clear';
+
+  @override
+  String get limpiarEstoPregunta => 'Clear this?';
+
+  @override
+  String get limpiarEstoNota =>
+      'Your music and downloads aren\'t deleted. What gets cleared is created again when needed.';
+
+  @override
+  String seLibero(Object? p0) {
+    return '$p0 freed.';
+  }
+
+  @override
+  String get almacenamientoNota =>
+      'How much space Kiji uses and what can be cleared.';
 }

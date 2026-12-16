@@ -64,6 +64,7 @@ import '../../style/presentation/style_parts.dart';
 import '../../local_library/presentation/library_home.dart' show showLibraryEntriesSheet;
 import '../../sponsorblock/sponsorblock.dart' show SkipCategory;
 import '../../scrobble/listenbrainz_tile.dart';
+import '../../storage/storage_screen.dart';
 import '../../../store_flavor.dart';
 
 /// Secciones de Configuración, en el orden en que se muestran, cada una con su ícono y una
@@ -601,6 +602,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ],
       // Contenido
       // 0.9: la música del dispositivo es opcional (se pregunta la primera vez en la Biblioteca).
+      SettingOption(
+        section: SettingsSection.storage,
+        title: tx.almacenamiento,
+        subtitle: tx.almacenamientoNota,
+        keywords: const ['espacio', 'cache', 'limpiar', 'storage', 'space', 'clear', 'temporales'],
+        builder: (context, ref) => ListTile(
+          key: const Key('settings-storage'),
+          leading: const Icon(Icons.storage_rounded),
+          title: Text(tx.almacenamiento),
+          subtitle: Text(tx.almacenamientoNota),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => StorageScreen.open(context),
+        ),
+      ),
       SettingOption(
         section: SettingsSection.storage,
         title: tx.musicaDelDispositivo,

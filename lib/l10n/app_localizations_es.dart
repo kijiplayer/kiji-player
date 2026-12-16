@@ -5845,4 +5845,55 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get reproductorInmersivoNota =>
       'La portada con un arco de progreso, la letra grande y los botones al costado.';
+
+  @override
+  String get noSePudoMedirElEspacio => 'No se pudo medir el espacio.';
+
+  @override
+  String kijiOcupa(Object? p0) {
+    return 'Kiji ocupa $p0';
+  }
+
+  @override
+  String get descargasNotaAlmacenamiento =>
+      'Tu música para escuchar sin conexión. Solo se borra desde Descargas, y siempre te pregunta.';
+
+  @override
+  String get cacheDeAudio => 'Caché de audio';
+
+  @override
+  String get cacheDeAudioNota =>
+      'Lo que sonó de YouTube hace poco, para no bajarlo otra vez. Se rehace solo.';
+
+  @override
+  String get portadasGuardadas => 'Portadas guardadas';
+
+  @override
+  String get portadasGuardadasNota =>
+      'Las portadas de lo importado y de tu música. No se limpian: tu música local se quedaría sin portada.';
+
+  @override
+  String get archivosTemporales => 'Archivos temporales';
+
+  @override
+  String get archivosTemporalesNota =>
+      'Restos de descargas a medias y archivos de paso.';
+
+  @override
+  String get limpiar => 'Limpiar';
+
+  @override
+  String get limpiarEstoPregunta => '¿Limpiar esto?';
+
+  @override
+  String get limpiarEstoNota =>
+      'No se borra tu música ni tus descargas. Lo que se limpie se vuelve a crear cuando haga falta.';
+
+  @override
+  String seLibero(Object? p0) {
+    return 'Se liberó $p0.';
+  }
+
+  @override
+  String get almacenamientoNota => 'Cuánto ocupa Kiji y qué se puede limpiar.';
 }

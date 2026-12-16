@@ -1574,5 +1574,19 @@
   "posicionDeLaCancion": "Song position",
   "meGustaBoton": "Like",
   "reproductorInmersivo": "Immersive player",
-  "reproductorInmersivoNota": "The cover with a progress arc, big lyrics and the buttons on the side."
+  "reproductorInmersivoNota": "The cover with a progress arc, big lyrics and the buttons on the side.",
+  "noSePudoMedirElEspacio": "Couldn't measure the space.",
+  "kijiOcupa": "Kiji uses {p0}",
+  "descargasNotaAlmacenamiento": "Your music for listening offline. It's only deleted from Downloads, and it always asks first.",
+  "cacheDeAudio": "Audio cache",
+  "cacheDeAudioNota": "What played from YouTube recently, so it isn't downloaded again. It rebuilds itself.",
+  "portadasGuardadas": "Saved covers",
+  "portadasGuardadasNota": "Covers of what you imported and of your music. They aren't cleared: your local music would lose its covers.",
+  "archivosTemporales": "Temporary files",
+  "archivosTemporalesNota": "Leftovers from unfinished downloads and in-between files.",
+  "limpiar": "Clear",
+  "limpiarEstoPregunta": "Clear this?",
+  "limpiarEstoNota": "Your music and downloads aren't deleted. What gets cleared is created again when needed.",
+  "seLibero": "{p0} freed.",
+  "almacenamientoNota": "How much space Kiji uses and what can be cleared."
 }

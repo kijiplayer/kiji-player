@@ -9442,6 +9442,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La portada con un arco de progreso, la letra grande y los botones al costado.'**
   String get reproductorInmersivoNota;
+
+  /// Almacenamiento: error al medir
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo medir el espacio.'**
+  String get noSePudoMedirElEspacio;
+
+  /// Almacenamiento: total
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji ocupa {p0}'**
+  String kijiOcupa(Object? p0);
+
+  /// Almacenamiento: nota de descargas
+  ///
+  /// In es, this message translates to:
+  /// **'Tu música para escuchar sin conexión. Solo se borra desde Descargas, y siempre te pregunta.'**
+  String get descargasNotaAlmacenamiento;
+
+  /// Almacenamiento: caché de audio
+  ///
+  /// In es, this message translates to:
+  /// **'Caché de audio'**
+  String get cacheDeAudio;
+
+  /// Almacenamiento: nota de la caché de audio
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que sonó de YouTube hace poco, para no bajarlo otra vez. Se rehace solo.'**
+  String get cacheDeAudioNota;
+
+  /// Almacenamiento: portadas
+  ///
+  /// In es, this message translates to:
+  /// **'Portadas guardadas'**
+  String get portadasGuardadas;
+
+  /// Almacenamiento: nota de portadas
+  ///
+  /// In es, this message translates to:
+  /// **'Las portadas de lo importado y de tu música. No se limpian: tu música local se quedaría sin portada.'**
+  String get portadasGuardadasNota;
+
+  /// Almacenamiento: temporales
+  ///
+  /// In es, this message translates to:
+  /// **'Archivos temporales'**
+  String get archivosTemporales;
+
+  /// Almacenamiento: nota de temporales
+  ///
+  /// In es, this message translates to:
+  /// **'Restos de descargas a medias y archivos de paso.'**
+  String get archivosTemporalesNota;
+
+  /// Botón limpiar
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get limpiar;
+
+  /// Almacenamiento: confirmación
+  ///
+  /// In es, this message translates to:
+  /// **'¿Limpiar esto?'**
+  String get limpiarEstoPregunta;
+
+  /// Almacenamiento: confirmación, nota
+  ///
+  /// In es, this message translates to:
+  /// **'No se borra tu música ni tus descargas. Lo que se limpie se vuelve a crear cuando haga falta.'**
+  String get limpiarEstoNota;
+
+  /// Almacenamiento: aviso tras limpiar
+  ///
+  /// In es, this message translates to:
+  /// **'Se liberó {p0}.'**
+  String seLibero(Object? p0);
+
+  /// Configuración: entrada de Almacenamiento
+  ///
+  /// In es, this message translates to:
+  /// **'Cuánto ocupa Kiji y qué se puede limpiar.'**
+  String get almacenamientoNota;
 }
 
 class _AppLocalizationsDelegate
