@@ -188,7 +188,7 @@ jobs:
         # flutter_inappwebview_linux pide opciones de un clang más nuevo y hotkey_manager_linux tiene
         # avisos de variables sin iniciar que -Werror vuelve errores: que no frenen la compilación.
         env:
-          CXXFLAGS: -Wno-unknown-warning-option -Wno-sometimes-uninitialized -Wno-error=sometimes-uninitialized
+          CXXFLAGS: -Wno-unknown-warning-option -Wno-sometimes-uninitialized
         run: flutter build linux --release
       - name: Empaquetar (.tar.gz con la carpeta lista para abrir)
         run: |
