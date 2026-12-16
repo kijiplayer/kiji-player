@@ -108,3 +108,11 @@ double normalizationGain(Uint8List levels) {
   final cut = (songDb - normalizeTargetDb).clamp(0.0, normalizeMaxCutDb);
   return pow(10, -cut / 20).toDouble();
 }
+
+/// «Volumen parejo» para YouTube: [loudnessDb] es cuánto más fuerte que su referencia (−14 LUFS) suena la
+/// canción según YouTube. Se lleva al mismo nivel que la música del dispositivo ([normalizeTargetDb]) y,
+/// como allí, solo se baja.
+double youTubeNormalizationGain(double loudnessDb) {
+  final cut = (loudnessDb + (-14 - normalizeTargetDb)).clamp(0.0, normalizeMaxCutDb);
+  return pow(10, -cut / 20).toDouble();
+}

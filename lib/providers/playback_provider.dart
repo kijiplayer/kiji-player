@@ -38,6 +38,8 @@ import '../models/track.dart';
 import 'downloads_provider.dart';
 import 'system_media_provider.dart';
 import '../features/account/data/account_store.dart';
+import '../features/sleep_timer/sleep_timer_provider.dart';
+import '../features/audio_quality/data/yt_audio_info_store.dart';
 import '../features/loudness/data/loudness_analyzer.dart';
 import '../features/loudness/domain/loudness.dart';
 import '../features/account/domain/yt_session.dart';
@@ -435,7 +437,14 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
               _lastPlayedPosition = player.position;
             }
             _updateTransition(player.position);
+            _maybeQueueGapless(player.position);
           }
+        }),
+      )
+      // Sin silencios (1.0): el reproductor pasó solo a la siguiente que se le agregó.
+      ..add(
+        player.currentIndexStream.listen((index) {
+          if (index == 1 && _gapless != null) unawaited(_onGaplessTransition());
         }),
       )
       ..add(
@@ -522,6 +531,8 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     Set<String> skipClients = const {},
   }) async {
     final token = ++_loadToken;
+    // Cargar otra fuente reemplaza la lista del reproductor: la que se había agregado ya no está.
+    _gapless = null;
     // Otra canción (no un reintento de la misma): la velocidad y el tono vuelven a lo normal,
     // salvo que se haya elegido mantenerlos.
     if (state.track?.id != track.id) unawaited(ref.read(equalizerProvider.notifier).trackChanged());
@@ -712,6 +723,14 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
           if (token != _loadToken) return LoadResult.cancelled;
           _currentClient = stream.path;
           _currentStream = stream;
+          final info = AudioFormatInfo(
+            mime: stream.mime,
+            kbps: stream.kbps,
+            sampleRate: stream.sampleRate,
+            loudnessDb: stream.loudnessDb,
+          );
+          unawaited(YtAudioInfoStore.instance.remember(videoId, info));
+          if (stream.loudnessDb != null) _youTubeLevel(track, stream.loudnessDb!);
           _setOrigin(track, AudioOrigin.stream);
           if (sourceId != videoId && known.swap == null) {
             alternatives.remember(videoId, sourceId);
@@ -1198,6 +1217,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   Future<void> _dispose() async {
     await _stopTail();
     _levelWatch?.close();
+    _levelFallback?.cancel();
     _saveTimer?.cancel();
     _duckTimer?.cancel();
     unawaited(_sessionSubscription?.cancel());
@@ -1338,6 +1358,8 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   double _level = 1;
   ProviderSubscription<AsyncValue<Loudness?>>? _levelWatch;
   String? _levelTrack;
+  bool _levelKnown = false;
+  Timer? _levelFallback;
 
   void _watchLevel(Track track) {
     _levelWatch?.close();
@@ -1347,13 +1369,43 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       _setLevel(1);
       return;
     }
-    // La canción nueva arranca sin bajar hasta saber cuánto; la anterior no la arrastra.
-    if (_levelTrack != track.id) _setLevel(1);
+    // La canción nueva sigue con el nivel de la anterior hasta saber el suyo (así nunca entra de golpe más
+    // fuerte); si a los 5 s no se sabe, vuelve a lo normal.
+    if (_levelTrack != track.id) {
+      _levelKnown = false;
+      _levelFallback?.cancel();
+      _levelFallback = Timer(const Duration(seconds: 5), () {
+        if (_levelTrack == track.id && !_levelKnown) _setLevel(1);
+      });
+    }
     _levelTrack = track.id;
+    // De YouTube: el volumen que YouTube ya dijo de la canción (guardado en el dispositivo) manda,
+    // también si suena desde la caché o la descarga. Si todavía no se sabe, el análisis del archivo.
+    final videoId = track.youtubeVideoId;
+    if (videoId != null) {
+      unawaited(
+        YtAudioInfoStore.instance.get(videoId).then((info) {
+          final db = info?.loudnessDb;
+          if (db != null) _youTubeLevel(track, db);
+        }),
+      );
+    }
     _levelWatch = ref.listen(loudnessProvider(track.id), (_, next) {
       final loudness = next.value;
-      if (loudness != null) _setLevel(normalizationGain(loudness.levels));
+      if (loudness != null && _levelTrack == track.id) {
+        _levelKnown = true;
+        _setLevel(normalizationGain(loudness.levels));
+      }
     }, fireImmediately: true);
+  }
+
+  /// «Volumen parejo» con el dato de YouTube: reemplaza al análisis del archivo.
+  void _youTubeLevel(Track track, double loudnessDb) {
+    if (_levelTrack != track.id || !ref.read(settingsProvider).normalizeVolume) return;
+    _levelWatch?.close();
+    _levelWatch = null;
+    _levelKnown = true;
+    _setLevel(youTubeNormalizationGain(loudnessDb));
   }
 
   void _setLevel(double level) {
@@ -1390,6 +1442,151 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   /// El audio de la canción actual (para que la cola lo pida igual).
   ResolvedStream? _currentStream;
+
+  // ---------------------------------------------------------------------
+  // Sin silencios entre canciones (1.0): unos segundos antes del final, la siguiente se agrega a la
+  // misma lista del reproductor (just_audio). ExoPlayer y mpv (con precarga de la lista) pasan a
+  // ella sin cortar. Solo sin mezcla entre canciones, sin «Repetir una» y sin temporizador.
+
+  /// La siguiente ya agregada a la lista del reproductor (en el lugar 1).
+  ({int index, Track track, AudioOrigin origin, ResolvedStream? stream})? _gapless;
+  bool _gaplessPreparing = false;
+
+  /// Para pruebas: hay una siguiente agregada sin silencios.
+  @visibleForTesting
+  bool get debugGaplessQueued => _gapless != null;
+
+  /// Cuántos segundos antes del final se agrega la siguiente.
+  static const gaplessLead = Duration(seconds: 12);
+
+  int? _nextIndexForGapless() {
+    final queue = state.queue;
+    if (queue.length <= 1 || state.repeatMode == PlaybackRepeatMode.one) return null;
+    final requested = _queueSnapshot.nextRequestedIndex(_requestedNext);
+    if (requested != null) return requested;
+    final next = state.currentIndex + 1;
+    if (next < queue.length) return next;
+    return state.repeatMode == PlaybackRepeatMode.all ? 0 : null;
+  }
+
+  void _maybeQueueGapless(Duration position) {
+    if (_gapless != null || _gaplessPreparing || !state.isPlaying) return;
+    final settings = ref.read(settingsProvider);
+    if (!settings.gapless || settings.crossfadeSeconds > 0) return;
+    final duration = state.duration;
+    if (duration <= gaplessLead || duration - position > gaplessLead) return;
+    if (ref.read(sleepTimerProvider) != null) return;
+    final index = _nextIndexForGapless();
+    if (index == null) return;
+    unawaited(_queueGapless(index));
+  }
+
+  Future<void> _queueGapless(int index) async {
+    _gaplessPreparing = true;
+    final token = _loadToken;
+    final track = state.queue[index];
+    try {
+      final prepared = await _gaplessSource(track);
+      if (prepared == null || token != _loadToken || _gapless != null) return;
+      if (_nextIndexForGapless() != index || _audioPlayer.sequence.length != 1) return;
+      await _audioPlayer.addAudioSource(prepared.source);
+      if (token != _loadToken) return;
+      _gapless = (index: index, track: track, origin: prepared.origin, stream: prepared.stream);
+      debugPrint('=== SIN SILENCIOS: "${track.title}" lista para entrar sin corte ===');
+    } catch (error) {
+      debugPrint('=== SIN SILENCIOS: no se pudo agregar la siguiente (${error.runtimeType}); entra como siempre ===');
+    } finally {
+      _gaplessPreparing = false;
+    }
+  }
+
+  /// La fuente de [track] para agregarla a la lista, o null si no se puede sin esperar de más.
+  Future<({AudioSource source, AudioOrigin origin, ResolvedStream? stream})?> _gaplessSource(Track track) async {
+    final videoId = track.youtubeVideoId;
+    if (videoId == null) {
+      if (!await File(track.audioUrl).exists()) return null;
+      return (source: AudioSource.file(track.audioUrl), origin: AudioOrigin.local, stream: null);
+    }
+    final downloaded = await ref.read(downloadsRepositoryProvider).fileFor(videoId);
+    if (downloaded != null) return (source: AudioSource.file(downloaded.path), origin: AudioOrigin.download, stream: null);
+    final cached = await _cache.completeFile(videoId);
+    if (cached != null) return (source: AudioSource.file(cached.path), origin: AudioOrigin.cache, stream: null);
+    if (!await _isOnline()) return null;
+    // Con restricción o bloqueada: entra por el camino de siempre (busca la versión Canción).
+    final known = await AlternativeFinder.of(_ytClient).known(videoId);
+    if (known.blocked != null || known.swap != null) return null;
+    final lowQuality = await _useLowQuality();
+    final outcome = await _resolver.resolve(videoId, lowQuality: lowQuality, skipPaths: const {});
+    final stream = outcome.stream;
+    if (stream == null || stream.isHls) return null;
+    final tried = <String>{};
+    final source = ChunkedYtSource(
+      stream: stream,
+      cacheFile: await _cache.targetFor(videoId, stream.extension),
+      refresh: (refused) async {
+        await _resolver.refused(refused);
+        tried.add(refused.path);
+        final again = await _resolver.resolve(videoId, lowQuality: lowQuality, skipPaths: tried);
+        if (again.stream != null) _currentClient = again.stream!.path;
+        return again.stream;
+      },
+    );
+    return (source: source, origin: AudioOrigin.stream, stream: stream);
+  }
+
+  /// El reproductor ya suena la siguiente: Kiji se pone al día sin volver a cargar nada.
+  Future<void> _onGaplessTransition() async {
+    final next = _gapless!;
+    _gapless = null;
+    final queue = state.queue;
+    // La cola cambió después de agregarla: entra la que corresponde, como siempre.
+    if (next.index >= queue.length || queue[next.index].id != next.track.id || state.repeatMode == PlaybackRepeatMode.one) {
+      debugPrint('=== SIN SILENCIOS: la cola cambió; se carga la que corresponde ===');
+      await _advance();
+      return;
+    }
+    final track = next.track;
+    final token = ++_loadToken;
+    unawaited(ref.read(equalizerProvider.notifier).trackChanged());
+    _fadeInToken = token;
+    _fadeInPending = false;
+    _transition = 1;
+    _requestedNext.remove(track.id);
+    _currentClient = next.stream?.path;
+    _currentStream = next.stream;
+    _lastPlayedPosition = Duration.zero;
+    state = state.copyWith(
+      track: track,
+      currentIndex: next.index,
+      isInitialized: true,
+      position: Duration.zero,
+      duration: Duration(milliseconds: track.durationMs),
+    );
+    _setOrigin(track, next.origin);
+    if (_shownInSystem) unawaited(_showInSystem(track, duration: _audioPlayer.duration));
+    final stream = next.stream;
+    if (stream != null) {
+      final info = AudioFormatInfo(
+        mime: stream.mime,
+        kbps: stream.kbps,
+        sampleRate: stream.sampleRate,
+        loudnessDb: stream.loudnessDb,
+      );
+      unawaited(YtAudioInfoStore.instance.remember(track.youtubeVideoId!, info));
+    }
+    _watchLevel(track);
+    if (stream?.loudnessDb != null) _youTubeLevel(track, stream!.loudnessDb!);
+    unawaited(_applyVolume());
+    ref.read(listeningHistoryProvider.notifier).record(track);
+    debugPrint('=== SIN SILENCIOS: "${track.title}" entró sin corte ===');
+    unawaited(_saveState());
+    // La anterior sale de la lista del reproductor (la que suena pasa al lugar 0).
+    try {
+      if (_audioPlayer.sequence.length > 1) await _audioPlayer.removeAudioSourceAt(0);
+    } catch (error) {
+      debugPrint('=== SIN SILENCIOS: no se pudo quitar la anterior de la lista (${error.runtimeType}) ===');
+    }
+  }
 
   bool get _hasNextForCrossfade {
     final queue = state.queue;

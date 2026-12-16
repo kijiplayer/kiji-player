@@ -3406,6 +3406,10 @@
   "@sinLetraParaEsta": {"description":"PC: pestaña Letra sin letra"},
   "volumenParejo": "Volumen parejo",
   "@volumenParejo": {"description":"Sound screen: switch that lowers louder songs"},
-  "volumenParejoNota": "Baja las canciones más fuertes para que todas suenen parecido. Funciona con la música del dispositivo y las descargas.",
-  "@volumenParejoNota": {"description":"Sound screen: explanation of Even volume"}
+  "volumenParejoNota": "Baja las canciones más fuertes para que todas suenen parecido, también las de YouTube (con el dato de volumen que ya manda YouTube).",
+  "@volumenParejoNota": {"description":"Sound screen: explanation of Even volume"},
+  "sinSilenciosEntreCanciones": "Sin silencios entre canciones",
+  "@sinSilenciosEntreCanciones": {"description":"Sound screen: gapless playback switch"},
+  "sinSilenciosEntreCancionesNota": "La siguiente entra sin corte, como en un disco en vivo. Solo con la mezcla entre canciones apagada.",
+  "@sinSilenciosEntreCancionesNota": {"description":"Sound screen: gapless explanation"}
 }

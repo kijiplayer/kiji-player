@@ -5914,5 +5914,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get volumenParejoNota =>
-      'Turns down louder songs so they all sound alike. Works with your device\'s music and downloads.';
+      'Turns down louder songs so they all sound alike, YouTube ones too (using the loudness value YouTube already sends).';
+
+  @override
+  String get sinSilenciosEntreCanciones => 'No gaps between songs';
+
+  @override
+  String get sinSilenciosEntreCancionesNota =>
+      'The next song starts with no gap, like a live album. Only when mixing between songs is off.';
 }

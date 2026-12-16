@@ -9584,8 +9584,20 @@ abstract class AppLocalizations {
   /// Sound screen: explanation of Even volume
   ///
   /// In es, this message translates to:
-  /// **'Baja las canciones más fuertes para que todas suenen parecido. Funciona con la música del dispositivo y las descargas.'**
+  /// **'Baja las canciones más fuertes para que todas suenen parecido, también las de YouTube (con el dato de volumen que ya manda YouTube).'**
   String get volumenParejoNota;
+
+  /// Sound screen: gapless playback switch
+  ///
+  /// In es, this message translates to:
+  /// **'Sin silencios entre canciones'**
+  String get sinSilenciosEntreCanciones;
+
+  /// Sound screen: gapless explanation
+  ///
+  /// In es, this message translates to:
+  /// **'La siguiente entra sin corte, como en un disco en vivo. Solo con la mezcla entre canciones apagada.'**
+  String get sinSilenciosEntreCancionesNota;
 }
 
 class _AppLocalizationsDelegate

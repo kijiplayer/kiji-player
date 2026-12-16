@@ -139,6 +139,18 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
           ],
           _title(tx.mezclaEntreCanciones),
           _crossfade(),
+          _card(
+            SwitchListTile(
+              key: const Key('sound-gapless'),
+              secondary: const Icon(Icons.linear_scale_rounded),
+              title: Text(tx.sinSilenciosEntreCanciones),
+              subtitle: Text(tx.sinSilenciosEntreCancionesNota),
+              value: ref.watch(settingsProvider.select((s) => s.gapless)),
+              onChanged: ref.watch(settingsProvider.select((s) => s.crossfadeSeconds)) > 0
+                  ? null
+                  : (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(gapless: on)),
+            ),
+          ),
           _title(tx.volumenParejo),
           _card(
             SwitchListTile(

@@ -5926,5 +5926,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get volumenParejoNota =>
-      'Baja las canciones más fuertes para que todas suenen parecido. Funciona con la música del dispositivo y las descargas.';
+      'Baja las canciones más fuertes para que todas suenen parecido, también las de YouTube (con el dato de volumen que ya manda YouTube).';
+
+  @override
+  String get sinSilenciosEntreCanciones => 'Sin silencios entre canciones';
+
+  @override
+  String get sinSilenciosEntreCancionesNota =>
+      'La siguiente entra sin corte, como en un disco en vivo. Solo con la mezcla entre canciones apagada.';
 }

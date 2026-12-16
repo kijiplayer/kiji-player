@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'features/audio_quality/data/yt_audio_info_store.dart';
 import 'features/app_icon/presentation/app_icon_sync.dart';
 import 'features/backup/data/backup_notifier.dart';
 import 'features/playback_extras/data/battery_optimization.dart';
@@ -69,6 +70,7 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     DesktopWindow.instance.beforeExit = () async {
       await ref.read(playbackProvider.notifier).saveNow();
       await ref.read(listeningStatsProvider.notifier).flush();
+      await YtAudioInfoStore.instance.flush();
     };
     // PC: bandeja del sistema y atajos globales.
     watchDesktop(ref);

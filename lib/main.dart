@@ -66,6 +66,8 @@ Future<void> main(List<String> args) async {
   // Búfer de cada reproductor de mpv: 8 MB son más de 6 minutos de audio (de fábrica son 32 MB,
   // y con la mezcla entre canciones hay dos reproductores).
   JustAudioMediaKit.bufferSize = 8 * 1024 * 1024;
+  // Sin silencios entre canciones (1.0): mpv abre la siguiente de la lista antes de que termine la actual.
+  JustAudioMediaKit.prefetchPlaylist = true;
   JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
   StartupLog.mark('media_kit registrado');
 

@@ -1598,5 +1598,7 @@
   "mostrarLaLetraAquiNota": "Kiji only looks for it when you ask.",
   "sinLetraParaEsta": "There are no synced lyrics for this song.",
   "volumenParejo": "Even volume",
-  "volumenParejoNota": "Turns down louder songs so they all sound alike. Works with your device's music and downloads."
+  "volumenParejoNota": "Turns down louder songs so they all sound alike, YouTube ones too (using the loudness value YouTube already sends).",
+  "sinSilenciosEntreCanciones": "No gaps between songs",
+  "sinSilenciosEntreCancionesNota": "The next song starts with no gap, like a live album. Only when mixing between songs is off."
 }

@@ -26,6 +26,7 @@ class AppSettings {
     this.playerButtonLabels = true,
     this.playerLyrics = false,
     this.normalizeVolume = false,
+    this.gapless = true,
     this.density = 'comfortable',
     this.librarySort = 'recent',
     this.libraryFilter = 'all',
@@ -190,6 +191,9 @@ class AppSettings {
   /// «Volumen parejo» (1.0): baja las canciones más fuertes para que todas suenen parecido. Solo baja,
   /// nunca sube (no satura). Apagado de fábrica.
   final bool normalizeVolume;
+
+  /// «Sin silencios entre canciones» (1.0): la siguiente entra sin corte (sin mezcla entre canciones).
+  final bool gapless;
 
   /// Densidad de la interfaz: 'comfortable' (de fábrica) o 'compact' (filas y botones más juntos).
   final String density;
@@ -414,6 +418,7 @@ class AppSettings {
     bool? playerButtonLabels,
     bool? playerLyrics,
     bool? normalizeVolume,
+    bool? gapless,
     String? density,
     String? librarySort,
     String? libraryFilter,
@@ -496,6 +501,7 @@ class AppSettings {
         playerButtonLabels: playerButtonLabels ?? this.playerButtonLabels,
         playerLyrics: playerLyrics ?? this.playerLyrics,
         normalizeVolume: normalizeVolume ?? this.normalizeVolume,
+        gapless: gapless ?? this.gapless,
         density: density ?? this.density,
         librarySort: librarySort ?? this.librarySort,
         libraryFilter: libraryFilter ?? this.libraryFilter,
@@ -577,6 +583,7 @@ class AppSettings {
         'playerButtonLabels': playerButtonLabels,
         'playerLyrics': playerLyrics,
         'normalizeVolume': normalizeVolume,
+        'gapless': gapless,
         'density': density,
         'librarySort': librarySort,
         'libraryFilter': libraryFilter,
@@ -668,6 +675,7 @@ class AppSettings {
       playerButtonLabels: read('playerButtonLabels', d.playerButtonLabels),
       playerLyrics: read('playerLyrics', d.playerLyrics),
       normalizeVolume: read('normalizeVolume', d.normalizeVolume),
+      gapless: read('gapless', d.gapless),
       density: densities.contains(json['density']) ? json['density'] as String : d.density,
       librarySort: librarySorts.contains(json['librarySort']) ? json['librarySort'] as String : d.librarySort,
       libraryFilter: libraryFilters.contains(json['libraryFilter']) ? json['libraryFilter'] as String : d.libraryFilter,
