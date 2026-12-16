@@ -14,6 +14,7 @@ import 'package:kiji_player/features/shuffle_wheel/presentation/shuffle_wheel_ca
 import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
+import 'package:kiji_player/screens/home/home_v1_sections.dart';
 
 Track _t(String id, {String artist = 'The Velvet Tides', TrackSource source = TrackSource.local}) => Track(
   id: id,
@@ -79,6 +80,22 @@ void main() {
     expect(stars.first.weight, 1);
     expect(stars[1].weight, 0.25);
     expect(stars.last.isNew, isTrue);
+  });
+
+  test('Constelación: los círculos no se pisan y quedan dentro', () {
+    for (final width in [340.0, 390.0, 900.0]) {
+      const height = 290.0;
+      final sizes = <double>[96, 80, 70, 64, 58, 52, 52, 52, 52, 52];
+      final points = constellationLayout(sizes, Size(width, height));
+      for (var i = 0; i < sizes.length; i++) {
+        expect(points[i].dx - sizes[i] / 2, greaterThanOrEqualTo(-0.01));
+        expect(points[i].dx + sizes[i] / 2, lessThanOrEqualTo(width + 0.01));
+        expect(points[i].dy + sizes[i] / 2 + constellationLabel, lessThanOrEqualTo(height + 0.01));
+        for (var j = i + 1; j < sizes.length; j++) {
+          expect((points[i] - points[j]).distance, greaterThan((sizes[i] + sizes[j]) / 2), reason: 'ancho $width: $i y $j');
+        }
+      }
+    }
   });
 
   testWidgets('La ruleta gira ~3 s, marca la ganadora y la pone a sonar; sin red, de tu biblioteca', (tester) async {

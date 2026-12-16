@@ -44,7 +44,7 @@ final constellationProvider = Provider<List<ConstellationStar>>(
 /// Círculos con la foto de los artistas que más escuchas (más grandes cuanto más los escuchas)
 /// y algunos nuevos parecidos, con borde punteado. Tocar uno abre una ficha con «Reproducir».
 class ArtistConstellation extends ConsumerWidget {
-  const ArtistConstellation({super.key, this.height = 250});
+  const ArtistConstellation({super.key, this.height = 290});
 
   final double height;
 
@@ -60,11 +60,12 @@ class ArtistConstellation extends ConsumerWidget {
           height: height,
           child: LayoutBuilder(
             builder: (context, box) {
-              final positions = constellationLayout(stars.length, Size(box.maxWidth, height));
+              final sizes = [for (final star in stars) lerpDouble(52, 96, star.weight)!];
+              final positions = constellationLayout(sizes, Size(box.maxWidth, height));
               return Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  for (final (i, star) in stars.indexed)
-                    _Star(star: star, center: positions[i], size: lerpDouble(46, 92, star.weight)!),
+                  for (final (i, star) in stars.indexed) _Star(star: star, center: positions[i], size: sizes[i]),
                 ],
               );
             },
@@ -75,22 +76,50 @@ class ArtistConstellation extends ConsumerWidget {
   }
 }
 
-/// Centros de [count] círculos repartidos en [size] (espiral con el ángulo dorado: el primero,
-/// el más escuchado, en el medio). Siempre los mismos lugares para la misma cantidad.
-List<Offset> constellationLayout(int count, Size size) {
+/// Lo que ocupa el nombre bajo cada círculo.
+const constellationLabel = 18.0;
+
+/// Centros de los círculos de [sizes] dentro de [size], sin pisarse: empiezan en una espiral con el
+/// ángulo dorado (el primero, el más escuchado, en el medio) y se apartan hasta que entran todos.
+/// Siempre los mismos lugares para los mismos tamaños.
+List<Offset> constellationLayout(List<double> sizes, Size size) {
   const golden = 2.399963229728653; // radianes
-  final center = Offset(size.width / 2, size.height / 2);
-  final maxR = min(size.width, size.height) / 2 - 30;
-  return [
+  final count = sizes.length;
+  final center = Offset(size.width / 2, (size.height - constellationLabel) / 2);
+  final spread = (size.width / size.height).clamp(1.0, 2.4);
+  final points = [
     for (var i = 0; i < count; i++)
-      i == 0
-          ? center
-          : center +
-                Offset(
-                  cos(i * golden) * maxR * sqrt(i / max(count - 1, 1)) * (size.width / size.height).clamp(1.0, 2.2),
-                  sin(i * golden) * maxR * sqrt(i / max(count - 1, 1)),
-                ),
+      center +
+          Offset(cos(i * golden) * spread, sin(i * golden)) *
+              (min(size.width, size.height) / 2.6) *
+              sqrt(i / max(count, 1)),
   ];
+  Offset clampInside(Offset p, double d) =>
+      Offset(p.dx.clamp(d / 2, size.width - d / 2), p.dy.clamp(d / 2, size.height - d / 2 - constellationLabel));
+  for (var round = 0; round < 120; round++) {
+    var moved = false;
+    for (var i = 0; i < count; i++) {
+      for (var j = i + 1; j < count; j++) {
+        final need = (sizes[i] + sizes[j]) / 2 + 10 + constellationLabel / 2;
+        var delta = points[j] - points[i];
+        var distance = delta.distance;
+        if (distance >= need) continue;
+        if (distance < 0.01) {
+          delta = Offset(cos(j * golden), sin(j * golden));
+          distance = 1;
+        }
+        final push = delta / distance * ((need - distance) / 2);
+        points[i] -= push;
+        points[j] += push;
+        moved = true;
+      }
+    }
+    for (var i = 0; i < count; i++) {
+      points[i] = clampInside(points[i], sizes[i]);
+    }
+    if (!moved) break;
+  }
+  return points;
 }
 
 class _Star extends ConsumerWidget {
@@ -103,28 +132,45 @@ class _Star extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Positioned(
-      left: center.dx - size / 2,
+      left: center.dx - size / 2 - 12,
       top: center.dy - size / 2,
       child: Semantics(
         button: true,
         label: star.isNew ? '${star.artist} · ${tx.nuevoParaTi}' : star.artist,
         excludeSemantics: true,
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => _open(context, ref),
-          child: Container(
-            width: size,
-            height: size,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: star.isNew ? KijiColors.cyan.withValues(alpha: 0.8) : KijiColors.glassBorder,
-                width: star.isNew ? 1.5 : 1,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: size,
+                height: size,
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: star.isNew ? KijiColors.cyan.withValues(alpha: 0.8) : KijiColors.glassBorder,
+                    width: star.isNew ? 1.5 : 1,
+                  ),
+                ),
+                child: ClipOval(
+                  child: TrackArtwork(track: star.tracks.first, size: size - 4, radius: size, showDownloadState: false),
+                ),
               ),
-            ),
-            child: ClipOval(
-              child: TrackArtwork(track: star.tracks.first, size: size - 4, radius: size, showDownloadState: false),
-            ),
+              SizedBox(
+                width: size + 24,
+                height: constellationLabel,
+                child: Text(
+                  star.artist,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: KijiText.mono(size: 10, color: star.isNew ? KijiColors.cyan : KijiColors.muted),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -183,10 +229,16 @@ class QuickTiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tiles = [
-      (Icons.shuffle_on_rounded, tx.mezclar, () {
-        final all = [...{for (final t in ref.read(wheelLibraryProvider)) t.id: t}.values]..shuffle();
-        if (all.isNotEmpty) ref.read(playbackProvider.notifier).playQueue(all, from: tx.mezclar);
-      }),
+      (
+        Icons.shuffle_on_rounded,
+        tx.mezclar,
+        () {
+          final all = [
+            ...{for (final t in ref.read(wheelLibraryProvider)) t.id: t}.values,
+          ]..shuffle();
+          if (all.isNotEmpty) ref.read(playbackProvider.notifier).playQueue(all, from: tx.mezclar);
+        },
+      ),
       (Icons.equalizer_rounded, tx.ecualizador, () => SoundScreen.open(context)),
       (Icons.insights_rounded, tx.estadisticas, () => StatsScreen.open(context)),
       (Icons.download_done_rounded, tx.descargas, () => DownloadsScreen.open(context)),
@@ -218,7 +270,10 @@ class QuickTiles extends ConsumerWidget {
                           children: [
                             Icon(icon, color: KijiColors.cyan),
                             const SizedBox(height: 6),
-                            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: KijiText.mono(size: 10)),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(label, maxLines: 1, style: KijiText.mono(size: 10)),
+                            ),
                           ],
                         ),
                       ),
@@ -284,7 +339,11 @@ class _Figure extends StatelessWidget {
           style: KijiText.title(size: small ? 15 : 22),
         ),
         const SizedBox(height: 4),
-        Text(label, textAlign: TextAlign.center, style: KijiText.mono(size: 10, color: KijiColors.muted)),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: KijiText.mono(size: 10, color: KijiColors.muted),
+        ),
       ],
     ),
   );
@@ -368,4 +427,3 @@ class StatsScreen extends ConsumerWidget {
     );
   }
 }
-

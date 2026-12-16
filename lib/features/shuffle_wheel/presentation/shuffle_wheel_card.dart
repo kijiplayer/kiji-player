@@ -101,7 +101,9 @@ class _ShuffleWheelCardState extends ConsumerState<ShuffleWheelCard> with Single
           // Rápido al principio y frena suave hasta quedar quieta.
           : Tween<double>(begin: from, end: to).animate(CurvedAnimation(parent: _spin, curve: Curves.easeOutQuart));
     });
-    debugPrint('=== RULETA: gira (${spin.items.length} portadas, ${pool.length} posibles, ${online ? 'con' : 'sin'} red) ===');
+    debugPrint(
+      '=== RULETA: gira (${spin.items.length} portadas, ${pool.length} posibles, ${online ? 'con' : 'sin'} red) ===',
+    );
     if (!calm) await _spin.forward(from: 0);
     if (!mounted) return;
     setState(() {
@@ -138,26 +140,46 @@ class _ShuffleWheelCardState extends ConsumerState<ShuffleWheelCard> with Single
           if (ring == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 28),
-              child: Text(tx.ruletaSinCanciones, textAlign: TextAlign.center, style: TextStyle(color: KijiColors.muted)),
+              child: Text(
+                tx.ruletaSinCanciones,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: KijiColors.muted),
+              ),
             )
           else
             LayoutBuilder(
               builder: (context, box) {
                 final cover = widget.large ? 76.0 : 58.0;
                 final radius = min(box.maxWidth * 0.40, widget.large ? 230.0 : 170.0);
-                return AnimatedSwitcher(
-                  // Con «reducir movimiento»: el anillo nuevo aparece con un fundido.
-                  duration: Duration(milliseconds: calm ? 280 : 0),
-                  child: _Ring(
-                    key: ValueKey(calm ? ring : 0),
-                    ring: ring,
-                    turns: _turns,
-                    winner: _winner,
-                    cover: cover,
-                    radius: radius,
-                    width: box.maxWidth,
-                    calm: calm,
-                  ),
+                return Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    AnimatedSwitcher(
+                      // Con «reducir movimiento»: el anillo nuevo aparece con un fundido.
+                      duration: Duration(milliseconds: calm ? 280 : 0),
+                      child: _Ring(
+                        key: ValueKey(calm ? ring : 0),
+                        ring: ring,
+                        turns: _turns,
+                        winner: _winner,
+                        cover: cover,
+                        radius: radius,
+                        width: box.maxWidth,
+                        calm: calm,
+                      ),
+                    ),
+                    // El único botón, dentro del arco.
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: GlassIconButton(
+                        key: const Key('shuffle-wheel-spin'),
+                        icon: Icons.shuffle_rounded,
+                        tooltip: tx.girarLaRuleta,
+                        size: widget.large ? 68 : 60,
+                        onPressed: _spinning ? null : _go,
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -175,14 +197,6 @@ class _ShuffleWheelCardState extends ConsumerState<ShuffleWheelCard> with Single
               overflow: TextOverflow.ellipsis,
               style: KijiText.mono(size: 12, color: KijiColors.muted),
             ),
-          ),
-          const SizedBox(height: 12),
-          GlassIconButton(
-            key: const Key('shuffle-wheel-spin'),
-            icon: Icons.shuffle_rounded,
-            tooltip: tx.girarLaRuleta,
-            size: widget.large ? 64 : 56,
-            onPressed: ring == null || _spinning ? null : _go,
           ),
         ],
       ),
@@ -217,33 +231,43 @@ class _Ring extends StatelessWidget {
     final count = ring.items.length;
     // El centro del anillo queda abajo: se ve la mitad de arriba (y un poco de los costados).
     final top = cover * 0.75 + 14;
-    final height = top + radius + cover * 0.15;
+    final height = top + radius * 0.82;
     final center = Offset(width / 2, top + radius);
     return SizedBox(
       height: height,
       width: width,
-      child: ClipRect(
-        child: AnimatedBuilder(
-          animation: turns,
-          builder: (context, _) => Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (var i = 0; i < count; i++) _slot(i, count, center),
-              // El punto blanco fijo.
-              Positioned(
-                top: 2,
-                left: width / 2 - 5,
-                child: Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 4)],
+      // Las portadas de abajo se desvanecen: la rueda «asoma».
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white, Colors.white, Colors.transparent],
+          stops: [0, 0.62, 1],
+        ).createShader(rect),
+        child: ClipRect(
+          child: AnimatedBuilder(
+            animation: turns,
+            builder: (context, _) => Stack(
+              clipBehavior: Clip.none,
+              children: [
+                for (var i = 0; i < count; i++) _slot(i, count, center),
+                // El punto blanco fijo.
+                Positioned(
+                  top: 2,
+                  left: width / 2 - 5,
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 4)],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
