@@ -490,6 +490,10 @@ class YtMusicClient {
 
   String? _visitorData;
 
+  /// Pruebas: un visitorData fijo, para no salir a internet a pedirlo.
+  @visibleForTesting
+  set debugVisitorData(String value) => _visitorData = value;
+
   /// Pide un `visitorData` (identificador anónimo de visitante) a la web de
   /// YouTube Music. Es público y no identifica a nadie: es lo que cualquier
   /// navegador recibe al abrir music.youtube.com por primera vez.
@@ -614,7 +618,15 @@ class YtMusicClient {
 
     var offline = visitorData == null;
     for (final client in rested.isEmpty ? candidates : rested) {
-      final attempt = await tryClient(videoId, client, lowQuality: lowQuality);
+      // Si una forma revienta (solver, PO token, WebView), la cadena sigue con la siguiente:
+      // así la PC también cae a VISIONOS, como el teléfono.
+      StreamAttempt attempt;
+      try {
+        attempt = await tryClient(videoId, client, lowQuality: lowQuality);
+      } catch (error) {
+        debugPrint('=== YTM stream [${client.label}]: error inesperado, se sigue con la siguiente: $error ===');
+        attempt = StreamAttempt(client.label, reason: tx.laFormaFallo('$error'.split('\n').first));
+      }
       attempts?.add(attempt);
       if (attempt.ok) {
         _benchedUntil.remove(client.label);

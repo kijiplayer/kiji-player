@@ -31,6 +31,7 @@ class AppSettings {
     this.phoneMusic = 'ask',
     this.libraryEntries = defaultLibraryEntries,
     this.sponsorBlock = false,
+    this.solverUpdates = true,
     this.startWithWindows = false,
     this.startupResume = true,
     this.dailyQuotes = true,
@@ -206,6 +207,10 @@ class AppSettings {
   /// Saltar las partes sin música con SponsorBlock (0.9). Apagado de fábrica: manda un prefijo
   /// del hash del ID del video a SponsorBlock.
   final bool sponsorBlock;
+
+  /// Bajar del repo oficial un descifrador (solver) nuevo y firmado cuando YouTube cambia (0.9.1).
+  /// Prendido de fábrica: es una descarga de GitHub sin datos del usuario.
+  final bool solverUpdates;
 
   /// PC: iniciar Kiji al encender la PC (en la bandeja, sin sonar). Apagado de fábrica.
   final bool startWithWindows;
@@ -399,6 +404,7 @@ class AppSettings {
     String? phoneMusic,
     List<String>? libraryEntries,
     bool? sponsorBlock,
+    bool? solverUpdates,
     bool? startWithWindows,
     bool? startupResume,
     bool? dailyQuotes,
@@ -477,6 +483,7 @@ class AppSettings {
         phoneMusic: phoneMusic ?? this.phoneMusic,
         libraryEntries: libraryEntries ?? this.libraryEntries,
         sponsorBlock: sponsorBlock ?? this.sponsorBlock,
+        solverUpdates: solverUpdates ?? this.solverUpdates,
         startWithWindows: startWithWindows ?? this.startWithWindows,
         startupResume: startupResume ?? this.startupResume,
         dailyQuotes: dailyQuotes ?? this.dailyQuotes,
@@ -554,6 +561,7 @@ class AppSettings {
         'phoneMusic': phoneMusic,
         'libraryEntries': libraryEntries,
         'sponsorBlock': sponsorBlock,
+        'solverUpdates': solverUpdates,
         'startWithWindows': startWithWindows,
         'startupResume': startupResume,
         'dailyQuotes': dailyQuotes,
@@ -646,6 +654,7 @@ class AppSettings {
             ]
           : d.libraryEntries,
       sponsorBlock: read('sponsorBlock', d.sponsorBlock),
+      solverUpdates: read('solverUpdates', d.solverUpdates),
       startWithWindows: read('startWithWindows', d.startWithWindows),
       startupResume: read('startupResume', d.startupResume),
       dailyQuotes: read('dailyQuotes', d.dailyQuotes),

@@ -1,7 +1,9 @@
 # Licencias del solver (assets/solver/)
 
-Estos archivos se copian **sin modificar**. Vienen de la carpeta `assets/solver/`
-de Echo Music 1.4.3, que a su vez los toma de los proyectos de abajo.
+Estos archivos se copian **sin modificar**. `yt.solver.core.js` y `yt.solver.lib.js` son los de la
+release 0.9.0 de yt-dlp/ejs (05/12/2026); `yt.solver.lib.js` incluye meriyah 7.4.2 (ISC) y astring
+1.9.0 (MIT), con sus licencias también en la cabecera del archivo. `player_configs.json` viene de la
+carpeta `assets/solver/` de Echo Music 1.4.3.
 
 ## yt.solver.core.js — yt-dlp/ejs (https://github.com/yt-dlp/ejs)
 

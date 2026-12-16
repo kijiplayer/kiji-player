@@ -548,6 +548,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get actualizarElDescifrador => 'Update the YouTube decoder';
+
+  @override
+  String get actualizarElDescifradorNota =>
+      'If YouTube changes, Kiji downloads a new decoder from the official repository and only uses it if its signature is valid. Nothing of yours is sent.';
+
+  @override
+  String laFormaFallo(Object? p0) {
+    return 'The method failed ($p0)';
+  }
+
+  @override
   String get elMotorANoRespondio => 'Engine A didn\'t respond';
 
   @override

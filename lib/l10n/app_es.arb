@@ -384,6 +384,23 @@
       }
     }
   },
+  "actualizarElDescifrador": "Actualizar el descifrador de YouTube",
+  "@actualizarElDescifrador": {
+    "description": "Ajuste de Privacidad: bajar del repo oficial un solver nuevo y firmado."
+  },
+  "actualizarElDescifradorNota": "Si YouTube cambia, Kiji baja un descifrador nuevo del repositorio oficial y solo lo usa si su firma es válida. No envía nada tuyo.",
+  "@actualizarElDescifradorNota": {
+    "description": "Explicación del ajuste, en una línea."
+  },
+  "laFormaFallo": "La forma falló ({p0})",
+  "@laFormaFallo": {
+    "description": "Salud del Extractor: una forma dio un error inesperado; la cadena sigue con la siguiente.",
+    "placeholders": {
+      "p0": {
+        "type": "Object?"
+      }
+    }
+  },
   "elMotorANoRespondio": "El motor A no respondió",
   "tieneRestriccionDeEdad": "Tiene restricción de edad",
   "youtubeDiceQueNoEstaDisponible": "YouTube dice que no está disponible",

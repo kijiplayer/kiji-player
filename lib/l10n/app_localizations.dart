@@ -1019,6 +1019,24 @@ abstract class AppLocalizations {
   /// **'El motor A falló ({p0})'**
   String elMotorAFallo(Object? p0);
 
+  /// Ajuste de Privacidad: bajar del repo oficial un solver nuevo y firmado.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar el descifrador de YouTube'**
+  String get actualizarElDescifrador;
+
+  /// Explicación del ajuste, en una línea.
+  ///
+  /// In es, this message translates to:
+  /// **'Si YouTube cambia, Kiji baja un descifrador nuevo del repositorio oficial y solo lo usa si su firma es válida. No envía nada tuyo.'**
+  String get actualizarElDescifradorNota;
+
+  /// Salud del Extractor: una forma dio un error inesperado; la cadena sigue con la siguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'La forma falló ({p0})'**
+  String laFormaFallo(Object? p0);
+
   /// No description provided for @elMotorANoRespondio.
   ///
   /// In es, this message translates to:

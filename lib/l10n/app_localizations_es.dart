@@ -547,6 +547,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get actualizarElDescifrador => 'Actualizar el descifrador de YouTube';
+
+  @override
+  String get actualizarElDescifradorNota =>
+      'Si YouTube cambia, Kiji baja un descifrador nuevo del repositorio oficial y solo lo usa si su firma es válida. No envía nada tuyo.';
+
+  @override
+  String laFormaFallo(Object? p0) {
+    return 'La forma falló ($p0)';
+  }
+
+  @override
   String get elMotorANoRespondio => 'El motor A no respondió';
 
   @override

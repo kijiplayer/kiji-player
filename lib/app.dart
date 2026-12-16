@@ -44,6 +44,7 @@ import 'store_flavor.dart';
 import 'features/account/data/account_store.dart';
 import 'features/account/presentation/account_screens.dart';
 import 'features/welcome/data/welcome_store.dart';
+import 'features/yt_music/data/solver_updates.dart';
 import 'features/welcome/presentation/welcome_screen.dart';
 import 'widgets/nocturne/liquid_glass_pro.dart';
 
@@ -104,6 +105,12 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
       fireImmediately: true,
     );
     ErrorReporter.instance.pending.addListener(_offerReport);
+    // Descifrador actualizable (0.9.1): sigue el ajuste de Privacidad.
+    ref.listenManual(
+      settingsProvider.select((s) => s.solverUpdates),
+      (_, on) => SolverUpdates.instance.enabled = on,
+      fireImmediately: true,
+    );
     // Repetir un tramo (Momentos): vuelve al principio al llegar al final.
     watchMomentLoop(ref);
     // Saltar las partes sin música (SponsorBlock): solo si se prendió.

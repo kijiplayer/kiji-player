@@ -104,7 +104,8 @@ edad, no cuentan) y reordena las formas según los éxitos recientes. Las **prue
   con los éxitos.
 - **Actualizar el solver:** reemplaza los `.js` de `assets/solver/` por los de la última
   release de [yt-dlp/ejs](https://github.com/yt-dlp/ejs), **sin modificarlos**, y actualiza
-  `assets/solver/LICENSES.md`.
+  `assets/solver/LICENSES.md`. Sube `bundledSolverSerial` (`solver_updates.dart`). Para mandarlo **sin**
+  sacar una versión: solver firmado en `solver/` (ver [SOLVER.md](SOLVER.md)).
 - **Actualizar InnerTubeX:** sube la versión en `android/app/build.gradle.kts`, compila
   `flutter build apk --debug --flavor dev` y prueba en un celular con Kiji Dev.
 
@@ -211,6 +212,7 @@ the same track and remembers it in `alternatives.json`.
   itself with the successes.
 - **Update the solver:** replace the `.js` files in `assets/solver/` with the ones from the latest
   [yt-dlp/ejs](https://github.com/yt-dlp/ejs) release, **without modifying them**, and update
-  `assets/solver/LICENSES.md`.
+  `assets/solver/LICENSES.md`. Bump `bundledSolverSerial` (`solver_updates.dart`). To ship it **without** a
+  new version: signed solver in `solver/` (see [SOLVER.md](SOLVER.md)).
 - **Update InnerTubeX:** bump the version in `android/app/build.gradle.kts`, build
   `flutter build apk --debug --flavor dev` and test on a phone with Kiji Dev.

@@ -1239,6 +1239,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           subtitle: Text(tx.privacidadActualizaciones),
         ),
       ),
+      // Descifrador actualizable (0.9.1): prendido de fábrica, se puede apagar.
+      SettingOption(
+        section: SettingsSection.privacy,
+        title: tx.actualizarElDescifrador,
+        subtitle: tx.actualizarElDescifradorNota,
+        keywords: const ['solver', 'descifrador', 'decoder', 'github', 'firma', 'youtube'], // l10n-ignore
+        builder: (context, ref) => SwitchListTile(
+          key: const Key('settings-solver-updates'),
+          secondary: const Icon(Icons.key_outlined),
+          title: Text(tx.actualizarElDescifrador),
+          subtitle: Text(tx.actualizarElDescifradorNota),
+          isThreeLine: true,
+          value: ref.watch(settingsProvider.select((s) => s.solverUpdates)),
+          onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(solverUpdates: on)),
+        ),
+      ),
       SettingOption(
         section: SettingsSection.privacy,
         title: tx.recomendacionesDeInicio,
