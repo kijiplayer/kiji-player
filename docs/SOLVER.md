@@ -19,6 +19,27 @@ servir, se puede mandar uno nuevo **sin sacar una versión de Kiji**:
 El solver es código de yt-dlp/ejs copiado **sin modificar** (Unlicense; ver
 `assets/solver/LICENSES.md`). Corre dentro de un Web Worker en la WebView, igual que el incluido.
 
+## Dónde lo busca Kiji (y qué hacer al publicar la 1.0)
+
+- Dirección fija en la app (`SolverUpdates.baseUrl`, `solver_updates.dart`):
+  `https://raw.githubusercontent.com/kijiplayer/kiji-player/master/solver/` → `solver.json` y `solver.json.sig`.
+  Siempre la rama **`master`**, nunca la de la versión.
+- Hoy (17/12/2026) `master` **no tiene** `solver/`: el paquete firmado (serie 2, yt-dlp/ejs 0.9.0) está en la rama
+  `v1.0`. Mientras tanto, las apps que lo pidan reciben 404 y siguen con el incluido (sin aviso, sin error visible).
+- **Al publicar la 1.0** el PR `v1.0` → `master` lleva `solver/`, así que queda en su lugar al unir. Comprobar
+  después de unir (no hace falta firmar de nuevo):
+
+  ```powershell
+  git checkout master; git pull
+  dart run tool/solver_sign.dart verify   # «Firma válida (serie 2, …)»
+  curl.exe -sI https://raw.githubusercontent.com/kijiplayer/kiji-player/master/solver/solver.json.sig   # 200
+  ```
+
+- La 1.0 trae ese mismo solver incluido (`bundledSolverSerial = 1`); el de `master` tiene serie 2, así que la app lo
+  baja una vez y usa el mismo código ya firmado. Es esperado y no molesta.
+- Un solver nuevo **antes** de la 1.0 también va a `master` (PR solo con `solver/`): las apps 0.9.0 no lo usan (no traen
+  la función), pero así queda listo para la 1.0 y la prueba diaria lo comprueba.
+
 ## Una sola vez: crear la llave (David)
 
 La llave **privada** vive solo en `kiji-keys`. Nunca en el repo ni en otra carpeta.

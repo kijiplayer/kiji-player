@@ -1,6 +1,8 @@
 # Novedades de Kiji Player
 
-## 0.9.1 — arreglos
+## 1.0.0 — en preparación
+
+Notas completas al publicar. Por ahora, los arreglos que iban a salir en la 0.9.1:
 
 - **YouTube vuelve a sonar por todas sus formas.** YouTube cambió su reproductor y el descifrador dejó de
   funcionar; Kiji solo sonaba por una forma de respaldo. Ahora usa el descifrador nuevo de yt-dlp.

@@ -1,24 +1,22 @@
-# Estado de Kiji (16/12/2026, al cerrar la cuarta sesión del día)
+# Estado de Kiji (17/12/2026)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
 ## Dónde quedó todo
 
 - **Publicada:** 0.9.0 (05/12/2026, `master` `65609c6`, etiqueta `v0.9.0`).
-- **0.9.1 lista para «publica» (falta prueba en Android).** Probada en la app real de Windows el 16/12:
-  `integration_test/app_0_9_1_test.dart` (3 canciones de YouTube suenan seguidas, «Reproduciendo desde» con la playlist,
-  interruptor del descifrador), `solver_firmado_test.dart` (baja el firmado, lo usa, rechaza el manipulado) y
-  `extractor_forms_test.dart` (VISIONOS, WEB_REMIX y TVHTML5_SIMPLY 5/5). Llave pública en la app; solver firmado (serie 2) en `solver/`.
-- **Rama de la 0.9.1:** rama `release/0.9.1`, **PR #52** hacia `master` («LISTO PARA PUBLICAR»), versión
-  0.9.1+17, notas ES/EN. CI en verde (Linux falla como siempre, con `continue-on-error`). Sin etiqueta, sin release.
-- **1.0 en curso:** rama `v1.0` (desde la 0.9.1), subida a GitHub, sin PR. Ver «1.0» abajo. **Decisión (16/12):** la 1.0
-  es la versión más grande y la última por un tiempo: todo lo del plan entra en ella.
+- **No habrá 0.9.1 (decisión del 17/12):** todo sale junto en la **1.0.0**. El PR #52 se cerró sin unir («Se incluye en
+  la 1.0»); la rama `release/0.9.1` queda de respaldo (no borrarla). `v1.0` ya tiene todos sus arreglos (comprobado el
+  17/12: solver, extractor, prueba diaria y `solver/` firmado, idénticos).
+- **1.0 en curso:** rama `v1.0` (desde la 0.9.1), versión **1.0.0+18** (sin etiqueta ni release), subida a GitHub, sin
+  PR. Ver «1.0» abajo. **Decisión (16/12):** la 1.0 es la versión más grande y la última por un tiempo: todo lo del plan
+  entra en ella. Solver firmado: dónde lo busca la app y qué comprobar al publicar, en `docs/SOLVER.md`.
 - **Issue #51** (prueba diaria del extractor): **cerrado** por la corrida de prueba del 16/12 en `release/0.9.1`
   (VISIONOS «bloqueo» desde la IP de GitHub + solver ✅ → «aviso»).
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
 
-## 0.9.1 (PR #52)
+## Arreglos de la 0.9.1 (ahora dentro de la 1.0)
 
 1. **Solver de yt-dlp/ejs 0.9.0** (sin modificar) y puente nuevo (`require` propio, `jsc.default`). Causa del error
    `a.addOnDisposeCallback is not a function`: el preprocesado de ejs 0.8.0 borraba las llamadas de herencia del
@@ -128,8 +126,8 @@ apagada, oculta si no queda estable) y todo lo de Android.
 
 ## Pendiente en Android (cuando se conecte el teléfono)
 
-- 0.9.1: varias canciones de YouTube seguidas, «Reproduciendo desde», el interruptor del descifrador y que baje el
-  solver firmado (serie 2) con la llave nueva.
+- Arreglos de la 0.9.1 (en la 1.0): varias canciones de YouTube seguidas, «Reproduciendo desde», el interruptor del
+  descifrador y que baje el solver firmado (serie 2; solo después de unir `v1.0` a `master`).
 - 1.0: Inicio (ruleta, constelación, Tu semana), reproductor inmersivo, Almacenamiento, Volumen parejo con música del
   teléfono (que el análisis de `kiji/loudness` no trabe la reproducción) y que la lista del teléfono siga sin columnas.
 - 1.0, tercera sesión: sin silencios entre canciones con ExoPlayer (local → local, YouTube → YouTube, descarga →
@@ -143,7 +141,28 @@ apagada, oculta si no queda estable) y todo lo de Android.
   `immersiveSticky`, que al salir vuelvan las barras, en horizontal); avisos de DJ Kiji; «Tu resumen» y compartir
   póster (panel de Android); logros y su póster.
 
-## Cosas a medias que no son de la 0.9.1 ni de la 1.0 (no se tocan)
+## Versión de emergencia (si YouTube rompe VISIONOS antes de la 1.0)
+
+Preparada, **sin publicar**. Solo con el «publica» de David y siguiendo `kiji-release`.
+
+`v1.0` tiene funciones a medio hacer, así que la emergencia **no** se compila desde la punta de `v1.0`: el arreglo se
+escribe y se prueba en `v1.0` y se lleva a una rama que sale de `release/0.9.1` (la base de `v1.0`, ya probada en
+Windows, con todos los arreglos del extractor).
+
+1. Arreglar en `v1.0` (`lib/features/yt_music/data/yt_clients.dart` y lo que toque), un commit **solo** con el arreglo
+   del extractor. Probar: `flutter test test/extractor_fallback_test.dart` y
+   `flutter test integration_test/extractor_forms_test.dart -d windows`; también `dart run tool/extractor_pc.dart`.
+2. `git switch -c emergencia/0.9.2 origin/release/0.9.1` y `git cherry-pick <commit>`.
+3. `dart run tool/version.dart 0.9.2` (queda 0.9.2+19). Notas cortas ES/EN (CHANGELOG, fastlane `19.txt`): los
+   arreglos de la 0.9.1 más el de YouTube.
+4. Si el arreglo es solo del solver (no de VISIONOS): no hace falta versión. Va como paquete firmado a `master`
+   (`docs/SOLVER.md`), pero las apps 0.9.0 no lo bajan: para ellas sigue siendo necesaria la 0.9.2.
+5. PR `emergencia/0.9.2` → `master`, CI en verde, «publica» de David → etiqueta `v0.9.2` (release.yml firma y sube),
+   Scoop/itch.io como siempre. Al unir, `master` recibe también `solver/` (serie 2).
+6. Volver a `v1.0`: `git merge origin/master` y `dart run tool/version.dart 1.0.0` otra vez, para que la 1.0 quede con
+   una compilación mayor que la 0.9.2 (+20). Si no, Android no deja actualizar.
+
+## Cosas a medias que no son de la 1.0 (no se tocan)
 
 - itch.io: borrar las subidas viejas de la 0.8.6 y nombrar las de la 0.9.0 (David).
 - SourceForge: confirmar que copió la 0.9.0.

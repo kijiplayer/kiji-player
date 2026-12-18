@@ -31,16 +31,16 @@ void main() {
     expect(kijiVersion, version);
   });
 
-  test('Con la release v0.9.1 publicada, la 0.9.1 es la última (y «Acerca de» dice 0.9.1)', () {
-    expect(kijiVersion, '0.9.1');
+  test('Con la release v1.0.0 publicada, la 1.0.0 es la última (y «Acerca de» dice 1.0.0)', () {
+    expect(kijiVersion, '1.0.0');
     final release = Release.fromJson({
-      'tag_name': 'v0.9.1',
-      'name': 'Kiji Player 0.9.1',
+      'tag_name': 'v1.0.0',
+      'name': 'Kiji Player 1.0.0',
       'draft': false,
       'prerelease': false,
-      'html_url': 'https://github.com/kijiplayer/kiji-player/releases/tag/v0.9.1',
+      'html_url': 'https://github.com/kijiplayer/kiji-player/releases/tag/v1.0.0',
     })!;
-    expect(release.version, '0.9.1');
+    expect(release.version, '1.0.0');
     expect(compareVersions(release.version, kijiVersion), 0, reason: 'no hay una más nueva: «tienes la última»');
     expect(compareVersions('0.9.0', kijiVersion), lessThan(0));
   });
