@@ -27,6 +27,7 @@ import '../../models/track.dart';
 import '../../providers/appearance_provider.dart';
 import '../../providers/downloads_provider.dart';
 import '../../providers/playback_provider.dart';
+import '../../features/style/presentation/vinyl_cover.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../utils/duration_formatter.dart';
 import '../../widgets/album_cover.dart';
@@ -403,6 +404,22 @@ class _Cover extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final radius = KijiLook.cover(KijiRadii.cover);
+    // Tocadiscos (1.0): la portada es la etiqueta de un vinilo que gira.
+    if (KijiLook.vinyl) {
+      final disc = CoverMotion(
+        trackId: track.id,
+        child: Hero(
+          tag: coverHeroTag(track),
+          child: VinylCover(
+            size: size,
+            playing: playing,
+            still: reduceMotion(context, ref),
+            child: TrackArtwork(track: track, size: size * VinylCover.labelRatio, radius: 0),
+          ),
+        ),
+      );
+      return TheaterOverlay(trackId: track.id, child: disc);
+    }
     final cover = CoverMotion(
       trackId: track.id,
       child: DecoratedBox(
@@ -813,17 +830,17 @@ class _BottomActions extends ConsumerWidget {
         ),
       ],
     );
-    final decoration = switch (KijiLook.style) {
+    final decoration = switch (KijiLook.base) {
       KijiStyle.nocturne => BoxDecoration(
         color: KijiColors.glassFill,
         borderRadius: BorderRadius.circular(KijiRadii.pill),
         border: Border.all(color: KijiColors.glassBorder),
       ),
-      KijiStyle.graphite => null,
       KijiStyle.paper => BoxDecoration(
         borderRadius: BorderRadius.circular(KijiRadii.pill),
         border: Border.all(color: KijiColors.glassBorder),
       ),
+      _ => null,
     };
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -878,16 +895,17 @@ class ProgressPlayButton extends ConsumerWidget {
                 bars: waveformBars(seed, ticks),
                 progress: progress,
                 rest: KijiColors.waveRest,
-                colors: switch (KijiLook.style) {
+                colors: switch (KijiLook.base) {
                   KijiStyle.nocturne => [KijiColors.violet, KijiColors.cyan, KijiColors.violet],
-                  KijiStyle.graphite => [KijiColors.text, KijiColors.text],
                   KijiStyle.paper => [KijiColors.like, KijiColors.like],
+                  // Grafito: blanco; Consola: su verde.
+                  _ => [KijiColors.violet, KijiColors.violet],
                 },
                 // Grafito: marcas más finas y cortas (más serio); Nocturne: las más marcadas.
-                width: switch (KijiLook.style) {
+                width: switch (KijiLook.base) {
                   KijiStyle.nocturne => 2.6,
-                  KijiStyle.graphite => 1.6,
                   KijiStyle.paper => 2.0,
+                  _ => 1.6,
                 },
                 depth: KijiLook.museum ? 0.7 : 1,
                 playSize: size,

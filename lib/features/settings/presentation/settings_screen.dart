@@ -446,6 +446,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged: (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(realGlass: v)),
           ),
         ),
+      // Tema en vivo (1.0): el fondo late con la música.
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.temaEnVivo,
+        subtitle: tx.temaEnVivoNota,
+        keywords: const ['vivo', 'live', 'fondo', 'aurora', 'musica', 'ritmo', 'latido'], // l10n-ignore
+        builder: (context, ref) {
+          final withAurora = KijiStyle.parse(ref.watch(settingsProvider.select((s) => s.style))).base == KijiStyle.nocturne;
+          return SwitchListTile(
+            key: const Key('settings-live-theme'),
+            secondary: const Icon(Icons.graphic_eq_rounded),
+            title: Text(tx.temaEnVivo),
+            subtitle: Text(withAurora ? tx.temaEnVivoNota : tx.temaEnVivoSoloAurora),
+            value: ref.watch(settingsProvider.select((s) => s.liveTheme)),
+            onChanged: withAurora ? (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(liveTheme: v)) : null,
+          );
+        },
+      ),
       // Tarjeta de racha en Inicio (0.9).
       SettingOption(
         section: SettingsSection.appearance,

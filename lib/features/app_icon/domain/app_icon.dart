@@ -12,8 +12,16 @@ const defaultAppIcon = 'default';
 
 String appIconFor({required KijiStyle style, required String accent, int? customAccent}) {
   switch (style) {
+    // Los estilos de la 1.0 usan el ícono más parecido de los que ya trae la app (o el de su
+    // paquete de íconos, si hay uno elegido).
+    case KijiStyle.marea:
+      return 'ocean';
+    case KijiStyle.tocadiscos:
+      return 'ember';
+    case KijiStyle.consola:
     case KijiStyle.graphite:
       return 'graphite';
+    case KijiStyle.recorte:
     case KijiStyle.paper:
       return 'paper';
     case KijiStyle.nocturne:

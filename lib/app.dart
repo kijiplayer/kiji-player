@@ -277,15 +277,17 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
         (s) => (s.style, s.theme, s.accent, s.font, s.highPerformance, s.reduceMotion, s.customAccentColor),
       ),
     );
+    final community = ref.watch(settingsProvider.select((s) => s.themeColors));
     final style = KijiStyle.parse(styleName);
     // Estilo por canción: mientras suena, su color de acento manda sobre el general.
     final songAccent = ref.watch(currentTrackStyleProvider.select((s) => s?.accent));
-    final base = KijiPalette.forStyle(
-      style,
-      theme: theme,
-      accent: accent,
-      custom: songAccent != null ? Color(songAccent) : custom,
-    );
+    // Un tema de la comunidad (1.0) manda mientras el estilo sea el suyo.
+    final themed = community != null && community.style == styleName
+        ? KijiPalette.fromColors(KijiPalette.forStyle(style), community.colors)
+        : null;
+    final base = themed == null
+        ? KijiPalette.forStyle(style, theme: theme, accent: accent, custom: songAccent != null ? Color(songAccent) : custom)
+        : (songAccent == null ? themed : themed.withAccent(Color(songAccent), Color(songAccent)));
     // Con un fondo propio, el gris secundario más claro: la foto se ve con menos capa encima.
     final palette = ref.watch(hasCustomBackgroundProvider) ? base.withBackgroundPhoto() : base;
     final systemFont = font == 'system';

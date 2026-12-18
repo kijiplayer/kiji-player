@@ -347,7 +347,32 @@ class RenderLiquidGlass extends RenderProxyBox {
   /// Los colores del vidrio según el estilo (y el acento, en Nocturne).
   ({List<Color> tint, List<Color> edge, Color spec, Color shadow, double shadowAlpha}) get _look {
     switch (_style) {
+      case KijiStyle.consola:
+        // Vidrio de pantalla de fósforo: apenas verde, con el filo verde.
+        return (
+          tint: [_palette.violet.withValues(alpha: 0.06), _palette.violet.withValues(alpha: 0.03)],
+          edge: [
+            _palette.violet.withValues(alpha: 0.75),
+            _palette.violet.withValues(alpha: 0.18),
+            _palette.violet.withValues(alpha: 0.08),
+            _palette.violet.withValues(alpha: 0.4),
+          ],
+          spec: const Color(0x0FFFFFFF),
+          shadow: const Color(0xFF000000),
+          shadowAlpha: 0.4,
+        );
+      case KijiStyle.recorte:
+        // Cartulina: opaca, con el filo negro marcado y un toque del rojo.
+        return (
+          tint: [const Color(0xFCFFFAF0), const Color(0xF8FFFAF0)],
+          edge: [const Color(0xFF141414), const Color(0x99141414), _palette.cyan.withValues(alpha: 0.35), const Color(0xCC141414)],
+          spec: const Color(0x40FFFFFF),
+          shadow: const Color(0xFF141414),
+          shadowAlpha: 0.22,
+        );
       case KijiStyle.nocturne:
+      case KijiStyle.marea:
+      case KijiStyle.tocadiscos:
         // El vidrio toma el acento: violeta → cian de fábrica, o el que se haya elegido.
         return (
           tint: [_palette.violet.withValues(alpha: 0.11), _palette.cyan.withValues(alpha: 0.07)],
@@ -388,7 +413,7 @@ class RenderLiquidGlass extends RenderProxyBox {
     final canvas = context.canvas;
     final look = _look;
     final floating = _kind == GlassKind.floating;
-    final paper = _style == KijiStyle.paper;
+    final paper = _style.base == KijiStyle.paper;
     final global = localToGlobal(Offset.zero) & size;
     // Dónde está en la pantalla (0 arriba, 1 abajo): mueve el reflejo y el borde de luz al deslizar.
     final screen = _screenHeight;
@@ -420,7 +445,7 @@ class RenderLiquidGlass extends RenderProxyBox {
     canvas.clipRRect(rrect);
     if (floating) {
       // Encima de contenido que se mueve: primero el fondo del estilo, casi opaco.
-      canvas.drawRect(rect, Paint()..color = _palette.background.withValues(alpha: paper || _style == KijiStyle.graphite ? 0.98 : 0.97));
+      canvas.drawRect(rect, Paint()..color = _palette.background.withValues(alpha: paper || _style.base == KijiStyle.graphite ? 0.98 : 0.97));
     }
     // Lo de detrás, ya desenfocado (sin desenfocar nada en este cuadro).
     final layers = _backdrop?.layers ?? const <GlassLayer>[];

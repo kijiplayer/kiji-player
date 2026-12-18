@@ -1117,6 +1117,14 @@
   "estiloGrafitoFrase": "Museum glass: black and white, greys and transparency.",
   "estiloPapel": "Paper",
   "estiloPapelFrase": "Light and calm, like reading a book.",
+  "estiloMarea": "Tide",
+  "estiloMareaFrase": "Sea at night: deep blue, turquoise and glass.",
+  "estiloRecorte": "Cutout",
+  "estiloRecorteFrase": "Paper collage: cream, black ink and a bright red.",
+  "estiloConsola": "Console",
+  "estiloConsolaFrase": "A terminal: black, phosphor green and machine type.",
+  "estiloTocadiscos": "Turntable",
+  "estiloTocadiscosFrase": "Wood, amber and the cover spinning like vinyl.",
   "continuarConEstilo": "Continue with {estilo}",
   "soloEnNocturne": "Only in the Nocturne style",
   "alineacionDeLaLetra": "Alignment",
@@ -1747,5 +1755,8 @@
   "scrobblingLastFmNota": "Off. Optional: what you listen to, on your Last.fm account",
   "secretoCompartido": "Shared secret",
   "usarMiPropiaClaveDeApi": "API key",
-  "yaAutoriceEnLastFm": "I've authorized Kiji"
+  "yaAutoriceEnLastFm": "I've authorized Kiji",
+  "temaEnVivo": "Live theme",
+  "temaEnVivoNota": "The background pulses with the music that's playing. With songs on the device it follows their real volume; with online songs it breathes at a calm pace. Uses a bit more battery.",
+  "temaEnVivoSoloAurora": "Only in styles with an aurora: Nocturne, Tide and Turntable."
 }

@@ -37,7 +37,7 @@ Future<T?> showKijiSheet<T>({
   final controller = BottomSheet.createAnimationController(Navigator.of(context), sheetAnimationStyle: spring);
   // Nocturne y Grafito: la hoja es de vidrio líquido (la dibuja [FrostedSheet], con su barrita).
   // Papel: su hoja de papel de siempre.
-  final frosted = KijiLook.style != KijiStyle.paper && backgroundColor == null;
+  final frosted = !KijiLook.paperLike && backgroundColor == null;
   final handle = showDragHandle ?? Theme.of(context).bottomSheetTheme.showDragHandle ?? false;
   final future = showModalBottomSheet<T>(
     context: context,

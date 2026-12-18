@@ -6701,6 +6701,54 @@ abstract class AppLocalizations {
   /// **'Claro y tranquilo, como leer un libro.'**
   String get estiloPapelFrase;
 
+  /// No description provided for @estiloMarea.
+  ///
+  /// In es, this message translates to:
+  /// **'Marea'**
+  String get estiloMarea;
+
+  /// No description provided for @estiloMareaFrase.
+  ///
+  /// In es, this message translates to:
+  /// **'Mar de noche: azul profundo, turquesa y vidrio.'**
+  String get estiloMareaFrase;
+
+  /// No description provided for @estiloRecorte.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorte'**
+  String get estiloRecorte;
+
+  /// No description provided for @estiloRecorteFrase.
+  ///
+  /// In es, this message translates to:
+  /// **'Collage de papel: crema, tinta negra y un rojo vivo.'**
+  String get estiloRecorteFrase;
+
+  /// No description provided for @estiloConsola.
+  ///
+  /// In es, this message translates to:
+  /// **'Consola'**
+  String get estiloConsola;
+
+  /// No description provided for @estiloConsolaFrase.
+  ///
+  /// In es, this message translates to:
+  /// **'Una terminal: negro, verde fósforo y letra de máquina.'**
+  String get estiloConsolaFrase;
+
+  /// No description provided for @estiloTocadiscos.
+  ///
+  /// In es, this message translates to:
+  /// **'Tocadiscos'**
+  String get estiloTocadiscos;
+
+  /// No description provided for @estiloTocadiscosFrase.
+  ///
+  /// In es, this message translates to:
+  /// **'Madera, ámbar y la portada girando como un vinilo.'**
+  String get estiloTocadiscosFrase;
+
   /// Botón para confirmar el estilo elegido.
   ///
   /// In es, this message translates to:
@@ -10468,6 +10516,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya autoricé a Kiji'**
   String get yaAutoriceEnLastFm;
+
+  /// No description provided for @temaEnVivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema en vivo'**
+  String get temaEnVivo;
+
+  /// No description provided for @temaEnVivoNota.
+  ///
+  /// In es, this message translates to:
+  /// **'El fondo late con la música que suena. Con canciones en el dispositivo sigue su volumen real; con las de internet, respira a un ritmo tranquilo. Gasta un poco más de batería.'**
+  String get temaEnVivoNota;
+
+  /// No description provided for @temaEnVivoSoloAurora.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo en los estilos con aurora: Nocturne, Marea y Tocadiscos.'**
+  String get temaEnVivoSoloAurora;
 }
 
 class _AppLocalizationsDelegate

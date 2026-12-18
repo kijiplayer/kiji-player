@@ -841,7 +841,7 @@ class LibraryTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pill = KijiLook.nocturne;
-    final line = KijiLook.style == KijiStyle.paper ? KijiColors.like : KijiColors.text;
+    final line = KijiLook.paperLike ? KijiColors.like : KijiColors.text;
     final c = KijiSelected.colors;
     Widget tab(LibraryTab t) {
       final on = t == selected;

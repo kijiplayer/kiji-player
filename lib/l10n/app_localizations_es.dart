@@ -4150,6 +4150,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get estiloPapelFrase => 'Claro y tranquilo, como leer un libro.';
 
   @override
+  String get estiloMarea => 'Marea';
+
+  @override
+  String get estiloMareaFrase =>
+      'Mar de noche: azul profundo, turquesa y vidrio.';
+
+  @override
+  String get estiloRecorte => 'Recorte';
+
+  @override
+  String get estiloRecorteFrase =>
+      'Collage de papel: crema, tinta negra y un rojo vivo.';
+
+  @override
+  String get estiloConsola => 'Consola';
+
+  @override
+  String get estiloConsolaFrase =>
+      'Una terminal: negro, verde fósforo y letra de máquina.';
+
+  @override
+  String get estiloTocadiscos => 'Tocadiscos';
+
+  @override
+  String get estiloTocadiscosFrase =>
+      'Madera, ámbar y la portada girando como un vinilo.';
+
+  @override
   String continuarConEstilo(String estilo) {
     return 'Continuar con $estilo';
   }
@@ -6447,4 +6475,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get yaAutoriceEnLastFm => 'Ya autoricé a Kiji';
+
+  @override
+  String get temaEnVivo => 'Tema en vivo';
+
+  @override
+  String get temaEnVivoNota =>
+      'El fondo late con la música que suena. Con canciones en el dispositivo sigue su volumen real; con las de internet, respira a un ritmo tranquilo. Gasta un poco más de batería.';
+
+  @override
+  String get temaEnVivoSoloAurora =>
+      'Solo en los estilos con aurora: Nocturne, Marea y Tocadiscos.';
 }

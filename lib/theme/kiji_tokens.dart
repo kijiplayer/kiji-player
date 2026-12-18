@@ -14,29 +14,62 @@ enum KijiStyle {
   graphite,
 
   /// Claro y tranquilo, como un libro: papel, tinta y un solo acento.
-  paper;
+  paper,
+
+  /// (1.0) Mar de noche: azul profundo y turquesa, vidrio y aurora como Nocturne.
+  marea,
+
+  /// (1.0) Collage de papel recortado: crema, tinta negra y un rojo vivo; plano como Papel.
+  recorte,
+
+  /// (1.0) Terminal: negro, verde fósforo y todo en letra monoespaciada; plano y sin esquinas.
+  consola,
+
+  /// (1.0) Tocadiscos: madera oscura y ámbar, la portada gira como un disco de vinilo.
+  tocadiscos;
 
   static KijiStyle parse(String? name) => values.asNameMap()[name] ?? nocturne;
+
+  /// La familia de la que sale (vidrio y aurora, museo o papel): lo que no tiene algo propio se
+  /// comporta como ella. Así los estilos nuevos conviven con todo lo que ya distingue estilos.
+  KijiStyle get base => switch (this) {
+    nocturne || marea || tocadiscos => nocturne,
+    graphite || consola => graphite,
+    paper || recorte => paper,
+  };
 }
 
 /// El estilo activo. [KijiApp] lo pone (como la paleta) y redibuja todo al cambiarlo.
 abstract final class KijiLook {
   static KijiStyle style = KijiStyle.nocturne;
 
-  static bool get nocturne => style == KijiStyle.nocturne;
+  /// La familia del estilo activo (ver [KijiStyle.base]).
+  static KijiStyle get base => style.base;
 
-  /// Sin aurora, brillos ni degradados (Grafito y Papel).
-  static bool get flat => style != KijiStyle.nocturne;
+  /// Vidrio, aurora y degradados: Nocturne, Marea y Tocadiscos.
+  static bool get nocturne => base == KijiStyle.nocturne;
 
-  /// Grafito: "vidrio de museo" (fondo de la portada en blanco y negro, vidrio esmerilado y
-  /// animaciones propias).
-  static bool get museum => style == KijiStyle.graphite;
+  /// Sin aurora, brillos ni degradados (Grafito, Papel, Consola y Recorte).
+  static bool get flat => !nocturne;
 
-  /// Esquinas de las portadas: las de cada pantalla en Nocturne; como mucho 6 px en Grafito y 4 en Papel.
+  /// Grafito (y Consola): "vidrio de museo" (fondo de la portada en blanco y negro, vidrio
+  /// esmerilado y animaciones propias).
+  static bool get museum => base == KijiStyle.graphite;
+
+  /// Papel y Recorte: claros, con hojas de papel.
+  static bool get paperLike => base == KijiStyle.paper;
+
+  /// Tocadiscos: la portada del reproductor es un disco que gira.
+  static bool get vinyl => style == KijiStyle.tocadiscos;
+
+  /// Esquinas de las portadas: las de cada pantalla en Nocturne y Marea; como mucho 6 px en Grafito,
+  /// 4 en Papel, 2 en Recorte (filo de tijera) y ninguna en Consola.
   static double cover(double radius) => switch (style) {
-    KijiStyle.nocturne => radius,
+    KijiStyle.nocturne || KijiStyle.marea || KijiStyle.tocadiscos => radius,
     KijiStyle.graphite => math.min(radius, 6),
     KijiStyle.paper => math.min(radius, 4),
+    KijiStyle.recorte => math.min(radius, 2),
+    KijiStyle.consola => 0,
   };
 }
 
@@ -155,6 +188,112 @@ class KijiPalette {
     like: Color(0xFFB4462B),
   );
 
+  /// Marea: azul de mar de noche, acento turquesa → azul.
+  static const marea = KijiPalette(
+    brightness: Brightness.dark,
+    background: Color(0xFF041218),
+    violet: Color(0xFF2EE6D0),
+    cyan: Color(0xFF3D8BFF),
+    onAccent: Color(0xFF041218),
+    text: Color(0xFFEAF6F8),
+    muted: Color(0xFF8FB2BA),
+    glassFill: Color(0x1A9FE8F0),
+    glassBorder: Color(0x2690E0EA),
+    waveRest: Color(0x2EB8F0F5),
+    surface: Color(0xFF0A1D25),
+    surfaceHigh: Color(0xFF102733),
+  );
+
+  /// Recorte: papel crema, tinta negra y un rojo de cartulina (el «me gusta» y lo activo).
+  static const recorte = KijiPalette(
+    brightness: Brightness.light,
+    background: Color(0xFFF6EFE2),
+    violet: Color(0xFF141414),
+    cyan: Color(0xFFC8102E),
+    onAccent: Color(0xFFF6EFE2),
+    text: Color(0xFF141414),
+    muted: Color(0xFF55504A),
+    glassFill: Color(0xFFFFFAF0),
+    glassBorder: Color(0xFF141414),
+    waveRest: Color(0xFFCBBFAA),
+    surface: Color(0xFFFFFAF0),
+    surfaceHigh: Color(0xFFFFFAF0),
+    like: Color(0xFFC8102E),
+  );
+
+  /// Consola: negro de terminal y verde fósforo.
+  static const consola = KijiPalette(
+    brightness: Brightness.dark,
+    background: Color(0xFF050805),
+    violet: Color(0xFF39FF7A),
+    cyan: Color(0xFF39FF7A),
+    onAccent: Color(0xFF050805),
+    text: Color(0xFFC9F5D3),
+    muted: Color(0xFF6FA57D),
+    glassFill: Color(0x1239FF7A),
+    glassBorder: Color(0x3339FF7A),
+    waveRest: Color(0x3339FF7A),
+    surface: Color(0xFF0B120C),
+    surfaceHigh: Color(0xFF0F1A11),
+    like: Color(0xFFFFB000),
+  );
+
+  /// Tocadiscos: madera oscura, papel de funda y ámbar de válvula.
+  static const tocadiscos = KijiPalette(
+    brightness: Brightness.dark,
+    background: Color(0xFF140D08),
+    violet: Color(0xFFFFB347),
+    cyan: Color(0xFFE8704A),
+    onAccent: Color(0xFF140D08),
+    text: Color(0xFFF5E8D6),
+    muted: Color(0xFFBFA68C),
+    glassFill: Color(0x1AFFD9A8),
+    glassBorder: Color(0x26FFD9A8),
+    waveRest: Color(0x2EF5E8D6),
+    surface: Color(0xFF21160F),
+    surfaceHigh: Color(0xFF2B1D14),
+  );
+
+  /// Un tema de la comunidad (1.0): los colores de [colors] (ARGB, por nombre: `background`,
+  /// `surface`, `text`, `muted`, `accent`, `accent2`, `like`) sobre la paleta [base] de su estilo.
+  /// Lo que no traiga sale de [base]; el vidrio y las líneas, del color del texto. El acento se
+  /// ajusta para que se lea, como un acento propio.
+  static KijiPalette fromColors(KijiPalette base, Map<String, int> colors) {
+    Color? get(String key) => colors[key] == null ? null : Color(0xFF000000 | colors[key]!);
+    final background = get('background') ?? base.background;
+    final text = get('text') ?? base.text;
+    final light = background.computeLuminance() > 0.4;
+    final surface = get('surface') ?? Color.lerp(background, text, 0.06)!;
+    final palette = KijiPalette(
+      brightness: light ? Brightness.light : Brightness.dark,
+      background: background,
+      violet: base.violet,
+      cyan: base.cyan,
+      onAccent: base.onAccent,
+      text: text,
+      muted: get('muted') ?? base.muted,
+      glassFill: text.withValues(alpha: light ? 0.06 : 0.08),
+      glassBorder: text.withValues(alpha: 0.14),
+      waveRest: text.withValues(alpha: 0.2),
+      surface: surface,
+      surfaceHigh: Color.lerp(surface, text, 0.03)!,
+      like: get('like') ?? base.like,
+    );
+    final accent = get('accent');
+    return accent == null ? palette : palette.withAccent(accent, get('accent2') ?? accent);
+  }
+
+  /// Lo que no se lee de esta paleta (vacío = se lee bien): el texto y el gris secundario a 4,5:1
+  /// sobre el fondo y las superficies, y el "me gusta" a 3:1 sobre el fondo. Un tema de la
+  /// comunidad que no cumple no se aplica.
+  List<String> get readabilityProblems => [
+    for (final (name, color) in [('text', text), ('muted', muted)])
+      for (final (where, behind) in [('background', background), ('surface', surface), ('surfaceHigh', surfaceHigh)])
+        if (contrastOf(color, behind) < 4.5) '$name/$where',
+    if (contrastOf(like ?? violet, background) < 3) 'like/background',
+    if (contrastOf(onAccent, violet) < 4.5) 'onAccent/accent',
+  ];
+
   /// La paleta de [style]: Nocturne con el [theme] y el [accent] elegidos; Grafito y Papel con sus
   /// colores. Con un acento propio ([custom], en los tres estilos), ese color ajustado para que se lea.
   static KijiPalette forStyle(
@@ -166,12 +305,16 @@ class KijiPalette {
     final base = switch (style) {
       KijiStyle.graphite => graphite,
       KijiStyle.paper => paper,
+      KijiStyle.marea => marea,
+      KijiStyle.recorte => recorte,
+      KijiStyle.consola => consola,
+      KijiStyle.tocadiscos => tocadiscos,
       KijiStyle.nocturne => resolve(theme: theme, accent: custom == null ? accent : 'nocturne'),
     };
     if (custom == null) return base;
-    // Nocturne: un degradado del color elegido a uno vecino (el tono girado). Grafito y Papel: un
-    // solo color, como su acento de siempre.
-    final second = style == KijiStyle.nocturne ? _neighbor(custom) : custom;
+    // Con vidrio (Nocturne, Marea, Tocadiscos): un degradado del color elegido a uno vecino (el tono
+    // girado). Los planos: un solo color, como su acento de siempre.
+    final second = style.base == KijiStyle.nocturne ? _neighbor(custom) : custom;
     return base.withAccent(custom, second);
   }
 
@@ -363,7 +506,7 @@ abstract final class KijiColors {
   static const theaterCurtain = Color(0xFF8E1B2B);
   static Color get theaterCurtainShadow => Color.lerp(theaterCurtain, const Color(0xFF000000), 0.55)!;
   static const theaterGold = Color(0xFFE8C26A);
-  static Color get theaterSpot => switch (KijiLook.style) {
+  static Color get theaterSpot => switch (KijiLook.base) {
     KijiStyle.paper => const Color(0xFFFFF4D6),
     _ => const Color(0xFFFFF1C8),
   };
@@ -378,23 +521,28 @@ abstract final class KijiColors {
 
   /// El cartel de "Tu Teatro" (como uno de teatro antiguo): el papel y la tinta, según el estilo.
   /// La tinta sobre el papel siempre con 4,5:1 o más (test/theater_test.dart).
-  static Color get theaterPosterPaper => switch (KijiLook.style) {
+  static Color get theaterPosterPaper => switch (KijiLook.base) {
     KijiStyle.nocturne => const Color(0xFF2A0D14),
     KijiStyle.paper => const Color(0xFFF3E7CC),
-    KijiStyle.graphite => const Color(0xFF161618),
+    _ => const Color(0xFF161618),
   };
-  static Color get theaterPosterInk => switch (KijiLook.style) {
+  static Color get theaterPosterInk => switch (KijiLook.base) {
     KijiStyle.nocturne => const Color(0xFFF6E9CC),
     KijiStyle.paper => const Color(0xFF2B211A),
-    KijiStyle.graphite => const Color(0xFFF2F2F2),
+    _ => const Color(0xFFF2F2F2),
   };
 
   /// Lo destacado del cartel (títulos, puestos, adornos): dorado en Nocturne, rojo tinta en Papel.
-  static Color get theaterPosterAccent => switch (KijiLook.style) {
+  static Color get theaterPosterAccent => switch (KijiLook.base) {
     KijiStyle.nocturne => const Color(0xFFE8C26A),
     KijiStyle.paper => const Color(0xFF8E2A1E),
-    KijiStyle.graphite => const Color(0xFFFFFFFF),
+    _ => const Color(0xFFFFFFFF),
   };
+
+  /// El disco de Tocadiscos: negro de vinilo, sus surcos y el brillo de la luz de la sala.
+  static const vinyl = Color(0xFF111111);
+  static const vinylGroove = Color(0x14FFFFFF);
+  static const vinylShine = Color(0x26FFFFFF);
 
   /// Las rosas del teatro: siempre rojo rosado, en los tres estilos (no el "me gusta", que con un
   /// acento propio o en Grafito puede ser gris o blanco).
@@ -550,20 +698,28 @@ abstract final class KijiText {
 
   /// Letra de los títulos de cada estilo (también para las miniaturas de la elección de estilo).
   static String titleFamilyOf(KijiStyle style) => switch (style) {
-    KijiStyle.nocturne => 'SpaceGrotesk',
+    KijiStyle.nocturne || KijiStyle.marea || KijiStyle.recorte => 'SpaceGrotesk',
     KijiStyle.graphite => 'Inter',
-    KijiStyle.paper => 'Newsreader',
+    KijiStyle.paper || KijiStyle.tocadiscos => 'Newsreader',
+    KijiStyle.consola => 'JetBrainsMono',
   };
 
   /// Letra del cuerpo en Grafito y Papel.
   static const inter = 'Inter';
 
   /// Tiempos y números: JetBrains Mono en Nocturne; Inter (con cifras tabulares) en los demás.
-  static String? get monoFamily => useSystemFont ? null : (KijiLook.nocturne ? 'JetBrainsMono' : inter);
+  static String? get monoFamily =>
+      useSystemFont ? null : (KijiLook.nocturne || KijiLook.style == KijiStyle.consola ? 'JetBrainsMono' : inter);
 
   /// El resto del texto: el del sistema en Nocturne; Inter en Grafito y Papel.
-  static String? get bodyFamily =>
-      useSystemFont ? null : (chosenFamily ?? (KijiLook.nocturne ? null : inter));
+  static String? get bodyFamily => useSystemFont
+      ? null
+      : (chosenFamily ??
+            switch (KijiLook.style) {
+              KijiStyle.consola => 'JetBrainsMono',
+              KijiStyle.tocadiscos || KijiStyle.graphite || KijiStyle.paper || KijiStyle.recorte => inter,
+              KijiStyle.nocturne || KijiStyle.marea => null,
+            });
 
   /// Letra del cartel de "Tu Teatro": con serifa (Newsreader, incluida), como un cartel antiguo.
   static TextStyle poster({double size = 28, FontWeight weight = FontWeight.w700, Color? color, double spacing = 0}) => TextStyle(
@@ -612,7 +768,7 @@ abstract final class KijiText {
     fontVariations: [FontVariation('wght', weight.value.toDouble())],
     color: color ?? KijiColors.muted,
     // Papel: etiquetas chicas (en mayúsculas) con más espaciado.
-    letterSpacing: KijiLook.style == KijiStyle.paper ? 1.4 : 0.5,
+    letterSpacing: KijiLook.paperLike ? 1.4 : 0.5,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 }

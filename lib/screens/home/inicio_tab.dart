@@ -14,6 +14,7 @@ import '../../providers/playback_provider.dart';
 import '../../providers/shell_provider.dart';
 import '../../utils/clock_format.dart';
 import '../../providers/appearance_provider.dart';
+import '../../features/style/presentation/music_pulse.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/nocturne/aurora_background.dart';
 import '../player/player_motion.dart';
@@ -68,12 +69,15 @@ class InicioTab extends ConsumerWidget {
       right: 0,
       height: 380,
       child: IgnorePointer(
-        child: AuroraBackground(
-          colors: playback.track == null ? [KijiColors.violet, KijiColors.cyan] : auroraColorsFor(playback.track!),
-          moving: playback.isPlaying && !reduceMotion(context, ref),
-          intensity: 0.6,
-          fadeOut: true,
-          glassLayer: true,
+        child: MusicPulse(
+          builder: (context, pulse) => AuroraBackground(
+            colors: playback.track == null ? [KijiColors.violet, KijiColors.cyan] : auroraColorsFor(playback.track!),
+            moving: playback.isPlaying && !reduceMotion(context, ref),
+            intensity: 0.6,
+            fadeOut: true,
+            glassLayer: true,
+            pulse: pulse,
+          ),
         ),
       ),
     );

@@ -2536,6 +2536,14 @@
   "estiloGrafitoFrase": "Vidrio de museo: blanco y negro, grises y transparencias.",
   "estiloPapel": "Papel",
   "estiloPapelFrase": "Claro y tranquilo, como leer un libro.",
+  "estiloMarea": "Marea",
+  "estiloMareaFrase": "Mar de noche: azul profundo, turquesa y vidrio.",
+  "estiloRecorte": "Recorte",
+  "estiloRecorteFrase": "Collage de papel: crema, tinta negra y un rojo vivo.",
+  "estiloConsola": "Consola",
+  "estiloConsolaFrase": "Una terminal: negro, verde fósforo y letra de máquina.",
+  "estiloTocadiscos": "Tocadiscos",
+  "estiloTocadiscosFrase": "Madera, ámbar y la portada girando como un vinilo.",
   "continuarConEstilo": "Continuar con {estilo}",
   "@continuarConEstilo": {"description": "Botón para confirmar el estilo elegido.", "placeholders": {"estilo": {"type": "String"}}},
   "soloEnNocturne": "Solo en el estilo Nocturne",
@@ -3701,5 +3709,8 @@
   "usarMiPropiaClaveDeApi": "Clave de API",
   "@usarMiPropiaClaveDeApi": {"description": "Button"},
   "yaAutoriceEnLastFm": "Ya autoricé a Kiji",
-  "@yaAutoriceEnLastFm": {"description": "Button"}
+  "@yaAutoriceEnLastFm": {"description": "Button"},
+  "temaEnVivo": "Tema en vivo",
+  "temaEnVivoNota": "El fondo late con la música que suena. Con canciones en el dispositivo sigue su volumen real; con las de internet, respira a un ritmo tranquilo. Gasta un poco más de batería.",
+  "temaEnVivoSoloAurora": "Solo en los estilos con aurora: Nocturne, Marea y Tocadiscos."
 }
