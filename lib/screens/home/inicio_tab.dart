@@ -4,21 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/style/presentation/custom_background.dart';
-import '../../features/customize/presentation/customize_sheets.dart';
 import '../../features/recommendations/data/home_feed_provider.dart';
 import '../../features/recommendations/domain/home_feed.dart';
 import '../../features/recommendations/presentation/home_sections.dart';
 import '../../features/history/listening_history.dart';
-import '../../features/playlists/domain/playlist.dart';
-import '../../features/playlists/playlists_provider.dart';
-import '../../features/playlists/presentation/playlist_screens.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../models/track.dart';
-import '../../providers/downloads_provider.dart';
 import '../../providers/playback_provider.dart';
 import '../../providers/shell_provider.dart';
 import '../../utils/clock_format.dart';
 import '../../providers/appearance_provider.dart';
+import '../../features/style/presentation/music_pulse.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/nocturne/aurora_background.dart';
 import '../player/player_motion.dart';
@@ -29,11 +25,12 @@ import '../../widgets/scroll_to_top_on_reselect.dart';
 import '../../widgets/nocturne/glass.dart';
 import '../../features/customize/presentation/track_text.dart';
 
-import 'top_listened.dart';
+import 'home_v1_sections.dart';
+import '../../features/shuffle_wheel/presentation/shuffle_wheel_card.dart';
 import '../../features/streaks/streaks.dart';
-import '../../features/quotes/quote_card.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+
 import '../../features/streaks/streak_widgets.dart';
 import '../../features/settings/data/settings_store.dart';
 
@@ -62,13 +59,6 @@ class InicioTab extends ConsumerWidget {
     final playback = ref.watch(playbackProvider.select((s) => (track: s.track, isPlaying: s.isPlaying)));
     final history = ref.watch(listeningHistoryProvider);
     final recent = HistoryLogic.recent(history);
-    final top = HistoryLogic.top(history, excludeId: playback.track?.id, limit: 6);
-    final downloaded = [
-      for (final d in [
-        ...ref.watch(downloadsProvider.select((d) => d.completed)).values,
-      ]..sort((a, b) => b.downloadedAt.compareTo(a.downloadedAt)))
-        d.toTrack(),
-    ].take(15).toList();
     final isNew = history.isEmpty;
 
     // Arriba, la aurora con los colores de lo que suena (o los de Kiji), más tenue que en el
@@ -79,22 +69,22 @@ class InicioTab extends ConsumerWidget {
       right: 0,
       height: 380,
       child: IgnorePointer(
-        child: AuroraBackground(
-          colors: playback.track == null ? [KijiColors.violet, KijiColors.cyan] : auroraColorsFor(playback.track!),
-          moving: playback.isPlaying && !reduceMotion(context, ref),
-          intensity: 0.6,
-          fadeOut: true,
-          glassLayer: true,
+        child: MusicPulse(
+          builder: (context, pulse) => AuroraBackground(
+            colors: playback.track == null ? [KijiColors.violet, KijiColors.cyan] : auroraColorsFor(playback.track!),
+            moving: playback.isPlaying && !reduceMotion(context, ref),
+            intensity: 0.6,
+            fadeOut: true,
+            glassLayer: true,
+            pulse: pulse,
+          ),
         ),
       ),
     );
 
     // Orden de Inicio: nunca se ve vacío. Con un fondo propio, sin la aurora encima.
     return Stack(
-      children: [
-        if (!ref.watch(hasCustomBackgroundProvider)) aurora,
-        _feed(context, ref, playback, recent, top, downloaded, isNew),
-      ],
+      children: [if (!ref.watch(hasCustomBackgroundProvider)) aurora, _feed(context, ref, playback, recent, isNew)],
     );
   }
 
@@ -103,8 +93,6 @@ class InicioTab extends ConsumerWidget {
     WidgetRef ref,
     ({Track? track, bool isPlaying}) playback,
     List<Track> recent,
-    List<HistoryEntry> top,
-    List<Track> downloaded,
     bool isNew,
   ) {
     return RefreshIndicator(
@@ -120,40 +108,67 @@ class InicioTab extends ConsumerWidget {
         // Tocar «Inicio» estando en Inicio sube al principio.
         child: ScrollToTopOnReselect(
           tab: ShellTab.home,
-          builder: (context, controller) => ListView(
-            controller: controller,
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 160),
-            // Las secciones entran escalonadas.
-            children: staggered([
-              const _Greeting(),
-              const SizedBox(height: 14),
-              // La racha (0.9): tarjeta arriba de Inicio, que se puede ocultar.
-              if (ref.watch(settingsProvider.select((s) => s.streakCard))) ...[
-                const StreakCard(),
-                const SizedBox(height: 14),
-              ],
-              // La frase del día (0.9): según la hora y lo que pasa en Kiji; se puede apagar.
-              const DailyQuoteCard(),
-              const SizedBox(height: 20),
-              if (playback.track != null) ...[
-                _ContinueCard(track: playback.track!, isPlaying: playback.isPlaying),
-                const SizedBox(height: 28),
-              ],
-              // Las playlists a la vista, arriba.
-              const _PlaylistsRow(),
-              const SizedBox(height: 28),
-              if (isNew) ...[
-                if (playback.track == null) ...[
-                  _EmptyHome(onSearch: () => ref.read(shellTabProvider.notifier).state = ShellTab.search),
-                  const SizedBox(height: 28),
-                ],
-                const StartHereSection(),
-              ] else
-                const RecommendationSections(),
-              TrackShelf(title: tx.escuchadoRecientemente, tracks: recent),
-              if (top.isNotEmpty) ...[TopListened(entries: top), const SizedBox(height: 28)],
-              TrackShelf(title: tx.descargadas, note: tx.sinInternet, tracks: downloaded),
-            ]),
+          builder: (context, controller) => LayoutBuilder(
+            builder: (context, box) {
+              // PC (ventana ancha): la ruleta grande a la izquierda; a la derecha, lo que suena, tu
+              // semana y los accesos rápidos.
+              final wide = box.maxWidth >= 780 && MediaQuery.sizeOf(context).width >= 1000;
+              return ListView(
+                controller: controller,
+                padding: EdgeInsets.fromLTRB(wide ? 32 : 20, 12, wide ? 32 : 20, 160),
+                // Las secciones entran escalonadas.
+                // Inicio 1.0, de arriba abajo y con mucho aire: saludo, la ruleta «Aleatorio»,
+                // continuar escuchando, tus artistas, accesos rápidos, «Para ti» y tu semana.
+                children: staggered([
+                  const _Greeting(),
+                  const SizedBox(height: 18),
+                  if (wide) ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Expanded(flex: 3, child: ShuffleWheelCard(large: true)),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (playback.track != null) ...[const SonandoCard(), const SizedBox(height: 16)],
+                              const YourWeekCard(),
+                              const SizedBox(height: 16),
+                              const QuickTiles(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 32),
+                    TrackShelf(title: tx.escuchadoRecientemente, tracks: recent),
+                    const ArtistConstellation(height: 320),
+                    const SizedBox(height: 28),
+                    if (isNew) const StartHereSection() else const RecommendationSections(),
+                  ] else ...[
+                    const ShuffleWheelCard(),
+                    const SizedBox(height: 28),
+                    if (playback.track != null) ...[
+                      _ContinueCard(track: playback.track!, isPlaying: playback.isPlaying),
+                      const SizedBox(height: 16),
+                    ],
+                    if (isNew && playback.track == null) ...[
+                      _EmptyHome(onSearch: () => ref.read(shellTabProvider.notifier).state = ShellTab.search),
+                      const SizedBox(height: 28),
+                    ],
+                    TrackShelf(title: tx.escuchadoRecientemente, tracks: recent),
+                    const ArtistConstellation(),
+                    const SizedBox(height: 28),
+                    const QuickTiles(),
+                    const SizedBox(height: 32),
+                    if (isNew) const StartHereSection() else const RecommendationSections(),
+                    const YourWeekCard(),
+                  ],
+                ]),
+              );
+            },
           ),
         ),
       ),
@@ -305,138 +320,6 @@ class _EmptyHome extends StatelessWidget {
           const SizedBox(height: 14),
           FilledButton.icon(onPressed: onSearch, icon: const Icon(Icons.search_rounded), label: Text(tx.buscarMusica)),
         ],
-      ),
-    );
-  }
-}
-
-/// "Tus playlists": carátulas grandes, las fijadas primero y
-/// después las tocadas hace menos; al final, "+ Nueva".
-class _PlaylistsRow extends ConsumerWidget {
-  const _PlaylistsRow();
-
-  static const _cover = 132.0;
-
-  /// Alto de una línea de texto con [style], tal como se va a dibujar aquí.
-  static double _lineHeight(BuildContext context, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: 'Ag', style: DefaultTextStyle.of(context).style.merge(style)), // l10n-ignore
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    return painter.height;
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Solo las de Kiji: las de YouTube Music tienen su sección en la Biblioteca (0.9).
-    final all = [for (final pl in ref.watch(playlistsProvider)) if (pl.yt == null) pl];
-    final playlists = PlaylistOps.pinnedFirst([...all]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt)));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(KijiText.sectionText(tx.tusPlaylists2), style: KijiText.section(size: 18)),
-        const SizedBox(height: 12),
-        SizedBox(
-          // Debajo de la portada van dos líneas de texto: se miden con la letra del teléfono
-          // (con letra grande no se cortan).
-          height:
-              _cover +
-              8 +
-              _lineHeight(context, const TextStyle(fontWeight: FontWeight.w600)) +
-              _lineHeight(context, KijiText.mono(size: 11)) +
-              4,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: playlists.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(width: 14),
-            itemBuilder: (context, index) {
-              if (index == playlists.length) {
-                return const _NewPlaylistCard(size: _cover);
-              }
-              final playlist = playlists[index];
-              return GestureDetector(
-                onTap: () => PlaylistScreen.open(context, playlist.id),
-                child: SizedBox(
-                  width: _cover,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Stack(
-                        children: [
-                          PlaylistCover(playlist: playlist, size: _cover, radius: KijiRadii.card),
-                          if (playlist.pinned)
-                            Positioned(
-                              top: 8,
-                              right: 8,
-                              child: Icon(
-                                Icons.push_pin_rounded,
-                                size: 18,
-                                color: KijiColors.cyan,
-                                semanticLabel: tx.fijada,
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        playlist.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      Text(tx.nCanciones(playlist.tracks.length), style: KijiText.mono(size: 11)),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _NewPlaylistCard extends ConsumerWidget {
-  const _NewPlaylistCard({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return GestureDetector(
-      onTap: () async {
-        final name = await promptPlaylistName(context);
-        if (name == null) return;
-        final playlist = ref.read(playlistsProvider.notifier).create(name);
-        if (context.mounted) await PlaylistScreen.open(context, playlist.id);
-      },
-      child: SizedBox(
-        width: size,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(KijiRadii.card),
-                border: Border.all(color: KijiColors.glassBorder),
-                color: KijiColors.glassFill,
-              ),
-              child: Icon(Icons.add_rounded, size: 44, color: KijiColors.cyan),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              tx.nueva2,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
       ),
     );
   }

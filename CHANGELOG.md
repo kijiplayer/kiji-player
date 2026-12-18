@@ -1,5 +1,17 @@
 # Novedades de Kiji Player
 
+## 1.0.0 — en preparación
+
+Notas completas al publicar. Por ahora, los arreglos que iban a salir en la 0.9.1:
+
+- **YouTube vuelve a sonar por todas sus formas.** YouTube cambió su reproductor y el descifrador dejó de
+  funcionar; Kiji solo sonaba por una forma de respaldo. Ahora usa el descifrador nuevo de yt-dlp.
+- **El descifrador se puede actualizar sin esperar una versión de Kiji.** Si YouTube vuelve a cambiar, Kiji baja
+  uno nuevo del repositorio oficial y solo lo usa si su firma es válida. No envía nada tuyo. Se apaga en
+  Configuración → Privacidad.
+- **En la PC**, si una forma de pedir el audio falla de golpe, Kiji sigue con la siguiente, igual que en el teléfono.
+- **«Reproduciendo desde»** muestra el nombre de la playlist, el álbum o el artista (antes decía «Descargadas»).
+
 ## 0.9.0 — la actualización grande
 
 **Lo más importante**

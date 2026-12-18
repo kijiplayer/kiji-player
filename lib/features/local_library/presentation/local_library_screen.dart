@@ -33,6 +33,8 @@ import '../../playlists/playlists_provider.dart';
 import '../../customize/presentation/track_text.dart';
 import '../../../widgets/list_search_field.dart';
 
+import '../../../widgets/track_columns.dart';
+
 import 'package:kiji_player/l10n/l10n.dart';
 
 enum _LibraryStatus { loading, denied, empty, ready, error }
@@ -70,9 +72,8 @@ class LocalLibraryScreen extends ConsumerStatefulWidget {
   final LibraryTab? section;
 
   /// Abre una sección de la Biblioteca en su propia pantalla.
-  static Future<void> openSection(BuildContext context, LibraryTab section) => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => LocalLibraryScreen(section: section)),
-  );
+  static Future<void> openSection(BuildContext context, LibraryTab section) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LocalLibraryScreen(section: section)));
 
   @override
   ConsumerState<LocalLibraryScreen> createState() => _LocalLibraryScreenState();
@@ -232,7 +233,10 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(section?.label ?? tx.navLibrary, style: KijiText.title(size: section == null ? 28 : 24)),
+                        child: Text(
+                          section?.label ?? tx.navLibrary,
+                          style: KijiText.title(size: section == null ? 28 : 24),
+                        ),
                       ),
                       // Volver a leer todos los archivos de música del equipo.
                       if (_tab.local && _status != _LibraryStatus.denied)
@@ -482,7 +486,9 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
             ),
           ),
         )
-      else
+      else ...[
+        // PC (1.0): encabezado de las columnas.
+        if (useTrackColumns(context)) const SliverToBoxAdapter(child: TrackColumnsHeader(trailingWidth: 0)),
         SliverList.builder(
           itemCount: songs.length,
           itemBuilder: (context, index) => StaggeredEntrance(
@@ -496,6 +502,7 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
             ),
           ),
         ),
+      ],
       if (localMessage != null && !(filtered && _status == _LibraryStatus.ready))
         SliverToBoxAdapter(child: localMessage),
     ];
@@ -710,6 +717,21 @@ class _SongTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isYoutube = track.source == TrackSource.youtube;
     final size = track.sizeBytes;
+    final columns = useTrackColumns(context);
+    final source = Row(
+      children: [
+        SourceTag(youtube: isYoutube),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            [track.artist, if (size != null) formatBytes(size)].join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: KijiColors.muted, fontSize: 12),
+          ),
+        ),
+      ],
+    );
     return GestureDetector(
       onSecondaryTap: () => showTrackActions(context, ref, track),
       child: ListTile(
@@ -719,25 +741,15 @@ class _SongTile extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selecting) ...[SelectionCheck(selected: selected), const SizedBox(width: 10)],
-            TrackArtwork(track: track, size: 44, radius: 8),
+            TrackArtwork(track: track, size: columns ? 40 : 44, radius: 8),
           ],
         ),
-        title: TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Row(
-          children: [
-            SourceTag(youtube: isYoutube),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                [track.artist, if (size != null) formatBytes(size)].join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: KijiColors.muted, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-        trailing: track.durationMs > 0
+        dense: columns,
+        title: columns
+            ? TrackColumnsRow(track: track, note: source)
+            : TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: columns ? null : source,
+        trailing: !columns && track.durationMs > 0
             ? Text(formatDuration(Duration(milliseconds: track.durationMs)), style: KijiText.mono(size: 11))
             : null,
         onTap: onTap,
@@ -829,7 +841,7 @@ class LibraryTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pill = KijiLook.nocturne;
-    final line = KijiLook.style == KijiStyle.paper ? KijiColors.like : KijiColors.text;
+    final line = KijiLook.paperLike ? KijiColors.like : KijiColors.text;
     final c = KijiSelected.colors;
     Widget tab(LibraryTab t) {
       final on = t == selected;

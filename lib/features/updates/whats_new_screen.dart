@@ -214,7 +214,7 @@ class _CardIn extends StatefulWidget {
 class _CardInState extends State<_CardIn> with SingleTickerProviderStateMixin {
   // Papel va más despacio (aparece de a una); Grafito, con resorte; Nocturne, suben.
   static Duration get _each =>
-      KijiLook.style == KijiStyle.paper ? const Duration(milliseconds: 520) : const Duration(milliseconds: 460);
+      KijiLook.paperLike ? const Duration(milliseconds: 520) : const Duration(milliseconds: 460);
   static const _gap = Duration(milliseconds: 70);
 
   late final Duration _delay = _gap * widget.index;
@@ -236,10 +236,10 @@ class _CardInState extends State<_CardIn> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     if (widget.calm) return widget.child;
     final start = _delay.inMicroseconds / _c.duration!.inMicroseconds;
-    final curve = switch (KijiLook.style) {
+    final curve = switch (KijiLook.base) {
       KijiStyle.graphite => KijiMotion.spring,
       KijiStyle.paper => Curves.easeOut,
-      KijiStyle.nocturne => Curves.easeOutCubic,
+      _ => Curves.easeOutCubic,
     };
     final t = CurvedAnimation(
       parent: _c,
@@ -249,11 +249,11 @@ class _CardInState extends State<_CardIn> with SingleTickerProviderStateMixin {
       animation: t,
       builder: (context, child) {
         final v = t.value;
-        final moved = switch (KijiLook.style) {
+        final moved = switch (KijiLook.base) {
           // Papel: casi quieta, como tinta que aparece.
           KijiStyle.paper => Transform.translate(offset: Offset(0, 6 * (1 - v)), child: child),
           KijiStyle.graphite => Transform.translate(offset: Offset(0, 28 * (1 - v)), child: child),
-          KijiStyle.nocturne => Transform.translate(
+          _ => Transform.translate(
             offset: Offset(0, 22 * (1 - v)),
             child: Transform.scale(scale: 0.96 + 0.04 * v, child: child),
           ),

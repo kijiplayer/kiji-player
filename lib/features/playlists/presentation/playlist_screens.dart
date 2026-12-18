@@ -22,7 +22,8 @@ import '../../moments/presentation/moments_screen.dart';
 import '../../../widgets/list_search_field.dart';
 import '../../selection/track_selection.dart';
 import '../../account/data/account_store.dart';
-import '../../account/presentation/account_screens.dart' show SessionExpiredBanner, YtConnectCard, syncOneYouTubePlaylist, syncWithYouTube;
+import '../../account/presentation/account_screens.dart'
+    show SessionExpiredBanner, YtConnectCard, syncOneYouTubePlaylist, syncWithYouTube;
 import '../../account/data/yt_sync.dart';
 import '../../local_library/domain/local_groups.dart' show LocalGroup;
 import '../../local_library/presentation/local_group_screen.dart';
@@ -36,8 +37,11 @@ import '../domain/playlist.dart';
 import 'playlist_actions.dart';
 import '../../downloads/presentation/download_status.dart';
 
+import '../../../widgets/track_columns.dart';
+
 import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
+
 import '../../../store_flavor.dart';
 
 /// Datos de las listas inteligentes, calculados en el teléfono.
@@ -52,11 +56,11 @@ final smartListInputsProvider = Provider<SmartListInputs>(
 );
 
 /// Reproduce [tracks]; con [shuffle], activa el aleatorio y empieza por una al azar.
-void _play(WidgetRef ref, List<Track> tracks, {bool shuffle = false}) {
+void _play(WidgetRef ref, List<Track> tracks, {bool shuffle = false, String? from}) {
   if (tracks.isEmpty) return;
   final notifier = ref.read(playbackProvider.notifier);
   if (shuffle && !ref.read(playbackProvider).shuffleEnabled) notifier.toggleShuffle();
-  notifier.playQueue(tracks, startIndex: shuffle ? Random().nextInt(tracks.length) : 0);
+  notifier.playQueue(tracks, startIndex: shuffle ? Random().nextInt(tracks.length) : 0, from: from);
 }
 
 /// Pide un nombre (crear o renombrar).
@@ -120,7 +124,10 @@ Future<void> showAddToPlaylistSheet(BuildContext context, WidgetRef ref, List<Tr
                   },
                 ),
                 // Primero las de Kiji; las de YouTube Music (0.9), marcadas, después.
-                for (final playlist in [...playlists.where((pl) => pl.yt == null), ...playlists.where((pl) => pl.yt != null)])
+                for (final playlist in [
+                  ...playlists.where((pl) => pl.yt == null),
+                  ...playlists.where((pl) => pl.yt != null),
+                ])
                   ListTile(
                     leading: Icon(
                       playlist.yt == null ? Icons.queue_music_rounded : Icons.sync_rounded,
@@ -200,8 +207,14 @@ class PlaylistsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final all = ref.watch(playlistsProvider);
     // «Mis playlists» (de Kiji) y, aparte, las de YouTube Music (0.9): no se mezclan.
-    final playlists = [for (final pl in all) if (pl.yt == null) pl];
-    final linked = [for (final pl in all) if (pl.yt != null) pl];
+    final playlists = [
+      for (final pl in all)
+        if (pl.yt == null) pl,
+    ];
+    final linked = [
+      for (final pl in all)
+        if (pl.yt != null) pl,
+    ];
     final inputs = ref.watch(smartListInputsProvider);
 
     return Column(
@@ -437,7 +450,7 @@ class _ListHeader extends ConsumerWidget {
                 children: [
                   Flexible(
                     child: FilledButton.icon(
-                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks),
+                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, from: title),
                       icon: const Icon(Icons.play_arrow_rounded),
                       label: Text(tx.reproducir, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
@@ -445,7 +458,7 @@ class _ListHeader extends ConsumerWidget {
                   const SizedBox(width: 10),
                   Flexible(
                     child: OutlinedButton.icon(
-                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, shuffle: true),
+                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, shuffle: true, from: title),
                       icon: const Icon(Icons.shuffle_rounded),
                       label: Text(tx.aleatorio, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
@@ -578,6 +591,8 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
         if (matches(i)) i,
     ];
 
+    // PC (1.0): título y artista, álbum y duración en columnas.
+    final columns = useTrackColumns(context);
     Widget tile(int index, {required bool reorderable}) {
       final track = playlist.tracks[index];
       final videoId = track.youtubeVideoId;
@@ -590,11 +605,26 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (_selection.active) ...[SelectionCheck(selected: selected), const SizedBox(width: 10)],
-            TrackArtwork(track: track, size: 44, radius: 8),
+            TrackArtwork(track: track, size: columns ? 40 : 44, radius: 8),
           ],
         ),
-        title: TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: marks[index] == DownloadMark.failed
+        dense: columns,
+        title: columns
+            ? TrackColumnsRow(
+                track: track,
+                note: marks[index] == DownloadMark.failed
+                    ? Text(
+                        ref.read(downloadsProvider).active[videoId]?.errorMessage ?? tx.noSePudoDescargar2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: downloadWarningColor),
+                      )
+                    : null,
+              )
+            : TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: columns
+            ? null
+            : marks[index] == DownloadMark.failed
             ? Text(
                 ref.read(downloadsProvider).active[videoId]?.errorMessage ?? tx.noSePudoDescargar2,
                 maxLines: 1,
@@ -611,7 +641,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
           }
           _selection.active
               ? _selection.toggle('$index', track)
-              : ref.read(playbackProvider.notifier).playQueue(playlist.tracks, startIndex: index);
+              : ref.read(playbackProvider.notifier).playQueue(playlist.tracks, startIndex: index, from: playlist.name);
         },
         // Mantener presionada: empieza a elegir (con una sola, "Más" trae el menú de siempre).
         onLongPress: () => _selection.toggle('$index', track),
@@ -684,8 +714,8 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
                   context,
                   ref,
                   playlist,
-                  onPlay: () => _play(ref, playlist.tracks),
-                  onShuffle: () => _play(ref, playlist.tracks, shuffle: true),
+                  onPlay: () => _play(ref, playlist.tracks, from: playlist.name),
+                  onShuffle: () => _play(ref, playlist.tracks, shuffle: true, from: playlist.name),
                   onDelete: delete,
                 ),
               ),
@@ -729,6 +759,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
                     },
                   ),
                 ),
+              if (columns && visible.isNotEmpty) const TrackColumnsHeader(),
               Expanded(
                 // Con búsqueda o filtro, la lista no se reordena (los lugares visibles no son los reales).
                 child: filter == _TrackFilter.all && !searching
@@ -926,7 +957,9 @@ class _SmartListScreenState extends ConsumerState<SmartListScreen> {
                     if (_selection.tapWithKeys(track.id, track, [for (final t in tracks) MapEntry(t.id, t)])) return;
                     _selection.active
                         ? _selection.toggle(track.id, track)
-                        : ref.read(playbackProvider.notifier).playQueue(tracks, startIndex: index);
+                        : ref
+                              .read(playbackProvider.notifier)
+                              .playQueue(tracks, startIndex: index, from: widget.list.title);
                   },
                   // Mantener presionada: empieza a elegir (con una sola, «Más» trae el menú de siempre).
                   onLongPress: () => _selection.toggle(track.id, track),
@@ -1016,7 +1049,9 @@ class YtPlaylistSyncRow extends ConsumerWidget {
       children: [
         Icon(icon, size: 18, color: status == YtPlaylistSyncStatus.pending ? KijiColors.cyan : KijiColors.muted),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: TextStyle(color: KijiColors.muted, fontSize: 13))),
+        Expanded(
+          child: Text(text, style: TextStyle(color: KijiColors.muted, fontSize: 13)),
+        ),
         TextButton.icon(
           key: const Key('yt-playlist-sync-now'),
           onPressed: syncing ? null : () => syncOneYouTubePlaylist(context, ref, link.id),
@@ -1029,4 +1064,3 @@ class YtPlaylistSyncRow extends ConsumerWidget {
     );
   }
 }
-

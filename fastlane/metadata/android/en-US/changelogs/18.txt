@@ -1,0 +1,4 @@
+• YouTube plays through all its methods again: Kiji uses yt-dlp's new decoder.
+• The decoder can update without waiting for a new Kiji version, only if its signature is valid and without sending anything of yours (turn it off in Privacy).
+• On PC, if one way of getting the audio fails, Kiji moves on to the next.
+• “Playing from” shows the playlist's name.

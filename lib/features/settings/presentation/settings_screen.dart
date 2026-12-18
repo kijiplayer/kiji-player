@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app_icon/domain/app_icon.dart';
+import '../../app_icon/presentation/app_icon_picker.dart';
 import '../../app_icon/data/app_icon_channel.dart';
 import '../../../features/history/listening_history.dart';
 import '../../../providers/downloads_provider.dart';
@@ -63,7 +65,9 @@ import '../../style/presentation/theme_files.dart';
 import '../../style/presentation/style_parts.dart';
 import '../../local_library/presentation/library_home.dart' show showLibraryEntriesSheet;
 import '../../sponsorblock/sponsorblock.dart' show SkipCategory;
+import '../../scrobble/lastfm_tile.dart';
 import '../../scrobble/listenbrainz_tile.dart';
+import '../../storage/storage_screen.dart';
 import '../../../store_flavor.dart';
 
 /// Secciones de Configuración, en el orden en que se muestran, cada una con su ícono y una
@@ -361,6 +365,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           );
         },
       ),
+      // Tipo de reproductor (1.0): el clásico siempre se puede elegir desde aquí.
+      SettingOption(
+        section: SettingsSection.player,
+        title: tx.tipoDeReproductor,
+        subtitle: tx.tipoDeReproductorNota,
+        keywords: const ['inmersivo', 'immersive', 'clasico', 'classic', 'compacto', 'compact', 'modo'], // l10n-ignore
+        builder: (context, ref) {
+          final mode = ref.watch(settingsProvider.select((s) => s.playerMode));
+          return ListTile(
+            key: const Key('setting-player-mode'),
+            title: Text(tx.tipoDeReproductor),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 'normal', label: Text(tx.reproductorClasico)),
+                  ButtonSegment(value: 'compact', label: Text(tx.reproductorCompacto)),
+                  ButtonSegment(value: 'immersive', label: Text(tx.reproductorInmersivoCorto)),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) =>
+                    ref.read(settingsProvider.notifier).update((old) => old.copyWith(playerMode: s.first)),
+              ),
+            ),
+          );
+        },
+      ),
       SettingOption(
         section: SettingsSection.player,
         title: tx.mostrarNombresDeLosBotones,
@@ -416,6 +448,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged: (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(realGlass: v)),
           ),
         ),
+      // Tema en vivo (1.0): el fondo late con la música.
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.temaEnVivo,
+        subtitle: tx.temaEnVivoNota,
+        keywords: const ['vivo', 'live', 'fondo', 'aurora', 'musica', 'ritmo', 'latido'], // l10n-ignore
+        builder: (context, ref) {
+          final withAurora = KijiStyle.parse(ref.watch(settingsProvider.select((s) => s.style))).base == KijiStyle.nocturne;
+          return SwitchListTile(
+            key: const Key('settings-live-theme'),
+            secondary: const Icon(Icons.graphic_eq_rounded),
+            title: Text(tx.temaEnVivo),
+            subtitle: Text(withAurora ? tx.temaEnVivoNota : tx.temaEnVivoSoloAurora),
+            value: ref.watch(settingsProvider.select((s) => s.liveTheme)),
+            onChanged: withAurora ? (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(liveTheme: v)) : null,
+          );
+        },
+      ),
       // Tarjeta de racha en Inicio (0.9).
       SettingOption(
         section: SettingsSection.appearance,
@@ -601,6 +651,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ],
       // Contenido
       // 0.9: la música del dispositivo es opcional (se pregunta la primera vez en la Biblioteca).
+      SettingOption(
+        section: SettingsSection.storage,
+        title: tx.almacenamiento,
+        subtitle: tx.almacenamientoNota,
+        keywords: const ['espacio', 'cache', 'limpiar', 'storage', 'space', 'clear', 'temporales'],
+        builder: (context, ref) => ListTile(
+          key: const Key('settings-storage'),
+          leading: const Icon(Icons.storage_rounded),
+          title: Text(tx.almacenamiento),
+          subtitle: Text(tx.almacenamientoNota),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => StorageScreen.open(context),
+        ),
+      ),
       SettingOption(
         section: SettingsSection.storage,
         title: tx.musicaDelDispositivo,
@@ -874,8 +938,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 );
                 if (ok != true) return;
               }
-              await ref.read(settingsProvider.notifier).update((s) => s.copyWith(matchIconToStyle: on));
+              await ref.read(settingsProvider.notifier).update((s) => s.copyWith(matchIconToStyle: on, appIcon: ''));
             },
+          );
+        },
+      ),
+      // Paquetes de íconos (1.0).
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.iconoDeLaApp,
+        subtitle: tx.iconoDeLaAppDescripcion,
+        keywords: const ['ícono', 'icono', 'icon', 'paquete', 'pack', 'neon', 'minimal', 'pastel', 'lanzador'], // l10n-ignore
+        builder: (context, ref) {
+          if (!ref.watch(appIconChangerProvider).supported) return const SizedBox.shrink();
+          final s = ref.watch(settingsProvider);
+          final shown = desiredAppIcon(
+            chosen: s.appIcon,
+            matchStyle: s.matchIconToStyle,
+            style: KijiStyle.parse(s.style),
+            accent: s.accent,
+            customAccent: s.customAccent,
+          );
+          return ListTile(
+            key: const Key('settings-app-icon'),
+            leading: AppIconPreview(variant: shown, size: 32),
+            title: Text(tx.iconoDeLaApp),
+            subtitle: Text(tx.iconoDeLaAppDescripcion),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => showAppIconPicker(context),
           );
         },
       ),
@@ -1001,6 +1091,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           options: AppSettings.fonts,
           label: fontLabel,
           onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(font: value)),
+        ),
+      ),
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.densidad,
+        subtitle: tx.densidadNota,
+        keywords: const ['compacta', 'comoda', 'density', 'compact', 'comfortable', 'espacio'],
+        builder: (context, ref) => choiceTile<String>(
+          context,
+          icon: Icons.density_medium_rounded,
+          title: tx.densidad,
+          value: ref.watch(settingsProvider.select((s) => s.density)),
+          options: AppSettings.densities,
+          label: (option) => option == 'compact' ? tx.densidadCompacta : tx.densidadComoda,
+          onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(density: value)),
+        ),
+      ),
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.islaDeMusica,
+        subtitle: tx.islaDeMusicaNota,
+        keywords: const ['isla', 'island', 'aviso', 'cancion nueva', 'capsula'], // l10n-ignore
+        builder: (context, ref) => SwitchListTile(
+          key: const Key('setting-music-island'),
+          secondary: const Icon(Icons.horizontal_rule_rounded),
+          title: Text(tx.islaDeMusica),
+          subtitle: Text(tx.islaDeMusicaNota),
+          value: ref.watch(settingsProvider.select((s) => s.musicIsland)),
+          onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(musicIsland: on)),
         ),
       ),
       SettingOption(
@@ -1239,6 +1358,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           subtitle: Text(tx.privacidadActualizaciones),
         ),
       ),
+      // Descifrador actualizable (0.9.1): prendido de fábrica, se puede apagar.
+      SettingOption(
+        section: SettingsSection.privacy,
+        title: tx.actualizarElDescifrador,
+        subtitle: tx.actualizarElDescifradorNota,
+        keywords: const ['solver', 'descifrador', 'decoder', 'github', 'firma', 'youtube'], // l10n-ignore
+        builder: (context, ref) => SwitchListTile(
+          key: const Key('settings-solver-updates'),
+          secondary: const Icon(Icons.key_outlined),
+          title: Text(tx.actualizarElDescifrador),
+          subtitle: Text(tx.actualizarElDescifradorNota),
+          isThreeLine: true,
+          value: ref.watch(settingsProvider.select((s) => s.solverUpdates)),
+          onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(solverUpdates: on)),
+        ),
+      ),
       SettingOption(
         section: SettingsSection.privacy,
         title: tx.recomendacionesDeInicio,
@@ -1338,6 +1473,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         subtitle: tx.scrobblingListenBrainzNota,
         keywords: const ['scrobble', 'scrobbling', 'listenbrainz', 'lastfm', 'historial', 'history'], // l10n-ignore
         builder: (context, ref) => const ListenBrainzTile(),
+      ),
+      // Scrobbling a Last.fm (1.0): opcional, apagado de fábrica, con aviso de qué se manda.
+      SettingOption(
+        section: SettingsSection.account,
+        title: tx.scrobblingLastFm,
+        subtitle: tx.scrobblingLastFmNota,
+        keywords: const ['scrobble', 'scrobbling', 'lastfm', 'last.fm', 'audioscrobbler'], // l10n-ignore
+        builder: (context, ref) => const LastFmTile(),
       ),
       SettingOption(
         section: SettingsSection.account,

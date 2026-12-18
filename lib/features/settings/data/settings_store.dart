@@ -39,7 +39,13 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> _load() async {
     try {
       final json = await (await _jsonFile()).read();
-      if (json is Map<String, dynamic>) state = AppSettings.fromJson(json);
+      if (json is Map<String, dynamic>) {
+        state = AppSettings.fromJson(json);
+      } else if (json == null) {
+        // Instalación nueva (1.0): en el teléfono, el reproductor inmersivo de fábrica. Quien ya tenía
+        // ajustes guardados conserva su modo.
+        state = firstRunSettings(state, phone: Platform.isAndroid || Platform.isIOS);
+      }
     } catch (error) {
       debugPrint('=== AJUSTES: no se pudieron leer (se usan los de fábrica): $error ===');
     } finally {
@@ -56,5 +62,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
     }
   }
 }
+
+/// Los ajustes de una instalación nueva (sin `settings.json`).
+@visibleForTesting
+AppSettings firstRunSettings(AppSettings base, {required bool phone}) =>
+    phone ? base.copyWith(playerMode: 'immersive') : base;
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);

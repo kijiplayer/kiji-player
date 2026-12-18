@@ -125,7 +125,7 @@ void main() {
     expect(find.text('Paso 1 de 4'), findsOneWidget);
     expect(find.text('¿Cómo quieres que se vea Kiji?'), findsOneWidget);
     // La vista previa en vivo y una miniatura por estilo.
-    expect(find.byType(StylePreview), findsNWidgets(4));
+    expect(find.byType(StylePreview), findsNWidgets(1 + KijiStyle.values.length));
 
     await tester.ensureVisible(find.text('Papel'));
     await tester.tap(find.text('Papel'));

@@ -137,8 +137,43 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
               onSelectionChanged: (selection) => _notifier.setReverb(selection.first),
             ),
           ],
+          // Sonido 8D (1.0, solo Android: la PC no tiene cómo mover el sonido en marcha). Apagado de fábrica.
+          if (eq.capabilities.spatial)
+            _card(
+              SwitchListTile(
+                key: const Key('sound-spatial'),
+                secondary: const Icon(Icons.surround_sound_rounded),
+                title: Text(tx.sonido8d),
+                subtitle: Text(tx.sonido8dNota),
+                value: settings.spatial,
+                onChanged: settings.enabled ? _notifier.setSpatial : null,
+              ),
+            ),
           _title(tx.mezclaEntreCanciones),
           _crossfade(),
+          _card(
+            SwitchListTile(
+              key: const Key('sound-gapless'),
+              secondary: const Icon(Icons.linear_scale_rounded),
+              title: Text(tx.sinSilenciosEntreCanciones),
+              subtitle: Text(tx.sinSilenciosEntreCancionesNota),
+              value: ref.watch(settingsProvider.select((s) => s.gapless)),
+              onChanged: ref.watch(settingsProvider.select((s) => s.crossfadeSeconds)) > 0
+                  ? null
+                  : (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(gapless: on)),
+            ),
+          ),
+          _title(tx.volumenParejo),
+          _card(
+            SwitchListTile(
+              key: const Key('sound-normalize'),
+              secondary: const Icon(Icons.equalizer_rounded),
+              title: Text(tx.volumenParejo),
+              subtitle: Text(tx.volumenParejoNota),
+              value: ref.watch(settingsProvider.select((s) => s.normalizeVolume)),
+              onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(normalizeVolume: on)),
+            ),
+          ),
         ],
       ),
     );

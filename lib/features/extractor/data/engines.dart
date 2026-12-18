@@ -185,6 +185,10 @@ class KijiEngine extends ExtractionEngine {
           headers: {'User-Agent': stream.userAgent},
           contentLength: stream.contentLength,
           isHls: stream.isHls,
+          mime: stream.quality.mime,
+          kbps: stream.quality.kbps,
+          sampleRate: stream.quality.sampleRate,
+          loudnessDb: stream.quality.loudnessDb,
         ),
       );
     }

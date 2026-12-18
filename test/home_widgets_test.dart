@@ -108,7 +108,7 @@ void main() {
         theater: false,
         lyric: null,
       );
-      expect(p['style'], style.name);
+      expect(p['style'], style.base.name, reason: 'Kotlin dibuja por familia');
       expect(p['progress'], 250);
       expect(p['accent'], KijiColors.palette.violet.toARGB32());
       expect(p['text'], KijiColors.palette.text.toARGB32());

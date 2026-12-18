@@ -181,6 +181,7 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
                 : state.activeProfile.gainsFor(bands.centers, min: bands.minDb, max: bands.maxDb),
             bass: caps.bass ? settings.bass : 0,
             reverb: caps.reverb ? settings.reverb : ReverbMode.off,
+            spatial: caps.spatial && settings.spatial,
           ),
         );
       } while (_applyAgain);
@@ -286,6 +287,9 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
       _edit(state.settings.copyWith(bass: strength.clamp(0, 1)), persist: persist);
 
   Future<void> setReverb(ReverbMode mode) => _edit(state.settings.copyWith(reverb: mode));
+
+  /// Sonido 8D (solo Android).
+  Future<void> setSpatial(bool on) => _edit(state.settings.copyWith(spatial: on));
 
   Future<void> setSpeed(double speed, {bool persist = true}) => _edit(
     state.settings.copyWith(speed: double.parse(speed.clamp(minSpeed, maxSpeed).toStringAsFixed(2))),

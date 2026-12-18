@@ -41,9 +41,9 @@ AppIcon::~AppIcon() {
 }
 
 bool AppIcon::Apply(const std::string& variant) {
-  // Solo letras: nada de rutas raras.
+  // Solo letras y guiones bajos: nada de rutas raras.
   for (const char c : variant) {
-    if (c < 'a' || c > 'z') return false;
+    if ((c < 'a' || c > 'z') && c != '_') return false;
   }
   HICON big = nullptr;
   HICON small_icon = nullptr;

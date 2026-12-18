@@ -22,11 +22,7 @@ void main() {
         KijiColors.palette = before.$2;
       });
       KijiLook.style = style;
-      KijiColors.palette = switch (style) {
-        KijiStyle.nocturne => KijiPalette.nocturne,
-        KijiStyle.graphite => KijiPalette.graphite,
-        KijiStyle.paper => KijiPalette.paper,
-      };
+      KijiColors.palette = KijiPalette.forStyle(style);
       final image = await tester.runAsync(smallImage);
       late GlassBackdropController controller;
       await tester.pumpWidget(

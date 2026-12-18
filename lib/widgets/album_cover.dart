@@ -190,6 +190,10 @@ List<ImageProvider> trackImageSources(WidgetRef ref, Track track, {int pixels = 
     // Si no trae, la imagen de su carpeta (cover.jpg, folder.jpg…); si no, la generada de Kiji.
     if (url != null && !url.startsWith('http') && fileExistsCache.exists(url)) return [FileImage(File(url))];
   }
+  // Remotas: la portada guardada en el dispositivo (Subsonic, Música libre bajada).
+  if (track.source == TrackSource.remote && url != null && !url.startsWith('http') && fileExistsCache.exists(url)) {
+    return [FileImage(File(url))];
+  }
   final videoId = track.youtubeVideoId;
   if (videoId != null) {
     final downloaded = ref.watch(downloadsProvider.select((s) {

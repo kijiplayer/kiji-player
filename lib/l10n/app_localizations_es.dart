@@ -547,6 +547,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get actualizarElDescifrador => 'Actualizar el descifrador de YouTube';
+
+  @override
+  String get actualizarElDescifradorNota =>
+      'Si YouTube cambia, Kiji baja un descifrador nuevo del repositorio oficial y solo lo usa si su firma es válida. No envía nada tuyo.';
+
+  @override
+  String laFormaFallo(Object? p0) {
+    return 'La forma falló ($p0)';
+  }
+
+  @override
   String get elMotorANoRespondio => 'El motor A no respondió';
 
   @override
@@ -736,7 +748,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get traeTusPlaylistsMeGustaE =>
-      'Trae tus playlists, me gusta e historial desde Echo Music, Metrolist, InnerTune u OuterTune (.backup), listas .m3u/.m3u8, o CSV de Exportify (Spotify) y de Google Takeout (YouTube Music). Antes de importar vas a ver qué se agrega; nada de lo que ya tienes se borra ni se cambia.';
+      'Trae tus playlists, me gusta e historial desde Echo Music, Metrolist, InnerTune u OuterTune (.backup), listas .m3u/.m3u8, «Descargar tus datos» de Spotify (el .zip o Playlist1.json), Apple Music (.xml o .txt de «Exportar playlist»), Google Takeout de YouTube Music (.zip o .csv) o CSV de Exportify. Antes de importar vas a ver qué se agrega; nada de lo que ya tienes se borra ni se cambia.';
 
   @override
   String get importacionesAnteriores => 'IMPORTACIONES ANTERIORES';
@@ -1915,11 +1927,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get echoMetrolistInnertuneOutertuneM3uExport =>
-      'Echo, Metrolist, InnerTune, OuterTune, .m3u, Exportify y Google Takeout.';
+      'Echo, Metrolist, InnerTune, OuterTune, .m3u, Spotify, Apple Music, Google Takeout y Exportify.';
 
   @override
   String get playlistsMeGustaEHistorialDe =>
-      'Playlists, me gusta e historial de Echo, Metrolist, InnerTune u OuterTune (.backup), .m3u, y CSV de Exportify o Google Takeout. También exportar tus playlists.';
+      'Playlists, me gusta e historial de Echo, Metrolist, InnerTune u OuterTune (.backup), .m3u, y los archivos que exportan Spotify, Apple Music, Google Takeout o Exportify. También exportar tus playlists.';
 
   @override
   String get copiaDeSeguridadDeKiji => 'Copia de seguridad de Kiji';
@@ -4138,6 +4150,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get estiloPapelFrase => 'Claro y tranquilo, como leer un libro.';
 
   @override
+  String get estiloMarea => 'Marea';
+
+  @override
+  String get estiloMareaFrase =>
+      'Mar de noche: azul profundo, turquesa y vidrio.';
+
+  @override
+  String get estiloRecorte => 'Recorte';
+
+  @override
+  String get estiloRecorteFrase =>
+      'Collage de papel: crema, tinta negra y un rojo vivo.';
+
+  @override
+  String get estiloConsola => 'Consola';
+
+  @override
+  String get estiloConsolaFrase =>
+      'Una terminal: negro, verde fósforo y letra de máquina.';
+
+  @override
+  String get estiloTocadiscos => 'Tocadiscos';
+
+  @override
+  String get estiloTocadiscosFrase =>
+      'Madera, ámbar y la portada girando como un vinilo.';
+
+  @override
   String continuarConEstilo(String estilo) {
     return 'Continuar con $estilo';
   }
@@ -5743,4 +5783,791 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get frasesDelDiaNota =>
       'Frases de escritores, músicos y poetas de dominio público, elegidas según la hora y lo que escuchas. Todo en el dispositivo.';
+
+  @override
+  String get ruletaSinCanciones =>
+      'Agrega música o conéctate a internet para girar la ruleta.';
+
+  @override
+  String get deTuBiblioteca => 'de tu biblioteca';
+
+  @override
+  String get nuevaEnYoutube => 'nueva en YouTube';
+
+  @override
+  String get girarLaRuleta => 'Girar la ruleta';
+
+  @override
+  String get constelacionDeArtistas => 'Tus artistas';
+
+  @override
+  String get nuevoParaTi => 'Nuevo para ti';
+
+  @override
+  String get mezclar => 'Mezclar';
+
+  @override
+  String get ecualizador => 'Ecualizador';
+
+  @override
+  String get estadisticas => 'Estadísticas';
+
+  @override
+  String get descargas => 'Descargas';
+
+  @override
+  String get red => 'Red';
+
+  @override
+  String get tuSemana => 'Tu semana';
+
+  @override
+  String get minutosEscuchados => 'minutos';
+
+  @override
+  String get artistaTop => 'artista top';
+
+  @override
+  String get diasDeRacha => 'días de racha';
+
+  @override
+  String get soloEnEsteDispositivo =>
+      'Se calcula solo en este dispositivo. Kiji no manda nada a ningún lado.';
+
+  @override
+  String minutosDelDia(Object? p0) {
+    return '$p0 minutos';
+  }
+
+  @override
+  String minutosEnSieteDias(Object? p0) {
+    return '$p0 minutos en los últimos 7 días';
+  }
+
+  @override
+  String minutosEnTreintaDias(Object? p0) {
+    return '$p0 minutos en los últimos 30 días';
+  }
+
+  @override
+  String get artistasDelMes => 'Artistas del mes';
+
+  @override
+  String get todaviaNoHayDatos =>
+      'Todavía no hay datos: aparecen cuando escuchas música.';
+
+  @override
+  String nMinutos(Object? p0) {
+    return '$p0 min';
+  }
+
+  @override
+  String get posicionDeLaCancion => 'Posición de la canción';
+
+  @override
+  String get meGustaBoton => 'Me gusta';
+
+  @override
+  String get reproductorInmersivo => 'Reproductor inmersivo';
+
+  @override
+  String get reproductorInmersivoNota =>
+      'La portada con un arco de progreso, la letra grande y los botones al costado.';
+
+  @override
+  String get noSePudoMedirElEspacio => 'No se pudo medir el espacio.';
+
+  @override
+  String kijiOcupa(Object? p0) {
+    return 'Kiji ocupa $p0';
+  }
+
+  @override
+  String get descargasNotaAlmacenamiento =>
+      'Tu música para escuchar sin conexión. Solo se borra desde Descargas, y siempre te pregunta.';
+
+  @override
+  String get cacheDeAudio => 'Caché de audio';
+
+  @override
+  String get cacheDeAudioNota =>
+      'Lo que sonó de YouTube hace poco, para no bajarlo otra vez. Se rehace solo.';
+
+  @override
+  String get portadasGuardadas => 'Portadas guardadas';
+
+  @override
+  String get portadasGuardadasNota =>
+      'Las portadas de lo importado y de tu música. No se limpian: tu música local se quedaría sin portada.';
+
+  @override
+  String get archivosTemporales => 'Archivos temporales';
+
+  @override
+  String get archivosTemporalesNota =>
+      'Restos de descargas a medias y archivos de paso.';
+
+  @override
+  String get limpiar => 'Limpiar';
+
+  @override
+  String get limpiarEstoPregunta => '¿Limpiar esto?';
+
+  @override
+  String get limpiarEstoNota =>
+      'No se borra tu música ni tus descargas. Lo que se limpie se vuelve a crear cuando haga falta.';
+
+  @override
+  String seLibero(Object? p0) {
+    return 'Se liberó $p0.';
+  }
+
+  @override
+  String get almacenamientoNota => 'Cuánto ocupa Kiji y qué se puede limpiar.';
+
+  @override
+  String get sonando => 'Sonando';
+
+  @override
+  String get densidad => 'Densidad';
+
+  @override
+  String get densidadComoda => 'Cómoda';
+
+  @override
+  String get densidadCompacta => 'Compacta';
+
+  @override
+  String get densidadNota => 'Cuánto aire hay entre filas y botones.';
+
+  @override
+  String get mostrarLaLetraAqui => 'Mostrar la letra aquí';
+
+  @override
+  String get mostrarLaLetraAquiNota => 'Kiji la busca solo cuando la pides.';
+
+  @override
+  String get sinLetraParaEsta => 'No hay letra sincronizada para esta canción.';
+
+  @override
+  String get volumenParejo => 'Volumen parejo';
+
+  @override
+  String get volumenParejoNota =>
+      'Baja las canciones más fuertes para que todas suenen parecido, también las de YouTube (con el dato de volumen que ya manda YouTube).';
+
+  @override
+  String get sinSilenciosEntreCanciones => 'Sin silencios entre canciones';
+
+  @override
+  String get sinSilenciosEntreCancionesNota =>
+      'La siguiente entra sin corte, como en un disco en vivo. Solo con la mezcla entre canciones apagada.';
+
+  @override
+  String get tipoDeReproductor => 'Tipo de reproductor';
+
+  @override
+  String get tipoDeReproductorNota =>
+      'Clásico, compacto o inmersivo. Puedes volver al clásico cuando quieras.';
+
+  @override
+  String get reproductorClasico => 'Clásico';
+
+  @override
+  String get reproductorCompacto => 'Compacto';
+
+  @override
+  String get reproductorInmersivoCorto => 'Inmersivo';
+
+  @override
+  String get fichaDeLaPista => 'Ficha de la pista';
+
+  @override
+  String get fichaCalidad => 'Calidad';
+
+  @override
+  String get fichaFuente => 'Fuente';
+
+  @override
+  String get fichaFuenteLocal => 'Archivo del dispositivo';
+
+  @override
+  String get fichaFuenteDescarga => 'YouTube Music (descargada)';
+
+  @override
+  String get fichaFuenteYoutube => 'YouTube Music';
+
+  @override
+  String get fichaBitrate => 'Bitrate';
+
+  @override
+  String get fichaFrecuencia => 'Frecuencia de muestreo';
+
+  @override
+  String get fichaBits => 'Profundidad';
+
+  @override
+  String get fichaCanales => 'Canales';
+
+  @override
+  String get fichaTamano => 'Tamaño';
+
+  @override
+  String get fichaUbicacion => 'Ubicación';
+
+  @override
+  String get fichaSinDatos => 'Todavía no se sabe: suena una vez y aparece.';
+
+  @override
+  String get fichaCalculadoAqui => 'Todo se calcula en este dispositivo.';
+
+  @override
+  String get rayosX => 'Rayos X';
+
+  @override
+  String get rayosXNota =>
+      'Muestra hasta dónde llegan los agudos. Un FLAC hecho desde un MP3 corta antes.';
+
+  @override
+  String get verRayosX => 'Ver Rayos X';
+
+  @override
+  String get rayosXAnalizando => 'Analizando 30 segundos de la canción…';
+
+  @override
+  String get rayosXSinArchivo =>
+      'Rayos X necesita el archivo: descárgala o escúchala entera una vez.';
+
+  @override
+  String get rayosXNoSePudo => 'No se pudo leer el audio de este archivo.';
+
+  @override
+  String rayosXLlegaHasta(Object? p0) {
+    return 'Llega hasta $p0';
+  }
+
+  @override
+  String get rayosXGenuino =>
+      'Probablemente sin pérdida de verdad: tiene agudos hasta arriba.';
+
+  @override
+  String rayosXFalso(Object? p0) {
+    return 'Probablemente viene de un MP3 o AAC: corta los agudos en $p0.';
+  }
+
+  @override
+  String rayosXConPerdida(Object? p0) {
+    return 'Archivo con pérdida: es normal que corte en $p0.';
+  }
+
+  @override
+  String rayosXDudoso(Object? p0) {
+    return 'No se puede asegurar: corta en $p0, puede ser la grabación.';
+  }
+
+  @override
+  String get canalMono => 'Mono';
+
+  @override
+  String get canalEstereo => 'Estéreo';
+
+  @override
+  String nCanales(Object? p0) {
+    return '$p0 canales';
+  }
+
+  @override
+  String get rayosXEstimacion =>
+      'Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.';
+
+  @override
+  String get sonido8d => 'Sonido 8D';
+
+  @override
+  String get sonido8dNota =>
+      'La música gira despacio alrededor de tu cabeza. Mejor con auriculares.';
+
+  @override
+  String get tuResumen => 'Tu resumen';
+
+  @override
+  String get resumenHistorial => 'Resúmenes anteriores';
+
+  @override
+  String get resumenSemana => 'Esta semana';
+
+  @override
+  String get resumenMes => 'Este mes';
+
+  @override
+  String get resumenAno => 'Este año';
+
+  @override
+  String minutosCorto(Object? p0) {
+    return '$p0 min';
+  }
+
+  @override
+  String get compartirPoster => 'Compartir póster';
+
+  @override
+  String resumenTexto(Object? p0, Object? p1) {
+    return 'Mi resumen en Kiji ($p0): $p1 minutos de música';
+  }
+
+  @override
+  String get resumenVacio =>
+      'Todavía no hay música en este periodo. Escucha algo y vuelve.';
+
+  @override
+  String get resumenEscuchaste => 'Escuchaste';
+
+  @override
+  String get resumenMinutos => 'minutos';
+
+  @override
+  String resumenDiasYArtistas(Object? p0, Object? p1) {
+    return 'En $p0 días con música, con $p1 artistas distintos.';
+  }
+
+  @override
+  String get resumenTuArtista => 'Tu artista';
+
+  @override
+  String get resumenTusCanciones => 'Tus canciones';
+
+  @override
+  String resumenTopDe(Object? p0) {
+    return 'Tu top: $p0';
+  }
+
+  @override
+  String get resumenEscucharTop => 'Escuchar tu top';
+
+  @override
+  String get resumenTuMomento => 'Tu momento';
+
+  @override
+  String get resumenMadrugada => 'De madrugada';
+
+  @override
+  String get resumenManana => 'Por la mañana';
+
+  @override
+  String get resumenTarde => 'Por la tarde';
+
+  @override
+  String get resumenNoche => 'De noche';
+
+  @override
+  String resumenHoraPico(Object? p0) {
+    return 'Tu hora con más música: $p0';
+  }
+
+  @override
+  String resumenMejorDia(Object? p0, Object? p1) {
+    return 'Tu mejor día: $p0, $p1 minutos';
+  }
+
+  @override
+  String resumenPosterTitulo(Object? p0) {
+    return 'Mi resumen · $p0';
+  }
+
+  @override
+  String get nadaSonando => 'Nada sonando';
+
+  @override
+  String get ampliar => 'Ampliar';
+
+  @override
+  String get modoMini => 'Modo mini';
+
+  @override
+  String get islaDeMusica => 'Isla de música';
+
+  @override
+  String get islaDeMusicaNota =>
+      'Al cambiar de canción, una cápsula arriba muestra cuál suena. Tócala para ver los controles.';
+
+  @override
+  String islaSonando(Object? p0, Object? p1) {
+    return 'Sonando: $p0, de $p1';
+  }
+
+  @override
+  String get salir => 'Salir';
+
+  @override
+  String get modoAuto => 'Modo auto';
+
+  @override
+  String get modoAutoNota =>
+      'Botones gigantes y el título grande, para usar de un vistazo.';
+
+  @override
+  String get djKiji => 'DJ Kiji';
+
+  @override
+  String get djTusFavoritas => 'tus favoritas de estos días';
+
+  @override
+  String get djParaRedescubrir => 'algo para redescubrir';
+
+  @override
+  String djMasDe(Object? p0) {
+    return 'más de $p0';
+  }
+
+  @override
+  String get djAlgoDistinto => 'algo distinto de tu biblioteca';
+
+  @override
+  String get djSinMusica =>
+      'DJ Kiji necesita algo de música: escucha unas canciones o agrega tu biblioteca.';
+
+  @override
+  String logroHoras(Object? p0) {
+    return '$p0 h de música';
+  }
+
+  @override
+  String logroArtistas(Object? p0) {
+    return '$p0 artistas';
+  }
+
+  @override
+  String logroDias(Object? p0) {
+    return '$p0 días con música';
+  }
+
+  @override
+  String get logroGanado => 'Ganado';
+
+  @override
+  String logroAvance(Object? p0, Object? p1) {
+    return '$p0 de $p1';
+  }
+
+  @override
+  String logroCompartirTexto(Object? p0) {
+    return 'Logro en Kiji: $p0';
+  }
+
+  @override
+  String get logroNuevo => 'Logro en Kiji';
+
+  @override
+  String get logroHorasDeMusica => 'horas de música';
+
+  @override
+  String get logroArtistasDistintos => 'artistas distintos';
+
+  @override
+  String get logroDiasConMusica => 'días con música';
+
+  @override
+  String get logrosDeEscucha => 'Logros de escucha';
+
+  @override
+  String get agregadosHacePoco => 'Agregados hace poco';
+
+  @override
+  String get agregarServidor => 'Agregar servidor';
+
+  @override
+  String get buscarDiscosLibres => 'Buscar discos libres';
+
+  @override
+  String get buscarEnElServidor => 'Buscar en el servidor';
+
+  @override
+  String get carpetaNoEncontrada =>
+      'No se encontró esa carpeta en el servidor.';
+
+  @override
+  String get carpetaSinMusica => 'No hay música aquí.';
+
+  @override
+  String get carpetaSmbExperimental => 'Carpeta SMB (experimental)';
+
+  @override
+  String get contrasena => 'Contraseña';
+
+  @override
+  String get contrasenaCifradaNota =>
+      'Se guarda cifrada, solo en este dispositivo.';
+
+  @override
+  String get contrasenaSinCifrar =>
+      'Servidor guardado. La contraseña no se pudo guardar cifrada: vale hasta cerrar Kiji.';
+
+  @override
+  String get contrasenaVaciaSeConserva =>
+      'Déjala vacía para conservar la guardada.';
+
+  @override
+  String get descargarFlac => 'Descargar FLAC';
+
+  @override
+  String get descargarLasQueFaltan => 'Descargar las que faltan';
+
+  @override
+  String get direccion => 'Dirección';
+
+  @override
+  String get direccionNoValida => 'Esa dirección no es válida.';
+
+  @override
+  String get discoSinFlacLibre =>
+      'Este disco ya no tiene FLAC con una licencia libre.';
+
+  @override
+  String get dominioPublico => 'Dominio público';
+
+  @override
+  String get editarServidor => 'Editar servidor';
+
+  @override
+  String get laDescargaSeCorto =>
+      'La descarga se cortó. Lo que ya bajó queda guardado.';
+
+  @override
+  String get losMasEscuchados => 'LOS MÁS ESCUCHADOS';
+
+  @override
+  String get musicaLibreFlac => 'Música libre en FLAC';
+
+  @override
+  String get musicaLibreNota =>
+      'Discos del Internet Archive con licencia Creative Commons o de dominio público, en FLAC. Kiji solo consulta el Internet Archive cuando abres esta sección, sin cuenta ni datos tuyos. Cada disco muestra su licencia: respétala.';
+
+  @override
+  String get musicaLibreSubtitulo => 'Internet Archive · licencias libres';
+
+  @override
+  String get noEsUnServidorSubsonic =>
+      'El servidor respondió, pero no como Subsonic o Navidrome.';
+
+  @override
+  String get nombreOpcional => 'Nombre (opcional)';
+
+  @override
+  String get noSePudoConectarAlServidor =>
+      'No se pudo conectar con el servidor. Revisa la dirección y la red.';
+
+  @override
+  String get noSePudoConsultarElArchivo =>
+      'No se pudo consultar el Internet Archive. Revisa la conexión.';
+
+  @override
+  String get probarYGuardar => 'Probar y guardar';
+
+  @override
+  String get resultados => 'RESULTADOS';
+
+  @override
+  String get servidoresNota =>
+      'Tu propia música en tu servidor: Navidrome u otro compatible con Subsonic, una carpeta WebDAV (Nextcloud, un NAS) o una carpeta compartida SMB. Kiji solo se conecta con los que agregas aquí.';
+
+  @override
+  String get servidoresSubtitulo => 'Navidrome, Subsonic, WebDAV, SMB';
+
+  @override
+  String get servidoresYCarpetasEnRed => 'Servidores y carpetas en red';
+
+  @override
+  String get servidorGuardado => 'Servidor guardado.';
+
+  @override
+  String get servidorSubsonic => 'Subsonic / Navidrome';
+
+  @override
+  String get sinDiscosLibres => 'No hay discos libres con esa búsqueda.';
+
+  @override
+  String get sinServidores => 'Todavía no agregaste ninguno.';
+
+  @override
+  String get smbExperimentalNota =>
+      'Experimental: todavía no se probó con un NAS ni con otra PC. Si falla, prueba WebDAV.';
+
+  @override
+  String get tipo => 'Tipo';
+
+  @override
+  String get usuario => 'Usuario';
+
+  @override
+  String get usuarioOContrasenaIncorrectos =>
+      'Usuario o contraseña incorrectos.';
+
+  @override
+  String get verEnInternetArchive => 'Ver en el Internet Archive';
+
+  @override
+  String get verLicencia => 'Ver licencia';
+
+  @override
+  String discoDescargado(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones descargadas',
+      one: '1 canción descargada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String licenciaDelDisco(String license) {
+    return 'Licencia: $license';
+  }
+
+  @override
+  String get autorizarEnLastFm => 'Autorizar en Last.fm';
+
+  @override
+  String get cambiarMiClaveDeApi => 'Cambiar mi clave de API';
+
+  @override
+  String get claveDeApi => 'Clave de API (API key)';
+
+  @override
+  String get crearUnaClave => 'Crear una clave';
+
+  @override
+  String get lastFmAunSinAutorizar =>
+      'Last.fm todavía no recibió tu autorización. Autoriza en la página y vuelve a tocar.';
+
+  @override
+  String get lastFmClavePropiaNota =>
+      'Tu clave se guarda cifrada, solo en este dispositivo, y solo se usa para hablar con Last.fm.';
+
+  @override
+  String get lastFmExplicacion =>
+      'Apagado de fábrica. Si lo conectas, cada canción que escuches hasta la mitad (o 4 minutos) se manda a tu cuenta de Last.fm: artista, título, álbum, duración y hora. Nada más. Va directo de tu dispositivo a Last.fm, un servicio externo con su propia política de privacidad; Kiji no guarda nada fuera de tu dispositivo. Puedes desconectarlo cuando quieras.';
+
+  @override
+  String get lastFmNoRespondio =>
+      'Last.fm no respondió. Revisa la conexión y prueba otra vez.';
+
+  @override
+  String get lastFmSinClave =>
+      'Last.fm se conecta con tu propia clave de API (Kiji no trae una). Es gratis: 1) toca «Crear una clave» e inicia sesión en Last.fm; 2) completa el formulario (nombre de la aplicación: Kiji; lo demás puede quedar vacío); 3) copia aquí la «API key» y el «Shared secret»; 4) toca «Autorizar en Last.fm».';
+
+  @override
+  String get lastFmVuelveCuandoAutorices =>
+      'Se abrió Last.fm en el navegador. Autoriza a Kiji allí y después vuelve y toca el botón.';
+
+  @override
+  String get scrobblingLastFm => 'Scrobbling a Last.fm';
+
+  @override
+  String get scrobblingLastFmNota =>
+      'Apagado. Opcional: lo que escuchas, en tu cuenta de Last.fm';
+
+  @override
+  String get secretoCompartido => 'Secreto compartido (shared secret)';
+
+  @override
+  String get usarMiPropiaClaveDeApi => 'Clave de API';
+
+  @override
+  String get yaAutoriceEnLastFm => 'Ya autoricé a Kiji';
+
+  @override
+  String get temaEnVivo => 'Tema en vivo';
+
+  @override
+  String get temaEnVivoNota =>
+      'El fondo late con la música que suena. Con canciones en el dispositivo sigue su volumen real; con las de internet, respira a un ritmo tranquilo. Gasta un poco más de batería.';
+
+  @override
+  String get temaEnVivoSoloAurora =>
+      'Solo en los estilos con aurora: Nocturne, Marea y Tocadiscos.';
+
+  @override
+  String get aplicar => 'Aplicar';
+
+  @override
+  String get tiendaDeEstilos => 'Tienda de estilos';
+
+  @override
+  String get tiendaNota =>
+      'Temas de la comunidad, gratis. Solo traen colores, una de las fuentes incluidas y, si quieren, un fondo: nunca código. Kiji revisa cada uno (también que el texto se lea) antes de aplicarlo, y siempre puedes deshacerlo.';
+
+  @override
+  String get tiendaCatalogo => 'Catálogo';
+
+  @override
+  String get tiendaDesdeArchivo => 'Instalar desde un archivo (.kijitheme)';
+
+  @override
+  String get tiendaNoDisponible =>
+      'El catálogo no está disponible ahora (sin conexión o todavía sin temas). Puedes instalar uno desde un archivo.';
+
+  @override
+  String get tiendaVacia => 'Todavía no hay temas en el catálogo.';
+
+  @override
+  String get tiendaNoSePudoInstalar =>
+      'No se pudo instalar ese tema. Prueba más tarde.';
+
+  @override
+  String get tiendaConFondo => 'Con imagen de fondo';
+
+  @override
+  String get tiendaEnUso => 'En uso';
+
+  @override
+  String get tiendaCompartir =>
+      '¿Hiciste uno? Exporta tu estilo como .kijitheme y proponlo en la carpeta themes del repositorio de Kiji: se revisa antes de entrar al catálogo.';
+
+  @override
+  String get temaNoSeLee =>
+      'Ese tema no se aplicó: con sus colores el texto no se leería bien.';
+
+  @override
+  String tiendaTemaActivo(String name) {
+    return 'Tema de la comunidad: $name';
+  }
+
+  @override
+  String tiendaPor(String author) {
+    return 'por $author';
+  }
+
+  @override
+  String get iconoDeLaApp => 'Ícono de la app';
+
+  @override
+  String get iconoDeLaAppDescripcion =>
+      'El de siempre, a juego con el estilo o uno de los paquetes';
+
+  @override
+  String get iconoDeLaAppNota =>
+      'Cambia el ícono de la ventana y de la barra de tareas al momento.';
+
+  @override
+  String get iconoDeLaAppNotaAndroid =>
+      'El ícono cambia cuando sales de Kiji y no suena música (en algunos teléfonos el lanzador tarda un poco).';
+
+  @override
+  String get iconoDeSiempre => 'El de siempre';
+
+  @override
+  String get paqueteIconosKiji => 'Kiji';
+
+  @override
+  String get paqueteIconosEstilos => 'Estilos';
+
+  @override
+  String get paqueteIconosNeon => 'Neón';
+
+  @override
+  String get paqueteIconosMinimal => 'Minimal';
+
+  @override
+  String get paqueteIconosPastel => 'Pastel';
 }

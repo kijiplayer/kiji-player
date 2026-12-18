@@ -21,4 +21,12 @@
     <string name="kiji_widget_no_lyrics">No synced lyrics saved</string>
     <string name="kiji_widget_theater_today">THEATER · TODAY</string>
     <string name="kiji_widget_rose">Throw a rose</string>
+    <string name="kiji_widget_cover_name">Kiji · Cover (beta)</string>
+    <string name="kiji_widget_cover_description">The cover that\'s playing, big, with play in the corner. In beta.</string>
+    <string name="kiji_widget_controls">Kiji · Controls (beta)</string>
+    <string name="kiji_widget_controls_description">Previous, play, next and like, big. In beta.</string>
+    <string name="kiji_widget_streak">Kiji · Streak (beta)</string>
+    <string name="kiji_widget_streak_description">Your days in a row listening to music and your week. In beta.</string>
+    <string name="kiji_widget_streak_days">days in a row · best: %1$d</string>
+    <string name="kiji_widget_streak_none">Play music today to start your streak</string>
 </resources>

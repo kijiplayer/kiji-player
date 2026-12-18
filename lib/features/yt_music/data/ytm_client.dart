@@ -63,10 +63,14 @@ class YtStream {
     required this.userAgent,
     this.isHls = false,
     this.contentLength,
+    this.quality = const AudioFormatInfo(),
   });
 
   /// Tamaño del archivo de audio, si se sabe.
   final int? contentLength;
+
+  /// Formato y volumen que dijo YouTube (1.0: etiqueta de calidad y «Volumen parejo»).
+  final AudioFormatInfo quality;
 
   final String url;
   final String client;
@@ -490,6 +494,10 @@ class YtMusicClient {
 
   String? _visitorData;
 
+  /// Pruebas: un visitorData fijo, para no salir a internet a pedirlo.
+  @visibleForTesting
+  set debugVisitorData(String value) => _visitorData = value;
+
   /// Pide un `visitorData` (identificador anónimo de visitante) a la web de
   /// YouTube Music. Es público y no identifica a nadie: es lo que cualquier
   /// navegador recibe al abrir music.youtube.com por primera vez.
@@ -614,7 +622,15 @@ class YtMusicClient {
 
     var offline = visitorData == null;
     for (final client in rested.isEmpty ? candidates : rested) {
-      final attempt = await tryClient(videoId, client, lowQuality: lowQuality);
+      // Si una forma revienta (solver, PO token, WebView), la cadena sigue con la siguiente:
+      // así la PC también cae a VISIONOS, como el teléfono.
+      StreamAttempt attempt;
+      try {
+        attempt = await tryClient(videoId, client, lowQuality: lowQuality);
+      } catch (error) {
+        debugPrint('=== YTM stream [${client.label}]: error inesperado, se sigue con la siguiente: $error ===');
+        attempt = StreamAttempt(client.label, reason: tx.laFormaFallo('$error'.split('\n').first));
+      }
       attempts?.add(attempt);
       if (attempt.ok) {
         _benchedUntil.remove(client.label);
@@ -624,6 +640,7 @@ class YtMusicClient {
           userAgent: client.userAgent,
           isHls: attempt.isHls,
           contentLength: attempt.contentLength,
+          quality: attempt.quality,
         );
       }
       if (attempt.offline) continue;
@@ -812,6 +829,7 @@ class YtMusicClient {
       url: url,
       elapsed: watch.elapsed,
       contentLength: int.tryParse('${format['contentLength']}'),
+      quality: AudioFormatInfo.fromYouTube(format, data),
     );
   }
 
@@ -884,7 +902,14 @@ class YtMusicClient {
         '=== YTM stream [${client.label}]: lista HLS lista, ${segments.length} segmentos, '
         '${duration.inSeconds} s (${watch.elapsedMilliseconds} ms) ===',
       );
-      return StreamAttempt(client.label, url: audio, isHls: true, duration: duration, elapsed: watch.elapsed);
+      return StreamAttempt(
+        client.label,
+        url: audio,
+        isHls: true,
+        duration: duration,
+        elapsed: watch.elapsed,
+        quality: AudioFormatInfo(loudnessDb: AudioFormatInfo.youTubeLoudnessDb(data)),
+      );
     } catch (error) {
       return _isOffline(error) ? fail(tx.sinConexion) : fail(tx.laListaHlsFallo('$error'.split('\n').first));
     }
@@ -976,9 +1001,13 @@ class StreamAttempt {
     this.duration,
     this.elapsed = Duration.zero,
     this.contentLength,
+    this.quality = const AudioFormatInfo(),
   });
 
   final bool isHls;
+
+  /// Formato elegido y volumen que dijo YouTube.
+  final AudioFormatInfo quality;
 
   /// Tamaño del archivo de audio, si YouTube lo dijo.
   final int? contentLength;
@@ -995,4 +1024,45 @@ class StreamAttempt {
   final Duration elapsed;
 
   bool get ok => url != null;
+}
+
+/// Lo que YouTube dice del audio elegido (1.0): para la etiqueta de calidad y «Volumen parejo». Sale de la
+/// misma respuesta del reproductor: ningún pedido de más.
+class AudioFormatInfo {
+  const AudioFormatInfo({this.mime, this.kbps, this.sampleRate, this.loudnessDb});
+
+  /// `format` es uno de `streamingData.adaptiveFormats`; `data`, la respuesta entera.
+  factory AudioFormatInfo.fromYouTube(Map format, Map data) {
+    final bitrate = (format['averageBitrate'] ?? format['bitrate']) as num?;
+    return AudioFormatInfo(
+      mime: format['mimeType'] as String?,
+      kbps: bitrate == null ? null : (bitrate / 1000).round(),
+      sampleRate: int.tryParse('${format['audioSampleRate'] ?? ''}'),
+      loudnessDb: youTubeLoudnessDb(data, format),
+    );
+  }
+
+  /// Cuánto más fuerte que −14 LUFS suena la canción, según YouTube. Cada forma lo dice distinto: el del
+  /// formato elegido, `audioConfig.loudnessDb` (WEB_REMIX) o el volumen absoluto
+  /// (`trackAbsoluteLoudnessLkfs`, VISIONOS y TV) menos la referencia.
+  static double? youTubeLoudnessDb(Map data, [Map? format]) {
+    double? number(Object? v) => v is num ? v.toDouble() : null;
+    final perFormat = number(format?['loudnessDb']);
+    if (perFormat != null) return perFormat;
+    final config = jsonAt(data, const ['playerConfig', 'audioConfig']);
+    if (config is! Map) return null;
+    final relative = number(config['loudnessDb']);
+    if (relative != null) return relative;
+    final absolute = number(config['trackAbsoluteLoudnessLkfs']);
+    if (absolute == null) return null;
+    return absolute - (number(config['loudnessTargetLkfs']) ?? -14);
+  }
+
+  /// `audio/webm; codecs="opus"`.
+  final String? mime;
+  final int? kbps;
+  final int? sampleRate;
+
+  /// Cuánto más fuerte que la referencia de YouTube suena la canción, en dB.
+  final double? loudnessDb;
 }

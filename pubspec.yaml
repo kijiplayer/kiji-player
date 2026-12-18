@@ -3,7 +3,7 @@ description: "Free, open-source music player for Android and Windows. No ads, no
 publish_to: 'none'
 
 # La escribe tool/version.dart (versión + número de compilación).
-version: 0.9.0+16
+version: 1.0.0+18
 
 environment:
   sdk: ^3.13.0
@@ -70,6 +70,9 @@ dependencies:
   video_player: ^2.14.1
   media_kit_libs_windows_video: ^1.0.11
   media_kit_video: ^2.0.1
+  cryptography: ^2.9.0
+  smb_connect: ^0.0.9
+  xml: ^7.1.0
 
 dev_dependencies:
   flutter_test:

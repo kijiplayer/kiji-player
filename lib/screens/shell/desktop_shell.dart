@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/desktop/mini_mode.dart';
 
 import '../../features/style/presentation/custom_background.dart';
 import '../../features/equalizer/presentation/sound_screen.dart';
@@ -21,6 +22,9 @@ import '../../utils/duration_formatter.dart';
 import '../../widgets/album_cover.dart';
 import '../../widgets/nocturne/glass.dart';
 import '../home/home_screen.dart';
+import '../home/home_v1_sections.dart' show SonandoCard;
+import '../player/immersive_player.dart' show LyricsPreview;
+import '../../features/settings/data/settings_store.dart';
 import '../player/player_screen.dart';
 import 'pill_nav_bar.dart';
 import '../../features/customize/presentation/track_text.dart';
@@ -82,7 +86,10 @@ class _Sidebar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(shellTabProvider);
     // Solo las de Kiji: las de YouTube Music tienen su sección en la Biblioteca (0.9).
-    final playlists = [for (final pl in ref.watch(playlistsProvider)) if (pl.yt == null) pl];
+    final playlists = [
+      for (final pl in ref.watch(playlistsProvider))
+        if (pl.yt == null) pl,
+    ];
     // Una sola lista que se desplaza: en ventanas bajas, lo de abajo (Configuración, Salud) ya no
     // se sale de la ventana. En las altas, SliverFillRemaining lo deja pegado abajo como antes.
     return Padding(
@@ -278,19 +285,137 @@ class _SearchBarHint extends ConsumerWidget {
   }
 }
 
-class _QueuePanel extends StatelessWidget {
+/// Pestaña elegida del panel derecho (0 Sonando, 1 Letra, 2 Cola). Empieza en la cola, como antes.
+final rightPanelTabProvider = StateProvider<int>((ref) => 2);
+
+/// Panel derecho de la PC (1.0): Sonando, Letra y Cola.
+class _QueuePanel extends ConsumerWidget {
   const _QueuePanel();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tab = ref.watch(rightPanelTabProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-          child: Text(tx.aContinuacion, style: KijiText.title(size: 18)),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: SegmentedButton<int>(
+            key: const Key('right-panel-tabs'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: 0, label: Text(tx.sonando)),
+              ButtonSegment(value: 1, label: Text(tx.letra)),
+              ButtonSegment(value: 2, label: Text(tx.cola)),
+            ],
+            selected: {tab},
+            onSelectionChanged: (value) => ref.read(rightPanelTabProvider.notifier).state = value.first,
+          ),
         ),
-        const Expanded(child: QueueList(padding: EdgeInsets.only(bottom: 16))),
+        Expanded(
+          child: switch (tab) {
+            0 => const _NowPlayingTab(),
+            1 => const _LyricsTab(),
+            _ => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                  child: Text(tx.aContinuacion, style: KijiText.title(size: 18)),
+                ),
+                const Expanded(child: QueueList(padding: EdgeInsets.only(bottom: 16))),
+              ],
+            ),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _NowPlayingTab extends ConsumerWidget {
+  const _NowPlayingTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final track = ref.watch(playbackProvider.select((p) => p.track));
+    if (track == null) {
+      return Center(
+        child: Text(tx.eligeUnaCancion, style: TextStyle(color: KijiColors.muted)),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) => ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        children: [
+          Center(
+            child: TrackArtwork(
+              track: track,
+              size: box.maxWidth - 40,
+              radius: KijiLook.cover(KijiRadii.cover),
+              showDownloadState: false,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const SonandoCard(),
+          if (ref.watch(settingsProvider.select((s) => s.playerLyrics))) ...[
+            const SizedBox(height: 16),
+            LyricsPreview(track: track, size: 18),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// La letra en el panel: solo si la persona la pidió (la letra nunca se busca sola).
+class _LyricsTab extends ConsumerWidget {
+  const _LyricsTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final track = ref.watch(playbackProvider.select((p) => p.track));
+    if (track == null) {
+      return Center(
+        child: Text(tx.eligeUnaCancion, style: TextStyle(color: KijiColors.muted)),
+      );
+    }
+    if (!ref.watch(settingsProvider.select((s) => s.playerLyrics))) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.lyrics_outlined, size: 40, color: KijiColors.muted),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('right-panel-show-lyrics'),
+              onPressed: () => ref.read(settingsProvider.notifier).update((s) => s.copyWith(playerLyrics: true)),
+              child: Text(tx.mostrarLaLetraAqui),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              tx.mostrarLaLetraAquiNota,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: KijiColors.muted, fontSize: 12),
+            ),
+          ],
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      children: [
+        LyricsPreview(track: track, size: 22, lines: 6),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => LyricsScreen.open(context),
+            icon: const Icon(Icons.open_in_full_rounded, size: 18),
+            label: Text(tx.letra),
+          ),
+        ),
       ],
     );
   }
@@ -309,108 +434,132 @@ class _PlayerBar extends ConsumerWidget {
     final notifier = ref.read(playbackProvider.notifier);
     final showQueue = ref.watch(queuePanelVisibleProvider);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: KijiColors.surface,
-        border: Border(top: BorderSide(color: KijiColors.glassBorder)),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 280,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(KijiRadii.tile),
-              onTap: () => PlayerScreen.open(context),
-              child: Row(
-                children: [
-                  TrackArtwork(track: track, size: 52, radius: KijiRadii.tile),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TrackTitleText(
-                          track,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        TrackArtistText(
-                          track,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: KijiColors.muted, fontSize: 12),
-                        ),
-                      ],
+    // Isla (1.0): una cápsula que flota sobre el fondo, con un tinte del color de la portada.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: AnimatedContainer(
+        key: const Key('player-island'),
+        duration: KijiMotion.normal,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(KijiRadii.pill),
+          gradient: LinearGradient(
+            colors: [
+              Color.alphaBlend(track.coverColor.withValues(alpha: 0.16), KijiColors.surface),
+              KijiColors.surface,
+            ],
+          ),
+          border: Border.all(color: KijiColors.glassBorder),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 8)),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 280,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(KijiRadii.tile),
+                onTap: () => PlayerScreen.open(context),
+                child: Row(
+                  children: [
+                    TrackArtwork(track: track, size: 52, radius: 26),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TrackTitleText(
+                            track,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          TrackArtistText(
+                            track,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: KijiColors.muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const PlaybackControlsRow(compact: true),
+                  Consumer(
+                    builder: (context, ref, waveform) {
+                      final time = ref.watch(
+                        playbackProvider.select((s) => (position: s.position, duration: s.duration)),
+                      );
+                      return Row(
+                        children: [
+                          Text(formatDuration(time.position), style: KijiText.mono(size: 11)),
+                          const SizedBox(width: 10),
+                          waveform!,
+                          const SizedBox(width: 10),
+                          Text(formatDuration(time.duration), style: KijiText.mono(size: 11)),
+                        ],
+                      );
+                    },
+                    child: const Expanded(child: TimerWaveform(height: 28, barWidth: 2)),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const PlaybackControlsRow(compact: true),
-                Consumer(
-                  builder: (context, ref, waveform) {
-                    final time = ref.watch(
-                      playbackProvider.select((s) => (position: s.position, duration: s.duration)),
-                    );
-                    return Row(
-                      children: [
-                        Text(formatDuration(time.position), style: KijiText.mono(size: 11)),
-                        const SizedBox(width: 10),
-                        waveform!,
-                        const SizedBox(width: 10),
-                        Text(formatDuration(time.duration), style: KijiText.mono(size: 11)),
-                      ],
-                    );
-                  },
-                  child: const Expanded(child: TimerWaveform(height: 28, barWidth: 2)),
-                ),
-              ],
+            const SizedBox(width: 16),
+            Icon(Icons.volume_up_rounded, color: KijiColors.muted, size: 20),
+            SizedBox(
+              width: 120,
+              child: Slider(
+                value: playback.volume,
+                onChanged: (value) => notifier.changeVolume(value - playback.volume),
+                semanticFormatterCallback: (value) => tx.volumen((value * 100).round()),
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Icon(Icons.volume_up_rounded, color: KijiColors.muted, size: 20),
-          SizedBox(
-            width: 120,
-            child: Slider(
-              value: playback.volume,
-              onChanged: (value) => notifier.changeVolume(value - playback.volume),
-              semanticFormatterCallback: (value) => tx.volumen((value * 100).round()),
+            IconButton(
+              tooltip: tx.letra,
+              onPressed: () => LyricsScreen.open(context),
+              icon: const Icon(Icons.lyrics_outlined),
+              color: KijiColors.muted,
             ),
-          ),
-          IconButton(
-            tooltip: tx.letra,
-            onPressed: () => LyricsScreen.open(context),
-            icon: const Icon(Icons.lyrics_outlined),
-            color: KijiColors.muted,
-          ),
-          IconButton(
-            tooltip: tx.sonido,
-            onPressed: () => SoundScreen.open(context),
-            icon: const Icon(Icons.graphic_eq_rounded),
-            color: ref.watch(equalizerProvider.select((e) => e.settings.enabled)) ? KijiColors.cyan : KijiColors.muted,
-          ),
-          IconButton(
-            tooltip: ref.watch(sleepTimerProvider) == null ? tx.temporizador : tx.temporizadorActivo2,
-            onPressed: () => showSleepTimerSheet(context),
-            icon: const Icon(Icons.bedtime_outlined),
-            color: ref.watch(sleepTimerProvider) == null ? KijiColors.muted : KijiColors.cyan,
-          ),
-          IconButton(
-            tooltip: showQueue ? tx.ocultarLaCola : tx.mostrarLaCola,
-            onPressed: () => ref.read(queuePanelVisibleProvider.notifier).state = !showQueue,
-            icon: const Icon(Icons.queue_music_rounded),
-            color: showQueue ? KijiColors.cyan : KijiColors.muted,
-          ),
-        ],
+            IconButton(
+              tooltip: tx.sonido,
+              onPressed: () => SoundScreen.open(context),
+              icon: const Icon(Icons.graphic_eq_rounded),
+              color: ref.watch(equalizerProvider.select((e) => e.settings.enabled))
+                  ? KijiColors.cyan
+                  : KijiColors.muted,
+            ),
+            IconButton(
+              tooltip: ref.watch(sleepTimerProvider) == null ? tx.temporizador : tx.temporizadorActivo2,
+              onPressed: () => showSleepTimerSheet(context),
+              icon: const Icon(Icons.bedtime_outlined),
+              color: ref.watch(sleepTimerProvider) == null ? KijiColors.muted : KijiColors.cyan,
+            ),
+            IconButton(
+              tooltip: showQueue ? tx.ocultarLaCola : tx.mostrarLaCola,
+              onPressed: () => ref.read(queuePanelVisibleProvider.notifier).state = !showQueue,
+              icon: const Icon(Icons.queue_music_rounded),
+              color: showQueue ? KijiColors.cyan : KijiColors.muted,
+            ),
+            IconButton(
+              key: const Key('mini-mode-enter'),
+              tooltip: tx.modoMini,
+              onPressed: () => ref.read(miniModeProvider.notifier).enter(),
+              icon: const Icon(Icons.picture_in_picture_alt_rounded),
+              color: KijiColors.muted,
+            ),
+          ],
+        ),
       ),
     );
   }

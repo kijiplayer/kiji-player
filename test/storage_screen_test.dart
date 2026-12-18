@@ -1,0 +1,59 @@
+// Almacenamiento (1.0): mide cada cosa y limpia solo lo que se rehace solo.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiji_player/features/storage/storage_screen.dart';
+import 'package:path/path.dart' as p;
+
+void main() {
+  late Directory root;
+  late StorageCleaner cleaner;
+
+  File write(String path, int bytes) => File(p.join(root.path, path))
+    ..createSync(recursive: true)
+    ..writeAsBytesSync(List.filled(bytes, 1));
+
+  setUp(() {
+    root = Directory.systemTemp.createTempSync('kiji_storage_');
+    cleaner = StorageCleaner(
+      cache: () async => Directory(p.join(root.path, 'cache')),
+      support: () async => Directory(p.join(root.path, 'support')),
+      temporary: () async => Directory(p.join(root.path, 'tmp')),
+    );
+  });
+
+  tearDown(() => root.deleteSync(recursive: true));
+
+  test('Mide la caché de audio, las portadas y los temporales', () async {
+    write('cache/stream_cache/a.webm', 3000);
+    write('cache/stream_cache/b.m4a.part', 500);
+    write('support/artwork/x.img', 200);
+    write('tmp/algo/y.bin', 100);
+    final usage = await cleaner.measure(downloads: 9000, free: (_) async => 123);
+    expect(usage.audioCache, 3500);
+    expect(usage.covers, 200);
+    expect(usage.temporary, 100);
+    expect(usage.downloads, 9000);
+    expect(usage.total, 12800);
+    expect(usage.free, 123);
+  });
+
+  test('Limpiar borra solo la caché de audio y los temporales: nunca descargas ni portadas', () async {
+    write('cache/stream_cache/a.webm', 3000);
+    write('tmp/algo/y.bin', 100);
+    final cover = write('support/artwork/x.img', 200);
+    final download = write('support/downloads/cancion.m4a', 4000);
+    expect(await cleaner.clearAudioCache(), 3000);
+    expect(await cleaner.clearTemporary(), 100);
+    expect(cover.existsSync(), isTrue);
+    expect(download.existsSync(), isTrue);
+    expect(Directory(p.join(root.path, 'cache', 'stream_cache')).existsSync(), isTrue, reason: 'la carpeta queda');
+    expect((await cleaner.measure(downloads: 0, free: (_) async => null)).audioCache, 0);
+  });
+
+  test('Sin carpetas todavía: cero, sin errores', () async {
+    final usage = await cleaner.measure(downloads: 0, free: (_) async => null);
+    expect(usage.total, 0);
+    expect(await cleaner.clearAudioCache(), 0);
+  });
+}

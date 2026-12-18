@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'global_mini_player.dart' show kijiNavigatorKey;
 
 import '../theme/kiji_tokens.dart';
 
@@ -25,8 +26,14 @@ void showTopNotice(
 }) {
   // Con un botón («Ver»), más tiempo para alcanzar a tocarlo (2,5 s no alcanzaban).
   final shownFor = duration ?? (actionLabel != null ? withActionDuration : plainDuration);
-  final overlay = Overlay.of(context, rootOverlay: true);
-  final navigator = Navigator.of(context, rootNavigator: true);
+  // Con el contexto del Navigator de la app (avisos que no salen de una pantalla: DJ Kiji, SponsorBlock), no hay
+  // overlay por encima: se usa el del Navigator.
+  final navigator = Navigator.maybeOf(context, rootNavigator: true) ?? kijiNavigatorKey.currentState;
+  final overlay = Overlay.maybeOf(context, rootOverlay: true) ?? navigator?.overlay;
+  if (overlay == null || navigator == null) {
+    debugPrint('=== AVISO: sin dónde mostrarlo: $message ===');
+    return;
+  }
   hideTopNotice();
   late final OverlayEntry entry;
   entry = OverlayEntry(
