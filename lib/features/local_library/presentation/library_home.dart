@@ -23,6 +23,8 @@ import '../../settings/domain/setting_search.dart' show normalizeForSearch;
 import '../../account/presentation/account_screens.dart' show YtConnectCard;
 import 'local_library_screen.dart';
 
+import '../../remote/presentation/free_music_screen.dart';
+import '../../remote/presentation/servers_screen.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 
 /// Biblioteca (0.9, «una sola lista»): arriba el buscador, después tus playlists y, debajo, tu
@@ -227,6 +229,23 @@ class _MusicCard extends ConsumerWidget {
         subtitle: Text(tx.calculadasEnTuTelefono, style: TextStyle(color: KijiColors.muted)),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => SmartListsScreen.open(context),
+      ),
+      // Fuera del dispositivo: discos libres del Internet Archive y los servidores propios.
+      ListTile(
+        key: const Key('library-entry-free-music'),
+        leading: Icon(Icons.library_music_outlined, color: KijiColors.cyan),
+        title: Text(tx.musicaLibreFlac),
+        subtitle: Text(tx.musicaLibreSubtitulo, style: TextStyle(color: KijiColors.muted)),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => FreeMusicScreen.open(context),
+      ),
+      ListTile(
+        key: const Key('library-entry-servers'),
+        leading: Icon(Icons.dns_outlined, color: KijiColors.cyan),
+        title: Text(tx.servidoresYCarpetasEnRed),
+        subtitle: Text(tx.servidoresSubtitulo, style: TextStyle(color: KijiColors.muted)),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => ServersScreen.open(context),
       ),
     ];
     if (tiles.isEmpty) return const SizedBox.shrink();

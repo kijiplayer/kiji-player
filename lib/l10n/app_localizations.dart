@@ -10114,6 +10114,270 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Logros de escucha'**
   String get logrosDeEscucha;
+
+  /// Subsonic browse: newest albums
+  ///
+  /// In es, this message translates to:
+  /// **'Agregados hace poco'**
+  String get agregadosHacePoco;
+
+  /// Servers screen button
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar servidor'**
+  String get agregarServidor;
+
+  /// Free music search hint
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar discos libres'**
+  String get buscarDiscosLibres;
+
+  /// Subsonic search hint
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en el servidor'**
+  String get buscarEnElServidor;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró esa carpeta en el servidor.'**
+  String get carpetaNoEncontrada;
+
+  /// Empty remote folder
+  ///
+  /// In es, this message translates to:
+  /// **'No hay música aquí.'**
+  String get carpetaSinMusica;
+
+  /// Server kind
+  ///
+  /// In es, this message translates to:
+  /// **'Carpeta SMB (experimental)'**
+  String get carpetaSmbExperimental;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get contrasena;
+
+  /// Password helper
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda cifrada, solo en este dispositivo.'**
+  String get contrasenaCifradaNota;
+
+  /// Snackbar
+  ///
+  /// In es, this message translates to:
+  /// **'Servidor guardado. La contraseña no se pudo guardar cifrada: vale hasta cerrar Kiji.'**
+  String get contrasenaSinCifrar;
+
+  /// Password helper when editing
+  ///
+  /// In es, this message translates to:
+  /// **'Déjala vacía para conservar la guardada.'**
+  String get contrasenaVaciaSeConserva;
+
+  /// Free album button
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar FLAC'**
+  String get descargarFlac;
+
+  /// Free album button
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar las que faltan'**
+  String get descargarLasQueFaltan;
+
+  /// Server URL field
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get direccion;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'Esa dirección no es válida.'**
+  String get direccionNoValida;
+
+  /// Free album empty
+  ///
+  /// In es, this message translates to:
+  /// **'Este disco ya no tiene FLAC con una licencia libre.'**
+  String get discoSinFlacLibre;
+
+  /// License label
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio público'**
+  String get dominioPublico;
+
+  /// Dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'Editar servidor'**
+  String get editarServidor;
+
+  /// Snackbar
+  ///
+  /// In es, this message translates to:
+  /// **'La descarga se cortó. Lo que ya bajó queda guardado.'**
+  String get laDescargaSeCorto;
+
+  /// Free music section label
+  ///
+  /// In es, this message translates to:
+  /// **'LOS MÁS ESCUCHADOS'**
+  String get losMasEscuchados;
+
+  /// Library entry and screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Música libre en FLAC'**
+  String get musicaLibreFlac;
+
+  /// Free music intro
+  ///
+  /// In es, this message translates to:
+  /// **'Discos del Internet Archive con licencia Creative Commons o de dominio público, en FLAC. Kiji solo consulta el Internet Archive cuando abres esta sección, sin cuenta ni datos tuyos. Cada disco muestra su licencia: respétala.'**
+  String get musicaLibreNota;
+
+  /// Library entry subtitle
+  ///
+  /// In es, this message translates to:
+  /// **'Internet Archive · licencias libres'**
+  String get musicaLibreSubtitulo;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor respondió, pero no como Subsonic o Navidrome.'**
+  String get noEsUnServidorSubsonic;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (opcional)'**
+  String get nombreOpcional;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar con el servidor. Revisa la dirección y la red.'**
+  String get noSePudoConectarAlServidor;
+
+  /// Free music error
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo consultar el Internet Archive. Revisa la conexión.'**
+  String get noSePudoConsultarElArchivo;
+
+  /// Dialog button
+  ///
+  /// In es, this message translates to:
+  /// **'Probar y guardar'**
+  String get probarYGuardar;
+
+  /// Section label
+  ///
+  /// In es, this message translates to:
+  /// **'RESULTADOS'**
+  String get resultados;
+
+  /// Servers intro
+  ///
+  /// In es, this message translates to:
+  /// **'Tu propia música en tu servidor: Navidrome u otro compatible con Subsonic, una carpeta WebDAV (Nextcloud, un NAS) o una carpeta compartida SMB. Kiji solo se conecta con los que agregas aquí.'**
+  String get servidoresNota;
+
+  /// Library entry subtitle
+  ///
+  /// In es, this message translates to:
+  /// **'Navidrome, Subsonic, WebDAV, SMB'**
+  String get servidoresSubtitulo;
+
+  /// Library entry and screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Servidores y carpetas en red'**
+  String get servidoresYCarpetasEnRed;
+
+  /// Snackbar
+  ///
+  /// In es, this message translates to:
+  /// **'Servidor guardado.'**
+  String get servidorGuardado;
+
+  /// Server kind
+  ///
+  /// In es, this message translates to:
+  /// **'Subsonic / Navidrome'**
+  String get servidorSubsonic;
+
+  /// Free music empty
+  ///
+  /// In es, this message translates to:
+  /// **'No hay discos libres con esa búsqueda.'**
+  String get sinDiscosLibres;
+
+  /// Servers empty
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no agregaste ninguno.'**
+  String get sinServidores;
+
+  /// SMB warning
+  ///
+  /// In es, this message translates to:
+  /// **'Experimental: todavía no se probó con un NAS ni con otra PC. Si falla, prueba WebDAV.'**
+  String get smbExperimentalNota;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get tipo;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario'**
+  String get usuario;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario o contraseña incorrectos.'**
+  String get usuarioOContrasenaIncorrectos;
+
+  /// Link button
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en el Internet Archive'**
+  String get verEnInternetArchive;
+
+  /// Link button
+  ///
+  /// In es, this message translates to:
+  /// **'Ver licencia'**
+  String get verLicencia;
+
+  /// Snackbar
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 canción descargada} other{{count} canciones descargadas}}'**
+  String discoDescargado(num count);
+
+  /// Free album license row
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia: {license}'**
+  String licenciaDelDisco(String license);
 }
 
 class _AppLocalizationsDelegate

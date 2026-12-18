@@ -60,6 +60,8 @@ Future<String?> localCoverPath(
   final artwork = p.join(support.path, 'artwork');
   final candidates = <String>[
     ...preferred,
+    if (track.source == TrackSource.remote)
+      if (track.thumbnailUrl case final t? when t.isNotEmpty && !t.startsWith('http')) t,
     if (track.source == TrackSource.local) ...[
       p.join(artwork, artworkCacheName(ArtworkCache.fileKey(track.audioUrl))),
       if (track.thumbnailUrl case final t? when t.isNotEmpty && !t.startsWith('http')) t,

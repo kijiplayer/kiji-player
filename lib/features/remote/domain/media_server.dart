@@ -152,13 +152,14 @@ bool isAudioFileName(String name) {
   return dot > 0 && remoteAudioExtensions.contains(name.substring(dot + 1).toLowerCase());
 }
 
-/// Título a partir del nombre de archivo: sin extensión, sin «01 - » ni guiones bajos.
+/// Título a partir del nombre de archivo: sin extensión, sin «01 - » ni «01 » (con cero: «99 Luftballons»
+/// queda igual) ni guiones bajos.
 String titleFromFileName(String name) {
   var base = name.split('/').last;
   final dot = base.lastIndexOf('.');
   if (dot > 0) base = base.substring(0, dot);
   base = base.replaceAll('_', ' ').trim();
-  final numbered = RegExp(r'^\d{1,3}\s*[-.]\s*').firstMatch(base);
+  final numbered = RegExp(r'^(\d{1,3}\s*[-.]\s*|0\d\s+)').firstMatch(base);
   if (numbered != null && numbered.end < base.length) base = base.substring(numbered.end);
   return base.trim().isEmpty ? name : base.trim();
 }

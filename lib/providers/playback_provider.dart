@@ -43,6 +43,7 @@ import '../features/audio_quality/data/yt_audio_info_store.dart';
 import '../features/loudness/data/loudness_analyzer.dart';
 import '../features/loudness/domain/loudness.dart';
 import '../features/account/domain/yt_session.dart';
+import '../features/remote/data/remote_audio.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -615,6 +616,22 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   Future<LoadResult> _setSource(Track track, Duration initialPosition, int token, Set<String> skipClients) async {
     final videoId = track.youtubeVideoId;
+    if (track.source == TrackSource.remote) {
+      // Música libre (bajada o del Internet Archive) y servidores del usuario.
+      final RemoteSource remote;
+      try {
+        remote = await ref.read(remoteAudioProvider).sourceFor(track);
+      } on RemoteUnavailable catch (error) {
+        debugPrint('=== REPRODUCCION: "${track.title}" sin su servidor ($error); se salta ===');
+        _lastContentProblem = null;
+        return LoadResult.contentBlocked;
+      }
+      if (token != _loadToken) return LoadResult.cancelled;
+      if (!remote.onDevice && !await _isOnline()) return LoadResult.offline;
+      await _audioPlayer.setAudioSource(remote.source, initialPosition: initialPosition);
+      _setOrigin(track, remote.onDevice ? AudioOrigin.download : AudioOrigin.stream);
+      return LoadResult.loaded;
+    }
     if (videoId == null) {
       await _audioPlayer.setFilePath(track.audioUrl, initialPosition: initialPosition);
       _setOrigin(track, AudioOrigin.local);
@@ -1503,6 +1520,11 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// La fuente de [track] para agregarla a la lista, o null si no se puede sin esperar de más.
   Future<({AudioSource source, AudioOrigin origin, ResolvedStream? stream})?> _gaplessSource(Track track) async {
     final videoId = track.youtubeVideoId;
+    if (track.source == TrackSource.remote) {
+      final remote = await ref.read(remoteAudioProvider).sourceFor(track);
+      if (!remote.onDevice && !await _isOnline()) return null;
+      return (source: remote.source, origin: remote.onDevice ? AudioOrigin.download : AudioOrigin.stream, stream: null);
+    }
     if (videoId == null) {
       if (!await File(track.audioUrl).exists()) return null;
       return (source: AudioSource.file(track.audioUrl), origin: AudioOrigin.local, stream: null);
@@ -1602,7 +1624,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     try {
       final videoId = track.youtubeVideoId;
       AudioSource? source;
-      if (videoId == null) {
+      if (track.source == TrackSource.remote) {
+        source = (await ref.read(remoteAudioProvider).sourceFor(track)).source;
+      } else if (videoId == null) {
         source = AudioSource.file(track.audioUrl);
       } else {
         final downloaded = await ref.read(downloadsRepositoryProvider).fileFor(videoId);

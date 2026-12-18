@@ -6228,4 +6228,156 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logrosDeEscucha => 'Listening achievements';
+
+  @override
+  String get agregadosHacePoco => 'Recently added';
+
+  @override
+  String get agregarServidor => 'Add server';
+
+  @override
+  String get buscarDiscosLibres => 'Search free albums';
+
+  @override
+  String get buscarEnElServidor => 'Search the server';
+
+  @override
+  String get carpetaNoEncontrada => 'That folder wasn\'t found on the server.';
+
+  @override
+  String get carpetaSinMusica => 'No music here.';
+
+  @override
+  String get carpetaSmbExperimental => 'SMB folder (experimental)';
+
+  @override
+  String get contrasena => 'Password';
+
+  @override
+  String get contrasenaCifradaNota => 'Stored encrypted, only on this device.';
+
+  @override
+  String get contrasenaSinCifrar =>
+      'Server saved. The password couldn\'t be stored encrypted: it lasts until you close Kiji.';
+
+  @override
+  String get contrasenaVaciaSeConserva =>
+      'Leave it empty to keep the saved one.';
+
+  @override
+  String get descargarFlac => 'Download FLAC';
+
+  @override
+  String get descargarLasQueFaltan => 'Download the rest';
+
+  @override
+  String get direccion => 'Address';
+
+  @override
+  String get direccionNoValida => 'That address isn\'t valid.';
+
+  @override
+  String get discoSinFlacLibre =>
+      'This album no longer has FLAC files under a free license.';
+
+  @override
+  String get dominioPublico => 'Public domain';
+
+  @override
+  String get editarServidor => 'Edit server';
+
+  @override
+  String get laDescargaSeCorto =>
+      'The download stopped. What was already downloaded is kept.';
+
+  @override
+  String get losMasEscuchados => 'MOST PLAYED';
+
+  @override
+  String get musicaLibreFlac => 'Free music in FLAC';
+
+  @override
+  String get musicaLibreNota =>
+      'Albums from the Internet Archive under a Creative Commons or public domain license, in FLAC. Kiji only contacts the Internet Archive when you open this section, with no account and nothing about you. Each album shows its license: please respect it.';
+
+  @override
+  String get musicaLibreSubtitulo => 'Internet Archive · free licenses';
+
+  @override
+  String get noEsUnServidorSubsonic =>
+      'The server answered, but not like Subsonic or Navidrome.';
+
+  @override
+  String get nombreOpcional => 'Name (optional)';
+
+  @override
+  String get noSePudoConectarAlServidor =>
+      'Couldn\'t reach the server. Check the address and the network.';
+
+  @override
+  String get noSePudoConsultarElArchivo =>
+      'Couldn\'t reach the Internet Archive. Check your connection.';
+
+  @override
+  String get probarYGuardar => 'Test and save';
+
+  @override
+  String get resultados => 'RESULTS';
+
+  @override
+  String get servidoresNota =>
+      'Your own music on your own server: Navidrome or another Subsonic-compatible server, a WebDAV folder (Nextcloud, a NAS) or an SMB shared folder. Kiji only connects to the ones you add here.';
+
+  @override
+  String get servidoresSubtitulo => 'Navidrome, Subsonic, WebDAV, SMB';
+
+  @override
+  String get servidoresYCarpetasEnRed => 'Servers and network folders';
+
+  @override
+  String get servidorGuardado => 'Server saved.';
+
+  @override
+  String get servidorSubsonic => 'Subsonic / Navidrome';
+
+  @override
+  String get sinDiscosLibres => 'No free albums for that search.';
+
+  @override
+  String get sinServidores => 'You haven\'t added any yet.';
+
+  @override
+  String get smbExperimentalNota =>
+      'Experimental: not yet tested with a NAS or another PC. If it fails, try WebDAV.';
+
+  @override
+  String get tipo => 'Type';
+
+  @override
+  String get usuario => 'Username';
+
+  @override
+  String get usuarioOContrasenaIncorrectos => 'Wrong username or password.';
+
+  @override
+  String get verEnInternetArchive => 'View on the Internet Archive';
+
+  @override
+  String get verLicencia => 'View license';
+
+  @override
+  String discoDescargado(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs downloaded',
+      one: '1 song downloaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String licenciaDelDisco(String license) {
+    return 'License: $license';
+  }
 }

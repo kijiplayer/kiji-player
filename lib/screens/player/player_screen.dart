@@ -53,6 +53,9 @@ import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
 String playingFromLabel(Track track, {required bool downloaded, AudioOrigin? origin, String? from}) {
   if (from != null && from.trim().isNotEmpty) return from.trim().toUpperCase();
   if (track.source == TrackSource.local || origin == AudioOrigin.local) return tx.tuBiblioteca;
+  if (track.source == TrackSource.remote) {
+    return (track.id.startsWith('ia-') ? tx.musicaLibreFlac : tx.servidoresYCarpetasEnRed).toUpperCase(); // l10n-ignore
+  }
   if (origin != null) return origin == AudioOrigin.download ? tx.descargadas2 : 'YOUTUBE MUSIC'; // l10n-ignore
   if (downloaded) return tx.descargadas2;
   return 'YOUTUBE MUSIC'; // l10n-ignore

@@ -2,8 +2,9 @@
 //
 // Carpetas en red por SMB (Windows, Samba, un NAS), con `smb_connect` (Dart puro, Apache-2.0; SMB 2.0/2.1
 // y 1.0). La contraseña va solo al servidor del usuario y nunca a logs.
+// ignore_for_file: experimental_member_use
 import 'dart:async';
-import 'dart:typed_data';
+
 import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
