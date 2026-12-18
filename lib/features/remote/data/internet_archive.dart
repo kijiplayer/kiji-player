@@ -126,19 +126,19 @@ class InternetArchiveClient {
     return words.isEmpty ? _base : '$_base AND ($words)';
   }
 
+  /// La dirección de la búsqueda (separada para las pruebas).
+  static Uri searchUri(String text, {int rows = 40}) => Uri.https('archive.org', '/advancedsearch.php', {
+    'q': queryFor(text),
+    'fl[]': ['identifier', 'title', 'creator', 'licenseurl', 'year'],
+    'sort[]': 'downloads desc',
+    'rows': '$rows',
+    'output': 'json',
+  });
+
   /// Discos para [text] (vacío: los más escuchados). Ordenados por descargas.
   Future<List<ArchiveAlbum>> search(String text, {int rows = 40}) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      '/advancedsearch.php',
-      queryParameters: {
-        'q': queryFor(text),
-        'fl[]': ['identifier', 'title', 'creator', 'licenseurl', 'year'],
-        'sort[]': 'downloads desc',
-        'rows': rows,
-        'output': 'json',
-      },
-      options: Options(listFormat: ListFormat.multiCompatible),
-    );
+    // La dirección se arma con Uri: Dio, con `fl[]`, agregaba otro par de corchetes y el archivo respondía 400.
+    final response = await _dio.getUri<Map<String, dynamic>>(searchUri(text, rows: rows));
     final docs = (response.data?['response'] as Map?)?['docs'] as List? ?? const [];
     return [
       for (final doc in docs.whereType<Map>())

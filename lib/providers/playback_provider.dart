@@ -345,7 +345,10 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     }
   }
 
-  AudioPlayer _newPlayer() => AudioPlayer(handleInterruptions: false);
+  // Las cabeceras (WebDAV con contraseña, el modo de YouTube con encabezados) las manda el propio motor
+  // (media_kit en la PC, ExoPlayer en Android): el proxy de just_audio fallaba al cambiar de canción
+  // («Headers already sent»).
+  AudioPlayer _newPlayer() => AudioPlayer(handleInterruptions: false, useProxyForRequestHeaders: false);
 
   void _listenToSession() {
     final equalizer = _equalizer;
@@ -628,7 +631,16 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       }
       if (token != _loadToken) return LoadResult.cancelled;
       if (!remote.onDevice && !await _isOnline()) return LoadResult.offline;
-      await _audioPlayer.setAudioSource(remote.source, initialPosition: initialPosition);
+      try {
+        // Un servidor que no contesta (o un nodo del Internet Archive caído) no deja la carga colgada.
+        await _audioPlayer
+            .setAudioSource(remote.source, initialPosition: initialPosition)
+            .timeout(remoteLoadTimeout);
+      } on TimeoutException {
+        debugPrint('=== REPRODUCCION: "${track.title}" no respondió en ${remoteLoadTimeout.inSeconds} s; se salta ===');
+        await _audioPlayer.stop();
+        return LoadResult.unplayable;
+      }
       _setOrigin(track, remote.onDevice ? AudioOrigin.download : AudioOrigin.stream);
       return LoadResult.loaded;
     }
@@ -1211,6 +1223,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     await _loadTrack(track, index, autoPlay: false, initialPosition: state.position);
   }
 
+  /// Cuánto espera una canción remota (servidor o Internet Archive) antes de darse por perdida.
+  static const remoteLoadTimeout = Duration(seconds: 30);
+
   /// Cuánto espera el audio de la cola restaurada después de que Kiji se ve.
   static const restoredPreloadDelay = Duration(seconds: 2);
 
@@ -1620,7 +1635,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     final track = state.track;
     if (track == null || _tailPreparing) return;
     _tailPreparing = true;
-    final tail = AudioPlayer();
+    final tail = AudioPlayer(useProxyForRequestHeaders: false);
     try {
       final videoId = track.youtubeVideoId;
       AudioSource? source;

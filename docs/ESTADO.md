@@ -111,12 +111,34 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
     Encontró y arregló: avisos desde el Navigator (DJ Kiji y SponsorBlock) que fallaban sin overlay, y desbordes de la
     ventanita al entrar y salir.
 
+- **Música libre en FLAC y servidores (17/12):** `lib/features/remote/`.
+  - **Música libre en FLAC** (Biblioteca → Música libre en FLAC): discos del Internet Archive con licencia Creative
+    Commons (las seis), CC0 o dominio público; nada más. Solo se consulta al abrir la sección o buscar, sin cuenta.
+    Cada disco muestra su licencia con enlace y el de su página. Con FLAC de 24 bits usa solo esos. **Descargar**:
+    `<appSupport>/free_music/<identificador>/` con `LICENCIA.txt` (licencia, enlace y página) y el índice con la
+    licencia de cada canción; bajada, suena sin red. Algunos nodos del archivo no responden desde algunas redes:
+    la carga se corta a los 30 s (`remoteLoadTimeout`) y se salta.
+  - **Servidores y carpetas en red** (Biblioteca → Servidores y carpetas en red): Subsonic/Navidrome (token y sal,
+    audio original con `format=raw`), WebDAV (credenciales en la cabecera) y **SMB (experimental)**. Antes de guardar
+    prueba la conexión; la lista va en `remote/servers.json` **sin contraseñas** y cada contraseña cifrada con
+    DPAPI/Keystore (`SecretStore`, `server_<id>`). Las canciones se guardan sin credenciales (se agregan al sonar).
+  - Suenan en el reproductor como las demás: también **sin silencios** y con **mezcla entre canciones**.
+  - **SMB: experimental.** El código está (`smb_connect`, lectura por partes), pero falta probarlo con un NAS o con
+    otra PC de verdad; en esta PC no se pudo armar un servidor SMB de prueba. La app lo marca «(experimental)».
+  - Probado en la app real de Windows (`integration_test/servidores_test.dart`, pasos en su encabezado) con un
+    Navidrome y un WebDAV (WsgiDAV) locales en `%TEMP%\kiji_servidores` (ya borrados) y música real copiada (4
+    canciones pasadas a FLAC, borradas): contraseña mala no se guarda, contraseñas cifradas, WebDAV y Navidrome suenan,
+    sin silencios en los dos, mezcla con Navidrome e Internet Archive real (sonar, bajar con licencia y sonar
+    desde el dispositivo). Pruebas automáticas: `test/remote_sources_test.dart`. Capturas (solo datos inventados) en
+    `kiji-interno\pruebas-1.0\servidores`.
+
 Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
-servidores), «Música libre en FLAC» (Internet Archive, solo licencias que permitan descargar, con la licencia de cada
-disco; nunca Qobuz, Deezer, Tidal ni YouTube convertido), salida bit-perfect por DAC USB en Android (experimental,
+servidores), salida bit-perfect por DAC USB en Android (experimental,
 apagada, oculta si no queda estable) y todo lo de Android.
 
 ## Qué falla hoy
+
+- **SMB (experimental):** sin probar con un servidor de verdad (ni en la PC ni en el teléfono).
 
 - **Linux** compila, pero nadie lo abrió todavía en una Linux de verdad.
 - Nada probado en el teléfono el 16/12 (no estaba conectado). En Windows sí: 1029 pruebas, Audio Lab, Rayos X, la
@@ -140,6 +162,14 @@ apagada, oculta si no queda estable) y todo lo de Android.
   de música (arriba, sin tapar la barra de estado ni el recorte de la cámara); modo auto (pantalla completa
   `immersiveSticky`, que al salir vuelvan las barras, en horizontal); avisos de DJ Kiji; «Tu resumen» y compartir
   póster (panel de Android); logros y su póster.
+
+- 1.0, servidores y Música libre (17/12): agregar un Navidrome/WebDAV por la red de la casa (no `127.0.0.1`) y que
+  suene con ExoPlayer (WebDAV lleva la cabecera de contraseña: comprobar que ExoPlayer la manda); contraseña cifrada
+  con el Keystore (`secrets/server_*.bin`) y que siga después de cerrar Kiji; sin silencios y mezcla con canciones
+  del servidor; pantalla apagada (que no se corte); Música libre: buscar, sonar por streaming, bajar un disco
+  (avance, cancelar) y sonar en modo avión; portadas de Subsonic en la notificación; SMB contra un NAS o una PC
+  con una carpeta compartida (experimental). **Cabeceras sin el proxy de just_audio** (`useProxyForRequestHeaders:
+  false`): comprobar en Android el WebDAV y el modo de YouTube «con encabezados» (respaldo de la fuente por pedazos).
 
 ## Versión de emergencia (si YouTube rompe VISIONOS antes de la 1.0)
 

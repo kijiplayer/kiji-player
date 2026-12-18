@@ -58,6 +58,9 @@ void main() {
       expect(q, contains('licenseurl:(*creativecommons.org*)'));
       expect(q, isNot(contains('(*)')));
       expect(q, isNot(contains('"')));
+      final uri = InternetArchiveClient.searchUri('piano').toString();
+      expect(uri, contains('fl%5B%5D=identifier&fl%5B%5D=title'));
+      expect(uri, isNot(contains('%5B%5D%5B%5D')));
     });
 
     test('Un disco: FLAC ordenados, datos del MP3 hermano, enlace de descarga y licencia', () {
