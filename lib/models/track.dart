@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Origen de una pista: descargada/leída del dispositivo o transmitida
 /// desde YouTube Music (streaming/anónimo).
-enum TrackSource { local, youtube }
+/// [remote]: de otra fuente fuera del dispositivo (Música libre del Internet Archive, servidores
+/// Subsonic y carpetas en red WebDAV/SMB; ver `lib/features/remote/`).
+enum TrackSource { local, youtube, remote }
 
 class Track {
   const Track({
@@ -64,7 +66,8 @@ class Track {
         'artist': artist,
         'coverColor': coverColor.toARGB32(),
         'source': source.name,
-        if (source == TrackSource.local) 'audioUrl': audioUrl,
+        // Remotas: la dirección sin contraseñas (se agregan al sonar, desde el almacén cifrado).
+        if (source != TrackSource.youtube) 'audioUrl': audioUrl,
         if (thumbnailUrl != null) 'thumbnailUrl': thumbnailUrl,
         if (album != null) 'album': album,
         'durationMs': durationMs,
