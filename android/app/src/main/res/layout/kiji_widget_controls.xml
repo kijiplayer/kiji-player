@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Controles (4x1, 1.0): anterior, play y siguiente grandes, y el "me gusta". -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/kiji_widget_bg"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/widget_like"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:padding="9dp"
+            android:contentDescription="@string/kiji_widget_like" />
+
+        <ImageView
+            android:id="@+id/widget_prev"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:padding="8dp"
+            android:src="@drawable/kiji_widget_prev"
+            android:contentDescription="@string/kiji_widget_prev" />
+
+        <ImageView
+            android:id="@+id/widget_play"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:padding="2dp"
+            android:contentDescription="@string/kiji_widget_play" />
+
+        <ImageView
+            android:id="@+id/widget_next"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:padding="8dp"
+            android:src="@drawable/kiji_widget_next"
+            android:contentDescription="@string/kiji_widget_next" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+</FrameLayout>

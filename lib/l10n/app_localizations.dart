@@ -10618,6 +10618,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'por {author}'**
   String tiendaPor(String author);
+
+  /// No description provided for @iconoDeLaApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ícono de la app'**
+  String get iconoDeLaApp;
+
+  /// No description provided for @iconoDeLaAppDescripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'El de siempre, a juego con el estilo o uno de los paquetes'**
+  String get iconoDeLaAppDescripcion;
+
+  /// No description provided for @iconoDeLaAppNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia el ícono de la ventana y de la barra de tareas al momento.'**
+  String get iconoDeLaAppNota;
+
+  /// No description provided for @iconoDeLaAppNotaAndroid.
+  ///
+  /// In es, this message translates to:
+  /// **'El ícono cambia cuando sales de Kiji y no suena música (en algunos teléfonos el lanzador tarda un poco).'**
+  String get iconoDeLaAppNotaAndroid;
+
+  /// No description provided for @iconoDeSiempre.
+  ///
+  /// In es, this message translates to:
+  /// **'El de siempre'**
+  String get iconoDeSiempre;
+
+  /// No description provided for @paqueteIconosKiji.
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji'**
+  String get paqueteIconosKiji;
+
+  /// No description provided for @paqueteIconosEstilos.
+  ///
+  /// In es, this message translates to:
+  /// **'Estilos'**
+  String get paqueteIconosEstilos;
+
+  /// No description provided for @paqueteIconosNeon.
+  ///
+  /// In es, this message translates to:
+  /// **'Neón'**
+  String get paqueteIconosNeon;
+
+  /// No description provided for @paqueteIconosMinimal.
+  ///
+  /// In es, this message translates to:
+  /// **'Minimal'**
+  String get paqueteIconosMinimal;
+
+  /// No description provided for @paqueteIconosPastel.
+  ///
+  /// In es, this message translates to:
+  /// **'Pastel'**
+  String get paqueteIconosPastel;
 }
 
 class _AppLocalizationsDelegate

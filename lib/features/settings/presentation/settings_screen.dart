@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app_icon/domain/app_icon.dart';
+import '../../app_icon/presentation/app_icon_picker.dart';
 import '../../app_icon/data/app_icon_channel.dart';
 import '../../../features/history/listening_history.dart';
 import '../../../providers/downloads_provider.dart';
@@ -936,8 +938,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 );
                 if (ok != true) return;
               }
-              await ref.read(settingsProvider.notifier).update((s) => s.copyWith(matchIconToStyle: on));
+              await ref.read(settingsProvider.notifier).update((s) => s.copyWith(matchIconToStyle: on, appIcon: ''));
             },
+          );
+        },
+      ),
+      // Paquetes de íconos (1.0).
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.iconoDeLaApp,
+        subtitle: tx.iconoDeLaAppDescripcion,
+        keywords: const ['ícono', 'icono', 'icon', 'paquete', 'pack', 'neon', 'minimal', 'pastel', 'lanzador'], // l10n-ignore
+        builder: (context, ref) {
+          if (!ref.watch(appIconChangerProvider).supported) return const SizedBox.shrink();
+          final s = ref.watch(settingsProvider);
+          final shown = desiredAppIcon(
+            chosen: s.appIcon,
+            matchStyle: s.matchIconToStyle,
+            style: KijiStyle.parse(s.style),
+            accent: s.accent,
+            customAccent: s.customAccent,
+          );
+          return ListTile(
+            key: const Key('settings-app-icon'),
+            leading: AppIconPreview(variant: shown, size: 32),
+            title: Text(tx.iconoDeLaApp),
+            subtitle: Text(tx.iconoDeLaAppDescripcion),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => showAppIconPicker(context),
           );
         },
       ),

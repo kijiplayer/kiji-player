@@ -3730,5 +3730,15 @@
   "tiendaTemaActivo": "Tema de la comunidad: {name}",
   "@tiendaTemaActivo": {"placeholders": {"name": {"type": "String"}}},
   "tiendaPor": "por {author}",
-  "@tiendaPor": {"placeholders": {"author": {"type": "String"}}}
+  "@tiendaPor": {"placeholders": {"author": {"type": "String"}}},
+  "iconoDeLaApp": "Ícono de la app",
+  "iconoDeLaAppDescripcion": "El de siempre, a juego con el estilo o uno de los paquetes",
+  "iconoDeLaAppNota": "Cambia el ícono de la ventana y de la barra de tareas al momento.",
+  "iconoDeLaAppNotaAndroid": "El ícono cambia cuando sales de Kiji y no suena música (en algunos teléfonos el lanzador tarda un poco).",
+  "iconoDeSiempre": "El de siempre",
+  "paqueteIconosKiji": "Kiji",
+  "paqueteIconosEstilos": "Estilos",
+  "paqueteIconosNeon": "Neón",
+  "paqueteIconosMinimal": "Minimal",
+  "paqueteIconosPastel": "Pastel"
 }

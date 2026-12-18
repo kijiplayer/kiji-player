@@ -1,4 +1,4 @@
-"""Genera los íconos "a juego con el estilo" (0.8.3) a partir de la geometría de
+"""Genera los íconos "a juego con el estilo" (0.8.3) y los paquetes de íconos (1.0) a partir de la geometría de
 assets/branding/kiji_logo.svg: el mismo logo de onda, con los colores de cada estilo.
 
 Android: un vector por variante (frente), su color de fondo, un ícono adaptativo con su versión
@@ -25,6 +25,18 @@ VARIANTS = {
     'ocean': ('#0B0B14', '#3D7BFF', '#3DF5FF'),
     'graphite': ('#0F0F10', '#FFFFFF', '#8E8E93'),
     'paper': ('#F3F1EC', '#1C1A17', '#B4462B'),
+    # 1.0: los estilos nuevos.
+    'marea': ('#041218', '#2EE6D0', '#3D8BFF'),
+    'recorte': ('#F6EFE2', '#141414', '#C8102E'),
+    'consola': ('#050805', '#39FF7A', '#39FF7A'),
+    'tocadiscos': ('#140D08', '#FFB347', '#E8704A'),
+    # 1.0: paquetes de íconos (se eligen en Apariencia → Ícono de la app).
+    'neon': ('#0A0014', '#FF3DF5', '#3DF5FF'),
+    'neon_lima': ('#0A0F00', '#C6FF3D', '#3DFFA8'),
+    'minimal': ('#FFFFFF', '#111111', '#111111'),
+    'minimal_dark': ('#000000', '#FFFFFF', '#FFFFFF'),
+    'pastel': ('#FFF4E8', '#F28DB2', '#6CC4DD'),
+    'pastel_lila': ('#FBF7FF', '#9C84E8', '#E58FC0'),
 }
 
 HEADER = '<?xml version="1.0" encoding="utf-8"?>\n<!-- Generado por tool/make_style_icons.py (no editar a mano). -->\n'

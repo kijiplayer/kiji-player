@@ -40,13 +40,17 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Los widgets de Kiji para la pantalla de inicio, en los tres estilos (Nocturne, Grafito y Papel):
+ * Los widgets de Kiji para la pantalla de inicio, en todos los estilos (los de la 1.0 se dibujan
+ * como su familia: Consola como Grafito y Recorte como Papel):
  *  - Anillo (2x2): la portada en un círculo con la onda alrededor y play al centro.
  *  - Ahora suena (4x2, se agranda a 4x4 con la línea de la letra): portada, canción, onda y
  *    controles (🍅, anterior, play, siguiente, ❤️).
  *  - Letra (4x2): la línea de la letra que suena, grande, sobre la portada desenfocada.
  *  - Teatro (2x2): 🍅 y 🌹 grandes con lo de hoy.
  *  - Barra (4x1): el logo de onda de Kiji, la canción y play.
+ *  - Portada (2x2, 1.0): la portada que suena a todo el widget y play en la esquina.
+ *  - Controles (4x1, 1.0): ❤️, anterior, play y siguiente, grandes.
+ *  - Racha (2x2, 1.0): el fuego con los días seguidos escuchando, la mejor y la semana.
  * Kiji manda el estado por `kiji/widgets` solo si hay alguno puesto, al cambiar de canción o de
  * estado (y la letra, una línea a la vez mientras suena y solo con un widget Letra puesto). El
  * último estado queda guardado para dibujarlos con Kiji cerrada. Las imágenes se dibujan acá, del
@@ -65,13 +69,16 @@ object KijiWidgets {
     /** Para la vista previa de las pruebas (solo Kiji Dev): cuenta como si hubiera uno de cada uno. */
     @Volatile var previewOn = false
 
-    /** Los cinco tipos, con su proveedor. */
+    /** Los tipos, con su proveedor. */
     enum class Kind(val provider: Class<out AppWidgetProvider>, val key: String) {
         RING(KijiWidgetSmall::class.java, "ring"),
         NOW(KijiWidgetLarge::class.java, "now"),
         LYRICS(KijiWidgetLyrics::class.java, "lyrics"),
         THEATER(KijiWidgetTheater::class.java, "theater"),
         BAR(KijiWidgetBar::class.java, "bar"),
+        COVER(KijiWidgetCover::class.java, "cover"),
+        CONTROLS(KijiWidgetControls::class.java, "controls"),
+        STREAK(KijiWidgetStreak::class.java, "streak"),
     }
 
     /** Hay un estado guardado sin dibujar (llegó con la pantalla apagada). */
@@ -174,6 +181,9 @@ object KijiWidgets {
             putInt("like", int("like", 0xFFFF4D8D.toInt()))
             putInt("curtain", int("curtain", 0xFF8E1B2B.toInt()))
             putInt("gold", int("gold", 0xFFE8C26A.toInt()))
+            putInt("streak", int("streak", 0))
+            putInt("streakBest", int("streakBest", 0))
+            putString("week", (args["week"] as? List<*>)?.joinToString(",") { if (it == true) "1" else "0" })
             apply()
         }
     }
@@ -205,8 +215,8 @@ object KijiWidgets {
         val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
         val h = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
         val (dw, dh) = when (kind) {
-            Kind.RING, Kind.THEATER -> 150 to 150
-            Kind.BAR -> 320 to 64
+            Kind.RING, Kind.THEATER, Kind.COVER, Kind.STREAK -> 150 to 150
+            Kind.BAR, Kind.CONTROLS -> 320 to 64
             else -> 320 to 150
         }
         return Pair(if (w > 0) w else dw, if (h > 0) h else dh)
@@ -238,6 +248,12 @@ object KijiWidgets {
         val like = p.getInt("like", 0xFFFF4D8D.toInt())
         val curtain = p.getInt("curtain", 0xFF8E1B2B.toInt())
         val gold = p.getInt("gold", 0xFFE8C26A.toInt())
+        val streak = p.getInt("streak", 0)
+        val streakBest = p.getInt("streakBest", 0)
+
+        /** Los últimos 7 días (el último es hoy): si sonó música. */
+        val week: List<Boolean> = p.getString("week", null)?.split(',')?.map { it == "1" }?.takeIf { it.size == 7 }
+            ?: List(7) { false }
         val graphite: Boolean get() = style == "graphite"
         val paper: Boolean get() = style == "paper"
     }
@@ -248,6 +264,9 @@ object KijiWidgets {
         Kind.LYRICS -> lyrics(context, wDp, hDp)
         Kind.THEATER -> theater(context, wDp, hDp)
         Kind.BAR -> bar(context, wDp, hDp)
+        Kind.COVER -> coverOnly(context, wDp, hDp)
+        Kind.CONTROLS -> controlsOnly(context, wDp, hDp)
+        Kind.STREAK -> streak(context, wDp, hDp)
     }
 
     private fun px(context: Context, dp: Float) = (dp * context.resources.displayMetrics.density).roundToInt()
@@ -339,6 +358,57 @@ object KijiWidgets {
         song(context, v, s)
         v.setImageViewBitmap(R.id.widget_play, playRing(s, px(context, 44f)))
         v.setOnClickPendingIntent(R.id.widget_play, mediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+        openApp(context)?.let { v.setOnClickPendingIntent(R.id.widget_root, it) }
+        return v
+    }
+
+    /** Portada (1.0): la portada que suena, redondeada, y play en la esquina. */
+    private fun coverOnly(context: Context, wDp: Int, hDp: Int): RemoteViews {
+        val s = State(context)
+        val v = RemoteViews(context.packageName, R.layout.kiji_widget_cover)
+        val d = context.resources.displayMetrics.density
+        val side = px(context, min(wDp, hDp).toFloat())
+        v.setImageViewBitmap(R.id.widget_cover, rounded(loadCover(s.cover), s, side, 24f * d))
+        v.setImageViewBitmap(R.id.widget_play, playRing(s, px(context, 44f)))
+        v.setOnClickPendingIntent(R.id.widget_play, mediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+        openApp(context)?.let { v.setOnClickPendingIntent(R.id.widget_root, it) }
+        return v
+    }
+
+    /** Controles (1.0): ❤️, anterior, play y siguiente, grandes, sobre el fondo del estilo. */
+    private fun controlsOnly(context: Context, wDp: Int, hDp: Int): RemoteViews {
+        val s = State(context)
+        val v = RemoteViews(context.packageName, R.layout.kiji_widget_controls)
+        val d = context.resources.displayMetrics.density
+        v.setImageViewBitmap(R.id.widget_bg, background(s, loadCover(s.cover), px(context, wDp.toFloat()), px(context, hDp.toFloat()), min(hDp / 2f, 28f) * d))
+        v.setImageViewBitmap(R.id.widget_play, playRing(s, px(context, 52f)))
+        v.setOnClickPendingIntent(R.id.widget_play, mediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+        v.setInt(R.id.widget_prev, "setColorFilter", s.text)
+        v.setInt(R.id.widget_next, "setColorFilter", s.text)
+        v.setOnClickPendingIntent(R.id.widget_prev, mediaKey(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS))
+        v.setOnClickPendingIntent(R.id.widget_next, mediaKey(context, KeyEvent.KEYCODE_MEDIA_NEXT))
+        v.setImageViewResource(R.id.widget_like, if (s.liked) R.drawable.kiji_widget_heart_filled else R.drawable.kiji_widget_heart)
+        v.setInt(R.id.widget_like, "setColorFilter", if (s.liked) s.like else s.text)
+        v.setOnClickPendingIntent(R.id.widget_like, action(context, ACTION_LIKE))
+        return v
+    }
+
+    /** Racha (1.0): el fuego (en el acento; gris si hoy todavía no sonó nada), los días y la semana. */
+    private fun streak(context: Context, wDp: Int, hDp: Int): RemoteViews {
+        val s = State(context)
+        val v = RemoteViews(context.packageName, R.layout.kiji_widget_streak)
+        val d = context.resources.displayMetrics.density
+        v.setImageViewBitmap(R.id.widget_bg, background(s, null, px(context, wDp.toFloat()), px(context, hDp.toFloat()), 24f * d))
+        v.setImageViewBitmap(R.id.widget_fire, fire(s, px(context, 44f), lit = s.streak > 0 && s.week.last()))
+        v.setTextViewText(R.id.widget_streak_days, "${s.streak}")
+        v.setTextColor(R.id.widget_streak_days, s.text)
+        v.setTextViewText(
+            R.id.widget_streak_label,
+            if (s.streak == 0) context.getString(R.string.kiji_widget_streak_none)
+            else context.getString(R.string.kiji_widget_streak_days, max(s.streakBest, s.streak)),
+        )
+        v.setTextColor(R.id.widget_streak_label, s.muted)
+        v.setImageViewBitmap(R.id.widget_week, week(s, px(context, (wDp - 20).toFloat()), px(context, 14f)))
         openApp(context)?.let { v.setOnClickPendingIntent(R.id.widget_root, it) }
         return v
     }
@@ -570,6 +640,50 @@ object KijiWidgets {
         return out
     }
 
+    /** El fuego de la racha: una llama con su centro claro; apagada (gris) si hoy no sonó nada. */
+    private fun fire(s: State, sizePx: Int, lit: Boolean): Bitmap {
+        val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val f = sizePx.toFloat()
+        fun flame(scale: Float) = Path().apply {
+            val w = f * scale
+            val cx = f / 2
+            val bottom = f * (0.5f + scale / 2)
+            moveTo(cx, bottom - w)
+            cubicTo(cx + w * 0.55f, bottom - w * 0.62f, cx + w * 0.5f, bottom - w * 0.18f, cx, bottom)
+            cubicTo(cx - w * 0.5f, bottom - w * 0.18f, cx - w * 0.55f, bottom - w * 0.62f, cx, bottom - w)
+            close()
+        }
+        val outer = if (lit) gradientPaint(s, 0f, f, 0f, 0f) else Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(110, Color.red(s.text), Color.green(s.text), Color.blue(s.text))
+        }
+        c.drawPath(flame(0.92f), outer)
+        if (lit) {
+            c.drawPath(flame(0.5f), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = if (s.light) Color.argb(200, 255, 255, 255) else Color.argb(150, 255, 255, 255)
+            })
+        }
+        return out
+    }
+
+    /** La semana: siete puntos, llenos los días que sonó música (el último es hoy). */
+    private fun week(s: State, wPx: Int, hPx: Int): Bitmap {
+        val out = Bitmap.createBitmap(max(8, wPx), max(8, hPx), Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val step = out.width / 7f
+        val r = min(step * 0.32f, out.height / 2f - 1f)
+        val on = gradientPaint(s, 0f, 0f, out.width.toFloat(), 0f)
+        val off = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = max(1f, r * 0.28f)
+            color = Color.argb(120, Color.red(s.text), Color.green(s.text), Color.blue(s.text))
+        }
+        for ((i, played) in s.week.withIndex()) {
+            c.drawCircle(step * (i + 0.5f), out.height / 2f, r, if (played) on else off)
+        }
+        return out
+    }
+
     /** El logo de onda de Kiji: cinco barras redondeadas en el acento. */
     private fun logo(s: State, sizePx: Int): Bitmap {
         val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
@@ -642,7 +756,7 @@ class KijiWidgetActions : BroadcastReceiver() {
     }
 }
 
-/** La base de los cinco: se dibujan al ponerlos y al cambiarles el tamaño. */
+/** La base de todos: se dibujan al ponerlos y al cambiarles el tamaño. */
 abstract class KijiWidgetBase(private val kind: KijiWidgets.Kind) : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         for (id in ids) KijiWidgets.update(context, manager, id, kind)
@@ -667,3 +781,12 @@ class KijiWidgetTheater : KijiWidgetBase(KijiWidgets.Kind.THEATER)
 
 /** Barra (4x1). */
 class KijiWidgetBar : KijiWidgetBase(KijiWidgets.Kind.BAR)
+
+/** Portada (2x2, 1.0). */
+class KijiWidgetCover : KijiWidgetBase(KijiWidgets.Kind.COVER)
+
+/** Controles (4x1, 1.0). */
+class KijiWidgetControls : KijiWidgetBase(KijiWidgets.Kind.CONTROLS)
+
+/** Racha (2x2, 1.0). */
+class KijiWidgetStreak : KijiWidgetBase(KijiWidgets.Kind.STREAK)

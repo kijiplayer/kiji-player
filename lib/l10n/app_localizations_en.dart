@@ -6522,4 +6522,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String tiendaPor(String author) {
     return 'by $author';
   }
+
+  @override
+  String get iconoDeLaApp => 'App icon';
+
+  @override
+  String get iconoDeLaAppDescripcion =>
+      'The usual one, matching the style or one from the packs';
+
+  @override
+  String get iconoDeLaAppNota =>
+      'Changes the window and taskbar icon right away.';
+
+  @override
+  String get iconoDeLaAppNotaAndroid =>
+      'The icon changes when you leave Kiji and no music is playing (on some phones the launcher takes a moment).';
+
+  @override
+  String get iconoDeSiempre => 'The usual one';
+
+  @override
+  String get paqueteIconosKiji => 'Kiji';
+
+  @override
+  String get paqueteIconosEstilos => 'Styles';
+
+  @override
+  String get paqueteIconosNeon => 'Neon';
+
+  @override
+  String get paqueteIconosMinimal => 'Minimal';
+
+  @override
+  String get paqueteIconosPastel => 'Pastel';
 }

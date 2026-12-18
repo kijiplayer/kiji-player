@@ -54,6 +54,7 @@ class AppSettings {
     this.dataSaver = false,
     this.downloadLyrics = true,
     this.matchIconToStyle = false,
+    this.appIcon = '',
     this.autoBackup = true,
     this.backupFolder,
     this.excludedFolders,
@@ -294,6 +295,10 @@ class AppSettings {
   /// El ícono de la app con los colores del estilo (y del acento). Apagado de fábrica.
   final bool matchIconToStyle;
 
+  /// Paquetes de íconos (1.0): el ícono elegido a mano (una variante o 'default'); vacío = ninguno
+  /// elegido (manda "Ícono a juego con el estilo").
+  final String appIcon;
+
   /// Copia de seguridad: una copia por día, automática.
   final bool autoBackup;
 
@@ -460,6 +465,7 @@ class AppSettings {
     bool? dataSaver,
     bool? downloadLyrics,
     bool? matchIconToStyle,
+    String? appIcon,
     bool? autoBackup,
     String? backupFolder,
     bool defaultBackupFolder = false,
@@ -547,6 +553,7 @@ class AppSettings {
         dataSaver: dataSaver ?? this.dataSaver,
         downloadLyrics: downloadLyrics ?? this.downloadLyrics,
         matchIconToStyle: matchIconToStyle ?? this.matchIconToStyle,
+        appIcon: appIcon ?? this.appIcon,
         autoBackup: autoBackup ?? this.autoBackup,
         backupFolder: defaultBackupFolder ? null : (backupFolder ?? this.backupFolder),
         excludedFolders: defaultExcludedFolders ? null : (excludedFolders ?? this.excludedFolders),
@@ -632,6 +639,7 @@ class AppSettings {
         'dataSaver': dataSaver,
         'downloadLyrics': downloadLyrics,
         'matchIconToStyle': matchIconToStyle,
+        'appIcon': appIcon,
         'autoBackup': autoBackup,
         if (backupFolder != null) 'backupFolder': backupFolder,
         'excludedFolders': ?excludedFolders,
@@ -737,6 +745,7 @@ class AppSettings {
       dataSaver: read('dataSaver', d.dataSaver),
       downloadLyrics: read('downloadLyrics', d.downloadLyrics),
       matchIconToStyle: read('matchIconToStyle', d.matchIconToStyle),
+      appIcon: read<String>('appIcon', d.appIcon).replaceAll(RegExp(r'[^a-z_]'), ''),
       autoBackup: read('autoBackup', d.autoBackup),
       backupFolder: json['backupFolder'] is String && (json['backupFolder'] as String).isNotEmpty
           ? json['backupFolder'] as String

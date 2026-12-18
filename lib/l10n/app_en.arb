@@ -1772,5 +1772,15 @@
   "tiendaCompartir": "Made one? Export your style as .kijitheme and propose it in the themes folder of Kiji's repository: it's reviewed before it enters the catalog.",
   "temaNoSeLee": "That theme wasn't applied: with its colors the text wouldn't be readable.",
   "tiendaTemaActivo": "Community theme: {name}",
-  "tiendaPor": "by {author}"
+  "tiendaPor": "by {author}",
+  "iconoDeLaApp": "App icon",
+  "iconoDeLaAppDescripcion": "The usual one, matching the style or one from the packs",
+  "iconoDeLaAppNota": "Changes the window and taskbar icon right away.",
+  "iconoDeLaAppNotaAndroid": "The icon changes when you leave Kiji and no music is playing (on some phones the launcher takes a moment).",
+  "iconoDeSiempre": "The usual one",
+  "paqueteIconosKiji": "Kiji",
+  "paqueteIconosEstilos": "Styles",
+  "paqueteIconosNeon": "Neon",
+  "paqueteIconosMinimal": "Minimal",
+  "paqueteIconosPastel": "Pastel"
 }

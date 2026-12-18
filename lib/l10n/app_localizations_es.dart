@@ -6537,4 +6537,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String tiendaPor(String author) {
     return 'por $author';
   }
+
+  @override
+  String get iconoDeLaApp => 'Ícono de la app';
+
+  @override
+  String get iconoDeLaAppDescripcion =>
+      'El de siempre, a juego con el estilo o uno de los paquetes';
+
+  @override
+  String get iconoDeLaAppNota =>
+      'Cambia el ícono de la ventana y de la barra de tareas al momento.';
+
+  @override
+  String get iconoDeLaAppNotaAndroid =>
+      'El ícono cambia cuando sales de Kiji y no suena música (en algunos teléfonos el lanzador tarda un poco).';
+
+  @override
+  String get iconoDeSiempre => 'El de siempre';
+
+  @override
+  String get paqueteIconosKiji => 'Kiji';
+
+  @override
+  String get paqueteIconosEstilos => 'Estilos';
+
+  @override
+  String get paqueteIconosNeon => 'Neón';
+
+  @override
+  String get paqueteIconosMinimal => 'Minimal';
+
+  @override
+  String get paqueteIconosPastel => 'Pastel';
 }

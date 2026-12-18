@@ -12,6 +12,7 @@ import '../../favorites/favorites.dart';
 import '../../lyrics/domain/lyrics.dart';
 import '../../lyrics/lyrics_provider.dart';
 import '../../settings/data/settings_store.dart';
+import '../../streaks/streaks.dart';
 import '../../theater/data/theater_store.dart';
 import 'device_cover.dart';
 
@@ -30,6 +31,9 @@ Map<String, Object?> widgetPayload({
   required String? lyric,
   int tomatoesToday = 0,
   int rosesToday = 0,
+  int streak = 0,
+  int streakBest = 0,
+  List<bool> week = const [false, false, false, false, false, false, false],
 }) {
   final total = duration.inMilliseconds;
   final palette = KijiColors.palette;
@@ -45,7 +49,12 @@ Map<String, Object?> widgetPayload({
     'tomatoesToday': tomatoesToday,
     'rosesToday': rosesToday,
     'bars': track == null ? null : [for (final b in waveformBars(track.id, widgetBars)) (b * 100).round()],
-    'style': KijiLook.style.name,
+    // La familia del estilo (Consola se dibuja como Grafito y Recorte como Papel); los colores
+    // van aparte, los de cada estilo.
+    'style': KijiLook.base.name,
+    'streak': streak,
+    'streakBest': streakBest,
+    'week': week,
     'light': palette.isLight,
     'background': palette.background.toARGB32(),
     'text': palette.text.toARGB32(),
@@ -58,6 +67,11 @@ Map<String, Object?> widgetPayload({
     'gold': KijiColors.theaterGold.toARGB32(),
   };
 }
+
+/// Los últimos 7 días (el último es hoy): si sonó música, para el widget Racha.
+List<bool> lastWeek(Set<String> days, DateTime now) => [
+  for (var back = 6; back >= 0; back--) days.contains(dayKey(DateTime(now.year, now.month, now.day - back))),
+];
 
 /// Cuánto falta para la próxima línea de la letra (null si no hay otra o no es sincronizada).
 Duration? untilNextLine(Lyrics? lyrics, Duration position) {
@@ -78,7 +92,8 @@ String? lyricLineAt(Lyrics? lyrics, Duration position) {
   return text.isEmpty ? null : text;
 }
 
-/// Mantiene al día los widgets de Android (Anillo, Ahora suena, Letra, Teatro y Barra): la canción,
+/// Mantiene al día los widgets de Android (Anillo, Ahora suena, Letra, Teatro, Barra y, desde la
+/// 1.0, Portada, Controles y Racha): la canción,
 /// si suena, el progreso, la portada (la del dispositivo: sin internet también), el "me gusta", lo
 /// de hoy del teatro, la línea de la letra (solo la que ya está en el teléfono: nunca la pide a
 /// internet) y los colores del estilo. Solo si hay alguno puesto, y solo al cambiar de canción, de
@@ -126,6 +141,8 @@ final homeWidgetsProvider = Provider<void>((ref) {
       final withLyrics = (placed['lyrics'] ?? 0) > 0 || (placed['now'] ?? 0) > 0;
       final songLyrics = track == null || !withLyrics ? null : await lyricsOf(track);
       final (tomatoes, roses) = ref.read(theaterProvider).today(DateTime.now());
+      final streaks = ref.read(streaksProvider);
+      final now = ref.read(streakClockProvider)();
       await channel.invokeMethod<void>(
         'update',
         widgetPayload(
@@ -139,6 +156,9 @@ final homeWidgetsProvider = Provider<void>((ref) {
           lyric: lyricLineAt(songLyrics, playback.position),
           tomatoesToday: tomatoes,
           rosesToday: roses,
+          streak: currentStreak(streaks.days, now),
+          streakBest: streaks.best,
+          week: lastWeek(streaks.days, now),
         ),
       );
       // La próxima línea, justo cuando empieza (solo mientras suena).
@@ -188,6 +208,8 @@ final homeWidgetsProvider = Provider<void>((ref) {
     (_, _) => unawaited(send()),
     fireImmediately: true,
   );
+  // La racha (al sonar algo un día nuevo).
+  ref.listen(streaksProvider.select((s) => s.days.length), (_, _) => unawaited(send()));
   // El "me gusta" de la que suena, el teatro (lo de hoy) y su ajuste.
   ref.listen(favoritesProvider.select((f) => f.length), (_, _) => unawaited(send()));
   ref.listen(theaterProvider.select((t) => t.today(DateTime.now())), (_, _) => unawaited(send()));

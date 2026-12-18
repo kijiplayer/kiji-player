@@ -65,10 +65,10 @@ void main() {
     KijiLook.style = KijiStyle.marea;
     expect(KijiLook.nocturne, isTrue);
     expect(KijiLook.vinyl, isFalse);
-    expect(appIconFor(style: KijiStyle.marea, accent: 'nocturne'), 'ocean');
-    expect(appIconFor(style: KijiStyle.consola, accent: 'nocturne'), 'graphite');
-    expect(appIconFor(style: KijiStyle.recorte, accent: 'nocturne'), 'paper');
-    expect(appIconFor(style: KijiStyle.tocadiscos, accent: 'nocturne'), 'ember');
+    expect(appIconFor(style: KijiStyle.marea, accent: 'nocturne'), 'marea');
+    expect(appIconFor(style: KijiStyle.consola, accent: 'nocturne'), 'consola');
+    expect(appIconFor(style: KijiStyle.recorte, accent: 'nocturne'), 'recorte');
+    expect(appIconFor(style: KijiStyle.tocadiscos, accent: 'nocturne'), 'tocadiscos');
   });
 
   test('Tema en vivo: apagado de fábrica y se guarda', () {

@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:kiji_player/app.dart';
+import 'package:kiji_player/features/app_icon/presentation/app_icon_picker.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
 import 'package:kiji_player/features/style/data/theme_catalog.dart';
@@ -203,6 +204,30 @@ void main() {
     await settle(8);
     expect(container.read(settingsProvider).themeColors, isNull);
     expect(KijiColors.background, KijiPalette.marea.background);
+
+    Navigator.of(kijiNavigatorKey.currentContext!).pop();
+    await settle(8);
+
+    // Paquetes de íconos: el ícono de la ventana cambia al momento (Windows).
+    final logs = <String>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) {
+      if (message != null) logs.add(message);
+      original(message, wrapWidth: wrapWidth);
+    };
+    addTearDown(() => debugPrint = original);
+    showAppIconPicker(kijiNavigatorKey.currentContext!).ignore();
+    await settle(10);
+    await shot('iconos-paquetes');
+    await tester.ensureVisible(find.byKey(const Key('app-icon-neon')));
+    await tester.tap(find.byKey(const Key('app-icon-neon')));
+    await settle(10);
+    expect(container.read(settingsProvider).appIcon, 'neon');
+    expect(logs.any((l) => l.contains('ICONO: neon puesto')), isTrue, reason: 'Windows cambió el ícono de la ventana');
+    await tester.ensureVisible(find.byKey(const Key('app-icon-default')));
+    await tester.tap(find.byKey(const Key('app-icon-default')));
+    await settle(8);
+    expect(logs.any((l) => l.contains('ICONO: default puesto')), isTrue);
 
     await tester.runAsync(playback.togglePlayPause);
   }, timeout: const Timeout(Duration(minutes: 6)));
