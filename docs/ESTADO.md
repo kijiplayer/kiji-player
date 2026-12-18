@@ -146,8 +146,9 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   verdad** (necesita la clave).
 
 Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
-servidores), salida bit-perfect por DAC USB en Android (experimental,
-apagada, oculta si no queda estable) y todo lo de Android.
+servidores), salida bit-perfect por DAC USB en Android (experimental, apagada, oculta si no queda estable; **sin
+empezar**: sin teléfono ni DAC no hay cómo comprobar que sea estable, y la idea es usar
+`AudioManager.setPreferredMixerAttributes` con `MIXER_BEHAVIOR_BIT_PERFECT`, solo Android 14+) y todo lo de Android.
 
 ## Qué falla hoy
 
