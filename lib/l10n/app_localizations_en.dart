@@ -6471,4 +6471,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get temaEnVivoSoloAurora =>
       'Only in styles with an aurora: Nocturne, Tide and Turntable.';
+
+  @override
+  String get aplicar => 'Apply';
+
+  @override
+  String get tiendaDeEstilos => 'Style store';
+
+  @override
+  String get tiendaNota =>
+      'Community themes, free. They only bring colors, one of the included fonts and, optionally, a background: never code. Kiji checks each one (including that text is readable) before applying it, and you can always undo it.';
+
+  @override
+  String get tiendaCatalogo => 'Catalog';
+
+  @override
+  String get tiendaDesdeArchivo => 'Install from a file (.kijitheme)';
+
+  @override
+  String get tiendaNoDisponible =>
+      'The catalog isn\'t available right now (offline or no themes yet). You can install one from a file.';
+
+  @override
+  String get tiendaVacia => 'There are no themes in the catalog yet.';
+
+  @override
+  String get tiendaNoSePudoInstalar =>
+      'That theme couldn\'t be installed. Try again later.';
+
+  @override
+  String get tiendaConFondo => 'With a background image';
+
+  @override
+  String get tiendaEnUso => 'In use';
+
+  @override
+  String get tiendaCompartir =>
+      'Made one? Export your style as .kijitheme and propose it in the themes folder of Kiji\'s repository: it\'s reviewed before it enters the catalog.';
+
+  @override
+  String get temaNoSeLee =>
+      'That theme wasn\'t applied: with its colors the text wouldn\'t be readable.';
+
+  @override
+  String tiendaTemaActivo(String name) {
+    return 'Community theme: $name';
+  }
+
+  @override
+  String tiendaPor(String author) {
+    return 'by $author';
+  }
 }

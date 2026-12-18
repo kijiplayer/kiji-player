@@ -1758,5 +1758,19 @@
   "yaAutoriceEnLastFm": "I've authorized Kiji",
   "temaEnVivo": "Live theme",
   "temaEnVivoNota": "The background pulses with the music that's playing. With songs on the device it follows their real volume; with online songs it breathes at a calm pace. Uses a bit more battery.",
-  "temaEnVivoSoloAurora": "Only in styles with an aurora: Nocturne, Tide and Turntable."
+  "temaEnVivoSoloAurora": "Only in styles with an aurora: Nocturne, Tide and Turntable.",
+  "aplicar": "Apply",
+  "tiendaDeEstilos": "Style store",
+  "tiendaNota": "Community themes, free. They only bring colors, one of the included fonts and, optionally, a background: never code. Kiji checks each one (including that text is readable) before applying it, and you can always undo it.",
+  "tiendaCatalogo": "Catalog",
+  "tiendaDesdeArchivo": "Install from a file (.kijitheme)",
+  "tiendaNoDisponible": "The catalog isn't available right now (offline or no themes yet). You can install one from a file.",
+  "tiendaVacia": "There are no themes in the catalog yet.",
+  "tiendaNoSePudoInstalar": "That theme couldn't be installed. Try again later.",
+  "tiendaConFondo": "With a background image",
+  "tiendaEnUso": "In use",
+  "tiendaCompartir": "Made one? Export your style as .kijitheme and propose it in the themes folder of Kiji's repository: it's reviewed before it enters the catalog.",
+  "temaNoSeLee": "That theme wasn't applied: with its colors the text wouldn't be readable.",
+  "tiendaTemaActivo": "Community theme: {name}",
+  "tiendaPor": "by {author}"
 }

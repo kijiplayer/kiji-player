@@ -1,0 +1,15 @@
+{
+  "kiji_theme": 2,
+  "name": "Bosque",
+  "author": "Kiji",
+  "style": "paper",
+  "font": "newsreader",
+  "colors": {
+    "background": "#eef2ea",
+    "surface": "#f8faf5",
+    "text": "#1b2a1e",
+    "muted": "#4c5e4f",
+    "accent": "#2f6b3a",
+    "like": "#b4462b"
+  }
+}

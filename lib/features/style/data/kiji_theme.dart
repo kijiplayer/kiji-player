@@ -194,7 +194,7 @@ class KijiTheme {
 
   static String? _asJsonText(Uint8List bytes) {
     try {
-      final text = utf8.decode(bytes).replaceFirst('\uFEFF', '');
+      final text = utf8.decode(bytes).replaceFirst('\uFEFF', ''); // l10n-ignore
       return text.trimLeft().startsWith('{') ? text : null;
     } on FormatException {
       return null;

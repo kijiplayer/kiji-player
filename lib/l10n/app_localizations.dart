@@ -10534,6 +10534,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Solo en los estilos con aurora: Nocturne, Marea y Tocadiscos.'**
   String get temaEnVivoSoloAurora;
+
+  /// Botón: aplicar un tema.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get aplicar;
+
+  /// Título de la tienda de temas de la comunidad (gratis).
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda de estilos'**
+  String get tiendaDeEstilos;
+
+  /// No description provided for @tiendaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Temas de la comunidad, gratis. Solo traen colores, una de las fuentes incluidas y, si quieren, un fondo: nunca código. Kiji revisa cada uno (también que el texto se lea) antes de aplicarlo, y siempre puedes deshacerlo.'**
+  String get tiendaNota;
+
+  /// No description provided for @tiendaCatalogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo'**
+  String get tiendaCatalogo;
+
+  /// No description provided for @tiendaDesdeArchivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Instalar desde un archivo (.kijitheme)'**
+  String get tiendaDesdeArchivo;
+
+  /// No description provided for @tiendaNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'El catálogo no está disponible ahora (sin conexión o todavía sin temas). Puedes instalar uno desde un archivo.'**
+  String get tiendaNoDisponible;
+
+  /// No description provided for @tiendaVacia.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay temas en el catálogo.'**
+  String get tiendaVacia;
+
+  /// No description provided for @tiendaNoSePudoInstalar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo instalar ese tema. Prueba más tarde.'**
+  String get tiendaNoSePudoInstalar;
+
+  /// No description provided for @tiendaConFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'Con imagen de fondo'**
+  String get tiendaConFondo;
+
+  /// No description provided for @tiendaEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'En uso'**
+  String get tiendaEnUso;
+
+  /// No description provided for @tiendaCompartir.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Hiciste uno? Exporta tu estilo como .kijitheme y proponlo en la carpeta themes del repositorio de Kiji: se revisa antes de entrar al catálogo.'**
+  String get tiendaCompartir;
+
+  /// No description provided for @temaNoSeLee.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese tema no se aplicó: con sus colores el texto no se leería bien.'**
+  String get temaNoSeLee;
+
+  /// No description provided for @tiendaTemaActivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema de la comunidad: {name}'**
+  String tiendaTemaActivo(String name);
+
+  /// No description provided for @tiendaPor.
+  ///
+  /// In es, this message translates to:
+  /// **'por {author}'**
+  String tiendaPor(String author);
 }
 
 class _AppLocalizationsDelegate
