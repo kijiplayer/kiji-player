@@ -748,7 +748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get traeTusPlaylistsMeGustaE =>
-      'Bring your playlists, likes and history from Echo Music, Metrolist, InnerTune or OuterTune (.backup), .m3u/.m3u8 playlists, or CSV files from Exportify (Spotify) and Google Takeout (YouTube Music). Before importing you\'ll see what gets added; nothing you already have is deleted or changed.';
+      'Bring your playlists, likes and history from Echo Music, Metrolist, InnerTune or OuterTune (.backup), .m3u/.m3u8 lists, Spotify\'s “Download your data” (the .zip or Playlist1.json), Apple Music (.xml or .txt from “Export Playlist”), YouTube Music\'s Google Takeout (.zip or .csv) or Exportify CSV. Before importing you\'ll see what gets added; nothing you already have is deleted or changed.';
 
   @override
   String get importacionesAnteriores => 'PREVIOUS IMPORTS';
@@ -1921,11 +1921,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get echoMetrolistInnertuneOutertuneM3uExport =>
-      'Echo, Metrolist, InnerTune, OuterTune, .m3u, Exportify and Google Takeout.';
+      'Echo, Metrolist, InnerTune, OuterTune, .m3u, Spotify, Apple Music, Google Takeout and Exportify.';
 
   @override
   String get playlistsMeGustaEHistorialDe =>
-      'Playlists, likes and history from Echo, Metrolist, InnerTune or OuterTune (.backup), .m3u, and CSV from Exportify or Google Takeout. You can also export your playlists.';
+      'Playlists, likes and history from Echo, Metrolist, InnerTune or OuterTune (.backup), .m3u, and the files exported by Spotify, Apple Music, Google Takeout or Exportify. Also export your playlists.';
 
   @override
   String get copiaDeSeguridadDeKiji => 'Kiji backup';

@@ -11,8 +11,10 @@ import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
+import 'package:xml/xml.dart' show XmlException;
 
 import '../domain/imported.dart';
+import 'export_parsers.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -29,27 +31,37 @@ Future<ImportBundle> parseImportBytes(
   if (isZip || ext == '.backup' || ext == '.zip') {
     return parseEchoBackup(bytes, tempDir: tempDir);
   }
-  final text = _decodeText(bytes);
+  final text = decodeExportText(bytes);
   final base = p.basenameWithoutExtension(name);
   if (ext == '.m3u' || ext == '.m3u8' || text.trimLeft().startsWith('#EXTM3U')) {
     return parseM3u(text, name: base, baseDir: baseDir);
   }
   if (ext == '.csv') return parseCsvPlaylist(text, name: base);
+  // Exportaciones de Spotify («Descargar tus datos») y Apple Music.
+  if (ext == '.json' || text.trimLeft().startsWith('{') || text.trimLeft().startsWith('[')) {
+    Object? json;
+    try {
+      json = jsonDecode(text);
+    } on FormatException {
+      json = null;
+    }
+    if (isSpotifyDataJson(json)) return _nonEmpty(parseSpotifyData([json]), name);
+    if (isAppleLibraryJson(json)) return _nonEmpty(parseAppleLibraryJson(json! as List, name: base), name);
+  }
+  if (isApplePlist(text)) {
+    try {
+      return _nonEmpty(parseApplePlist(text, name: base), name);
+    } on XmlException catch (error) {
+      debugPrint('=== IMPORTAR: el .xml no se pudo leer (${error.runtimeType}) ===');
+    }
+  }
+  if (isAppleText(text)) return _nonEmpty(parseAppleText(text, name: base), name);
   throw ImportFormatException(tx.noReconozcoElFormatoDeKiji(name));
 }
 
-String _decodeText(Uint8List bytes) {
-  // Sin BOM de UTF-8 si lo tiene.
-  final start = bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
-  return _utf8(bytes.sublist(start));
-}
-
-String _utf8(List<int> bytes) {
-  try {
-    return utf8.decode(bytes);
-  } on FormatException {
-    return String.fromCharCodes(bytes); // latin-1 de respaldo
-  }
+ImportBundle _nonEmpty(ImportBundle bundle, String name) {
+  if (bundle.isEmpty) throw ImportFormatException(tx.noTieneCanciones(name));
+  return bundle;
 }
 
 // ---------------------------------------------------------------------------
@@ -69,6 +81,9 @@ Future<ImportBundle> parseEchoBackup(Uint8List bytes, {required Directory tempDi
   }
   final entry = archive.files.where((f) => f.isFile && p.basename(f.name) == 'song.db').firstOrNull;
   if (entry == null) {
+    // No es un .backup: puede ser «Descargar tus datos» de Spotify o Google Takeout.
+    final export = parseExportZip(archive, csv: (text, name) => parseCsvPlaylist(text, name: name));
+    if (export != null && !export.isEmpty) return export;
     throw ImportFormatException(tx.estaCopiaDeSeguridadNoTiene);
   }
 
