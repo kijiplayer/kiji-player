@@ -5,9 +5,8 @@
 // dispositivo, y solo se manda a Last.fm. Cada escucha va directo del dispositivo a Last.fm (artista,
 // título, álbum, duración y hora); Kiji no manda nada más («Ahora suena» no se usa).
 //
-// Claves de la API: las de Kiji se agregan al compilar las versiones oficiales (secretos de GitHub
-// Actions, `--dart-define=LASTFM_API_KEY/LASTFM_API_SECRET`; nunca en el repo). Quien compila Kiji
-// por su cuenta, o prefiere la suya, puede poner su propia clave en la app.
+// Claves de la API: por ahora solo la propia del usuario (la crea gratis en Last.fm y la pega en la
+// app; se guarda cifrada). Kiji no trae una clave propia.
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -20,10 +19,6 @@ import '../../models/track.dart';
 const lastFmSessionSecret = 'lastfm_session';
 const lastFmOwnKeysSecret = 'lastfm_own_keys';
 
-/// Las claves con las que se compiló Kiji (vacías en una compilación propia).
-const builtInLastFmKey = String.fromEnvironment('LASTFM_API_KEY');
-const builtInLastFmSecret = String.fromEnvironment('LASTFM_API_SECRET');
-
 @immutable
 class LastFmKeys {
   const LastFmKeys(this.apiKey, this.secret, {this.own = false});
@@ -34,8 +29,6 @@ class LastFmKeys {
   final bool own;
 
   bool get usable => apiKey.trim().isNotEmpty && secret.trim().isNotEmpty;
-
-  static const builtIn = LastFmKeys(builtInLastFmKey, builtInLastFmSecret);
 }
 
 /// La firma de Last.fm: md5 de los parámetros ordenados (nombre + valor, sin `format`) más el secreto.

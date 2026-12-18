@@ -109,7 +109,11 @@ class _LastFmSheetState extends ConsumerState<_LastFmSheet> {
             children: [
               Text(tx.scrobblingLastFm, style: KijiText.title(size: 20)),
               const SizedBox(height: 6),
-              Text(tx.lastFmExplicacion, key: const Key('lastfm-notice'), style: TextStyle(color: KijiColors.muted)),
+              Text(
+                tx.lastFmExplicacion,
+                key: const Key('lastfm-notice'),
+                style: TextStyle(color: KijiColors.muted),
+              ),
               const SizedBox(height: 14),
               if (state.user != null) ...[
                 Text(tx.conectadoComo(state.user!), style: KijiText.title(size: 15)),
@@ -121,7 +125,7 @@ class _LastFmSheetState extends ConsumerState<_LastFmSheet> {
                   onPressed: () => ref.read(lastFmProvider.notifier).disconnect(),
                 ),
               ] else if (!state.canConnect) ...[
-                Text(tx.lastFmSinClave, style: TextStyle(color: KijiColors.muted)),
+                Text(tx.lastFmSinClave, key: const Key('lastfm-own-key-steps')),
               ] else if (_token == null) ...[
                 FilledButton.icon(
                   key: const Key('lastfm-connect'),
@@ -145,15 +149,16 @@ class _LastFmSheetState extends ConsumerState<_LastFmSheet> {
                 ),
               if (state.user == null) ...[
                 const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    key: const Key('lastfm-own-keys'),
-                    onPressed: () => setState(() => _showOwnKeys = !_showOwnKeys),
-                    child: Text(state.ownKeys == null ? tx.usarMiPropiaClaveDeApi : tx.cambiarMiClaveDeApi),
+                if (state.canConnect)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      key: const Key('lastfm-own-keys'),
+                      onPressed: () => setState(() => _showOwnKeys = !_showOwnKeys),
+                      child: Text(state.ownKeys == null ? tx.usarMiPropiaClaveDeApi : tx.cambiarMiClaveDeApi),
+                    ),
                   ),
-                ),
-                if (_showOwnKeys) ...[
+                if (_showOwnKeys || !state.canConnect) ...[
                   Text(tx.lastFmClavePropiaNota, style: TextStyle(color: KijiColors.muted, fontSize: 12)),
                   TextField(
                     controller: _key,

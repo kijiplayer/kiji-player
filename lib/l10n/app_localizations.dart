@@ -10412,7 +10412,7 @@ abstract class AppLocalizations {
   /// Own API key note
   ///
   /// In es, this message translates to:
-  /// **'Opcional. Si compilaste Kiji por tu cuenta, o prefieres usar tu propia clave, créala en Last.fm y pégala aquí. Se guarda cifrada, solo en este dispositivo.'**
+  /// **'Tu clave se guarda cifrada, solo en este dispositivo, y solo se usa para hablar con Last.fm.'**
   String get lastFmClavePropiaNota;
 
   /// Last.fm notice
@@ -10430,7 +10430,7 @@ abstract class AppLocalizations {
   /// No built-in key
   ///
   /// In es, this message translates to:
-  /// **'Esta copia de Kiji no trae una clave de Last.fm. Pon la tuya abajo para conectar.'**
+  /// **'Last.fm se conecta con tu propia clave de API (Kiji no trae una). Es gratis: 1) toca «Crear una clave» e inicia sesión en Last.fm; 2) completa el formulario (nombre de la aplicación: Kiji; lo demás puede quedar vacío); 3) copia aquí la «API key» y el «Shared secret»; 4) toca «Autorizar en Last.fm».'**
   String get lastFmSinClave;
 
   /// Auth step 2
@@ -10460,7 +10460,7 @@ abstract class AppLocalizations {
   /// Button
   ///
   /// In es, this message translates to:
-  /// **'Usar mi propia clave de API'**
+  /// **'Clave de API'**
   String get usarMiPropiaClaveDeApi;
 
   /// Button

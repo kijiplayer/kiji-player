@@ -139,11 +139,9 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   (`test/import_exports_test.dart`); **falta probar con exportaciones reales** de cada servicio.
 - **Last.fm (17/12), apagado de fábrica:** Configuración → Cuenta → «Scrobbling a Last.fm», con aviso de qué se manda
   (artista, título, álbum, duración y hora; nada de «Ahora suena»). Autorización en la página de Last.fm; sesión
-  cifrada. Clave de la API: **la de Kiji se agrega al compilar** con los secretos `LASTFM_API_KEY` y
-  `LASTFM_API_SECRET` de GitHub Actions (`tool/build_defines.dart`, `release.yml`); **David tiene que crear la cuenta
-  de API en https://www.last.fm/api/account/create y cargar esos dos secretos** (sin ellos, la app pide la clave
-  propia del usuario). Probado contra un Last.fm de mentira (`test/lastfm_test.dart`); **falta probar con Last.fm de
-  verdad** (necesita la clave).
+  cifrada. **Solo con la clave de API propia del usuario** (decisión del 17/12: Kiji no trae clave ni usa secretos);
+  la pantalla explica los pasos para crearla. Probado contra un Last.fm de mentira (`test/lastfm_test.dart`); falta
+  probar con Last.fm de verdad (con una clave propia).
 
 Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
 servidores), salida bit-perfect por DAC USB en Android (experimental, apagada, oculta si no queda estable; **sin

@@ -12,8 +12,6 @@ import 'package:kiji_player/features/scrobble/scrobble_provider.dart';
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/utils/secret_store.dart';
 
-import '../tool/build_defines.dart';
-
 class _MemorySecrets implements SecretStore {
   final values = <String, String>{};
   @override
@@ -50,16 +48,11 @@ void main() {
     expect(params['timestamp'], '${DateTime.utc(2026, 12, 17, 20).millisecondsSinceEpoch ~/ 1000}');
   });
 
-  test('Sin clave compilada ni propia, no se puede conectar (apagado de fábrica)', () {
-    expect(LastFmKeys.builtIn.usable, isFalse, reason: 'las pruebas no compilan con la clave de Kiji');
+  test('Sin clave propia, no se puede conectar (apagado de fábrica; Kiji no trae clave)', () {
     expect(const LastFmState().canConnect, isFalse);
     expect(const LastFmState().user, isNull);
   });
 
-  test('La clave de Kiji solo entra al compilar con las variables', () {
-    expect(buildDefines(const {}), isEmpty);
-    expect(buildDefines(const {'LASTFM_API_KEY': ' k ', 'LASTFM_API_SECRET': ''}), ['--dart-define=LASTFM_API_KEY=k']);
-  });
 
   group('Con un Last.fm de mentira', () {
     late HttpServer server;

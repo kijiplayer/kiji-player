@@ -6399,7 +6399,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lastFmClavePropiaNota =>
-      'Optional. If you built Kiji yourself, or prefer your own key, create one on Last.fm and paste it here. It\'s stored encrypted, only on this device.';
+      'Your key is stored encrypted, only on this device, and is only used to talk to Last.fm.';
 
   @override
   String get lastFmExplicacion =>
@@ -6411,7 +6411,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lastFmSinClave =>
-      'This copy of Kiji doesn\'t include a Last.fm key. Add your own below to connect.';
+      'Last.fm connects with your own API key (Kiji doesn\'t include one). It\'s free: 1) tap “Create a key” and sign in to Last.fm; 2) fill in the form (application name: Kiji; the rest can stay empty); 3) paste the “API key” and “Shared secret” here; 4) tap “Authorize on Last.fm”.';
 
   @override
   String get lastFmVuelveCuandoAutorices =>
@@ -6428,7 +6428,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get secretoCompartido => 'Shared secret';
 
   @override
-  String get usarMiPropiaClaveDeApi => 'Use my own API key';
+  String get usarMiPropiaClaveDeApi => 'API key';
 
   @override
   String get yaAutoriceEnLastFm => 'I\'ve authorized Kiji';

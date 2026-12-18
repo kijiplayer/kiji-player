@@ -1738,14 +1738,14 @@
   "claveDeApi": "API key",
   "crearUnaClave": "Create a key",
   "lastFmAunSinAutorizar": "Last.fm hasn't received your authorization yet. Authorize on the page and tap again.",
-  "lastFmClavePropiaNota": "Optional. If you built Kiji yourself, or prefer your own key, create one on Last.fm and paste it here. It's stored encrypted, only on this device.",
+  "lastFmClavePropiaNota": "Your key is stored encrypted, only on this device, and is only used to talk to Last.fm.",
   "lastFmExplicacion": "Off by default. If you connect it, every song you listen to halfway (or for 4 minutes) is sent to your Last.fm account: artist, title, album, duration and time. Nothing else. It goes straight from your device to Last.fm, an external service with its own privacy policy; Kiji keeps nothing outside your device. You can disconnect it anytime.",
   "lastFmNoRespondio": "Last.fm didn't respond. Check your connection and try again.",
-  "lastFmSinClave": "This copy of Kiji doesn't include a Last.fm key. Add your own below to connect.",
+  "lastFmSinClave": "Last.fm connects with your own API key (Kiji doesn't include one). It's free: 1) tap “Create a key” and sign in to Last.fm; 2) fill in the form (application name: Kiji; the rest can stay empty); 3) paste the “API key” and “Shared secret” here; 4) tap “Authorize on Last.fm”.",
   "lastFmVuelveCuandoAutorices": "Last.fm opened in your browser. Authorize Kiji there, then come back and tap the button.",
   "scrobblingLastFm": "Scrobbling to Last.fm",
   "scrobblingLastFmNota": "Off. Optional: what you listen to, on your Last.fm account",
   "secretoCompartido": "Shared secret",
-  "usarMiPropiaClaveDeApi": "Use my own API key",
+  "usarMiPropiaClaveDeApi": "API key",
   "yaAutoriceEnLastFm": "I've authorized Kiji"
 }

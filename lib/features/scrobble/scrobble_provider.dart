@@ -72,10 +72,10 @@ class LastFmState {
   const LastFmState({this.user, this.ownKeys});
   final String? user;
 
-  /// La clave propia del usuario, si la puso (manda sobre la de Kiji).
+  /// La clave propia del usuario (Kiji no trae una): sin ella no se puede conectar.
   final LastFmKeys? ownKeys;
 
-  LastFmKeys get keys => ownKeys ?? LastFmKeys.builtIn;
+  LastFmKeys get keys => ownKeys ?? const LastFmKeys('', '');
   bool get canConnect => keys.usable;
 }
 
@@ -147,7 +147,7 @@ class LastFmNotifier extends Notifier<LastFmState> {
     await _secrets.delete(lastFmSessionSecret);
   }
 
-  /// La clave propia (vacía: se quita y vuelve la de Kiji). Cambiar de clave desconecta.
+  /// La clave propia (vacía: se quita). Cambiar de clave desconecta.
   Future<void> setOwnKeys(String key, String secret) async {
     await disconnect();
     if (key.trim().isEmpty || secret.trim().isEmpty) {
