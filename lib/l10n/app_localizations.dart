@@ -10378,6 +10378,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Licencia: {license}'**
   String licenciaDelDisco(String license);
+
+  /// Button: opens Last.fm auth page
+  ///
+  /// In es, this message translates to:
+  /// **'Autorizar en Last.fm'**
+  String get autorizarEnLastFm;
+
+  /// Button
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar mi clave de API'**
+  String get cambiarMiClaveDeApi;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Clave de API (API key)'**
+  String get claveDeApi;
+
+  /// Link to Last.fm API account page
+  ///
+  /// In es, this message translates to:
+  /// **'Crear una clave'**
+  String get crearUnaClave;
+
+  /// Error
+  ///
+  /// In es, this message translates to:
+  /// **'Last.fm todavía no recibió tu autorización. Autoriza en la página y vuelve a tocar.'**
+  String get lastFmAunSinAutorizar;
+
+  /// Own API key note
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Si compilaste Kiji por tu cuenta, o prefieres usar tu propia clave, créala en Last.fm y pégala aquí. Se guarda cifrada, solo en este dispositivo.'**
+  String get lastFmClavePropiaNota;
+
+  /// Last.fm notice
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado de fábrica. Si lo conectas, cada canción que escuches hasta la mitad (o 4 minutos) se manda a tu cuenta de Last.fm: artista, título, álbum, duración y hora. Nada más. Va directo de tu dispositivo a Last.fm, un servicio externo con su propia política de privacidad; Kiji no guarda nada fuera de tu dispositivo. Puedes desconectarlo cuando quieras.'**
+  String get lastFmExplicacion;
+
+  /// Error
+  ///
+  /// In es, this message translates to:
+  /// **'Last.fm no respondió. Revisa la conexión y prueba otra vez.'**
+  String get lastFmNoRespondio;
+
+  /// No built-in key
+  ///
+  /// In es, this message translates to:
+  /// **'Esta copia de Kiji no trae una clave de Last.fm. Pon la tuya abajo para conectar.'**
+  String get lastFmSinClave;
+
+  /// Auth step 2
+  ///
+  /// In es, this message translates to:
+  /// **'Se abrió Last.fm en el navegador. Autoriza a Kiji allí y después vuelve y toca el botón.'**
+  String get lastFmVuelveCuandoAutorices;
+
+  /// Settings tile title
+  ///
+  /// In es, this message translates to:
+  /// **'Scrobbling a Last.fm'**
+  String get scrobblingLastFm;
+
+  /// Settings tile subtitle
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado. Opcional: lo que escuchas, en tu cuenta de Last.fm'**
+  String get scrobblingLastFmNota;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Secreto compartido (shared secret)'**
+  String get secretoCompartido;
+
+  /// Button
+  ///
+  /// In es, this message translates to:
+  /// **'Usar mi propia clave de API'**
+  String get usarMiPropiaClaveDeApi;
+
+  /// Button
+  ///
+  /// In es, this message translates to:
+  /// **'Ya autoricé a Kiji'**
+  String get yaAutoriceEnLastFm;
 }
 
 class _AppLocalizationsDelegate

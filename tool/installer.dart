@@ -6,6 +6,8 @@
 
 import 'dart:io';
 
+import 'build_defines.dart';
+
 void main() async {
   if (!Platform.isWindows) _fail('El instalador de Windows se arma en Windows.');
 
@@ -22,7 +24,7 @@ void main() async {
     final dir = Directory(path);
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   }
-  await _run('flutter', ['build', 'windows', '--release']);
+  await _run('flutter', ['build', 'windows', '--release', ...buildDefines()]);
   if (File('build/windows/x64/runner/Release/data/flutter_assets/kernel_blob.bin').existsSync()) {
     _fail('La compilación release trae kernel_blob.bin (restos de depuración).');
   }

@@ -6395,4 +6395,56 @@ class AppLocalizationsEs extends AppLocalizations {
   String licenciaDelDisco(String license) {
     return 'Licencia: $license';
   }
+
+  @override
+  String get autorizarEnLastFm => 'Autorizar en Last.fm';
+
+  @override
+  String get cambiarMiClaveDeApi => 'Cambiar mi clave de API';
+
+  @override
+  String get claveDeApi => 'Clave de API (API key)';
+
+  @override
+  String get crearUnaClave => 'Crear una clave';
+
+  @override
+  String get lastFmAunSinAutorizar =>
+      'Last.fm todavía no recibió tu autorización. Autoriza en la página y vuelve a tocar.';
+
+  @override
+  String get lastFmClavePropiaNota =>
+      'Opcional. Si compilaste Kiji por tu cuenta, o prefieres usar tu propia clave, créala en Last.fm y pégala aquí. Se guarda cifrada, solo en este dispositivo.';
+
+  @override
+  String get lastFmExplicacion =>
+      'Apagado de fábrica. Si lo conectas, cada canción que escuches hasta la mitad (o 4 minutos) se manda a tu cuenta de Last.fm: artista, título, álbum, duración y hora. Nada más. Va directo de tu dispositivo a Last.fm, un servicio externo con su propia política de privacidad; Kiji no guarda nada fuera de tu dispositivo. Puedes desconectarlo cuando quieras.';
+
+  @override
+  String get lastFmNoRespondio =>
+      'Last.fm no respondió. Revisa la conexión y prueba otra vez.';
+
+  @override
+  String get lastFmSinClave =>
+      'Esta copia de Kiji no trae una clave de Last.fm. Pon la tuya abajo para conectar.';
+
+  @override
+  String get lastFmVuelveCuandoAutorices =>
+      'Se abrió Last.fm en el navegador. Autoriza a Kiji allí y después vuelve y toca el botón.';
+
+  @override
+  String get scrobblingLastFm => 'Scrobbling a Last.fm';
+
+  @override
+  String get scrobblingLastFmNota =>
+      'Apagado. Opcional: lo que escuchas, en tu cuenta de Last.fm';
+
+  @override
+  String get secretoCompartido => 'Secreto compartido (shared secret)';
+
+  @override
+  String get usarMiPropiaClaveDeApi => 'Usar mi propia clave de API';
+
+  @override
+  String get yaAutoriceEnLastFm => 'Ya autoricé a Kiji';
 }

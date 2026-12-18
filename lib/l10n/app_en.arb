@@ -1732,5 +1732,20 @@
   "discoDescargado": "{count, plural, =1{1 song downloaded} other{{count} songs downloaded}}",
   "@discoDescargado": {"placeholders": {"count": {"type": "num"}}},
   "licenciaDelDisco": "License: {license}",
-  "@licenciaDelDisco": {"placeholders": {"license": {"type": "String"}}}
+  "@licenciaDelDisco": {"placeholders": {"license": {"type": "String"}}},
+  "autorizarEnLastFm": "Authorize on Last.fm",
+  "cambiarMiClaveDeApi": "Change my API key",
+  "claveDeApi": "API key",
+  "crearUnaClave": "Create a key",
+  "lastFmAunSinAutorizar": "Last.fm hasn't received your authorization yet. Authorize on the page and tap again.",
+  "lastFmClavePropiaNota": "Optional. If you built Kiji yourself, or prefer your own key, create one on Last.fm and paste it here. It's stored encrypted, only on this device.",
+  "lastFmExplicacion": "Off by default. If you connect it, every song you listen to halfway (or for 4 minutes) is sent to your Last.fm account: artist, title, album, duration and time. Nothing else. It goes straight from your device to Last.fm, an external service with its own privacy policy; Kiji keeps nothing outside your device. You can disconnect it anytime.",
+  "lastFmNoRespondio": "Last.fm didn't respond. Check your connection and try again.",
+  "lastFmSinClave": "This copy of Kiji doesn't include a Last.fm key. Add your own below to connect.",
+  "lastFmVuelveCuandoAutorices": "Last.fm opened in your browser. Authorize Kiji there, then come back and tap the button.",
+  "scrobblingLastFm": "Scrobbling to Last.fm",
+  "scrobblingLastFmNota": "Off. Optional: what you listen to, on your Last.fm account",
+  "secretoCompartido": "Shared secret",
+  "usarMiPropiaClaveDeApi": "Use my own API key",
+  "yaAutoriceEnLastFm": "I've authorized Kiji"
 }

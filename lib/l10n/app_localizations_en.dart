@@ -6380,4 +6380,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String licenciaDelDisco(String license) {
     return 'License: $license';
   }
+
+  @override
+  String get autorizarEnLastFm => 'Authorize on Last.fm';
+
+  @override
+  String get cambiarMiClaveDeApi => 'Change my API key';
+
+  @override
+  String get claveDeApi => 'API key';
+
+  @override
+  String get crearUnaClave => 'Create a key';
+
+  @override
+  String get lastFmAunSinAutorizar =>
+      'Last.fm hasn\'t received your authorization yet. Authorize on the page and tap again.';
+
+  @override
+  String get lastFmClavePropiaNota =>
+      'Optional. If you built Kiji yourself, or prefer your own key, create one on Last.fm and paste it here. It\'s stored encrypted, only on this device.';
+
+  @override
+  String get lastFmExplicacion =>
+      'Off by default. If you connect it, every song you listen to halfway (or for 4 minutes) is sent to your Last.fm account: artist, title, album, duration and time. Nothing else. It goes straight from your device to Last.fm, an external service with its own privacy policy; Kiji keeps nothing outside your device. You can disconnect it anytime.';
+
+  @override
+  String get lastFmNoRespondio =>
+      'Last.fm didn\'t respond. Check your connection and try again.';
+
+  @override
+  String get lastFmSinClave =>
+      'This copy of Kiji doesn\'t include a Last.fm key. Add your own below to connect.';
+
+  @override
+  String get lastFmVuelveCuandoAutorices =>
+      'Last.fm opened in your browser. Authorize Kiji there, then come back and tap the button.';
+
+  @override
+  String get scrobblingLastFm => 'Scrobbling to Last.fm';
+
+  @override
+  String get scrobblingLastFmNota =>
+      'Off. Optional: what you listen to, on your Last.fm account';
+
+  @override
+  String get secretoCompartido => 'Shared secret';
+
+  @override
+  String get usarMiPropiaClaveDeApi => 'Use my own API key';
+
+  @override
+  String get yaAutoriceEnLastFm => 'I\'ve authorized Kiji';
 }

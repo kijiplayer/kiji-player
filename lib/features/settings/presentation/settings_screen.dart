@@ -63,6 +63,7 @@ import '../../style/presentation/theme_files.dart';
 import '../../style/presentation/style_parts.dart';
 import '../../local_library/presentation/library_home.dart' show showLibraryEntriesSheet;
 import '../../sponsorblock/sponsorblock.dart' show SkipCategory;
+import '../../scrobble/lastfm_tile.dart';
 import '../../scrobble/listenbrainz_tile.dart';
 import '../../storage/storage_screen.dart';
 import '../../../store_flavor.dart';
@@ -1426,6 +1427,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         subtitle: tx.scrobblingListenBrainzNota,
         keywords: const ['scrobble', 'scrobbling', 'listenbrainz', 'lastfm', 'historial', 'history'], // l10n-ignore
         builder: (context, ref) => const ListenBrainzTile(),
+      ),
+      // Scrobbling a Last.fm (1.0): opcional, apagado de fábrica, con aviso de qué se manda.
+      SettingOption(
+        section: SettingsSection.account,
+        title: tx.scrobblingLastFm,
+        subtitle: tx.scrobblingLastFmNota,
+        keywords: const ['scrobble', 'scrobbling', 'lastfm', 'last.fm', 'audioscrobbler'], // l10n-ignore
+        builder: (context, ref) => const LastFmTile(),
       ),
       SettingOption(
         section: SettingsSection.account,

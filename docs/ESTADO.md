@@ -132,6 +132,19 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
     desde el dispositivo). Pruebas automáticas: `test/remote_sources_test.dart`. Capturas (solo datos inventados) en
     `kiji-interno\pruebas-1.0\servidores`.
 
+- **Importar desde los archivos que exportan las apps (17/12):** `lib/features/import/data/export_parsers.dart`.
+  Spotify «Descargar tus datos» (el .zip o `Playlist1.json`/`YourLibrary.json`: playlists y me gusta), Apple Music
+  (`.xml` de «Exportar playlist/biblioteca», `.txt` en UTF-16, `Apple Music Library Tracks.json` de
+  privacy.apple.com) y Google Takeout en .zip (cada CSV de `playlists/`). Probado con archivos inventados
+  (`test/import_exports_test.dart`); **falta probar con exportaciones reales** de cada servicio.
+- **Last.fm (17/12), apagado de fábrica:** Configuración → Cuenta → «Scrobbling a Last.fm», con aviso de qué se manda
+  (artista, título, álbum, duración y hora; nada de «Ahora suena»). Autorización en la página de Last.fm; sesión
+  cifrada. Clave de la API: **la de Kiji se agrega al compilar** con los secretos `LASTFM_API_KEY` y
+  `LASTFM_API_SECRET` de GitHub Actions (`tool/build_defines.dart`, `release.yml`); **David tiene que crear la cuenta
+  de API en https://www.last.fm/api/account/create y cargar esos dos secretos** (sin ellos, la app pide la clave
+  propia del usuario). Probado contra un Last.fm de mentira (`test/lastfm_test.dart`); **falta probar con Last.fm de
+  verdad** (necesita la clave).
+
 Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
 servidores), salida bit-perfect por DAC USB en Android (experimental,
 apagada, oculta si no queda estable) y todo lo de Android.

@@ -107,6 +107,10 @@ jobs:
           } > "$HOME/kiji-keys/key.properties"
 
       - name: Compilar los 4 APK (universal y por arquitectura)
+        # Clave de Last.fm de Kiji (opcional: sin los secretos, la app pide la clave propia del usuario).
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
         run: dart run tool/release_android.dart $SIN_FIRMA
 
       - name: Borrar la clave del runner
@@ -144,6 +148,9 @@ jobs:
           }
           "KIJI_ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Compilar el instalador
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
         run: dart run tool/installer.dart
       - name: Solo el instalador de esta versión
         shell: pwsh
@@ -188,7 +195,9 @@ jobs:
         # flutter_inappwebview_linux pide opciones de un clang más nuevo: que no frenen la compilación.
         env:
           CXXFLAGS: -Wno-unknown-warning-option
-        run: flutter build linux --release
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+        run: flutter build linux --release $(dart run tool/build_defines.dart)
       - name: Empaquetar (.tar.gz con la carpeta lista para abrir)
         run: |
           version=$(grep -oP '^version: \K[^+\s]+' pubspec.yaml)

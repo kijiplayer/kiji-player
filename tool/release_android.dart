@@ -12,6 +12,8 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
+import 'build_defines.dart';
+
 const _targets = {
   '': null, // universal
   'arm64-v8a': 'android-arm64',
@@ -39,6 +41,7 @@ void main(List<String> args) async {
       '--flavor',
       'prod',
       if (platform != null) '--target-platform=$platform',
+      ...buildDefines(),
     ]);
     final name = abi.isEmpty ? 'Kiji-Player-$version.apk' : 'Kiji-Player-$version-$abi.apk';
     built.add(File('build/app/outputs/flutter-apk/app-prod-release.apk').copySync('${out.path}/$name'));
