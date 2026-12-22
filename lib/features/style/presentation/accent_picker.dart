@@ -95,12 +95,13 @@ class _AccentPickerState extends ConsumerState<AccentPicker> {
     final base = custom ?? KijiColors.violet;
     final hsl = HSLColor.fromColor(base);
 
-    Widget dot({required Widget child, required bool selected, required VoidCallback onTap, String? label}) => Tooltip(
-      message: label ?? '',
-      child: Semantics(
-        container: true,
-        button: true,
-        selected: selected,
+    Widget dot({required Widget child, required bool selected, required VoidCallback onTap, String? label}) => Semantics(
+      // Por fuera del Tooltip: así su texto (el nombre del color) es el del botón para el lector de pantalla.
+      container: true,
+      button: true,
+      selected: selected,
+      child: Tooltip(
+        message: label ?? '',
         child: InkResponse(
           onTap: onTap,
           radius: 24,

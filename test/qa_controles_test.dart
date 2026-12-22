@@ -36,6 +36,22 @@ void main() {
     await tester.tap(find.byTooltip('#3D7BFF'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(dot().flagsCollection.isSelected, Tristate.isTrue);
+    // Cada una con su nombre (al separarlas de la fila quedaban sin él).
+    var swatches = 0;
+    void visit(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      if (data.flagsCollection.isButton) {
+        swatches++;
+        expect('${data.label}${data.tooltip}', isNotEmpty);
+      }
+      node.visitChildren((child) {
+        visit(child);
+        return true;
+      });
+    }
+
+    visit(tester.getSemantics(find.byType(AccentPicker)));
+    expect(swatches, greaterThan(10));
     await tester.pump(const Duration(seconds: 1));
     handle.dispose();
   });

@@ -51,12 +51,13 @@ class TrackStyleSheet extends ConsumerWidget {
     final notifier = ref.read(trackOverridesProvider.notifier);
     final store = ref.read(backgroundStoreProvider);
 
-    Widget dot(Color color, {required bool selected, required VoidCallback onTap, String? label}) => Tooltip(
-      message: label ?? colorHex(color),
-      child: Semantics(
-        container: true,
-        button: true,
-        selected: selected,
+    Widget dot(Color color, {required bool selected, required VoidCallback onTap, String? label}) => Semantics(
+      // Por fuera del Tooltip: así su texto (el nombre del color) es el del botón para el lector de pantalla.
+      container: true,
+      button: true,
+      selected: selected,
+      child: Tooltip(
+        message: label ?? colorHex(color),
         child: InkResponse(
           onTap: onTap,
           radius: 22,

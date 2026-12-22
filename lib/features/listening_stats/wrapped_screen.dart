@@ -154,29 +154,25 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                // Los tres enteros: si no entran en el ancho, se achican.
+                // Los tres a la vista: si no entran en una fila, bajan a otra (achicarlos los dejaba difíciles de tocar).
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      children: [
-                        for (final (key, text, period) in [
-                          ('week', tx.resumenSemana, WrappedPeriod.week(now)),
-                          ('month', tx.resumenMes, WrappedPeriod.month(now.year, now.month)),
-                          ('year', tx.resumenAno, WrappedPeriod.year(now.year)),
-                        ])
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              key: Key('wrapped-$key'),
-                              label: Text(text),
-                              selected: _period == period,
-                              onSelected: (_) => _choose(period),
-                            ),
-                          ),
-                      ],
-                    ),
+                  child: Wrap(
+                    spacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final (key, text, period) in [
+                        ('week', tx.resumenSemana, WrappedPeriod.week(now)),
+                        ('month', tx.resumenMes, WrappedPeriod.month(now.year, now.month)),
+                        ('year', tx.resumenAno, WrappedPeriod.year(now.year)),
+                      ])
+                        ChoiceChip(
+                          key: Key('wrapped-$key'),
+                          label: Text(text),
+                          selected: _period == period,
+                          onSelected: (_) => _choose(period),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 8),

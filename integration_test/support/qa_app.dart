@@ -324,7 +324,13 @@ class QaApp {
   /// futuro recién termina al cerrarla.
   Future<void> open(QaScreen screen) async {
     final opening = Future.sync(() => screen.open(this));
-    if (screen.name.startsWith('configuracion-')) {
+    // Las que antes cambian un ajuste también se esperan: con la PC cargada, el guardado se cruzaba con lo siguiente.
+    final setsFirst = {
+      for (final mode in AppSettings.playerModes) 'reproductor-$mode',
+      'letra-simple',
+      'letra-showcase',
+    };
+    if (screen.name.startsWith('configuracion-') || setsFirst.contains(screen.name)) {
       await opening;
     } else {
       unawaited(opening);
