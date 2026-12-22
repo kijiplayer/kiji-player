@@ -40,6 +40,24 @@ que no son música, botones de menos de 48 px. Migración desde la 0.9.0 con dat
 **Parte D, lanzamiento:** changelog, «Qué hay de nuevo», README, privacidad, `docs/lanzamiento-1.0.md` (textos de cada
 tienda), `docs/MANTENIMIENTO.md` y capturas oficiales (canciones y portadas inventadas) en `kiji-interno\lanzamiento-1.0\`.
 
+**Probado el 22/12 en Windows:** recorrido de 16 escenarios (ventana mínima a grande, claro/oscuro, los estilos, ES/EN, sin
+internet, usuario nuevo): 0 errores. Música real en copias temporales (4 MP3): escaneo, saltos, sin silencios, mezcla y Rayos X.
+Solver firmado: se acepta la serie 2 y se rechaza uno manipulado. YouTube: 4 formas funcionan 20 de 20. `flutter analyze` limpio y
+1244 pruebas en verde. **No repetido hoy:** Navidrome, WebDAV y SMB (probados el 17/12; SMB sigue experimental).
+**Sin instalar:** el instalador de la 1.0 se compiló, pero no se corrió, para no tocar la Kiji instalada en la PC.
+
+**Archivos compilados sin publicar** (Actions, Release `51110884536` a mano, código `d5dea70`), copia en
+`kiji-interno\lanzamiento-1.0\archivos-de-prueba\`:
+
+| Archivo | Dónde |
+|---|---|
+| `Kiji-Player-1.0.0.apk` (universal), `-arm64-v8a`, `-armeabi-v7a`, `-x86_64` | `apk\` (firma `CN=Kiji Player`, `4734c315…`) |
+| `Kiji_Player_1.0.0_Windows_Setup.exe` | `windows\` |
+| `Kiji_Player-x86_64.AppImage` (de prueba, no va en la release) | `appimage\` |
+
+Son de prueba: los que se publican los compila de nuevo `release.yml` al subir la etiqueta. Correr Release a mano no publica,
+pero al terminar vuelve a generar la página de descarga desde `master`.
+
 ## Publicar la 1.0 (checklist, solo con el «publica»)
 
 1. **Antes:** la Parte C (teléfono) probada, o la decisión de publicar sin ella. CI de `v1.0` en verde.
