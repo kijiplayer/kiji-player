@@ -4,6 +4,7 @@
 //   dart run tool/solver_sign.dart keygen <ruta de la llave privada, en kiji-keys>
 //   dart run tool/solver_sign.dart pack --serial <n> --source "yt-dlp/ejs X.Y.Z" [--lib <js>] [--core <js>]
 //   dart run tool/solver_sign.dart sign <ruta de la llave privada>
+//   dart run tool/solver_sign.dart accept <ruta de la llave privada>   (el candidato del mecánico)
 //   dart run tool/solver_sign.dart verify
 
 import 'dart:convert';
@@ -13,6 +14,9 @@ import 'package:cryptography/cryptography.dart';
 
 const _bundle = 'solver/solver.json';
 const _signature = 'solver/solver.json.sig';
+
+/// Lo que propone el mecánico (.github/workflows/mecanico.yml): sin firma, la app no lo mira.
+const _candidate = 'solver/candidato/solver.json';
 const _keysFile = 'lib/features/yt_music/data/solver_keys.dart';
 const _marker = '// llaves-solver';
 
@@ -25,6 +29,8 @@ Future<void> main(List<String> args) async {
       _pack(args.skip(1).toList());
     case 'sign':
       await _sign(args.length > 1 ? args[1] : _usage());
+    case 'accept':
+      await _accept(args.length > 1 ? args[1] : _usage());
     case 'verify':
       exit(await _verify() ? 0 : 1);
     default:
@@ -33,7 +39,7 @@ Future<void> main(List<String> args) async {
 }
 
 Never _usage() {
-  stderr.writeln('Uso: keygen <llave> | pack --serial <n> --source <texto> [--lib <js>] [--core <js>] | sign <llave> | verify');
+  stderr.writeln('Uso: keygen <llave> | pack --serial <n> --source <texto> [--lib <js>] [--core <js>] | sign <llave> | accept <llave> | verify');
   exit(64);
 }
 
@@ -113,6 +119,35 @@ Future<void> _sign(String path) async {
   File(_signature).writeAsStringSync('${base64.encode(signature.bytes)}\n');
   stdout.writeln('Firmado: $_signature');
   if (!await _verify()) _fail('la firma no cuadra con las llaves de $_keysFile (¿es la llave correcta?)');
+}
+
+/// Pone el candidato del mecánico en su lugar y lo firma. Si algo falla, todo queda como estaba.
+Future<void> _accept(String path) async {
+  _outsideRepo(path);
+  if (!File(path).existsSync()) _fail('no existe la llave $path');
+  final candidate = File(_candidate);
+  if (!candidate.existsSync()) _fail('no hay candidato en $_candidate (¿estás en la rama mecanico/…?)');
+  final bytes = candidate.readAsBytesSync();
+  final json = jsonDecode(utf8.decode(bytes));
+  final bundle = File(_bundle), sig = File(_signature);
+  final before = bundle.existsSync() ? bundle.readAsBytesSync() : null;
+  final beforeSig = sig.existsSync() ? sig.readAsBytesSync() : null;
+  final last = before == null ? 0 : (jsonDecode(utf8.decode(before)) as Map)['serial'] as int;
+  if (json is! Map || json['format'] != 1 || json['serial'] is! int || json['lib'] is! String || json['core'] is! String) {
+    _fail('el candidato no tiene el formato de un solver de Kiji.');
+  }
+  if ((json['serial'] as int) <= last) _fail('la serie del candidato (${json['serial']}) no es mayor que la publicada ($last).');
+  final pair = await Ed25519().newKeyPairFromSeed(base64.decode(File(path).readAsStringSync().trim()));
+  final signature = await Ed25519().sign(bytes, keyPair: pair);
+  bundle.writeAsBytesSync(bytes);
+  sig.writeAsStringSync('${base64.encode(signature.bytes)}\n');
+  if (!await _verify()) {
+    before == null ? bundle.deleteSync() : bundle.writeAsBytesSync(before);
+    beforeSig == null ? sig.deleteSync() : sig.writeAsBytesSync(beforeSig);
+    _fail('la llave no es la de Kiji: no se cambió nada.');
+  }
+  candidate.parent.deleteSync(recursive: true);
+  stdout.writeln('Listo: el candidato quedó firmado en $_bundle. Ahora: git add -A solver, commit y push.');
 }
 
 Future<bool> _verify() async {

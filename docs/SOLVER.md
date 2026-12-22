@@ -78,6 +78,19 @@ dart run tool/solver_sign.dart keygen C:\Users\User\kiji-keys\solver_ed25519.key
 En la versión siguiente de Kiji, copiar esos `.js` a `assets/solver/` y subir `bundledSolverSerial`
 al mismo número (así el incluido vuelve a ser el más nuevo).
 
+## El mecánico (`.github/workflows/mecanico.yml`)
+
+Después de cada prueba diaria, si el solver ya no descifra el reproductor, prueba la última versión de
+yt-dlp/ejs y abre un PR con ella en `solver/candidato/`, **sin firmar**. La app no mira esa carpeta: unir el
+PR sin firmar no cambia nada. Para aceptarlo, en la rama del PR:
+
+```powershell
+dart run tool/solver_sign.dart accept C:\Users\User\kiji-keys\solver_ed25519.key
+```
+
+Pone el candidato en `solver/`, lo firma y lo comprueba; si la llave no es la de Kiji, no cambia nada.
+Pasos completos: [MANTENIMIENTO.md](MANTENIMIENTO.md). Ensayo a mano (con Node): `node tool/solver_mechanic.mjs --forzar`.
+
 ## Si se pierde o se filtra la llave privada
 
 - Crear otra con `keygen` (otra ruta) y sacar una versión de Kiji con la pública nueva.
