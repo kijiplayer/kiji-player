@@ -1,7 +1,7 @@
 // Música libre en FLAC y servidores en la app real de Windows (solo en la PC, a mano):
 //   flutter test integration_test/servidores_test.dart -d windows \
 //     --dart-define=KIJI_ND=http://127.0.0.1:4533 --dart-define=KIJI_DAV=http://127.0.0.1:8088 \
-//     --dart-define=KIJI_SRV_USER=prueba --dart-define=KIJI_ND_PASS=... --dart-define=KIJI_DAV_PASS=... \
+//     --dart-define=KIJI_DAV_MUSICA=<carpeta local de /musica> --dart-define=KIJI_SRV_USER=prueba --dart-define=KIJI_ND_PASS=... --dart-define=KIJI_DAV_PASS=... \
 //     [--dart-define=KIJI_CAPTURAS=<carpeta>]
 // Necesita un Navidrome y un WebDAV locales de prueba (ver docs/ESTADO.md): en el WebDAV, `/musica` con música
 // del usuario (copias temporales, nunca en el repo) e `/inventada` con tonos de nombres inventados. Usa datos
@@ -300,7 +300,7 @@ void main() {
     // 4. WebDAV con música real: suena (sin capturas).
     final davMusic = servers.last;
     final davTrack = Track(
-      id: serverTrackId(ServerKind.webdav, davMusic.id, _firstFlac('${Platform.environment['TEMP']}/kiji_servidores/musica')),
+      id: serverTrackId(ServerKind.webdav, davMusic.id, _firstFlac(const String.fromEnvironment('KIJI_DAV_MUSICA'))),
       title: 'WebDAV',
       artist: '',
       coverColor: const Color(0xFF22D3EE),

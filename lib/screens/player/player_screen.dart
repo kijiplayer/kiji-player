@@ -804,6 +804,7 @@ class _BottomActions extends ConsumerWidget {
       return Semantics(
         button: true,
         label: name,
+        onTap: onTap,
         excludeSemantics: true,
         // Con los nombres a la vista el tooltip sobra; sin ellos, aparece al pasar el mouse o al
         // mantener presionado.

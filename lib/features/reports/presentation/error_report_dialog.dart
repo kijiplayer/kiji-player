@@ -10,7 +10,10 @@ import '../data/kiji_logs.dart';
 Future<void> sendReportToDeveloper(BuildContext context, ErrorReport? report) async {
   final messenger = ScaffoldMessenger.of(context);
   final uri = githubIssueUri(report, log: await KijiLogs.text());
-  final ok = await launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
+  final ok = await launchUrl(uri, mode: LaunchMode.externalApplication).catchError((Object error) {
+    debugPrint('=== INFORMES: no se pudo abrir el navegador: $error ===');
+    return false;
+  });
   if (!ok) messenger.showSnackBar(SnackBar(content: Text(tx.noSePudoAbrirElNavegador)));
 }
 

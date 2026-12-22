@@ -57,6 +57,7 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
         child: Semantics(
           button: true,
           label: label,
+          onTap: onTap,
           excludeSemantics: true,
           child: Material(
             key: Key('car-$key'),

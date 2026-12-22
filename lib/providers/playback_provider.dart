@@ -1026,6 +1026,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
         queue: const [],
         currentIndex: 0,
         repeatMode: state.repeatMode,
+        volume: state.volume,
       );
       _unshuffledIds = null;
       await _memory.clear();

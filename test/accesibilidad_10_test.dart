@@ -112,4 +112,22 @@ void main() {
       await tester.pump(const Duration(seconds: 40));
     });
   }
+
+  // `excludeSemantics: true` descarta también la acción del InkWell de adentro: sin `onTap` en el propio
+  // Semantics, el lector de pantalla lee «botón» y no lo puede activar.
+  test('Ningún botón leído por los lectores de pantalla queda sin acción', () {
+    final broken = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      final text = file.readAsStringSync();
+      for (final match in RegExp(r'\bSemantics\(').allMatches(text)) {
+        final end = text.indexOf(RegExp(r'\bchild:'), match.end);
+        final args = text.substring(match.end, end < 0 ? text.length : end);
+        if (args.contains('excludeSemantics: true') && args.contains('button:') && !args.contains('onTap:')) {
+          broken.add('${file.path}:${'\n'.allMatches(text.substring(0, match.start)).length + 1}');
+        }
+      }
+    }
+    expect(broken, isEmpty);
+  });
 }

@@ -64,6 +64,7 @@ class StyleCard extends StatelessWidget {
       button: true,
       selected: selected,
       label: '${styleName(style)}. ${_phrase(style)}',
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: KijiColors.surface,

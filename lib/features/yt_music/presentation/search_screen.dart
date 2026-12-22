@@ -314,7 +314,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         _error = tx.noSePudoBuscarRevisaTu;
         _loading = false;
       });
-      debugPrint('=== BÚSQUEDA: error al buscar ${_kind.name} "$query": $error ===');
+      debugPrint('=== BÚSQUEDA: error al buscar ${_kind.name}: $error ===');
     }
   }
 

@@ -406,6 +406,7 @@ class _Badge extends StatelessWidget {
       label: '${tx.rachaLogroDias(days)}. $detail',
       button: onShare != null,
       hint: onShare == null ? null : tx.rachaCompartirLogro,
+      onTap: onShare,
       excludeSemantics: true,
       child: InkWell(
         key: Key('streak-badge-$days'),

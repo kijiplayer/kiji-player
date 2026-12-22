@@ -1,0 +1,311 @@
+// QA de la 1.0 en la app real de Windows (solo en la PC). Se corre en partes a la vez con:
+//   dart run tool/qa_windows.dart controles | visual | integracion
+// Modos (variable QA_MODO):
+// - controles: abre cada pantalla de [qaScreens], toca cada botón, fila, interruptor, deslizador y campo, y anota
+//   qué cambió (pantalla, ajuste, reproducción, archivo o algo fuera de Kiji, simulado). Sin efecto = problema.
+// - visual: cada pantalla en una combinación de tamaño, estilo, tema, idioma y tamaño de texto; busca textos cortados,
+//   encimados o fuera de la ventana y deja capturas.
+// Datos inventados en una carpeta temporal (nunca los de Kiji de la PC).
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:just_audio_media_kit/just_audio_media_kit.dart';
+import 'package:kiji_player/features/lyrics/presentation/lyrics_fullscreen.dart';
+import 'package:kiji_player/features/settings/domain/app_settings.dart';
+import 'package:kiji_player/features/desktop/mini_mode.dart';
+import 'package:kiji_player/features/sleep_timer/sleep_timer_provider.dart';
+import 'package:kiji_player/providers/playback_provider.dart';
+import 'package:kiji_player/providers/shell_provider.dart';
+
+import 'support/demo_app.dart';
+import 'support/qa_app.dart';
+
+final _env = Platform.environment;
+final _out = _env['QA_SALIDA'] ?? '${Directory.systemTemp.path}/kiji_qa';
+
+/// La parte que le toca a este proceso: «2/4».
+(int, int) get _part {
+  final parts = (_env['QA_PARTE'] ?? '0/1').split('/').map(int.parse).toList();
+  return (parts[0], parts[1]);
+}
+
+void _write(String name, Object json) => File('$_out/$name')
+  ..parent.createSync(recursive: true)
+  ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(json));
+
+// --- Controles --------------------------------------------------------------------------------
+
+/// Lo que puede cambiar al tocar algo.
+class _Snapshot {
+  _Snapshot(QaApp app)
+    : text = screenText(app.tester),
+      settings = jsonEncode(app.settings.toJson()),
+      top = app.topRoute,
+      out = outside.length,
+      full = '${app.container.read(playerFullscreenProvider)}${app.container.read(lyricsFullscreenProvider)}',
+      mini = app.container.read(miniModeProvider),
+      tab = app.container.read(shellTabProvider),
+      play = _playback(app),
+      files = _files(app.support);
+  final Set<String> text;
+  final String settings;
+  final Route<dynamic> top;
+  final int out;
+  final String full;
+  final bool mini;
+  final ShellTab tab;
+  final String play;
+  final Map<String, String> files;
+
+  static String _playback(QaApp app) {
+    final s = app.container.read(playbackProvider);
+    return '${s.isPlaying}|${s.track?.id}|${s.queue.map((t) => t.id).join(',')}|${s.shuffleEnabled}|${s.repeatMode}|'
+        '${s.volume}|${s.isPlaying ? '' : s.position.inMilliseconds}';
+  }
+
+  static Map<String, String> _files(Directory dir) => {
+    for (final f in dir.listSync(recursive: true).whereType<File>())
+      if (!f.path.contains('logs') && !f.path.endsWith('playback_state.json') && !f.path.endsWith('.tmp'))
+        f.path: '${f.statSync().size}',
+  };
+}
+
+/// Los efectos entre [a] y [b]; [noise] son textos que cambian solos (el tiempo de la canción).
+List<String> _effects(_Snapshot a, _Snapshot b, Set<String> noise) => [
+  if (!identical(a.top, b.top)) b.top is PopupRoute ? 'abre una hoja o un diálogo' : 'cambia de pantalla',
+  if (a.settings != b.settings) 'cambia un ajuste',
+  if (a.play != b.play) 'reproducción',
+  if (b.out > a.out) outside.sublist(a.out).toSet().join(', '),
+  if (a.full != b.full) 'pantalla completa',
+  if (a.mini != b.mini) 'modo mini',
+  if (a.tab != b.tab) 'cambia de pestaña',
+  if (!_same(a.files, b.files)) 'guarda datos',
+  if (a.text.difference(b.text).union(b.text.difference(a.text)).difference(noise).isNotEmpty) 'cambia lo que se ve',
+];
+
+bool _same(Map<String, String> a, Map<String, String> b) =>
+    a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
+
+/// Las hojas y los diálogos que este proceso ya recorrió.
+final _sheets = <String>{};
+
+/// Filas que se repiten (canciones de una lista): con la primera de cada tipo alcanza.
+String _kind(QaControl c) {
+  var label = c.label;
+  for (final s in [...demoSongs]) {
+    label = label.replaceAll(s.$1, '♪').replaceAll(s.$2, '♪').replaceAll(s.$3, '♪');
+  }
+  return '${c.role}|${label.replaceAll(RegExp(r'[\d:.,]+'), '#')}';
+}
+
+class _Crawler {
+  _Crawler(this.app, this.screen, this.report);
+  final QaApp app;
+  final QaScreen screen;
+  final List<Map<String, Object?>> report;
+  final _done = <String>{};
+  late AppSettings _base;
+
+  WidgetTester get t => app.tester;
+
+  Future<bool> _open(List<QaControl> path) async {
+    if (app.container.read(miniModeProvider)) {
+      await t.runAsync(() => app.container.read(miniModeProvider.notifier).exit());
+    }
+    await t.runAsync(() => app.player.pause());
+    await t.runAsync(() => app.container.read(sleepTimerProvider.notifier).cancel());
+    if (jsonEncode(app.settings.toJson()) != jsonEncode(_base.toJson())) await app.setSettings((_) => _base);
+    await app.home(screen.tab);
+    await app.open(screen);
+    await app.settle(screen.online ? 14 : 9);
+    for (final step in path) {
+      final again = _find(step);
+      if (again == null) return false;
+      await _touch(again, step.data.hasAction(SemanticsAction.tap) ? 'tocar' : 'mantener');
+      await app.settle(8);
+    }
+    return true;
+  }
+
+  QaControl? _find(QaControl c) {
+    final now = controlsOf(t);
+    return now.where((x) => x.key == c.key).firstOrNull ?? now.where((x) => _kind(x) == _kind(c)).firstOrNull;
+  }
+
+  Future<void> _touch(QaControl c, String how) async {
+    switch (how) {
+      case 'mantener':
+        await t.longPressAt(c.rect.center);
+      case 'mover':
+        await t.tapAt(Offset(c.rect.left + c.rect.width * 0.23, c.rect.center.dy));
+      case 'escribir':
+        await t.tapAt(c.rect.center);
+        await app.settle(3);
+        final field = find.byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus);
+        if (field.evaluate().isNotEmpty) await t.enterText(field.first, 'pap');
+      default:
+        await t.tapAt(c.rect.center);
+    }
+  }
+
+  Future<void> run() async {
+    _base = app.settings;
+    await _visit(const [], screen.name);
+  }
+
+  Future<void> _visit(List<QaControl> path, String place) async {
+    app.where = place;
+    if (!await _open(path)) {
+      report.add({'lugar': place, 'estado': 'no se pudo volver a abrir'});
+      return;
+    }
+    await app.shot('$_out/controles', place.replaceAll(RegExp(r'[^\w-]+'), '_'), scale: 0.6);
+    final all = controlsOf(t);
+    // Una hoja igual a otra ya recorrida (por ejemplo, la de playlists) no se repite.
+    if (path.isNotEmpty && !_sheets.add(({for (final c in all) _kind(c)}.toList()..sort()).join('\n'))) return;
+    for (final c in all) {
+      if (!_done.add('${path.length}|${_kind(c)}')) continue;
+      final entry = <String, Object?>{'lugar': place, 'control': c.label, 'tipo': c.role};
+      report.add(entry);
+      if (c.label.isEmpty) entry['aviso'] = 'sin nombre';
+      if (!c.enabled) {
+        entry['estado'] = 'desactivado';
+        continue;
+      }
+      final ways = [
+        if (c.role == 'campo') 'escribir' else if (c.role == 'deslizador') 'mover' else if (c.data.hasAction(SemanticsAction.tap)) 'tocar',
+        if (c.data.hasAction(SemanticsAction.longPress)) 'mantener',
+      ];
+      Route<dynamic>? opened;
+      for (final how in ways) {
+        app.where = '$place › ${c.label} ($how)';
+        if (!await _open(path)) continue;
+        final now = _find(c);
+        if (now == null) {
+          entry[how] = 'ya no está';
+          continue;
+        }
+        final before = _Snapshot(app);
+        await app.settle(4);
+        final idle = _Snapshot(app);
+        final noise = before.text.difference(idle.text).union(idle.text.difference(before.text));
+        final errors = app.errors.length;
+        await _touch(now, how);
+        var effects = <String>[];
+        for (var wait = 0; wait < 5 && effects.isEmpty; wait++) {
+          await app.settle(wait == 0 ? 7 : 8);
+          effects = _effects(idle, _Snapshot(app), noise);
+        }
+        // El resto de lo que haga (abrir algo después de cargar) se ve al final.
+        entry[how] = effects.isEmpty ? 'SIN EFECTO' : effects.join(' + ');
+        if (app.errors.length > errors) entry['errores'] = app.errors.sublist(errors);
+        final top = app.topRoute;
+        // Una hoja nueva encima (no la de antes, que vuelve a verse al cerrar otra).
+        if (how == 'tocar' && !identical(top, idle.top) && idle.top.isActive && top is PopupRoute && path.length < 3) {
+          opened = top;
+        }
+      }
+      if (opened != null) await _visit([...path, c], '$place › ${c.label.split(' ').take(5).join(' ')}');
+    }
+  }
+}
+
+// --- Visual -----------------------------------------------------------------------------------
+
+const _sizes = {
+  'minima': Size(360, 560),
+  '800x600': Size(800, 600),
+  '1280x720': Size(1280, 720),
+  '1920x1080': Size(1920, 1080),
+  '2560x1440': Size(2560, 1440),
+};
+
+/// Cada tamaño con cada estilo; tema, idioma y texto grande van rotando para que se crucen todos con todos.
+final visualCombos = [
+  for (final (i, size) in _sizes.keys.indexed)
+    for (final (j, style) in AppSettings.styles.indexed)
+      (
+        size: size,
+        style: style,
+        theme: (i + j).isEven ? 'dark' : 'light',
+        language: ((i + 1) * (j + 1) ~/ 2 + j).isEven ? 'es' : 'en',
+        scale: (i * 2 + j) % 3 == 0 ? 1.3 : 1.0,
+      ),
+];
+
+Future<void> _visual(WidgetTester tester, int index) async {
+  final c = visualCombos[index];
+  final tag = '${c.size}_${c.style}_${c.theme}_${c.language}_${(c.scale * 100).round()}';
+  final app = await QaApp.start(
+    tester,
+    'visual-$tag',
+    size: _sizes[c.size]!,
+    textScale: c.scale,
+    settings: (s) => s.copyWith(style: c.style, theme: c.theme, language: c.language, phoneMusic: 'on'),
+  );
+  final user = {for (final s in demoSongs) ...[s.$1, s.$2, s.$3], 'Late Night Drive', 'Sunday Morning', demoRoot.path};
+  final found = <String, List<String>>{};
+  final base = app.settings;
+  for (final screen in qaScreens) {
+    app.where = screen.name;
+    if (app.settings != base) await app.setSettings((_) => base);
+    await app.home(screen.tab);
+    await app.open(screen);
+    await app.settle(12);
+    final problems = visualProblems(tester, user);
+    if (problems.isNotEmpty) found[screen.name] = problems;
+    await app.shot('$_out/visual/$tag', screen.name, scale: c.size.startsWith('2') || c.size.startsWith('19') ? 0.5 : 0.8);
+  }
+  final errors = await app.close();
+  _write('visual/$tag.json', {'errores': errors, 'problemas': found});
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  JustAudioMediaKit.prefetchPlaylist = true;
+  JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
+  demoRoot = Directory('${Directory.systemTemp.path}/kiji_qa_datos');
+  final (part, parts) = _part;
+  final only = _env['QA_SOLO']?.split(',');
+
+  if (_env['QA_MODO'] == 'visual') {
+    for (var i = 0; i < visualCombos.length; i++) {
+      if (i % parts != part) continue;
+      testWidgets('visual ${visualCombos[i]}', (tester) => _visual(tester, i), timeout: const Timeout(Duration(minutes: 8)));
+    }
+    return;
+  }
+
+  final screens = [
+    for (final s in qaScreens)
+      // Las opciones de la playlist se abren desde la playlist, con sus acciones de verdad.
+      if (s.name != 'playlist-opciones' && (only == null || only.contains(s.name))) s,
+  ];
+  for (var i = part; i < screens.length; i += parts) {
+    final screen = screens[i];
+    testWidgets('controles ${screen.name}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final app = await QaApp.start(
+        tester,
+        'controles-${screen.name}',
+        // Muy alta: así casi todo lo que hay en la pantalla está a la vista sin desplazar.
+        size: const Size(1280, 2600),
+        online: screen.online,
+        settings: (s) => s.copyWith(phoneMusic: 'on'),
+      );
+      final report = <Map<String, Object?>>[];
+      try {
+        await _Crawler(app, screen, report).run();
+      } catch (error, stack) {
+        report.add({'lugar': app.where, 'estado': 'la prueba se cortó: $error', 'pila': '$stack'.split('\n').take(6).toList()});
+      }
+      final errors = await app.close();
+      semantics.dispose();
+      _write('controles/${screen.name}.json', {'errores': errors, 'controles': report});
+    }, timeout: const Timeout(Duration(minutes: 15)));
+  }
+}

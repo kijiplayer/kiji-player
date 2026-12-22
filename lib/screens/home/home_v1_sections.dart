@@ -144,6 +144,7 @@ class _Star extends ConsumerWidget {
       child: Semantics(
         button: true,
         label: star.isNew ? '${star.artist} · ${tx.nuevoParaTi}' : star.artist,
+        onTap: () => _open(context, ref),
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -494,6 +495,7 @@ class _SonandoCardState extends ConsumerState<SonandoCard> with SingleTickerProv
     return Semantics(
       button: true,
       label: '${tx.sonando}: ${track.title} · ${track.artist}',
+      onTap: () => PlayerScreen.open(context),
       excludeSemantics: true,
       child: Glass(
         key: const Key('sonando-card'),

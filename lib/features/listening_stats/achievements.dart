@@ -80,6 +80,7 @@ class AchievementsGrid extends StatelessWidget {
         Semantics(
           button: a.earned,
           label: '${a.title}. ${a.earned ? tx.logroGanado : tx.logroAvance(a.value, a.goal)}',
+          onTap: a.earned ? () => AchievementShareScreen.open(context, a) : null,
           excludeSemantics: true,
           child: InkWell(
             key: Key('achievement-${a.kind.name}-${a.goal}'),

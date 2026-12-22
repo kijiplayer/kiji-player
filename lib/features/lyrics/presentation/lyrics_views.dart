@@ -473,6 +473,7 @@ class _PlayPause extends ConsumerWidget {
     return Semantics(
       button: true,
       label: playing ? tx.pausar : tx.reproducir,
+      onTap: ref.read(playbackProvider.notifier).togglePlayPause,
       excludeSemantics: true,
       child: Material(
         color: Colors.white.withValues(alpha: 0.14),

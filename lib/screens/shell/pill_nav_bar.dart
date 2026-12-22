@@ -132,6 +132,7 @@ class _PillItem extends StatelessWidget {
       selected: selected,
       button: true,
       label: destination.labelOf(context),
+      onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

@@ -83,3 +83,6 @@ kiji_recorrido/
 recorrido*_capturas/
 **/capturas_recorrido/
 integration_test/capturas/
+
+# Punto de entrada generado por tool/qa_windows.dart
+integration_test/qa_todas.dart

@@ -12,6 +12,11 @@ String scrubPersonalData(String text) {
 }
 
 final _rules = <(RegExp, String Function(Match))>[
+  // Qué canción era: lo que se escucha es personal, y el informe se publica en GitHub.
+  (
+    RegExp(r'(=== (?:REPRODUCCION|ERROR AL CARGAR|DESCARGAS|MEMORIA|SIN SILENCIOS|MEZCLA|IMPORTAR)\b[^"\n]*)".*"'),
+    (m) => '${m[1]}[canción]'
+  ),
   // URLs de audio de YouTube: llevan la IP, firmas y tokens.
   (RegExp(r'''https?://[^\s'"]*googlevideo\.com[^\s'"]*'''), (_) => 'https://…googlevideo.com/[url oculta]'),
   // Correos.
@@ -21,14 +26,15 @@ final _rules = <(RegExp, String Function(Match))>[
   // Encabezados y parámetros sensibles.
   (RegExp(r'(Authorization|Cookie|Set-Cookie)\s*[:=]\s*[^\n]*', caseSensitive: false), (m) => '${m[1]}: [oculto]'),
   (
-    RegExp(r'\b(key|api_?key|token|pot|po_?token|sig|signature|lsig|ip|cookie|visitor_?data|sapisid|auth|password|pass|n)=[^&\s,;)]+',
+    RegExp(r'\b(key|api_?key|token|pot|po_?token|sig|signature|lsig|ip|cookie|visitor_?data|sapisid|auth|password|pass|u|n)=[^&\s,;)]+',
         caseSensitive: false),
     (m) => '${m[1]}=[oculto]'
   ),
   (RegExp(r'"(visitorData|poToken|apiKey|cookie|authorization)"\s*:\s*"[^"]*"', caseSensitive: false), (m) => '"${m[1]}": "[oculto]"'),
-  // Nombre de usuario en rutas (Windows, Linux, macOS) y la memoria del teléfono.
-  (RegExp(r'([A-Za-z]:[\\/]+Users[\\/]+)[^\\/\s]+', caseSensitive: false), (m) => '${m[1]}…'),
-  (RegExp(r'(/(?:home|Users)/)[^/\s]+'), (m) => '${m[1]}…'),
+  // Nombre de usuario en rutas (Windows, Linux, macOS), también con espacios («C:\Users\Ana Pérez\…»), y la
+  // memoria del teléfono.
+  (RegExp(r'''([A-Za-z]:[\\/]+Users[\\/]+)(?:[^\\/\n:*?"<>|]+(?=[\\/])|[^\\/\s'"]+)''', caseSensitive: false), (m) => '${m[1]}…'),
+  (RegExp(r'''(/(?:home|Users)/)(?:[^/\n:'"]+(?=/)|[^/\s'"]+)'''), (m) => '${m[1]}…'),
   (RegExp(r'/storage/emulated/\d+'), (_) => '[almacenamiento]'),
   (RegExp(r'/data/user/\d+/[^/\s]+'), (_) => '[datos de la app]'),
   // IPs.
