@@ -6716,4 +6716,32 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sincNuncaBorra =>
       'Sincronizar suma, no borra. Si cambiaste la misma playlist en los dos equipos, queda la versión más reciente. Las canciones guardadas como archivo suenan si el otro equipo también las tiene.';
+
+  @override
+  String get bienvenidaPrueba => 'Para empezar';
+
+  @override
+  String get bienvenidaPruebaNota =>
+      'Tres cosas que vale la pena probar primero.';
+
+  @override
+  String get bienvenidaPrueba1Titulo => 'Gira la ruleta';
+
+  @override
+  String get bienvenidaPrueba1Texto =>
+      '¿No sabes qué poner? «Aleatorio», en Inicio, elige por ti. Y DJ Kiji arma una mezcla con lo que escuchas.';
+
+  @override
+  String get bienvenidaPrueba2Titulo => 'Tu resumen, cuando quieras';
+
+  @override
+  String get bienvenidaPrueba2Texto =>
+      'Tus artistas, tus canciones y tus horas de la semana, el mes o el año. Se calcula aquí y no sale de tu dispositivo.';
+
+  @override
+  String get bienvenidaPrueba3Titulo => 'Hazlo tuyo';
+
+  @override
+  String get bienvenidaPrueba3Texto =>
+      'Siete estilos y temas de la comunidad. En el siguiente paso eliges el tuyo.';
 }

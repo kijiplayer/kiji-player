@@ -1819,5 +1819,13 @@
   "sincGrupoAparienciaNota": "Style, theme, colors and font",
   "sincGrupoReproduccion": "Playback",
   "sincGrupoReproduccionNota": "Crossfade, gapless and even volume",
-  "sincNuncaBorra": "Syncing adds, it never deletes. If you changed the same playlist on both devices, the most recent version stays. Songs stored as files play if the other device has them too."
+  "sincNuncaBorra": "Syncing adds, it never deletes. If you changed the same playlist on both devices, the most recent version stays. Songs stored as files play if the other device has them too.",
+  "bienvenidaPrueba": "To get started",
+  "bienvenidaPruebaNota": "Three things worth trying first.",
+  "bienvenidaPrueba1Titulo": "Spin the wheel",
+  "bienvenidaPrueba1Texto": "Not sure what to play? “Shuffle”, on Home, picks for you. And DJ Kiji builds a mix from what you listen to.",
+  "bienvenidaPrueba2Titulo": "Your recap, any time",
+  "bienvenidaPrueba2Texto": "Your artists, songs and hours for the week, month or year. Worked out here, and it never leaves your device.",
+  "bienvenidaPrueba3Titulo": "Make it yours",
+  "bienvenidaPrueba3Texto": "Seven styles, plus community themes. You’ll pick yours in the next step."
 }

@@ -10900,6 +10900,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sincronizar suma, no borra. Si cambiaste la misma playlist en los dos equipos, queda la versión más reciente. Las canciones guardadas como archivo suenan si el otro equipo también las tiene.'**
   String get sincNuncaBorra;
+
+  /// No description provided for @bienvenidaPrueba.
+  ///
+  /// In es, this message translates to:
+  /// **'Para empezar'**
+  String get bienvenidaPrueba;
+
+  /// No description provided for @bienvenidaPruebaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Tres cosas que vale la pena probar primero.'**
+  String get bienvenidaPruebaNota;
+
+  /// No description provided for @bienvenidaPrueba1Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Gira la ruleta'**
+  String get bienvenidaPrueba1Titulo;
+
+  /// No description provided for @bienvenidaPrueba1Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No sabes qué poner? «Aleatorio», en Inicio, elige por ti. Y DJ Kiji arma una mezcla con lo que escuchas.'**
+  String get bienvenidaPrueba1Texto;
+
+  /// No description provided for @bienvenidaPrueba2Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu resumen, cuando quieras'**
+  String get bienvenidaPrueba2Titulo;
+
+  /// No description provided for @bienvenidaPrueba2Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus artistas, tus canciones y tus horas de la semana, el mes o el año. Se calcula aquí y no sale de tu dispositivo.'**
+  String get bienvenidaPrueba2Texto;
+
+  /// No description provided for @bienvenidaPrueba3Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hazlo tuyo'**
+  String get bienvenidaPrueba3Titulo;
+
+  /// No description provided for @bienvenidaPrueba3Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'Siete estilos y temas de la comunidad. En el siguiente paso eliges el tuyo.'**
+  String get bienvenidaPrueba3Texto;
 }
 
 class _AppLocalizationsDelegate

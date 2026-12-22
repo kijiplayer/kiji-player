@@ -1,5 +1,6 @@
 // Recorrido de toda la app en la PC, SOLO EN PC:
-//   flutter test integration_test/recorrido_test.dart -d windows
+//   $env:KIJI_PRUEBAS=1; flutter test integration_test/recorrido_test.dart -d windows
+// (KIJI_PRUEBAS: para que no choque con una Kiji abierta, ver windows/runner/main.cpp).
 // Usa una carpeta de datos temporal (nunca la de Kiji de la PC) con canciones, artistas,
 // portadas y letra inventadas. Pasa por cada pantalla en ventana chica y grande, con y sin
 // internet, y falla si aparece algún error de Flutter, un error no capturado o una línea de
@@ -57,7 +58,16 @@ import 'package:kiji_player/features/yt_music/presentation/extractor_health_scre
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/version.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
+import 'package:kiji_player/features/audio_quality/presentation/track_info_screen.dart';
+import 'package:kiji_player/features/listening_stats/wrapped_screen.dart';
+import 'package:kiji_player/features/phone_sync/presentation/phone_sync_screen.dart';
+import 'package:kiji_player/features/playback_extras/car_mode.dart';
+import 'package:kiji_player/features/remote/presentation/free_music_screen.dart';
+import 'package:kiji_player/features/remote/presentation/servers_screen.dart';
+import 'package:kiji_player/features/storage/storage_screen.dart';
+import 'package:kiji_player/features/style/presentation/theme_store_screen.dart';
 import 'package:kiji_player/screens/player/player_screen.dart';
+import 'package:kiji_player/theme/kiji_tokens.dart';
 import 'package:kiji_player/widgets/global_mini_player.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
@@ -383,7 +393,7 @@ Future<void> _selection(WidgetTester tester, String name, {Finder? only}) async 
 }
 
 Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container, List<Track> tracks,
-    {required bool online}) async {
+    {required bool online, String style = 'nocturne'}) async {
   await _tab(tester, Icons.home_rounded, '$tag-inicio');
   final scroll = find.byType(Scrollable);
   if (scroll.evaluate().isNotEmpty) {
@@ -551,6 +561,29 @@ Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container,
       await _settle(tester, 6);
     }
   });
+  // Lo nuevo de la 1.0.
+  await _visit(tester, '$tag-resumen', () => WrappedScreen.open(_ctx), scroll: true);
+  await _visit(tester, '$tag-almacenamiento', () => StorageScreen.open(_ctx), scroll: true);
+  await _visit(tester, '$tag-musica-libre', () => FreeMusicScreen.open(_ctx));
+  await _visit(tester, '$tag-servidores', () => ServersScreen.open(_ctx));
+  await _visit(tester, '$tag-tienda-estilos', () => ThemeStoreScreen.open(_ctx), scroll: true);
+  await _visit(tester, '$tag-ficha', () => TrackInfoScreen.open(_ctx, tracks.first), scroll: true);
+  await _visit(tester, '$tag-sincronizar', () => PhoneSyncScreen.open(_ctx), scroll: true);
+  await _visit(tester, '$tag-modo-auto', () => CarModeScreen.open(_ctx));
+  for (final mode in ['compact', 'immersive']) {
+    await tester.runAsync(() => container.read(settingsProvider.notifier).update((s) => s.copyWith(playerMode: mode)));
+    await _visit(tester, '$tag-reproductor-$mode', () => PlayerScreen.open(_ctx));
+  }
+  await tester.runAsync(() => container.read(settingsProvider.notifier).update((s) => s.copyWith(playerMode: 'normal')));
+  // Los estilos nuevos, en Inicio y en el reproductor.
+  for (final look in KijiStyle.values.map((v) => v.name).where((v) => v != style)) {
+    await tester.runAsync(() => container.read(settingsProvider.notifier).update((s) => s.copyWith(style: look)));
+    await _settle(tester, 8);
+    await _tab(tester, Icons.home_rounded, '$tag-estilo-$look-inicio');
+    await _visit(tester, '$tag-estilo-$look-reproductor', () => PlayerScreen.open(_ctx));
+  }
+  await tester.runAsync(() => container.read(settingsProvider.notifier).update((s) => s.copyWith(style: style)));
+  await _settle(tester, 8);
   await _visit(tester, '$tag-bienvenida', () => WelcomeScreen.open(_ctx, instant: true));
   await _visit(
     tester,
@@ -613,7 +646,7 @@ void main() {
     if (fresh) {
       // Usuario nuevo: la bienvenida aparece sola; se recorre entera y se empieza.
       await _shot(tester, '$tag-bienvenida-1');
-      for (var page = 2; page <= 5; page++) {
+      for (var page = 2; page <= 6; page++) {
         final next = find.textContaining(RegExp(r'^(Siguiente|Next)$'));
         if (next.evaluate().isEmpty) {
           _problems.add('$tag: la bienvenida no apareció sola o le falta "Siguiente" (página $page)');
@@ -644,7 +677,7 @@ void main() {
       await _tab(tester, Icons.library_music_rounded, '$tag-biblioteca-vacia');
       await _visit(tester, '$tag-configuracion', () => SettingsScreen.open(_ctx), scroll: true);
     } else {
-      await _walk(tester, tag, container, tracks, online: online);
+      await _walk(tester, tag, container, tracks, online: online, style: style);
     }
 
     // Que todo lo pendiente termine antes de mirar el registro.

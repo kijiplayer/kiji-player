@@ -3781,5 +3781,13 @@
   "sincGrupoAparienciaNota": "Estilo, tema, colores y tipografía",
   "sincGrupoReproduccion": "Reproducción",
   "sincGrupoReproduccionNota": "Mezcla entre canciones, sin silencios y Volumen parejo",
-  "sincNuncaBorra": "Sincronizar suma, no borra. Si cambiaste la misma playlist en los dos equipos, queda la versión más reciente. Las canciones guardadas como archivo suenan si el otro equipo también las tiene."
+  "sincNuncaBorra": "Sincronizar suma, no borra. Si cambiaste la misma playlist en los dos equipos, queda la versión más reciente. Las canciones guardadas como archivo suenan si el otro equipo también las tiene.",
+  "bienvenidaPrueba": "Para empezar",
+  "bienvenidaPruebaNota": "Tres cosas que vale la pena probar primero.",
+  "bienvenidaPrueba1Titulo": "Gira la ruleta",
+  "bienvenidaPrueba1Texto": "¿No sabes qué poner? «Aleatorio», en Inicio, elige por ti. Y DJ Kiji arma una mezcla con lo que escuchas.",
+  "bienvenidaPrueba2Titulo": "Tu resumen, cuando quieras",
+  "bienvenidaPrueba2Texto": "Tus artistas, tus canciones y tus horas de la semana, el mes o el año. Se calcula aquí y no sale de tu dispositivo.",
+  "bienvenidaPrueba3Titulo": "Hazlo tuyo",
+  "bienvenidaPrueba3Texto": "Siete estilos y temas de la comunidad. En el siguiente paso eliges el tuyo."
 }

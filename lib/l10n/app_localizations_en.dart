@@ -6700,4 +6700,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sincNuncaBorra =>
       'Syncing adds, it never deletes. If you changed the same playlist on both devices, the most recent version stays. Songs stored as files play if the other device has them too.';
+
+  @override
+  String get bienvenidaPrueba => 'To get started';
+
+  @override
+  String get bienvenidaPruebaNota => 'Three things worth trying first.';
+
+  @override
+  String get bienvenidaPrueba1Titulo => 'Spin the wheel';
+
+  @override
+  String get bienvenidaPrueba1Texto =>
+      'Not sure what to play? “Shuffle”, on Home, picks for you. And DJ Kiji builds a mix from what you listen to.';
+
+  @override
+  String get bienvenidaPrueba2Titulo => 'Your recap, any time';
+
+  @override
+  String get bienvenidaPrueba2Texto =>
+      'Your artists, songs and hours for the week, month or year. Worked out here, and it never leaves your device.';
+
+  @override
+  String get bienvenidaPrueba3Titulo => 'Make it yours';
+
+  @override
+  String get bienvenidaPrueba3Texto =>
+      'Seven styles, plus community themes. You’ll pick yours in the next step.';
 }
