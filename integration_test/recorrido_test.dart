@@ -192,8 +192,7 @@ Future<Uint8List> _launchCover(int i, Color a, Color b) async {
   return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
 }
 
-Uint8List _tone(int seconds, double hz) {
-  const rate = 8000;
+Uint8List _tone(int seconds, double hz, {int rate = 8000}) {
   final samples = rate * seconds;
   final data = ByteData(44 + samples * 2);
   void ascii(int at, String s) {
@@ -266,8 +265,9 @@ Future<List<Track>> _seed(
   final overrides = <String, dynamic>{};
   for (var i = 0; i < songs.length; i++) {
     final s = songs[i];
-    final file = File('${tones.path}/tono_$i.wav');
-    if (!file.existsSync()) file.writeAsBytesSync(_tone(24, 220.0 + i * 55));
+    final seconds = launch ? 158 + i * 9 : 24;
+    final file = File('${tones.path}/${launch ? 'lanzamiento' : 'tono'}_$i.wav');
+    if (!file.existsSync()) file.writeAsBytesSync(_tone(seconds, 220.0 + i * 55, rate: launch ? 44100 : 8000));
     final track = Track(
       id: 'local-${9001 + i}',
       title: s.$1,
@@ -276,7 +276,7 @@ Future<List<Track>> _seed(
       coverColor: Color(s.$4),
       audioUrl: file.path,
       source: TrackSource.local,
-      durationMs: launch ? 158000 + i * 9000 : 24000,
+      durationMs: seconds * 1000,
       sizeBytes: file.lengthSync(),
     );
     tracks.add(track);
@@ -294,7 +294,7 @@ Future<List<Track>> _seed(
       Playlist(
         id: 'pl-demo0',
         name: 'Late Night Drive',
-        tracks: [tracks[0], tracks[3], tracks[5], tracks[1]],
+        tracks: launch ? tracks : [tracks[0], tracks[3], tracks[5], tracks[1]],
         createdAt: now,
         updatedAt: now,
         colorValue: 0xFF7C5CFF,
@@ -846,6 +846,8 @@ void main() {
           if (pc) {
             await tester.tap(find.text(tx.letra).first, warnIfMissed: false);
             await _settle(tester);
+            await tester.tap(find.text(tx.mostrarLaLetraAqui).first, warnIfMissed: false);
+            await _settle(tester);
             await _shot(tester, '$where-$language-02-letra');
             await page('03-playlist', () => PlaylistScreen.open(_ctx, 'pl-demo0'));
             await page('04-resumen', () => WrappedScreen.open(_ctx));
@@ -858,14 +860,15 @@ void main() {
             await look('nocturne', 'immersive');
             await page('02-inmersivo', () => PlayerScreen.open(_ctx));
             await page('03-letra', () => LyricsScreen.open(_ctx));
-            await page('04-resumen', () async {
-              unawaited(WrappedScreen.open(_ctx));
-              await _settle(tester);
-              await tester.tap(find.byKey(const Key('wrapped-next')));
-            });
+            unawaited(WrappedScreen.open(_ctx));
+            await _settle(tester);
+            await tester.tap(find.byKey(const Key('wrapped-next')));
+            await _settle(tester);
+            await _shot(tester, '$where-$language-04-resumen');
+            await kijiNavigatorKey.currentState?.maybePop();
+            await _settle(tester);
             await _tab(tester, Icons.library_music_rounded, '$where-$language-05-biblioteca');
-            await page('06-sonido', () => SoundScreen.open(_ctx));
-            for (final (n, style) in [('07', 'tocadiscos'), ('08', 'marea'), ('09', 'consola'), ('10', 'paper')]) {
+            for (final (n, style) in [('06', 'tocadiscos'), ('07', 'marea'), ('08', 'consola'), ('09', 'paper')]) {
               await look(style, 'normal');
               await page('$n-$style', () => PlayerScreen.open(_ctx));
             }

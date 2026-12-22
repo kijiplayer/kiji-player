@@ -102,7 +102,7 @@ class PlayerScreen extends ConsumerWidget {
     // Modos: pantalla completa (mientras está abierto) o compacto (se recuerda).
     final full = ref.watch(playerFullscreenProvider);
     final mode = ref.watch(settingsProvider.select((s) => s.playerMode));
-    final compact = !full && mode == 'compact';
+    final choseCompact = !full && mode == 'compact';
     // Inmersivo (1.0): en una ventana angosta (teléfono); en pantalla completa, el de siempre.
     final immersive = !full && mode == 'immersive';
     if (track == null) {
@@ -138,7 +138,7 @@ class PlayerScreen extends ConsumerWidget {
                   child: SafeArea(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        if (immersive && constraints.maxHeight >= 560) {
+                        if (immersive && constraints.maxHeight >= 660) {
                           return Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: KijiSizes.playerMaxWidth),
@@ -155,6 +155,9 @@ class PlayerScreen extends ConsumerWidget {
                             ),
                           );
                         }
+                        // Pantalla baja (teléfono en horizontal, ventana chica): compacto, sea cual sea el modo
+                        // elegido. Si no, el play quedaba debajo del borde.
+                        final compact = choseCompact || (!full && constraints.maxHeight < 620);
                         // Pantalla completa: la portada grande. Compacto: chica, al lado del título.
                         // Ventana ancha: todo en una columna centrada (la onda, el título y los controles no
                         // quedan de punta a punta).

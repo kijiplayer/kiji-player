@@ -1,4 +1,4 @@
-# Estado de Kiji (17/12/2026)
+# Estado de Kiji (22/12/2026)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
@@ -8,13 +8,60 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - **No habrá 0.9.1 (decisión del 17/12):** todo sale junto en la **1.0.0**. El PR #52 se cerró sin unir («Se incluye en
   la 1.0»); la rama `release/0.9.1` queda de respaldo (no borrarla). `v1.0` ya tiene todos sus arreglos (comprobado el
   17/12: solver, extractor, prueba diaria y `solver/` firmado, idénticos).
-- **1.0 en curso:** rama `v1.0` (desde la 0.9.1), versión **1.0.0+18** (sin etiqueta ni release), subida a GitHub, sin
-  PR. Ver «1.0» abajo. **Decisión (16/12):** la 1.0 es la versión más grande y la última por un tiempo: todo lo del plan
+- **1.0 en curso:** rama `v1.0` (desde la 0.9.1), versión **1.0.0+18** (sin etiqueta ni release), subida a GitHub, con
+  el PR borrador #53 hacia `master` (solo para el CI: no unir sin el «publica»). Ver «1.0» abajo. **Decisión (16/12):** la 1.0 es la versión más grande y la última por un tiempo: todo lo del plan
   entra en ella. Solver firmado: dónde lo busca la app y qué comprobar al publicar, en `docs/SOLVER.md`.
 - **Issue #51** (prueba diaria del extractor): **cerrado** por la corrida de prueba del 16/12 en `release/0.9.1`
   (VISIONOS «bloqueo» desde la IP de GitHub + solver ✅ → «aviso»).
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
+
+## Sesión del 22/12: identidad, pulido y lanzamiento
+
+**Parte A, Identidad (los 5 puntos hechos):**
+
+1. **Estilos** Marea, Recorte, Consola y Tocadiscos, y «Tema en vivo».
+2. **Tienda de estilos** (`.kijitheme`, catálogo en `themes/` de `master`: aparece al unir `v1.0`).
+3. **Paquetes de íconos y widgets** Portada, Controles y Racha (Android, sin probar en teléfono).
+4. **Sincronización teléfono–PC** (`lib/features/phone_sync/`): red local, cifrada (AES-256-GCM), sin nube. Se empareja con
+   un QR o un código de 36 caracteres. Suma, nunca borra; una playlist cambiada en los dos equipos se queda con la más
+   reciente. Kiji **no pide la cámara**: el QR se lee con la cámara del teléfono, y si no abre el enlace se escribe el
+   código. Probada entre dos equipos simulados en la misma PC; falta con un teléfono de verdad.
+5. **Mecánico del solver** (`.github/workflows/mecanico.yml`): si el solver falla, prueba el yt-dlp/ejs nuevo y abre un PR
+   **sin firmar**. Pasos para firmarlo en `docs/MANTENIMIENTO.md`. Corre recién cuando esté en `master`.
+
+**Parte B, pulido en Windows:** recorrido automático de toda la app real (`integration_test/recorrido_test.dart`) con datos
+inventados. Encontró y se arregló: el reproductor inmersivo se desbordaba en pantallas bajas (también en teléfonos de
+360 × 800), botones de playlist cortados, la ficha de la pista con rutas largas, «Música libre» que abría con grabaciones
+que no son música, botones de menos de 48 px. Migración desde la 0.9.0 con datos creados por el código de la 0.9.0
+(`test/migracion_10_test.dart`). Accesibilidad de las pantallas nuevas: `test/accesibilidad_10_test.dart`. Rendimiento:
+`docs/RENDIMIENTO_1.0.md`.
+
+**Parte D, lanzamiento:** changelog, «Qué hay de nuevo», README, privacidad, `docs/lanzamiento-1.0.md` (textos de cada
+tienda), `docs/MANTENIMIENTO.md` y capturas oficiales (canciones y portadas inventadas) en `kiji-interno\lanzamiento-1.0\`.
+
+## Publicar la 1.0 (checklist, solo con el «publica»)
+
+1. **Antes:** la Parte C (teléfono) probada, o la decisión de publicar sin ella. CI de `v1.0` en verde.
+2. GitHub → Settings → Actions → General → marcar **«Allow GitHub Actions to create and approve pull requests»**.
+3. PR #53: quitar «BORRADOR (no unir)» del título, *Ready for review*, y unirlo a `master` con *Merge*.
+4. **Solver en `master`:** abrir
+   `https://raw.githubusercontent.com/kijiplayer/kiji-player/master/solver/solver.json` (debe verse la serie 2) y correr
+   `dart run tool/solver_sign.dart verify`. Lo mismo con `master/themes/catalog.json` (catálogo de estilos).
+5. **Etiqueta:** `git switch master; git pull; git tag v1.0.0; git push origin v1.0.0`. `release.yml` tarda unos 30 minutos.
+6. **Comprobar la release:** 4 APK + `Kiji-Player.apk` + `Kiji-Player-arm64.apk`, 2 instaladores y `SHA256SUMS.txt`; que sea
+   *Latest*; firma `CN=Kiji Player`, huella `4734c315…`. Linux no va (`PUBLICAR_LINUX: 'false'` en `release.yml`).
+7. **Notas:** pegar arriba el texto de `docs/lanzamiento-1.0.md` §1.
+8. **Página:** se actualiza sola al terminar Release (si no: Actions → Pages → *Run workflow*). Mirar también `/privacy/`.
+9. **Obtainium:** nada que subir; comprobar que ve la 1.0.0.
+10. **Scoop:** Excavator lo actualiza en unas 4 horas (o a mano: Actions en `scoop-kiji`).
+11. **itch.io:** `cd C:\Users\User\kiji-interno\tiendas; .\itch_subir.ps1 1.0.0`, y pegar la descripción nueva.
+12. **winget:** `wingetcreate update KijiPlayer.KijiPlayer --version 1.0.0 --urls <URL del instalador> --submit`. Si la 0.8.6
+    sigue sin aceptarse (PR #490138), actualizar ese PR a la 1.0.0 en vez de abrir otro.
+13. **SourceForge:** mirar que copió la release; si no, subir los archivos. Actualizar textos y capturas.
+14. **Uptodown (opcional):** textos en `docs/lanzamiento-1.0.md` §7.
+15. Actions → «Mecánico del solver» → *Run workflow* una vez, para ver que corre.
+16. En Kiji 1.0 instalada: una canción de YouTube, y Configuración → Privacidad → Salud del Extractor.
 
 ## Arreglos de la 0.9.1 (ahora dentro de la 1.0)
 
@@ -143,10 +190,9 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   la pantalla explica los pasos para crearla. Probado contra un Last.fm de mentira (`test/lastfm_test.dart`); falta
   probar con Last.fm de verdad (con una clave propia).
 
-Falta de la 1.0: «Teléfono sincronizado» (no existe sincronización entre teléfono y PC: hay que diseñarla sin
-servidores), salida bit-perfect por DAC USB en Android (experimental, apagada, oculta si no queda estable; **sin
-empezar**: sin teléfono ni DAC no hay cómo comprobar que sea estable, y la idea es usar
-`AudioManager.setPreferredMixerAttributes` con `MIXER_BEHAVIOR_BIT_PERFECT`, solo Android 14+) y todo lo de Android.
+Falta de la 1.0: salida bit-perfect por DAC USB en Android (**sin empezar**: sin teléfono ni DAC no hay cómo comprobar que
+sea estable; la idea es `AudioManager.setPreferredMixerAttributes` con `MIXER_BEHAVIOR_BIT_PERFECT`, solo Android 14+) y
+probar todo lo de Android. No bloquea la publicación: no se anuncia en ningún lado.
 
 ## Qué falla hoy
 
@@ -182,6 +228,11 @@ empezar**: sin teléfono ni DAC no hay cómo comprobar que sea estable, y la ide
   (avance, cancelar) y sonar en modo avión; portadas de Subsonic en la notificación; SMB contra un NAS o una PC
   con una carpeta compartida (experimental). **Cabeceras sin el proxy de just_audio** (`useProxyForRequestHeaders:
   false`): comprobar en Android el WebDAV y el modo de YouTube «con encabezados» (respaldo de la fuente por pedazos).
+
+- 1.0, identidad (22/12): **sincronizar** con la PC (QR con la cámara del teléfono, código escrito, enlace `kiji://sync` con
+  Kiji cerrada y abierta, que vuelva a sincronizar al abrir, y que diga algo claro sin Wi‑Fi); los siete estilos;
+  widgets Portada, Controles y Racha; paquetes de íconos; tienda de estilos e instalar un `.kijitheme`; bienvenida de 6
+  pantallas; actualizar desde la 0.9.0 instalada sin perder nada; reproductor inmersivo en una pantalla de 360 × 800.
 
 ## Versión de emergencia (si YouTube rompe VISIONOS antes de la 1.0)
 

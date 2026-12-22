@@ -102,6 +102,17 @@ void main() {
     }
   }
 
+  testWidgets('Teléfono en horizontal o ventana mínima: el play entero a la vista, en todos los modos', (tester) async {
+    for (final mode in ['normal', 'compact', 'immersive']) {
+      for (final size in const [Size(915, 412), Size(360, 560), Size(360, 640), Size(360, 760)]) {
+        await _pump(tester, size, mode: mode);
+        final play = tester.getRect(find.byType(ProgressPlayButton));
+        expect(play.bottom, lessThanOrEqualTo(size.height), reason: '$mode, $size');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
   testWidgets('El menú ⋯ con el teléfono en horizontal no se desborda (se desplaza)', (tester) async {
     await _pump(tester, const Size(960, 432));
     final errors = <String>[];

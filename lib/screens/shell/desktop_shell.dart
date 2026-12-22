@@ -306,9 +306,12 @@ class _QueuePanel extends ConsumerWidget {
             key: const Key('right-panel-tabs'),
             showSelectedIcon: false,
             segments: [
-              ButtonSegment(value: 0, label: Text(tx.sonando)),
-              ButtonSegment(value: 1, label: Text(tx.letra)),
-              ButtonSegment(value: 2, label: Text(tx.cola)),
+              // En un solo renglón («Now playing» no entraba): si hace falta, se achica.
+              for (final (i, name) in [tx.sonando, tx.letra, tx.cola].indexed)
+                ButtonSegment(
+                  value: i,
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(name, softWrap: false)),
+                ),
             ],
             selected: {tab},
             onSelectionChanged: (value) => ref.read(rightPanelTabProvider.notifier).state = value.first,

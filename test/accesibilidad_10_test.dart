@@ -55,7 +55,7 @@ Future<Directory> _noDisk() async => throw const FileSystemException('sin disco 
 void main() {
   final screens = <String, (Size, Widget Function())>{
     'reproductor inmersivo': (const Size(360, 720), () => const PlayerScreen()),
-    'reproductor inmersivo bajo': (const Size(360, 560), () => const PlayerScreen()),
+    'reproductor inmersivo bajo': (const Size(360, 670), () => const PlayerScreen()),
     'modo auto': (const Size(360, 720), () => const CarModeScreen()),
     'modo auto en horizontal': (const Size(720, 360), () => const CarModeScreen()),
     'ruleta': (const Size(360, 720), () => const Scaffold(body: ShuffleWheelCard())),

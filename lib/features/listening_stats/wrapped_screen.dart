@@ -237,6 +237,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                       Expanded(
                         child: Text(tx.soloEnEsteDispositivo, style: TextStyle(color: KijiColors.muted, fontSize: 12)),
                       ),
+                      const SizedBox(width: 12),
                       if (!stats.isEmpty)
                         FilledButton.icon(
                           key: const Key('wrapped-share'),

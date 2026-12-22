@@ -449,6 +449,11 @@ class RenderLiquidGlass extends RenderProxyBox {
     }
     // Lo de detrás, ya desenfocado (sin desenfocar nada en este cuadro).
     final layers = _backdrop?.layers ?? const <GlassLayer>[];
+    if (layers.isEmpty && !floating && _palette.isLight) {
+      // Tema claro sin fondo que mostrar (Configuración): una base clara. Sin ella, la sombra negra de
+      // abajo se veía a través del vidrio y la tarjeta quedaba gris.
+      canvas.drawRect(rect, Paint()..color = _palette.background);
+    }
     const layerAlpha = 1.0;
     // Vidrio real (0.9): el fondo con refracción de verdad en el borde y el arcoíris, en un solo
     // dibujo por capa. Si no hay shader (apagado o sin soporte), el de siempre.
