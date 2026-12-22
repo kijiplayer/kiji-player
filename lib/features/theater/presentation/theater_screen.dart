@@ -7,6 +7,7 @@ import '../../lyrics/presentation/lyrics_share.dart' show renderToPng;
 import '../data/theater_store.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// "Tu Teatro": como un resumen del año, en tarjetas. Lo más tomateado, lo más aplaudido y datos
 /// graciosos. Todo sale del dispositivo; una tarjeta se guarda o comparte como imagen solo si se
@@ -88,7 +89,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> with SingleTicker
     ];
     return Scaffold(
       appBar: AppBar(
-        title: Text(tx.tuTeatro),
+        title: BarTitle(tx.tuTeatro),
         actions: [
           IconButton(
             key: const Key('theater-share'),

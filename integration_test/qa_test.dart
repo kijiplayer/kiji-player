@@ -97,7 +97,7 @@ final _sheets = <String>{};
 
 /// Filas que se repiten (canciones de una lista): con la primera de cada tipo alcanza.
 String _kind(QaControl c) {
-  var label = c.label;
+  var label = c.label.replaceFirst('Ahora: ', '');
   for (final s in [...demoSongs]) {
     label = label.replaceAll(s.$1, '♪').replaceAll(s.$2, '♪').replaceAll(s.$3, '♪');
   }
@@ -202,6 +202,61 @@ class _Crawler {
     await _visit(const [], screen.name);
   }
 
+  /// Lo que ya no estaba porque un paso anterior cambió los datos (borró la playlist, quitó la canción…).
+  final missing = <(QaControl, String, List<QaControl>, String, Map<String, Object?>)>[];
+
+  /// Usa [c] de la forma [how] y anota el efecto. Devuelve la hoja o el diálogo que abrió, para recorrerlo.
+  Future<Route<dynamic>?> _try(
+    QaControl c,
+    String how,
+    List<QaControl> path,
+    String place,
+    Map<String, Object?> entry,
+  ) async {
+    app.where = '$place › ${c.label} ($how)';
+    if (!await _open(path)) return null;
+    final now = _find(c);
+    if (now == null) {
+      entry[how] = 'ya no está';
+      missing.add((c, how, path, place, entry));
+      return null;
+    }
+    final before = _Snapshot(app);
+    await app.settle(4);
+    final idle = _Snapshot(app);
+    final noise = before.text.difference(idle.text).union(idle.text.difference(before.text));
+    final errors = app.errors.length;
+    await _touch(now, how);
+    var effects = <String>[];
+    for (var wait = 0; wait < 5 && effects.isEmpty; wait++) {
+      await app.settle(wait == 0 ? 7 : 8);
+      effects = _effects(idle, _Snapshot(app), noise);
+    }
+    // Una acción que solo existe para el lector de pantalla (la barrita de una hoja) o que el mouse no alcanzó.
+    if (effects.isEmpty && how == 'tocar') {
+      final node = _find(c);
+      if (node != null) semanticsOwner(t).performAction(node.id, SemanticsAction.tap);
+      await app.settle(12);
+      effects = _effects(idle, _Snapshot(app), noise);
+      if (effects.isNotEmpty) entry['aviso'] = 'solo responde al lector de pantalla (${now.rect})';
+    }
+    final chosen = now.data.flagsCollection.isSelected == Tristate.isTrue;
+    entry[how] = effects.isEmpty ? (chosen ? 'ya está elegido' : 'SIN EFECTO') : effects.join(' + ');
+    if (app.errors.length > errors) entry['errores'] = app.errors.sublist(errors);
+    final top = app.topRoute;
+    // Una hoja nueva encima (no la de antes, que vuelve a verse al cerrar otra).
+    final opened = how == 'tocar' && !identical(top, idle.top) && idle.top.isActive && top is PopupRoute;
+    return opened && path.length < 3 ? top : null;
+  }
+
+  /// Repite, con la app recién abierta, lo que en [first] ya no estaba.
+  Future<void> retry(_Crawler first) async {
+    _base = app.settings;
+    for (final (c, how, path, place, entry) in first.missing) {
+      await _try(c, how, path, place, entry);
+    }
+  }
+
   Future<void> _visit(List<QaControl> path, String place) async {
     app.where = place;
     if (!await _open(path)) {
@@ -222,46 +277,17 @@ class _Crawler {
         continue;
       }
       final ways = [
-        if (c.role == 'campo') 'escribir' else if (c.role == 'deslizador') 'mover' else if (c.data.hasAction(SemanticsAction.tap)) 'tocar',
+        if (c.role == 'campo')
+          'escribir'
+        else if (c.role == 'deslizador')
+          'mover'
+        else if (c.data.hasAction(SemanticsAction.tap))
+          'tocar',
         if (c.data.hasAction(SemanticsAction.longPress)) 'mantener',
       ];
       Route<dynamic>? opened;
       for (final how in ways) {
-        app.where = '$place › ${c.label} ($how)';
-        if (!await _open(path)) continue;
-        final now = _find(c);
-        if (now == null) {
-          entry[how] = 'ya no está';
-          continue;
-        }
-        final before = _Snapshot(app);
-        await app.settle(4);
-        final idle = _Snapshot(app);
-        final noise = before.text.difference(idle.text).union(idle.text.difference(before.text));
-        final errors = app.errors.length;
-        await _touch(now, how);
-        var effects = <String>[];
-        for (var wait = 0; wait < 5 && effects.isEmpty; wait++) {
-          await app.settle(wait == 0 ? 7 : 8);
-          effects = _effects(idle, _Snapshot(app), noise);
-        }
-        // Una acción que solo existe para el lector de pantalla (la barrita de una hoja) o que el mouse no alcanzó.
-        if (effects.isEmpty && how == 'tocar') {
-          final node = _find(c);
-          if (node != null) semanticsOwner(t).performAction(node.id, SemanticsAction.tap);
-          await app.settle(12);
-          effects = _effects(idle, _Snapshot(app), noise);
-          if (effects.isNotEmpty) entry['aviso'] = 'solo responde al lector de pantalla (${now.rect})';
-        }
-        // El resto de lo que haga (abrir algo después de cargar) se ve al final.
-        final chosen = now.data.flagsCollection.isSelected == Tristate.isTrue;
-        entry[how] = effects.isEmpty ? (chosen ? 'ya está elegido' : 'SIN EFECTO') : effects.join(' + ');
-        if (app.errors.length > errors) entry['errores'] = app.errors.sublist(errors);
-        final top = app.topRoute;
-        // Una hoja nueva encima (no la de antes, que vuelve a verse al cerrar otra).
-        if (how == 'tocar' && !identical(top, idle.top) && idle.top.isActive && top is PopupRoute && path.length < 3) {
-          opened = top;
-        }
+        opened = await _try(c, how, path, place, entry) ?? opened;
       }
       if (opened != null) await _visit([...path, c], '$place › ${c.label.split(' ').take(5).join(' ')}');
     }
@@ -301,7 +327,12 @@ Future<void> _visual(WidgetTester tester, int index) async {
     textScale: c.scale,
     settings: (s) => s.copyWith(style: c.style, theme: c.theme, language: c.language, phoneMusic: 'on'),
   );
-  final user = {for (final s in demoSongs) ...[s.$1, s.$2, s.$3], 'Late Night Drive', 'Sunday Morning', demoRoot.path};
+  final user = {
+    for (final s in demoSongs) ...[s.$1, s.$2, s.$3],
+    'Late Night Drive',
+    'Sunday Morning',
+    demoRoot.path,
+  };
   final found = <String, List<String>>{};
   final base = app.settings;
   for (final screen in qaScreens) {
@@ -312,7 +343,11 @@ Future<void> _visual(WidgetTester tester, int index) async {
     await app.settle(12);
     final problems = visualProblems(tester, user);
     if (problems.isNotEmpty) found[screen.name] = problems;
-    await app.shot('$_out/visual/$tag', screen.name, scale: c.size.startsWith('2') || c.size.startsWith('19') ? 0.5 : 0.8);
+    await app.shot(
+      '$_out/visual/$tag',
+      screen.name,
+      scale: c.size.startsWith('2') || c.size.startsWith('19') ? 0.5 : 0.8,
+    );
   }
   final errors = await app.close();
   _write('visual/$tag.json', {'errores': errors, 'problemas': found});
@@ -330,7 +365,11 @@ void main() {
   if (_env['QA_MODO'] == 'visual') {
     for (var i = 0; i < visualCombos.length; i++) {
       if (i % parts != part) continue;
-      testWidgets('visual ${visualCombos[i]}', (tester) => _visual(tester, i), timeout: const Timeout(Duration(minutes: 8)));
+      testWidgets(
+        'visual ${visualCombos[i]}',
+        (tester) => _visual(tester, i),
+        timeout: const Timeout(Duration(minutes: 8)),
+      );
     }
     return;
   }
@@ -344,21 +383,34 @@ void main() {
     final screen = screens[i];
     testWidgets('controles ${screen.name}', (tester) async {
       final semantics = tester.ensureSemantics();
-      final app = await QaApp.start(
+      Future<QaApp> start(String name) => QaApp.start(
         tester,
-        'controles-${screen.name}',
+        name,
         // Muy alta: así casi todo lo que hay en la pantalla está a la vista sin desplazar.
         size: const Size(1280, 2600),
         online: screen.online,
         settings: (s) => s.copyWith(phoneMusic: 'on'),
       );
       final report = <Map<String, Object?>>[];
-      try {
-        await _Crawler(app, screen, report).run();
-      } catch (error, stack) {
-        report.add({'lugar': app.where, 'estado': 'la prueba se cortó: $error', 'pila': '$stack'.split('\n').take(6).toList()});
+      final errors = <String>[];
+      _Crawler? first;
+      // Dos vueltas: la segunda, con datos nuevos, solo para lo que la primera borró o cambió.
+      for (final round in ['controles', 'repaso']) {
+        if (round == 'repaso' && first!.missing.isEmpty) break;
+        final app = await start('$round-${screen.name}');
+        final crawler = _Crawler(app, screen, report);
+        try {
+          await (first == null ? crawler.run() : crawler.retry(first));
+        } catch (error, stack) {
+          report.add({
+            'lugar': app.where,
+            'estado': 'la prueba se cortó: $error',
+            'pila': '$stack'.split('\n').take(6).toList(),
+          });
+        }
+        first ??= crawler;
+        errors.addAll(await app.close());
       }
-      final errors = await app.close();
       semantics.dispose();
       _write('controles/${screen.name}.json', {'errores': errors, 'controles': report});
     }, timeout: const Timeout(Duration(minutes: 15)));

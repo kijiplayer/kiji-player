@@ -1324,7 +1324,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get listasInteligentesCalculadasEnTuTelefono =>
-      'LISTAS INTELIGENTES · CALCULADAS EN TU TELÉFONO';
+      'LISTAS INTELIGENTES · CALCULADAS EN TU DISPOSITIVO';
 
   @override
   String get masOpciones => 'Más opciones';

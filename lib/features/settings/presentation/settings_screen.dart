@@ -70,6 +70,7 @@ import '../../scrobble/lastfm_tile.dart';
 import '../../scrobble/listenbrainz_tile.dart';
 import '../../storage/storage_screen.dart';
 import '../../../store_flavor.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Secciones de Configuración, en el orden en que se muestran, cada una con su ícono y una
 /// descripción corta.
@@ -261,7 +262,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(tr(context).settingsTitle)),
+      appBar: AppBar(title: BarTitle(tr(context).settingsTitle)),
       body: !wide
           ? list
           : Row(
@@ -1838,7 +1839,7 @@ class SettingsSectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(section.label)),
+    appBar: AppBar(title: BarTitle(section.label)),
     body: SettingsSectionView(section: section, options: options, highlight: highlight),
   );
 }

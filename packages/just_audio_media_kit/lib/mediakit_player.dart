@@ -109,12 +109,19 @@ class MediaKitPlayer extends AudioPlayerPlatform {
   /// Kiji: que mpv no busque archivos junto al audio (ver el constructor).
   static const mpvNoSiblingFiles = {'sub-auto': 'no', 'audio-file-auto': 'no', 'cover-art-auto': 'no'};
 
+  /// Kiji: la caché de mpv, solo en memoria (en disco fallaba en Windows, «Failed to create file cache», y Kiji ya
+  /// tiene la suya).
+  static const mpvCache = {'cache-on-disk': 'no'};
+
   MediaKitPlayer(super.id) {
     live.add(this);
     _player = Player(
         configuration: PlayerConfiguration(
       // Kiji: el tono lo maneja [applyAudio] (con `pitch: true`, media_kit reescribe `af`).
       pitch: false,
+      // Kiji: con `false`, media_kit pide la opción `osc`, que esta libmpv no trae (un error en el registro por canción).
+      // libmpv no dibuja controles por su cuenta.
+      osc: true,
       protocolWhitelist: JustAudioMediaKit.protocolWhitelist,
       title: JustAudioMediaKit.title,
       bufferSize: JustAudioMediaKit.bufferSize,
@@ -133,7 +140,7 @@ class MediaKitPlayer extends AudioPlayerPlatform {
     // mismo nombre). Desde la 0.8.2 cada descarga tiene su letra al lado (<id>.lrc): mpv la abría
     // como subtítulo externo, fallaba ("Can not open external file") y la canción no sonaba.
     // Kiji muestra las letras por su cuenta: mpv solo tiene que abrir el audio.
-    for (final option in mpvNoSiblingFiles.entries) {
+    for (final option in {...mpvNoSiblingFiles, ...mpvCache}.entries) {
       unawaited(setProperty(_player, option.key, option.value));
     }
 

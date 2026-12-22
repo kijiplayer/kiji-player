@@ -284,9 +284,9 @@ class _NewMomentSheetState extends ConsumerState<_NewMomentSheet> {
                 ButtonSegment(
                   value: false,
                   icon: const Icon(Icons.place_outlined),
-                  label: Text(tx.esteSegundo(formatDuration(widget.position))),
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(tx.esteSegundo(formatDuration(widget.position)))),
                 ),
-                ButtonSegment(value: true, icon: const Icon(Icons.straighten_rounded), label: Text(tx.unTramo)),
+                ButtonSegment(value: true, icon: const Icon(Icons.straighten_rounded), label: FittedBox(fit: BoxFit.scaleDown, child: Text(tx.unTramo))),
               ],
               selected: {_interval},
               onSelectionChanged: (v) => setState(() => _interval = v.first),

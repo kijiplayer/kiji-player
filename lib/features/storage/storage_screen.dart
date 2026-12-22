@@ -13,6 +13,7 @@ import '../downloads/data/storage_info_impl.dart';
 import '../downloads/presentation/downloads_screen.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../widgets/bar_title.dart';
 
 /// Cuánto ocupa cada cosa de Kiji en el dispositivo.
 class StorageUsage {
@@ -126,7 +127,7 @@ class StorageScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final usage = ref.watch(storageUsageProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.almacenamiento)),
+      appBar: AppBar(title: BarTitle(tx.almacenamiento)),
       body: usage.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text(tx.noSePudoMedirElEspacio)),

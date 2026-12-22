@@ -16,6 +16,7 @@ import '../domain/audio_quality.dart';
 import '../domain/xray.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Etiqueta de calidad (1.0): «24-bit / 44,1 kHz», «Opus 133 kbps». Tocarla abre la ficha.
 class QualityBadge extends ConsumerWidget {
@@ -62,7 +63,7 @@ class TrackInfoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final facts = ref.watch(trackAudioFactsProvider(trackKey(track)));
     return Scaffold(
-      appBar: AppBar(title: Text(tx.fichaDeLaPista)),
+      appBar: AppBar(title: BarTitle(tx.fichaDeLaPista)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [

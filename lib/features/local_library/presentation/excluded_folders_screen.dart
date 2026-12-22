@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../settings/data/settings_store.dart';
+import '../../../widgets/bar_title.dart';
 
 /// "Carpetas excluidas": lo que no se lee como música (notas de voz, audios de chats, grabadoras).
 /// Se quita o se agrega (por nombre o eligiendo una carpeta) y se puede volver a las de fábrica.
@@ -39,7 +40,7 @@ class ExcludedFoldersScreen extends ConsumerWidget {
     final folders = ref.watch(settingsProvider.select((s) => s.localExclusions.folders));
     final isDefault = ref.watch(settingsProvider.select((s) => s.excludedFolders == null));
     return Scaffold(
-      appBar: AppBar(title: Text(tx.carpetasExcluidas)),
+      appBar: AppBar(title: BarTitle(tx.carpetasExcluidas)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [

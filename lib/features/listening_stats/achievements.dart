@@ -8,6 +8,7 @@ import '../../widgets/kiji_logo.dart';
 import '../lyrics/presentation/lyrics_share.dart' show renderToPng;
 import '../share_cards/now_playing_card.dart' show kijiCardUrl;
 import 'listening_stats.dart';
+import '../../widgets/bar_title.dart';
 
 /// Logros de escucha (1.0): horas de música, artistas distintos y días con música, de siempre.
 /// Se calculan con el registro del dispositivo; los de racha siguen en Rachas.
@@ -148,7 +149,7 @@ class _AchievementShareScreenState extends State<AchievementShareScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tx.compartirPoster)),
+    appBar: AppBar(title: BarTitle(tx.compartirPoster)),
     body: SafeArea(
       child: Column(
         children: [

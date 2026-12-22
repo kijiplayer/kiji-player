@@ -15,6 +15,7 @@ import '../data/archive_downloads.dart';
 import '../data/internet_archive.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 final internetArchiveProvider = Provider<InternetArchiveClient>((ref) => InternetArchiveClient());
 
@@ -61,7 +62,7 @@ class _FreeMusicScreenState extends ConsumerState<FreeMusicScreen> {
   Widget build(BuildContext context) {
     final results = ref.watch(freeMusicSearchProvider(_query));
     return Scaffold(
-      appBar: AppBar(title: Text(tx.musicaLibreFlac)),
+      appBar: AppBar(title: BarTitle(tx.musicaLibreFlac)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
         children: [

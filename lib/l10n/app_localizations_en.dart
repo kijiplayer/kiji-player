@@ -1323,7 +1323,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listasInteligentesCalculadasEnTuTelefono =>
-      'SMART LISTS · CALCULATED ON YOUR PHONE';
+      'SMART LISTS · CALCULATED ON YOUR DEVICE';
 
   @override
   String get masOpciones => 'More options';

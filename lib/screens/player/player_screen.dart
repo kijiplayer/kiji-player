@@ -275,11 +275,14 @@ class _TopBar extends ConsumerWidget {
           // Pantalla completa: salir (en la PC también con Esc).
           Consumer(
             builder: (context, ref, _) => ref.watch(playerFullscreenProvider)
-                ? GlassIconButton(
-                    key: const Key('player-fullscreen-exit'),
-                    icon: Icons.fullscreen_exit_rounded,
-                    tooltip: tx.salirDePantallaCompleta,
-                    onPressed: () => ref.read(playerFullscreenProvider.notifier).state = false,
+                ? Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GlassIconButton(
+                      key: const Key('player-fullscreen-exit'),
+                      icon: Icons.fullscreen_exit_rounded,
+                      tooltip: tx.salirDePantallaCompleta,
+                      onPressed: () => ref.read(playerFullscreenProvider.notifier).state = false,
+                    ),
                   )
                 : const SizedBox.shrink(),
           ),

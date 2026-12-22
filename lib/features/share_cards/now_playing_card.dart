@@ -13,6 +13,7 @@ import '../lyrics/presentation/lyrics_share.dart' show renderToPng;
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../utils/share_image.dart';
+import '../../widgets/bar_title.dart';
 
 /// Estilos de la tarjeta de la canción que suena (0.9). **Nunca lleva letras** (tienen derechos).
 enum ShareCardStyle {
@@ -299,7 +300,7 @@ class _ShareCardScreenState extends State<_ShareCardScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tx.compartirTarjeta)),
+    appBar: AppBar(title: BarTitle(tx.compartirTarjeta)),
     body: SafeArea(
       child: Column(
         children: [

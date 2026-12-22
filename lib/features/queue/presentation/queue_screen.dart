@@ -15,6 +15,7 @@ import '../../../widgets/album_cover.dart';
 import '../../customize/presentation/track_text.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// "Qué suena después": reordenar arrastrando, quitar (con Deshacer) y
 /// saltar a una canción. El orden se guarda solo.
@@ -35,7 +36,7 @@ class QueueScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(tx.cola),
+        title: BarTitle(tx.cola),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(24),
           child: Padding(

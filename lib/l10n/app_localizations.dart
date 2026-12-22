@@ -2312,7 +2312,7 @@ abstract class AppLocalizations {
   /// No description provided for @listasInteligentesCalculadasEnTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'LISTAS INTELIGENTES · CALCULADAS EN TU TELÉFONO'**
+  /// **'LISTAS INTELIGENTES · CALCULADAS EN TU DISPOSITIVO'**
   String get listasInteligentesCalculadasEnTuTelefono;
 
   /// No description provided for @masOpciones.

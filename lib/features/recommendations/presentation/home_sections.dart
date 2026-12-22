@@ -15,6 +15,7 @@ import '../data/home_feed_provider.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../../utils/image_decode.dart';
+import '../../../widgets/bar_title.dart';
 
 void _playAll(WidgetRef ref, List<Track> tracks, {int index = 0, bool shuffle = false}) {
   if (tracks.isEmpty) return;
@@ -252,7 +253,7 @@ class MoodScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final shelves = ref.watch(moodCategoryProvider(mood.params));
     return Scaffold(
-      appBar: AppBar(title: Text(mood.title)),
+      appBar: AppBar(title: BarTitle(mood.title)),
       body: shelves.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text(tx.noSePudoCargarRevisaTu)),

@@ -22,6 +22,7 @@ import '../domain/import_matcher.dart';
 import '../domain/imported.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 enum _Step { idle, reading, searching, preview, done }
 
@@ -198,7 +199,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Widget build(BuildContext context) {
     final history = ref.watch(importsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.importarYExportar)),
+      appBar: AppBar(title: BarTitle(tx.importarYExportar)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [

@@ -19,6 +19,7 @@ import '../data/subsonic_client.dart';
 import '../domain/media_server.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 String serverKindLabel(ServerKind kind) => switch (kind) {
   ServerKind.subsonic => tx.servidorSubsonic,
@@ -57,7 +58,7 @@ class ServersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final servers = ref.watch(serversProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.servidoresYCarpetasEnRed)),
+      appBar: AppBar(title: BarTitle(tx.servidoresYCarpetasEnRed)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('servers-add'),
         icon: const Icon(Icons.add_rounded),
@@ -209,11 +210,12 @@ class _ServerDialogState extends ConsumerState<_ServerDialog> {
         children: [
           DropdownButtonFormField<ServerKind>(
             key: const Key('server-kind'),
+            isExpanded: true,
             initialValue: _kind,
             decoration: InputDecoration(labelText: tx.tipo),
             items: [
               for (final kind in ServerKind.values)
-                DropdownMenuItem(value: kind, child: Text(serverKindLabel(kind))),
+                DropdownMenuItem(value: kind, child: FittedBox(fit: BoxFit.scaleDown, child: Text(serverKindLabel(kind), maxLines: 1))),
             ],
             onChanged: _busy ? null : (kind) => setState(() => _kind = kind ?? _kind),
           ),

@@ -191,13 +191,18 @@ class _AccentPickerState extends ConsumerState<AccentPicker> {
                 width: 120,
                 height: 40,
                 alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   gradient: KijiColors.accentGradient,
                   borderRadius: BorderRadius.circular(KijiRadii.pill),
                 ),
-                child: Text(
-                  tx.asiSeVera,
-                  style: TextStyle(color: KijiColors.onAccent, fontWeight: FontWeight.w600),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    tx.asiSeVera,
+                    maxLines: 1,
+                    style: TextStyle(color: KijiColors.onAccent, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),

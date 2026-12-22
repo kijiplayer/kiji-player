@@ -12,6 +12,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiji_player/screens/shell/pill_nav_bar.dart';
+import 'package:kiji_player/widgets/mini_player.dart';
 import 'package:kiji_player/app.dart';
 import 'package:kiji_player/features/account/presentation/account_screens.dart';
 import 'package:kiji_player/features/backup/presentation/backup_screen.dart';
@@ -543,26 +545,36 @@ List<String> visualProblems(WidgetTester tester, Set<String> userTexts) {
   final problems = <String>[];
   final size = tester.view.physicalSize;
   final screen = Offset.zero & size;
-  final texts = <(String, Rect)>[];
-  void visit(RenderObject object, bool horizontal) {
+  final texts = <(String, Rect, bool)>[];
+  // El mini reproductor y la barra de abajo flotan sobre las listas a propósito: no cuentan como encimados.
+  final floating = {
+    for (final type in [MiniPlayer, PillNavBar])
+      for (final e in find.byType(type).evaluate()) ?e.findRenderObject(),
+  };
+  void visit(RenderObject object, bool horizontal, Rect clip, bool floats) {
     if (object is RenderOffstage && object.offstage) return;
     if (object is RenderOpacity && object.opacity == 0) return;
     if (object is RenderAnimatedOpacity && object.opacity.value == 0) return;
     if (object is RenderViewportBase && object.axis == Axis.horizontal) horizontal = true;
+    // De una lista solo se ve lo que está dentro de su marco.
+    if (object is RenderBox && object is RenderAbstractViewport && object.hasSize) {
+      clip = clip.intersect(MatrixUtils.transformRect(object.getTransformTo(null), Offset.zero & object.size));
+    }
+    floats = floats || floating.contains(object);
     if (object is RenderParagraph && object.hasSize) {
       final text = _clean(object.text.toPlainText(includePlaceholders: false));
       final icon = text.runes.every((r) => r >= 0xE000 && r <= 0xF8FF || r >= 0xF0000);
       if (text.isNotEmpty && !icon) {
         final rect = MatrixUtils.transformRect(object.getTransformTo(null), Offset.zero & object.size);
-        if (screen.overlaps(rect)) {
+        if (clip.overlaps(rect)) {
           final own = !userTexts.any(text.contains);
           if (own && object.didExceedMaxLines) problems.add('cortado: "$text"');
           if (!horizontal && (rect.right > size.width + 1 || rect.left < -1)) problems.add('fuera de la ventana: "$text"');
-          texts.add((text, rect));
+          texts.add((text, rect.intersect(clip), floats));
         }
       }
     }
-    object.visitChildrenForSemantics((child) => visit(child, horizontal));
+    object.visitChildrenForSemantics((child) => visit(child, horizontal, clip, floats));
   }
 
   // Solo la pantalla de arriba: lo que está tapado no se ve.
@@ -573,13 +585,13 @@ List<String> visualProblems(WidgetTester tester, Set<String> userTexts) {
     return true;
   });
   final render = top?.findRenderObject();
-  if (render != null) visit(render, false);
+  if (render != null) visit(render, false, screen, false);
   for (var i = 0; i < texts.length; i++) {
     for (var j = i + 1; j < texts.length; j++) {
-      final (a, ra) = texts[i];
-      final (b, rb) = texts[j];
+      final (a, ra, fa) = texts[i];
+      final (b, rb, fb) = texts[j];
       final cross = ra.intersect(rb);
-      if (a == b || cross.width <= 2 || cross.height <= 2) continue;
+      if (a == b || fa != fb || cross.width <= 2 || cross.height <= 2) continue;
       final smaller = [ra.width * ra.height, rb.width * rb.height].reduce((x, y) => x < y ? x : y);
       if (cross.width * cross.height > smaller * 0.3) problems.add('encimados: "$a" y "$b"');
     }

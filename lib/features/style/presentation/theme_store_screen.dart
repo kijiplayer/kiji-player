@@ -10,6 +10,7 @@ import '../data/kiji_theme.dart';
 import '../data/theme_catalog.dart';
 import 'style_parts.dart';
 import 'theme_files.dart';
+import '../../../widgets/bar_title.dart';
 
 final themeCatalogProvider = Provider<ThemeCatalog>((ref) => ThemeCatalog());
 
@@ -64,7 +65,7 @@ class ThemeStoreScreen extends ConsumerWidget {
     final catalog = ref.watch(themeStoreProvider);
     final active = ref.watch(settingsProvider.select((s) => s.themeColors));
     return Scaffold(
-      appBar: AppBar(title: Text(tx.tiendaDeEstilos)),
+      appBar: AppBar(title: BarTitle(tx.tiendaDeEstilos)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [

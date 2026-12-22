@@ -193,7 +193,7 @@ class LyricsScreen extends ConsumerWidget {
                             const HideWhenIdle(
                               child: Padding(
                                 padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                                child: FittedBox(fit: BoxFit.scaleDown, child: PlaybackControlsRow(compact: true)),
+                                child: FittedBox(fit: BoxFit.scaleDown, child: LyricsControlsPill()),
                               ),
                             ),
                           ],
@@ -1088,6 +1088,23 @@ class _LyricsBackdropState extends ConsumerState<LyricsBackdrop> {
         ),
         if (widget.reactive) ReactiveGlow(track: track, accent: accent),
       ],
+    );
+  }
+}
+
+/// Los controles de la letra a pantalla completa. El fondo de la letra es oscuro en todos los estilos: con un tema
+/// claro, los botones (oscuros) van sobre una píldora clara para que se vean.
+class LyricsControlsPill extends StatelessWidget {
+  const LyricsControlsPill({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const row = PlaybackControlsRow(compact: true);
+    if (!KijiColors.palette.isLight) return row;
+    return DecoratedBox(
+      key: const Key('lyrics-controls-pill'),
+      decoration: BoxDecoration(color: KijiColors.background, borderRadius: BorderRadius.circular(KijiRadii.pill)),
+      child: const Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: row),
     );
   }
 }

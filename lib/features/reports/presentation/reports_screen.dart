@@ -8,6 +8,7 @@ import '../data/log_scrubber.dart';
 import 'error_report_dialog.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Configuración → Registros e informes: leer el registro (ya sin datos personales),
 /// descargar un informe o mandarlo al desarrollador, y borrar el registro.
@@ -53,7 +54,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Widget build(BuildContext context) {
     final recent = ErrorReporter.instance.recent.reversed.toList();
     return Scaffold(
-      appBar: AppBar(title: Text(tx.registrosEInformes)),
+      appBar: AppBar(title: BarTitle(tx.registrosEInformes)),
       body: FutureBuilder<(String, int)>(
         future: _data,
         builder: (context, snapshot) {

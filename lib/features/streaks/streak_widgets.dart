@@ -15,6 +15,7 @@ import '../settings/data/settings_store.dart';
 import '../share_cards/now_playing_card.dart' show kijiCardUrl;
 import 'streaks.dart';
 import '../../utils/share_image.dart';
+import '../../widgets/bar_title.dart';
 
 /// El ícono de cada logro (de menos a más).
 IconData streakBadgeIcon(int days) => switch (days) {
@@ -234,7 +235,7 @@ class _StreakScreenState extends ConsumerState<StreakScreen> {
     final now = ref.watch(streakClockProvider)();
     final loc = MaterialLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.rachaTitulo)),
+      appBar: AppBar(title: BarTitle(tx.rachaTitulo)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -482,7 +483,7 @@ class _StreakShareScreenState extends State<StreakShareScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.milestone == null ? tx.rachaCompartir : tx.rachaCompartirLogro)),
+    appBar: AppBar(title: BarTitle(widget.milestone == null ? tx.rachaCompartir : tx.rachaCompartirLogro)),
     body: SafeArea(
       child: Column(
         children: [

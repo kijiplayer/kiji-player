@@ -26,6 +26,7 @@ import '../../widgets/nocturne/glass.dart';
 import '../../widgets/nocturne/kiji_sheet.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../widgets/bar_title.dart';
 
 /// Título de sección de Inicio (1.0): chico y con aire.
 class HomeSectionTitle extends StatelessWidget {
@@ -390,7 +391,7 @@ class StatsScreen extends ConsumerWidget {
     final month = log.summary(now, span: 30);
     final peak = max(1, week.perDayMinutes.fold<int>(0, max));
     return Scaffold(
-      appBar: AppBar(title: Text(tx.estadisticas)),
+      appBar: AppBar(title: BarTitle(tx.estadisticas)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [

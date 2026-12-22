@@ -43,6 +43,7 @@ import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
 
 import '../../../store_flavor.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Datos de las listas inteligentes, calculados en el teléfono.
 final smartListInputsProvider = Provider<SmartListInputs>(
@@ -297,7 +298,7 @@ class PlaylistsView extends ConsumerWidget {
         ),
         // Sin sesión: "Conecta tu YouTube Music (opcional)" (se puede cerrar para siempre).
         // En la Biblioteca 0.9 (compacta), esta tarjeta va al final, debajo de «Tu música».
-        if (!compact) const YtConnectCard(),
+        if (!compact) const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: YtConnectCard()),
         // Con sesión, si YouTube la rechazó: "Tu sesión venció. Vuelve a iniciarla".
         const SessionExpiredBanner(),
         // YouTube Music (0.9): «Me gusta» y lo agregado (solo lectura) y las playlists de la cuenta,
@@ -444,8 +445,8 @@ class _ListHeader extends ConsumerWidget {
               if (description != null) ...[const SizedBox(height: 10), Text(description!)],
               if (footer != null) ...[const SizedBox(height: 8), footer!],
               const SizedBox(height: 12),
-              // Flexibles: con la letra del sistema grande, los botones se achican y el texto se
-              // corta con "…" en vez de salirse de la tarjeta.
+              // Flexibles: con la letra del sistema grande, los botones se achican y el texto
+              // también, en vez de cortarse o salirse de la tarjeta.
               Row(
                 children: [
                   // Los dos ocupan todo lo que dejan los botones redondos (un Spacer les quitaba un tercio).
@@ -457,7 +458,7 @@ class _ListHeader extends ConsumerWidget {
                             style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)),
                             onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, from: title),
                             icon: const Icon(Icons.play_arrow_rounded),
-                            label: Text(tx.reproducir, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            label: FittedBox(fit: BoxFit.scaleDown, child: Text(tx.reproducir, maxLines: 1)),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -466,7 +467,7 @@ class _ListHeader extends ConsumerWidget {
                             style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)),
                             onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, shuffle: true, from: title),
                             icon: const Icon(Icons.shuffle_rounded),
-                            label: Text(tx.aleatorio, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            label: FittedBox(fit: BoxFit.scaleDown, child: Text(tx.aleatorio, maxLines: 1)),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -1008,7 +1009,7 @@ class SmartListsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final inputs = ref.watch(smartListInputsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.listasInteligentes)),
+      appBar: AppBar(title: BarTitle(tx.listasInteligentes)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 120),
         children: [

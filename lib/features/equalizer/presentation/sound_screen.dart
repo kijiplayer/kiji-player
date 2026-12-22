@@ -15,6 +15,7 @@ import '../data/equalizer_notifier.dart';
 import '../domain/equalizer_model.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// "Sonido": ecualizador, presets, bajos, velocidad y tono, reverb y mezcla entre canciones, en
 /// una sola pantalla. Se abre en un toque desde el reproductor y desde Configuración. Lo que el
@@ -54,7 +55,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
     final profile = settings.profileFor(editing);
 
     return Scaffold(
-      appBar: AppBar(title: Text(tx.sonido)),
+      appBar: AppBar(title: BarTitle(tx.sonido)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [

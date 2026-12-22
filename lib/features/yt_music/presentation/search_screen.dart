@@ -481,8 +481,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               textInputAction: TextInputAction.search,
               style: TextStyle(color: KijiColors.text),
               decoration: InputDecoration(
-                hintText: tx.buscarCancionesArtistas,
-                hintStyle: TextStyle(color: AppColors.onSurfaceMuted),
+                // Entero también en la ventana mínima con una fuente ancha (Consola).
+                hint: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(tx.buscarCancionesArtistas, maxLines: 1, style: TextStyle(color: AppColors.onSurfaceMuted)),
+                ),
                 prefixIcon: Icon(Icons.search_rounded, color: KijiColors.muted),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),

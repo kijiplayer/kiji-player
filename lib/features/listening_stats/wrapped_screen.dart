@@ -14,6 +14,7 @@ import '../lyrics/presentation/lyrics_share.dart' show renderToPng;
 import '../share_cards/now_playing_card.dart' show kijiCardUrl;
 import 'listening_stats.dart';
 import 'wrapped.dart';
+import '../../widgets/bar_title.dart';
 
 /// «Tu resumen» (1.0): lo que escuchaste en la semana, un mes o un año, en tarjetas que se pasan
 /// como historias, y un póster para compartir. Todo se calcula en el dispositivo; el póster nunca
@@ -140,7 +141,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
         autofocus: true,
         child: Scaffold(
           appBar: AppBar(
-            title: Text(tx.tuResumen),
+            title: BarTitle(tx.tuResumen),
             actions: [
               IconButton(
                 key: const Key('wrapped-history'),
@@ -153,26 +154,29 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+                // Los tres enteros: si no entran en el ancho, se achican.
+                Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      for (final (key, text, period) in [
-                        ('week', tx.resumenSemana, WrappedPeriod.week(now)),
-                        ('month', tx.resumenMes, WrappedPeriod.month(now.year, now.month)),
-                        ('year', tx.resumenAno, WrappedPeriod.year(now.year)),
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            key: Key('wrapped-$key'),
-                            label: Text(text),
-                            selected: _period == period,
-                            onSelected: (_) => _choose(period),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      children: [
+                        for (final (key, text, period) in [
+                          ('week', tx.resumenSemana, WrappedPeriod.week(now)),
+                          ('month', tx.resumenMes, WrappedPeriod.month(now.year, now.month)),
+                          ('year', tx.resumenAno, WrappedPeriod.year(now.year)),
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              key: Key('wrapped-$key'),
+                              label: Text(text),
+                              selected: _period == period,
+                              onSelected: (_) => _choose(period),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),

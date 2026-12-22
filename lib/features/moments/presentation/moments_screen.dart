@@ -14,6 +14,7 @@ import '../domain/moment.dart';
 import 'moment_marks.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Guarda el segundo que suena como Momento y lo avisa (botón del reproductor).
 void saveCurrentMoment(BuildContext context, WidgetRef ref) {
@@ -55,7 +56,7 @@ class MomentsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final moments = ref.watch(momentsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.momentos2)),
+      appBar: AppBar(title: BarTitle(tx.momentos2)),
       body: moments.isEmpty
           ? Padding(
               padding: const EdgeInsets.all(24),

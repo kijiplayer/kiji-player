@@ -11,6 +11,7 @@ import '../../../widgets/top_notice.dart';
 import '../../updates/updates_screen.dart' show agoText;
 import '../data/phone_sync.dart';
 import '../domain/sync_protocol.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Configuración → Sincronizar teléfono y PC (1.0). En la PC: prenderlo muestra el QR; en el
 /// teléfono: leer el QR (con la cámara, que abre Kiji) o escribir el código.
@@ -108,7 +109,7 @@ class _PhoneSyncScreenState extends ConsumerState<PhoneSyncScreen> {
     final notifier = ref.read(phoneSyncProvider.notifier);
     final muted = TextStyle(color: KijiColors.muted);
     return Scaffold(
-      appBar: AppBar(title: Text(host ? tx.sincTituloPc : tx.sincTituloTelefono)),
+      appBar: AppBar(title: BarTitle(host ? tx.sincTituloPc : tx.sincTituloTelefono)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
