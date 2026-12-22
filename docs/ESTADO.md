@@ -16,6 +16,19 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
 
+## Auditoría completa en Windows (22/12, segunda sesión)
+
+Inventario y resultado de cada elemento en **`docs/QA-1.0.md`**. La columna **Android** está vacía: se llena en la próxima
+sesión con las mismas pruebas, en Kiji Dev.
+
+- Se tocó cada botón, interruptor, deslizador y campo de cada pantalla en la app real (`tool/qa_windows.dart controles`), se
+  probaron las funciones de punta a punta y los casos difíciles (`integracion`) y se revisaron 35 combinaciones de ventana,
+  estilo, tema, idioma y tamaño de texto (`visual`).
+- Los problemas encontrados están arreglados, con la prueba que cuida cada uno, en la sección 6 de `QA-1.0.md`.
+- **Sin probar en Windows:** SMB contra un servidor real, sincronización con un teléfono real, cuentas reales (YouTube,
+  Last.fm, ListenBrainz, Gemini) y todo lo que solo existe en Android.
+- Las compilaciones de prueba de `archivos-de-prueba\` (abajo) son **anteriores** a estos arreglos.
+
 ## Sesión del 22/12: identidad, pulido y lanzamiento
 
 **Parte A, Identidad (los 5 puntos hechos):**

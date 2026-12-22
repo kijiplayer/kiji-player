@@ -1,0 +1,1968 @@
+# QA de Kiji 1.0
+
+Todo lo que se puede tocar o ver en Kiji 1.0, pantalla por pantalla. Primera pasada: **Windows, 22/12/2026**, con la app real.
+La columna **Android** está vacía: se llena en la próxima sesión repitiendo las mismas pruebas.
+
+- **1434 elementos** tocables en **76 pantallas, hojas y secciones** (más los de adentro de cada una).
+- ✅ funciona · ⚠️ revisar · ❌ falla · — no aplica en esa plataforma.
+- Todos los datos son inventados (canciones, artistas y letras). La música real se probó con copias temporales, sin anotar títulos.
+
+## Cómo repetirlo
+
+En Windows (compila una vez y reparte las pantallas entre varios procesos; no toca los datos de la Kiji instalada):
+
+```
+dart run tool/qa_windows.dart controles     # toca todo y anota qué cambió
+dart run tool/qa_windows.dart visual        # 35 combinaciones de tamaño, estilo, tema, idioma y texto, con capturas
+dart run tool/qa_windows.dart integracion   # funciones de punta a punta
+```
+
+`--solo inicio,cola` limita a unas pantallas; los resultados y las capturas quedan en la carpeta `QA_SALIDA`.
+
+En Android, a mano y en Kiji Dev (skill `kiji-telefono`): recorrer las tablas en orden, usar cada elemento como dice «Notas» y
+anotar ✅ o ❌. «Notas» dice qué cambió en Windows: `cambia de pantalla`, `guarda datos`, `reproducción`, `ajuste`,
+`abre una hoja o un diálogo`, `cambia lo que se ve`.
+
+## 1. Atajos de teclado
+
+| Atajo | Qué hace | Windows | Android | Notas |
+|---|---|---|---|---|
+| Espacio | Reproducir o pausar | ✅ | | No actúa mientras se escribe |
+| ← / → | Retroceder o adelantar 5 s | ✅ | | |
+| ↑ / ↓ | Volumen ±10 % | ✅ | | |
+| Teclas multimedia | Reproducir/pausar, siguiente, anterior | ✅ | | En Android, también las del auricular |
+| Ctrl+K (⌘K) | Ir al buscador desde cualquier pantalla | ✅ | | No salta la bienvenida; nada en modo mini |
+| Esc | Salir de la selección, de la letra o del reproductor a pantalla completa | ✅ | | |
+| Ctrl+A | Elegir todas, con la selección abierta | ✅ | | |
+| Ctrl+clic / Shift+clic | Elegir una o un tramo | ✅ | — | |
+| ← / → en «Tu resumen» | Pasar de tarjeta | ✅ | | |
+| Atajos globales (Ctrl+Alt+…) | Controlar con Kiji en segundo plano | ✅ | — | Apagados de fábrica. El registro en Windows se simuló para no quitarle teclas a otros programas |
+
+## 2. Gestos
+
+| Gesto | Dónde | Windows | Android | Notas |
+|---|---|---|---|---|
+| Clic derecho | Canciones, álbumes, artistas, resultados, presets | ✅ | — | Abre el mismo menú que mantener |
+| Mantener presionado | Canciones, playlists, letra, momentos, teatro, tarjetas de Inicio | ✅ | | |
+| Arrastrar la manija | Cola, playlist, fuentes de letras | ✅ | | |
+| Deslizar a la izquierda | Cola: quitar | ✅ | | |
+| Arrastrar | Onda, arco del reproductor inmersivo, deslizadores | ✅ | | |
+| Deslizar hacia arriba | Reproductor: abre la letra | ✅ | | No debe chocar con el gesto de inicio de Android |
+| Deslizar hacia abajo | Cerrar el reproductor y las hojas | ✅ | | |
+| Tirar para actualizar | Inicio, Biblioteca | ✅ | | En la PC hay botón para lo mismo |
+| Sacudir | Reacciones de teatro | — | | Solo teléfono |
+
+## 3. Funciones de punta a punta
+
+| Función | Windows | Android | Prueba y notas |
+|---|---|---|---|
+| Música local (MP3, M4A, FLAC, WAV) | ✅ | | `musica_real`: 7 archivos reales copiados; suenan, saltan y mezclan |
+| YouTube Music sin cuenta | ✅ | | `app_0_9_1`, `extractor_playback`, `extractor_forms`, con internet |
+| Descargas y letra junto a la canción | ✅ | | `download_engines`, `descarga_con_letra` |
+| Internet Archive (FLAC libre) | ✅ | | `servidores`: busca, muestra licencia y suena |
+| Servidores: Navidrome/Subsonic y WebDAV | ✅ | | `servidores`, contra servidores locales |
+| Servidores: SMB | ⚠️ | | Sin probar con un servidor SMB de verdad (experimental) |
+| Cola, aleatorio, repetir, vaciar | ✅ | | `casos_dificiles`, `gestos` |
+| Mezcla entre canciones y sin silencios | ✅ | | `crossfade`, `audio_lab` |
+| Volumen parejo | ✅ | | `volumen_parejo` |
+| Ecualizador, bajos, velocidad y tono | ✅ | | `sonido_pc`. Reverb, distorsión y 8D: solo Android |
+| Ficha y Rayos X | ✅ | | `rayos_x`: distingue un FLAC real de uno hecho desde MP3 |
+| Letras: fuentes, karaoke, pantalla completa, desfase | ✅ | | `controles`, con letra inventada |
+| Traducción en el dispositivo | ✅ | | `translation`, `webview_largo` |
+| Traducción con Gemini | ⚠️ | | Pantallas y avisos ✅; sin llamada real (hace falta una clave personal) |
+| Ruleta, DJ Kiji, Tu resumen, logros, pósters | ✅ | | `experiencia`, `controles` |
+| Siete estilos, tema en vivo, tienda de estilos | ✅ | | `identidad` |
+| Fondos: imagen y video | ✅ | | `fondo_video_pc` |
+| Ícono a juego | ✅ | | `app_icon` |
+| Modo mini | ✅ | — | `experiencia` |
+| Isla de música, modo auto | ✅ | | `experiencia` |
+| Sincronizar con el teléfono | ⚠️ | | Pantallas y servidor en la PC ✅ (pruebas automáticas); falta con un teléfono de verdad |
+| Importar playlists (archivo y enlace) | ✅ | | `controles` y pruebas automáticas |
+| Copia de seguridad: hacer, restaurar, carpeta | ✅ | | `backup_folder` |
+| Buscador y Ctrl+K | ✅ | | `casos_dificiles` |
+| Bienvenida, Personaliza Kiji, Qué hay de nuevo | ✅ | | `controles`, `recorrido` |
+| Descifrador firmado y su reserva | ✅ | | `solver_firmado`: rechaza uno manipulado |
+| Sesión de YouTube, Last.fm y ListenBrainz | ⚠️ | | Pantallas ✅; sin cuentas reales |
+| Inicio con Windows, navegador, selector de archivos, compartir | ✅ | — | Simulados: se comprobó qué se pide, sin tocar la PC |
+| Widgets, notificación, audífonos, batería, Android Auto | — | | Solo Android |
+| Pausar al silenciar, retomar con Bluetooth, vibrar | — | | Solo Android (en la PC ya no se muestran) |
+
+## 4. Casos difíciles
+
+| Caso | Windows | Android | Notas |
+|---|---|---|---|
+| Sin internet | ✅ | | `recorrido` y `controles` |
+| Biblioteca vacía | ✅ | | Todas las pantallas |
+| 5.000 canciones | ✅ | | Se desplaza sin trabarse |
+| Títulos larguísimos, emojis, árabe, combinados, en blanco | ✅ | | |
+| Cambiar de canción muy rápido | ✅ | | Suena la última elegida |
+| Cerrar y abrir a mitad de una canción | ✅ | | Vuelve al mismo segundo, en pausa |
+| Archivo dañado, vacío o borrado en la cola | ✅ | | Avisa y sigue con la siguiente |
+
+## 5. Visual
+
+78 pantallas × 35 combinaciones: ventanas mínima (360×560), 800×600, 1280×720, 1920×1080 y 2560×1440; los siete estilos; claro y
+oscuro (el tema claro solo existe en Nocturne); español e inglés; texto al 100 % y al 130 %. Se busca texto cortado, encimado o
+fuera de la ventana, y se miran las capturas.
+
+| Revisión | Windows | Android | Notas |
+|---|---|---|---|
+| Nada cortado, encimado ni fuera de la ventana | ✅ | | |
+| Estilos, tema claro y acentos legibles | ✅ | | Contraste 4,5:1 (`style_test`, `selected_contrast_test`) |
+| Texto al 130 % | ✅ | | |
+
+## 6. Problemas encontrados y arreglados (Windows)
+
+| # | Problema | Prueba que lo cuida |
+|---|---|---|
+| 1 | Un archivo dañado, vacío o borrado dejaba la cola detenida | `casos_dificiles` |
+| 2 | Ctrl+K solo funcionaba en la pantalla principal | `desktop_test`, `casos_dificiles` |
+| 3 | El arco del reproductor inmersivo no se podía arrastrar por los costados | `qa_controles_test` |
+| 4 | La duración pasaba por 0:00 al cambiar de canción | `casos_dificiles` |
+| 5 | El volumen se perdía al vaciar la cola | `casos_dificiles` |
+| 6 | Modo mini desbordado 30 px con «Marcar en la onda» | `accesibilidad_10_test` |
+| 7 | Borrar registros e informes no actualizaba la pantalla (dos lugares) | `errores_silenciosos_test` |
+| 8 | Last.fm: «Guardar» no hacía nada sin las dos claves | `qa_controles_test` |
+| 9 | Registro: el nombre de usuario de Windows en rutas con espacios | `reports_test` |
+| 10 | Registro: títulos de canciones y texto de las búsquedas | `reports_test` |
+| 11 | Seis errores que no quedaban en el registro | `errores_silenciosos_test` |
+| 12 | Diez botones sin acción para el lector de pantalla | `accesibilidad_10_test` |
+| 13 | Botones pegados a su fila para el lector de pantalla | `accesibilidad_10_test` |
+| 14 | Colores de acento, playlist y canción sin nombre ni estado | `qa_controles_test` |
+| 15 | mpv dejaba dos errores en el registro por cada canción | — |
+| 16 | «Agregar servidor» se desbordaba en la ventana mínima | `ventana_minima_test` |
+| 17 | Títulos de pantallas cortados con «…» en la ventana mínima | `ventana_minima_test` |
+| 18 | «Reproducir», «Aleatorio», el temporizador, el buscador y otros botones cortados | `qa_windows visual` |
+| 19 | Letra a pantalla completa con tema claro: botones invisibles | `lyrics_fullscreen_test` |
+| 20 | Reproductor a 1280×720: los botones de abajo quedaban cortados | `ventana_minima_test` |
+| 21 | Panel de la cola: los títulos no se leían | `gestos` |
+| 22 | Barra lateral: «Configuración» partida y desborde de 2 px con letra grande | `qa_windows visual` |
+| 23 | Tu racha: el mes no entraba en la pantalla en ventanas grandes | `ventana_minima_test` |
+| 24 | Botones verdes en Papel y celestes en Recorte, ajenos al estilo | `selected_contrast_test` |
+| 25 | Cuenta: el texto quedaba en una tira al lado del botón | `qa_windows visual` |
+| 26 | Tarjeta de YouTube Music pegada a los bordes en Playlists | `qa_windows visual` |
+| 27 | Tres ajustes que en la PC no hacían nada | `ventana_minima_test` |
+| 28 | «Calculadas en tu teléfono», también en la PC | — |
+| 29 | Dos pruebas mal hechas: una escribía en los datos reales y otra usaba archivos que no existían | `translation`, `crossfade` |
+| 30 | Temporizador, «En un momento exacto»: «−5 s» en 0:00 y «+5 s» al final se veían activos y no hacían nada | `sleep_timer_moment_test` |
+| 31 | Colores de acento y de la canción: sin nombre para el lector de pantalla (salió al arreglar otro punto) | `qa_controles_test` |
+
+## 7. Todos los elementos
+
+Con «no aplica» o ⚠️ en una nota se explica por qué. Los elementos «desactivados» se comprobaron en el estado en que no
+corresponde usarlos.
+
+### inicio
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Configuración | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | SALUD DEL EXTRACTOR Sin usar todavía | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Late Night Drive | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sunday Morning | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Inicio | botón | ✅ | | Tocar: ya está elegido |
+| — | Buscar | botón | ✅ | | Tocar: cambia de pestaña + cambia lo que se ve |
+| — | Biblioteca | botón | ✅ | | Tocar: cambia de pestaña + cambia lo que se ve |
+| — | Buscar canciones, artistas… Ctrl K | fila | ✅ | | Tocar: cambia de pestaña + cambia lo que se ve |
+| — | Girar la ruleta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | SIGUE DONDE QUEDASTE Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia lo que se ve |
+| — | Reproducir todo | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Mira Solenne | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Mira Solenne | Reproducir | botón | ✅ | | Tocar: cambia de pantalla + reproducción + cambia lo que se ve |
+| — | Mezclar | fila | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | DJ Kiji | fila | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Ecualizador | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Estadísticas | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Modo auto | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Descargas | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Red | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Tu semana 0 minutos — artista top 0 días de racha | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sonando | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letra | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cola | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne Arrastrar para mover | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Pausar al terminar esta | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Más opciones | Quitar de la cola | botón | ✅ | | Tocar: cambia de pantalla + reproducción + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Progreso de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Volumen 0 % | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Sonido | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Temporizador | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador | 5 min | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h 30 | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Otro número de minutos | campo | ✅ | | Escribir: cambia lo que se ve |
+| Temporizador | Iniciar | botón | ✅ | | desactivado en este estado, como corresponde |
+| Temporizador | Al terminar esta canción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Al terminar la cola Para "hasta una canción", elígela en la Cola (menú ⋮ → luna). | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | En un momento exacto Elige el segundo de la canción que suena | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | 0:10 | deslizador | ✅ | | Mover: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | −5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | +5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Listo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Marcar en la onda Toca la onda del reproductor donde quieres que se pause | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ocultar la cola | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Modo mini | botón | ✅ | | Tocar: modo mini + cambia lo que se ve |
+
+### buscar
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Configuración | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | SALUD DEL EXTRACTOR Sin usar todavía | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Late Night Drive | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sunday Morning | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Inicio | botón | ✅ | | Tocar: cambia de pestaña + cambia lo que se ve |
+| — | Buscar | botón | ✅ | | Tocar: ya está elegido |
+| — | Biblioteca | botón | ✅ | | Tocar: cambia de pestaña + cambia lo que se ve |
+| — | Buscar canciones, artistas... | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Todo | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Canciones | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Artistas | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Álbumes | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Playlists | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Mis archivos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Calma | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Concentración | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Dormir | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ejercicio | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Energía | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Fiesta | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Gaming | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Navidad | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Romance | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sentirse bien | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Transporte | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Triste | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Africana | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Árabe | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Bachata | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Blues | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Bollywood e India | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Brasileña | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Clásica | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Country | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Cristiana y góspel | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Cumbia | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Dance y electrónica | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Décadas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Familia | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Folk y tradicional | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Funk brasileño | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Hip-hop | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Hiphop en español | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Indie y alternativa | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Jazz | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | K-Pop | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Mandopop y cantopop | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Metal | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Música mexicana | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Música regional y popular | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Musicales y bandas sonoras | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Pop | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Pop japonés | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Pop Latino | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | R&B y soul | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Reggae y caribeña | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Rock | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Rock en español | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Tropical | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Urbano | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Vallenato | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sonando | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letra | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cola | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne Arrastrar para mover | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Pausar al terminar esta | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Más opciones | Quitar de la cola | botón | ✅ | | Tocar: cambia de pantalla + reproducción + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Progreso de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Volumen 0 % | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Sonido | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Temporizador | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador | 5 min | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h 30 | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Otro número de minutos | campo | ✅ | | Escribir: cambia lo que se ve |
+| Temporizador | Iniciar | botón | ✅ | | desactivado en este estado, como corresponde |
+| Temporizador | Al terminar esta canción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Al terminar la cola Para "hasta una canción", elígela en la Cola (menú ⋮ → luna). | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | En un momento exacto Elige el segundo de la canción que suena | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | 0:10 | deslizador | ✅ | | Mover: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | −5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | +5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Listo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Marcar en la onda Toca la onda del reproductor donde quieres que se pause | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ocultar la cola | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Modo mini | botón | ✅ | | Tocar: modo mini + cambia lo que se ve |
+
+### biblioteca
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Configuración | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | SALUD DEL EXTRACTOR Sin usar todavía | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Late Night Drive | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sunday Morning | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Inicio | botón | ✅ | | Tocar: cambia de pestaña + cambia lo que se ve |
+| — | Buscar | botón | ✅ | | Tocar: cambia de pestaña + cambia lo que se ve |
+| — | Biblioteca | botón | ✅ | | Tocar: ya está elegido |
+| — | Buscar canciones, artistas… Ctrl K | fila | ✅ | | Tocar: cambia de pestaña + cambia lo que se ve |
+| — | Qué ver en la Biblioteca | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Qué ver en la Biblioteca | Cerrar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Qué ver en la Biblioteca | Música de este dispositivo Las canciones guardadas en el teléfono o la PC aparecen en la B… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Playlists | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Canciones | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Descargadas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Artistas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Álbumes | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Carpetas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Buscar en tu biblioteca | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Nueva | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Nueva | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Nueva | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Nueva | Guardar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Me gusta 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Fijada Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Momentos 0 segundos guardados de tus canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Canciones 6 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Descargadas 0 canciones · sin internet | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Carpetas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Listas inteligentes Calculadas en tu dispositivo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Música libre en FLAC Internet Archive · licencias libres | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Servidores y carpetas en red Navidrome, Subsonic, WebDAV, SMB | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | No mostrar más | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Iniciar sesión | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sonando | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letra | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cola | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne Arrastrar para mover | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Pausar al terminar esta | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Más opciones | Quitar de la cola | botón | ✅ | | Tocar: cambia de pantalla + reproducción + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Progreso de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Volumen 0 % | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Sonido | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Temporizador | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador | 5 min | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h 30 | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Otro número de minutos | campo | ✅ | | Escribir: cambia lo que se ve |
+| Temporizador | Iniciar | botón | ✅ | | desactivado en este estado, como corresponde |
+| Temporizador | Al terminar esta canción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Al terminar la cola Para "hasta una canción", elígela en la Cola (menú ⋮ → luna). | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | En un momento exacto Elige el segundo de la canción que suena | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | 0:10 | deslizador | ✅ | | Mover: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | −5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | +5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Listo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Marcar en la onda Toca la onda del reproductor donde quieres que se pause | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ocultar la cola | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Modo mini | botón | ✅ | | Tocar: modo mini + cambia lo que se ve |
+
+### biblioteca-albums
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Lemon Static June Arbor | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Volver a escanear | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Ver en cuadrícula | botón | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+
+### biblioteca-artists
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Aurelio Fen 1 canción · 1 álbum | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Volver a escanear | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+
+### biblioteca-downloads
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Límite de espacio Sin límite Sin límite | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Descargar solo con WiFi No usa tus datos móviles | interruptor | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Todo | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+
+### biblioteca-folders
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | tonos 6 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Dejar de leer esta carpeta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Agregar carpeta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Volver a escanear | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### biblioteca-playlists
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Nueva | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Nueva | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Nueva | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Nueva | Guardar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Fijada Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Momentos 0 segundos guardados de tus canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | No mostrar más | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Iniciar sesión | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Me gusta Las canciones que marcaste con ♥ · 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Más escuchadas Las 25 que más veces escuchaste en Kiji · 6 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Escuchadas hace poco Las últimas 25 que escuchaste · 6 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Favoritas olvidadas Con ♥, que no escuchas hace más de un mes · 0 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Descargadas Todo lo que guardaste para escuchar sin conexión · 0 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Nunca escuchadas De tu música del dispositivo, las que todavía no escuchaste en Kiji · 0 c… | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ver en cuadrícula | botón | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### biblioteca-que-ver
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Cerrar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Música de este dispositivo Las canciones guardadas en el teléfono o la PC aparecen en la B… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Playlists | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Canciones | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Descargadas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Artistas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Álbumes | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Carpetas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+
+### biblioteca-songs
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Paper Lanterns LOCAL Mira Solenne · 375 KB Night Orchard 0:24 | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Volver a escanear | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Ver en cuadrícula | botón | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Buscar en esta lista | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Todas | botón | ✅ | | Tocar: ya está elegido |
+| — | Descargadas | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | En el equipo | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Recientes | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Recientes | Recientes | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Recientes | Título | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Recientes | Artista | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Recientes | Duración | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+
+### listas-inteligentes
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Me gusta Las canciones que marcaste con ♥ · 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Más escuchadas Las 25 que más veces escuchaste en Kiji · 6 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Escuchadas hace poco Las últimas 25 que escuchaste · 6 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Favoritas olvidadas Con ♥, que no escuchas hace más de un mes · 0 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Descargadas Todo lo que guardaste para escuchar sin conexión · 0 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Nunca escuchadas De tu música del dispositivo, las que todavía no escuchaste en Kiji · 0 c… | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### lista-downloaded
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Reproducir | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Aleatorio | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### lista-forgottenFavorites
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Reproducir | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Aleatorio | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### lista-liked
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Aleatorio | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Buscar en esta lista | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | botón | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### lista-mostPlayed
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Aleatorio | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Buscar en esta lista | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | botón | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### lista-neverPlayed
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Reproducir | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Aleatorio | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### lista-recent
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Aleatorio | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Buscar en esta lista | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | botón | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### playlist
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Aleatorio | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Reproducir | botón | ✅ | | Tocar: cambia de pantalla + reproducción + cambia lo que se ve |
+| Más opciones | Aleatorio | botón | ✅ | | Tocar: cambia de pantalla + reproducción + cambia lo que se ve |
+| Más opciones | Editar Nombre, descripción y color | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Cambiar foto | botón | ✅ | | Tocar: cambia de pantalla + elegir archivo + cambia lo que se ve |
+| Más opciones | Desfijar | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| Más opciones | Descargar toda la playlist | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Más opciones | Compartir La lista de canciones como texto | botón | ✅ | | Tocar: cambia de pantalla + compartir texto + cambia lo que se ve |
+| Más opciones | Exportar .m3u8 (otras apps) o .csv (planillas) | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Borrar la playlist Se puede deshacer | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Buscar en la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne Night Orchard 0:24 Arrastrar para mover | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Quitar de la playlist | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### playlist-personalizar
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Cambiar foto | botón | ✅ | | Tocar: elegir archivo |
+| — | Nombre | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Descripción (opcional) | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Color 1 | botón | ✅ | | Tocar: ya está elegido |
+| — | Guardar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Restaurar original («Late Night Drive», sin foto ni color) | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### reproductor-compact
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Minimizar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Estilo de esta canción Fondo, color y vista de la letra solo para esta canción | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Modo auto Botones gigantes y el título grande, para usar de un vistazo. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Más opciones | Reproductor inmersivo La portada con un arco de progreso, la letra grande y los botones al… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Más opciones | Modo compacto Todo en menos espacio (ideal para una ventana chica) | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Más opciones | Pantalla completa Portada grande y las barras se esconden solas | botón | ✅ | | Tocar: cambia de pantalla + pantalla completa + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Quitar de me gusta | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Progreso de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Letra | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Cola | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sonido | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Temporizador | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador | 5 min | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h 30 | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Otro número de minutos | campo | ✅ | | Escribir: cambia lo que se ve |
+| Temporizador | Iniciar | botón | ✅ | | desactivado en este estado, como corresponde |
+| Temporizador | Al terminar esta canción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Al terminar la cola Para "hasta una canción", elígela en la Cola (menú ⋮ → luna). | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | En un momento exacto Elige el segundo de la canción que suena | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | 0:00 | deslizador | ✅ | | Mover: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | −5 s | botón | ✅ | | ya está en 0:00: no puede bajar más (ahora se ve apagado) |
+| Temporizador › En un momento exacto Elige | +5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Listo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Marcar en la onda Toca la onda del reproductor donde quieres que se pause | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Guardar este momento | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Guardar este momento | Este segundo (0:00) | botón | ✅ | | Tocar: ya está elegido |
+| Guardar este momento | Un tramo | botón | ✅ | | Tocar: cambia lo que se ve |
+| Guardar este momento | Guardar | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### reproductor-immersive
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Minimizar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Posición de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Quitar de me gusta | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Cola | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Letra | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Compartir | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Estilo de esta canción Fondo, color y vista de la letra solo para esta canción | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Modo auto Botones gigantes y el título grande, para usar de un vistazo. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Más opciones | Reproductor inmersivo La portada con un arco de progreso, la letra grande y los botones al… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Más opciones | Modo compacto Todo en menos espacio (ideal para una ventana chica) | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Más opciones | Pantalla completa Portada grande y las barras se esconden solas | botón | ✅ | | Tocar: cambia de pantalla + pantalla completa + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+
+### reproductor-menu
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Estilo de esta canción Fondo, color y vista de la letra solo para esta canción | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Modo auto Botones gigantes y el título grande, para usar de un vistazo. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Reproductor inmersivo La portada con un arco de progreso, la letra grande y los botones al… | interruptor | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Modo compacto Todo en menos espacio (ideal para una ventana chica) | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Pantalla completa Portada grande y las barras se esconden solas | botón | ✅ | | Tocar: cambia de pantalla + pantalla completa + cambia lo que se ve |
+
+### reproductor-normal
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Minimizar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Estilo de esta canción Fondo, color y vista de la letra solo para esta canción | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Modo auto Botones gigantes y el título grande, para usar de un vistazo. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Más opciones | Reproductor inmersivo La portada con un arco de progreso, la letra grande y los botones al… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Más opciones | Modo compacto Todo en menos espacio (ideal para una ventana chica) | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Más opciones | Pantalla completa Portada grande y las barras se esconden solas | botón | ✅ | | Tocar: cambia de pantalla + pantalla completa + cambia lo que se ve |
+| — | Tirar un tomate | botón | ✅ | | Tocar: guarda datos |
+| — | Tirar una rosa | botón | ✅ | | Tocar: guarda datos |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Quitar de me gusta | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Calidad: 16-bit / 8 kHz 16-bit / 8 kHz | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Progreso de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Letra | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Cola | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sonido | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Temporizador | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador | 5 min | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h 30 | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Otro número de minutos | campo | ✅ | | Escribir: cambia lo que se ve |
+| Temporizador | Iniciar | botón | ✅ | | desactivado en este estado, como corresponde |
+| Temporizador | Al terminar esta canción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Al terminar la cola Para "hasta una canción", elígela en la Cola (menú ⋮ → luna). | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | En un momento exacto Elige el segundo de la canción que suena | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | 0:00 | deslizador | ✅ | | Mover: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | −5 s | botón | ✅ | | ya está en 0:00: no puede bajar más (ahora se ve apagado) |
+| Temporizador › En un momento exacto Elige | +5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Listo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Marcar en la onda Toca la onda del reproductor donde quieres que se pause | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Guardar este momento | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Guardar este momento | Este segundo (0:00) | botón | ✅ | | Tocar: ya está elegido |
+| Guardar este momento | Un tramo | botón | ✅ | | Tocar: cambia lo que se ve |
+| Guardar este momento | Guardar | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### reproductor-pantalla-completa
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Minimizar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Salir de pantalla completa | botón | ✅ | | Tocar: pantalla completa + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Estilo de esta canción Fondo, color y vista de la letra solo para esta canción | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Modo auto Botones gigantes y el título grande, para usar de un vistazo. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Más opciones | Reproductor inmersivo La portada con un arco de progreso, la letra grande y los botones al… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Más opciones | Modo compacto Todo en menos espacio (ideal para una ventana chica) | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Más opciones | Pantalla completa Portada grande y las barras se esconden solas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Tirar un tomate | botón | ✅ | | Tocar: guarda datos |
+| — | Tirar una rosa | botón | ✅ | | Tocar: guarda datos |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Quitar de me gusta | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Calidad: 16-bit / 8 kHz 16-bit / 8 kHz | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Progreso de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Letra | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Cola | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sonido | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Temporizador | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador | 5 min | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | 1 h 30 | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Otro número de minutos | campo | ✅ | | Escribir: cambia lo que se ve |
+| Temporizador | Iniciar | botón | ✅ | | desactivado en este estado, como corresponde |
+| Temporizador | Al terminar esta canción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Al terminar la cola Para "hasta una canción", elígela en la Cola (menú ⋮ → luna). | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | En un momento exacto Elige el segundo de la canción que suena | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | 0:00 | deslizador | ✅ | | Mover: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | −5 s | botón | ✅ | | ya está en 0:00: no puede bajar más (ahora se ve apagado) |
+| Temporizador › En un momento exacto Elige | +5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| Temporizador › En un momento exacto Elige | Listo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temporizador | Marcar en la onda Toca la onda del reproductor donde quieres que se pause | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Guardar este momento | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Guardar este momento | Este segundo (0:00) | botón | ✅ | | Tocar: ya está elegido |
+| Guardar este momento | Un tramo | botón | ✅ | | Tocar: cambia lo que se ve |
+| Guardar este momento | Guardar | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### cola
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Paper Lanterns Mira Solenne Arrastrar para mover | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Más opciones | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Más opciones | Pausar al terminar esta | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Quitar de la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+
+### letra
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Cerrar la letra | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Pantalla completa | botón | ✅ | | Tocar: pantalla completa + guarda datos + cambia lo que se ve |
+| — | Cambiar la vista: Simple | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Opciones de la letra | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Traducir | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Sincronizar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Opciones de la letra | Compartir líneas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Opciones de la letra | Elegir fuente | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Buscar otra | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Importar .lrc | botón | ✅ | | Tocar: cambia de pantalla + elegir archivo + cambia lo que se ve |
+| Opciones de la letra | Chico | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Normal | botón | ✅ | | Tocar: ya está elegido |
+| Opciones de la letra | Grande | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Automático | botón | ✅ | | Tocar: ya está elegido |
+| Opciones de la letra | Una columna | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Dos columnas | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Mostrar marca Kiji Un logo chico en una esquina del escaparate | interruptor | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Ahora: The sun is warm today | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | We walk along the river | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Paper lanterns in the trees | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Counting stars we cannot see | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Hold the light a little longer | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Every street becomes a song | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Progreso de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Chico | botón | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Normal | botón | ✅ | | Tocar: ya está elegido |
+| — | Grande | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Automático | botón | ✅ | | Tocar: ya está elegido |
+| — | Una columna | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Dos columnas | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Izquierda | botón | ✅ | | Tocar: ya está elegido |
+| — | Centrada | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Traducción | interruptor | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Traducción | Traducción en el dispositivo Privada: se hace en tu dispositivo y, después de bajar el idi… | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Traducción | Traducción con IA BETA Usa Gemini de Google y tu clave. Las líneas de la letra salen del d… | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Traducción | Ajustes de traducción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Mostrar marca Kiji Un logo chico en una esquina del escaparate | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | −0,5 s | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | +0,5 s | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+
+### letra-pantalla-completa
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Cerrar la letra | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Salir de pantalla completa | botón | ✅ | | Tocar: pantalla completa + cambia lo que se ve |
+| — | Opciones de la letra | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Traducir | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Sincronizar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Opciones de la letra | Compartir líneas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Opciones de la letra | Elegir fuente | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Buscar otra | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Importar .lrc | botón | ✅ | | Tocar: cambia de pantalla + elegir archivo + cambia lo que se ve |
+| Opciones de la letra | Chico | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Normal | botón | ✅ | | Tocar: ya está elegido |
+| Opciones de la letra | Grande | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Automático | botón | ✅ | | Tocar: ya está elegido |
+| Opciones de la letra | Una columna | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Dos columnas | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Mostrar marca Kiji Un logo chico en una esquina del escaparate | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Ahora: The sun is warm today | fila | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | We walk along the river | fila | ✅ | | Tocar: cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Paper lanterns in the trees | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Counting stars we cannot see | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Hold the light a little longer | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Every street becomes a song | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+
+### letra-showcase
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Cerrar la letra | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Pantalla completa | botón | ✅ | | Tocar: pantalla completa + cambia lo que se ve |
+| — | Cambiar la vista: Completo | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Opciones de la letra | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Traducir | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Sincronizar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Opciones de la letra | Compartir líneas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Opciones de la letra | Elegir fuente | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Buscar otra | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Importar .lrc | botón | ✅ | | Tocar: cambia de pantalla + elegir archivo + cambia lo que se ve |
+| Opciones de la letra | Chico | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Normal | botón | ✅ | | Tocar: ya está elegido |
+| Opciones de la letra | Grande | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Automático | botón | ✅ | | Tocar: ya está elegido |
+| Opciones de la letra | Una columna | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Dos columnas | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Mostrar marca Kiji Un logo chico en una esquina del escaparate | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Ahora: The sun is warm today | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | We walk along the river | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Paper lanterns in the trees | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Counting stars we cannot see | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Hold the light a little longer | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Every street becomes a song | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### letra-simple
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Cerrar la letra | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Pantalla completa | botón | ✅ | | Tocar: pantalla completa + guarda datos + cambia lo que se ve |
+| — | Cambiar la vista: Escaparate | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Opciones de la letra | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Traducir | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Sincronizar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Opciones de la letra | Compartir líneas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Opciones de la letra | Elegir fuente | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Buscar otra | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Opciones de la letra | Importar .lrc | botón | ✅ | | Tocar: cambia de pantalla + elegir archivo + cambia lo que se ve |
+| Opciones de la letra | Chico | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Normal | botón | ✅ | | Tocar: ya está elegido |
+| Opciones de la letra | Grande | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Automático | botón | ✅ | | Tocar: ya está elegido |
+| Opciones de la letra | Una columna | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Dos columnas | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Opciones de la letra | Mostrar marca Kiji Un logo chico en una esquina del escaparate | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Ahora: The sun is warm today | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | We walk along the river | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Paper lanterns in the trees | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Counting stars we cannot see | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Hold the light a little longer | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Every street becomes a song | fila | ✅ | | Tocar: reproducción + cambia lo que se ve; Mantener: cambia lo que se ve |
+| — | Progreso de la canción | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+| — | Aleatorio: apagado | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Repetir: toda la cola | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+| — | Volumen 0 % | deslizador | ✅ | | Mover: reproducción + cambia lo que se ve |
+
+### letra-traducir
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Traducción en el dispositivo Privada: se hace en tu dispositivo y, después de bajar el idi… | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Traducción con IA BETA Usa Gemini de Google y tu clave. Las líneas de la letra salen del d… | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ajustes de traducción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+
+### cancion-estilo
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | El general | botón | ✅ | | Tocar: ya está elegido |
+| — | #7C5CFF | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | #3D7BFF | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #3DF5FF | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #2EE6A6 | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #8BC34A | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #FFD54F | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #FF9800 | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #FF7A45 | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #E53935 | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #FF3D8B | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #B388FF | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | #9E9E9E | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Elegir una imagen o un GIF | botón | ✅ | | Tocar: elegir archivo |
+| — | Elegir un video | botón | ✅ | | Tocar: elegir archivo |
+| — | Completo | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Simple | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Escaparate | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Volver al estilo general | botón | ✅ | | desactivado en este estado, como corresponde |
+
+### cancion-etiquetas
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Título | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Artista | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Álbum | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Elegir portada | botón | ✅ | | Tocar: elegir archivo |
+| — | Guardar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+
+### cancion-ficha
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+
+### cancion-menu
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Reproducir a continuación | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a la cola | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Ficha de la pista | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Editar etiquetas | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Personalizar Foto, título y artista (solo en Kiji) | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Compartir El título y el artista (es un archivo de este dispositivo) | botón | ✅ | | Tocar: cambia de pantalla + compartir texto + cambia lo que se ve |
+| — | Compartir tarjeta Una imagen con la portada, el título y el artista | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Pausar al terminar esta El temporizador para cuando termine esta canción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+
+### cancion-personalizar
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Cambiar foto | botón | ✅ | | Tocar: elegir archivo |
+| — | Título | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Artista | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Guardar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Restaurar original | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### cancion-tarjeta
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Sonando ahora | botón | ✅ | | Tocar: ya está elegido |
+| — | Vinilo | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Póster | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Story | botón | ✅ | | Tocar: ya está elegido |
+| — | Post | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Square | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Compartir imagen | botón | ✅ | | Tocar: compartir imagen |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### agregar-a-playlist
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### momento-nuevo
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Este segundo (0:04) | botón | ✅ | | Tocar: ya está elegido |
+| — | Un tramo | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Guardar | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+
+### momentos
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### temporizador
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | 5 min | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | 1 h | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | 1 h 30 | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Otro número de minutos | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Iniciar | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Al terminar esta canción | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Al terminar la cola Para "hasta una canción", elígela en la Cola (menú ⋮ → luna). | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | En un momento exacto Elige el segundo de la canción que suena | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| En un momento exacto Elige | 0:08 | deslizador | ✅ | | Mover: cambia lo que se ve |
+| En un momento exacto Elige | −5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| En un momento exacto Elige | +5 s | botón | ✅ | | Tocar: cambia lo que se ve |
+| En un momento exacto Elige | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| En un momento exacto Elige | Listo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Marcar en la onda Toca la onda del reproductor donde quieres que se pause | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+
+### sonido
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Efectos Apagados: la música suena tal cual. | interruptor | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Normal | botón | ✅ | | Tocar: ya está elegido |
+| — | Bajos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Voz | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Rock | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Electrónica | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Acústico | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Noche | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Guardar como preset | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Guardar como preset | Nombre del preset | campo | ✅ | | Escribir: cambia lo que se ve |
+| Guardar como preset | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Guardar como preset | Guardar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Prender | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | 50% | deslizador | ✅ | | Mover: guarda datos + cambia lo que se ve |
+| — | Volver a lo normal | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Mantener entre canciones Apagado, la velocidad y el tono vuelven a lo normal con cada canc… | interruptor | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Sin silencios entre canciones La siguiente entra sin corte, como en un disco en vivo. Solo… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Volumen parejo Baja las canciones más fuertes para que todas suenen parecido, también las … | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### modo-auto
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Salir | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Quitar de me gusta | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Anterior | botón | ✅ | | Tocar: reproducción |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+
+### estadisticas
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Tu resumen | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### resumen
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Esta semana | botón | ✅ | | Tocar: ya está elegido |
+| — | Este mes | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Este año | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Resúmenes anteriores | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### racha
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Mes anterior | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Mes siguiente | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Compartir tu racha | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### racha-compartir
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Compartir imagen | botón | ✅ | | Tocar: compartir imagen |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### teatro
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Compartir esta tarjeta | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### descargas
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Límite de espacio Sin límite Sin límite | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Descargar solo con WiFi No usa tus datos móviles | interruptor | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### almacenamiento
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Ver | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Limpiar | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### musica-libre
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar discos libres | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### servidor-agregar
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Tipo Subsonic / Navidrome | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Tipo Subsonic / Navidrome | Subsonic / Navidrome | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Tipo Subsonic / Navidrome | WebDAV | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Tipo Subsonic / Navidrome | Carpeta SMB (experimental) | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Nombre (opcional) | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Dirección | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Usuario | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Contraseña | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Probar y guardar | botón | ✅ | | Tocar: cambia lo que se ve |
+
+### servidores
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar servidor | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar servidor | Tipo Subsonic / Navidrome | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar servidor › Tipo Subsonic / Navidrome | Subsonic / Navidrome | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar servidor › Tipo Subsonic / Navidrome | WebDAV | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar servidor › Tipo Subsonic / Navidrome | Carpeta SMB (experimental) | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar servidor | Nombre (opcional) | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar servidor | Dirección | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar servidor | Usuario | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar servidor | Contraseña | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar servidor | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar servidor | Probar y guardar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### importar
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Elegir archivo | botón | ✅ | | Tocar: elegir archivo |
+| — | Pega el enlace de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Importar enlace | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | ¿Prefieres iniciar sesión en YouTube Music? Trae tus Me gusta y tus playlists sin pegar en… | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | .m3u8 | botón | ✅ | | Tocar: guardar archivo (561 bytes) + cambia lo que se ve |
+| — | .csv | botón | ✅ | | Tocar: guardar archivo (601 bytes) + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### copias
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Copia automática diaria Última copia: hoy [hora] | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Cambiar | botón | ✅ | | Tocar: elegir carpeta |
+| — | Hacer una copia ahora | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Exportar a un archivo | botón | ✅ | | Tocar: guardar archivo (379119 bytes) + cambia lo que se ve |
+| — | Restaurar… | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Restaurar… | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Restaurar… | Restaurar | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Restaurar desde un archivo… | botón | ✅ | | Tocar: elegir archivo |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### sincronizar
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Permitir que el teléfono se conecte Solo mientras Kiji está abierto. Si Windows pregunta, … | interruptor | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores y tipografía | interruptor | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Reproducción Mezcla entre canciones, sin silencios y Volumen parejo | interruptor | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### cuenta
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Iniciar sesión con Google | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ofrecer iniciar sesión cuando una canción lo necesite Como mucho una vez por canción. | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### fuentes-de-letras
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Arrastrar para cambiar el orden 1. LRCLIB Recibe: título, artista, álbum y duración | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Arrastrar para cambiar el orden 2. YouLyPlus Recibe: título, artista, álbum, duración e id… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Arrastrar para cambiar el orden 3. PaxSenix Recibe: título y artista | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Arrastrar para cambiar el orden 4. Unison Recibe: id del video, o título, artista y duraci… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Arrastrar para cambiar el orden 5. Better Lyrics Recibe: título, artista, álbum y duración | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Arrastrar para cambiar el orden 6. KuGou Recibe: título, artista y duración | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Arrastrar para cambiar el orden 7. Subtítulos de YouTube Recibe: id del video (a YouTube) | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Arrastrar para cambiar el orden 8. YouTube Music Recibe: id del video (a YouTube Music) | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### traduccion
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Traducir al Español | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Traducir al Español | Español | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Traducir al Español | Inglés | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Portugués | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Francés | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Italiano | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Alemán | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Neerlandés | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Catalán | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Polaco | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Ruso | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Ucraniano | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Turco | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Árabe | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Hebreo | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Hindi | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Japonés | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Coreano | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Chino (simplificado) | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Traducir al Español | Chino (tradicional) | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Traducir al Español | Indonesio | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Vietnamita | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Tailandés | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Sueco | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Danés | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Noruego | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Finés | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Griego | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Checo | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Rumano | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| Traducir al Español | Húngaro | botón | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| — | Traducir con Gemini Apagado. Antes de activarlo vas a ver qué implica. | interruptor | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### carpetas-excluidas
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Quitar | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Agregar por nombre | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar por nombre | Nombre de la carpeta | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar por nombre | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar por nombre | Agregar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Elegir carpeta | botón | ✅ | | Tocar: elegir carpeta |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### salud-del-extractor
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Probar todas las formas ahora | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Bajar y usar yt-dlp (≈18 MB) | botón | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Formas retiradas (YouTube ya no las permite) · 7 | fila | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### registros
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Enviar al desarrollador | botón | ✅ | | Tocar: enlace github.com |
+| — | Descargar informe (.txt) | botón | ✅ | | Tocar: guardar archivo (173 bytes) + cambia lo que se ve |
+| — | Borrar el registro | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Borrar el registro | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Borrar el registro | Borrar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Vacío. | campo | ✅ | | Mantener: cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### creditos
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### novedades
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Empezar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+
+### tienda-de-estilos
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Instalar desde un archivo (.kijitheme) | botón | ✅ | | Tocar: elegir archivo |
+| — | Reintentar | botón | ✅ | | sin red a propósito: vuelve a intentar y el resultado es el mismo |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### acento
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Nocturne (violeta y cian) | botón | ✅ | | Tocar: ya está elegido |
+| — | Aurora (verde y violeta) | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Brasa (naranja y rosa) | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Menta (verde y celeste) | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Océano (azul y cian) | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #7C5CFF | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #3D7BFF | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #3DF5FF | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #2EE6A6 | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #8BC34A | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #FFD54F | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #FF9800 | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #FF7A45 | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #E53935 | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #FF3D8B | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #B388FF | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | #9E9E9E | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | 70% | deslizador | ✅ | | Mover: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Código (hex) | campo | ✅ | | Escribir: cambia lo que se ve |
+
+### personaliza
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Saltar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Nocturne. Oscuro, con vidrio, brillos y la aurora del color de cada canción. | botón | ✅ | | Tocar: ya está elegido |
+| — | Grafito. Vidrio de museo: blanco y negro, grises y transparencias. | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Papel. Claro y tranquilo, como leer un libro. | botón | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Marea. Mar de noche: azul profundo, turquesa y vidrio. | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Recorte. Collage de papel: crema, tinta negra y un rojo vivo. | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Consola. Una terminal: negro, verde fósforo y letra de máquina. | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Tocadiscos. Madera, ámbar y la portada girando como un vinilo. | botón | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: cambia lo que se ve |
+
+### bienvenida
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Silenciar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Saltar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Español | botón | ✅ | | Tocar: cambia un ajuste + guarda datos |
+| — | English | botón | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Siguiente | botón | ✅ | | Tocar: cambia lo que se ve |
+
+### configuracion-about
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores, letra, idioma y animaciones | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cuenta YouTube Music opcional: iniciar sesión y sincronizar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Reproductor y audio Ecualizador, transición, Bluetooth y batería | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letras Tamaño, fuentes y traducción de las letras | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Descargas y almacenamiento Descargas, caché, espacio, datos móviles y música local | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | En la PC Bandeja, atajos globales y controles de Windows | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Privacidad y datos Qué guarda Kiji, historial, copias, registros y cuenta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Acerca de Versión, novedades, actualizaciones y créditos | botón | ✅ | | Tocar: ya está elegido |
+| — | Buscar actualizaciones Una vez por día pregunta a GitHub si hay una versión nueva y te mue… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Buscar ahora | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Página oficial Descargas y novedades de Kiji, en el navegador | botón | ✅ | | Tocar: enlace kijiplayer.github.io |
+| — | Política de privacidad Qué guarda Kiji y a qué servicios se conecta. Se abre en el navegad… | botón | ✅ | | Tocar: enlace kijiplayer.github.io |
+| — | Qué hay de nuevo Lo nuevo de esta versión, en tarjetas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ver bienvenida otra vez Las pantallas del primer inicio. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Créditos Los proyectos libres en los que se basa Kiji. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### configuracion-account
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores, letra, idioma y animaciones | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cuenta YouTube Music opcional: iniciar sesión y sincronizar | botón | ✅ | | Tocar: ya está elegido |
+| — | Reproductor y audio Ecualizador, transición, Bluetooth y batería | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letras Tamaño, fuentes y traducción de las letras | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Descargas y almacenamiento Descargas, caché, espacio, datos móviles y música local | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | En la PC Bandeja, atajos globales y controles de Windows | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Privacidad y datos Qué guarda Kiji, historial, copias, registros y cuenta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Acerca de Versión, novedades, actualizaciones y créditos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cuenta de YouTube Music Opcional: tus Me gusta y playlists en Kiji. Kiji funciona igual si… | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Iniciar sesión | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Scrobbling a ListenBrainz Opcional: guarda lo que escuchas en tu cuenta de ListenBrainz. A… | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Scrobbling a ListenBrainz Opcional: guarda | Tu token de ListenBrainz | campo | ✅ | | Escribir: cambia lo que se ve |
+| Scrobbling a ListenBrainz Opcional: guarda | ¿Dónde está mi token? | botón | ✅ | | Tocar: enlace listenbrainz.org |
+| Scrobbling a ListenBrainz Opcional: guarda | Conectar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Scrobbling a Last.fm Apagado. Opcional: lo que escuchas, en tu cuenta de Last.fm | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Scrobbling a Last.fm Apagado. Opcional: | Clave de API (API key) | campo | ✅ | | Escribir: cambia lo que se ve |
+| Scrobbling a Last.fm Apagado. Opcional: | Secreto compartido (shared secret) | campo | ✅ | | Escribir: cambia lo que se ve |
+| Scrobbling a Last.fm Apagado. Opcional: | Guardar | botón | ✅ | | desactivado en este estado, como corresponde |
+| Scrobbling a Last.fm Apagado. Opcional: | Crear una clave | botón | ✅ | | Tocar: enlace www.last.fm |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### configuracion-appearance
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores, letra, idioma y animaciones | botón | ✅ | | Tocar: ya está elegido |
+| — | Cuenta YouTube Music opcional: iniciar sesión y sincronizar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Reproductor y audio Ecualizador, transición, Bluetooth y batería | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letras Tamaño, fuentes y traducción de las letras | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Descargas y almacenamiento Descargas, caché, espacio, datos móviles y música local | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | En la PC Bandeja, atajos globales y controles de Windows | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Privacidad y datos Qué guarda Kiji, historial, copias, registros y cuenta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Acerca de Versión, novedades, actualizaciones y créditos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Liquid Glass real Vidrio transparente con refracción y animaciones tipo agua en la barra, … | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Refracción en el borde del vidrio Refracción de verdad y un poco de arcoíris en el borde d… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Tema en vivo El fondo late con la música que suena. Con canciones en el dispositivo sigue … | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Tarjeta de racha en Inicio Días seguidos escuchando, tu mejor racha y la semana. Todo qued… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Frase del día en Inicio Frases de escritores, músicos y poetas de dominio público, elegida… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Idioma Español | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Idioma Español | Sistema | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Idioma Español | Español | interruptor | ✅ | | Tocar: ya está elegido |
+| Idioma Español | English | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + cambia lo que se ve |
+| — | Personaliza Kiji Estilo, color, fuente y fondo, con la vista previa en vivo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Estilo Nocturne | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ícono a juego con el estilo El ícono de Kiji toma los colores de tu estilo y de tu acento. | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Ícono de la app El de siempre, a juego con el estilo o uno de los paquetes | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Ícono de la app El | El de siempre | botón | ✅ | | Tocar: cambia un ajuste + guarda datos |
+| Ícono de la app El | Ícono a juego con el estilo | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | nocturne | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | aurora | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | ember | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | mint | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | ocean | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | graphite | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | paper | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | marea | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | recorte | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | consola | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | tocadiscos | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | neon | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | neon_lima | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | minimal | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | minimal_dark | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | pastel | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Ícono de la app El | pastel_lila | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Tema Oscuro | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Tema Oscuro | Oscuro | interruptor | ✅ | | Tocar: ya está elegido |
+| Tema Oscuro | Más oscuro (negro puro) | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Tema Oscuro | Claro | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Color de acento Nocturne (violeta y cian) | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Color de acento Nocturne (violeta | Nocturne (violeta y cian) | botón | ✅ | | Tocar: ya está elegido |
+| Color de acento Nocturne (violeta | Aurora (verde y violeta) | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | Brasa (naranja y rosa) | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | Menta (verde y celeste) | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | Océano (azul y cian) | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #7C5CFF | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #3D7BFF | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #3DF5FF | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #2EE6A6 | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #8BC34A | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #FFD54F | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #FF9800 | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #FF7A45 | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #E53935 | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #FF3D8B | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #B388FF | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | #9E9E9E | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | 70% | deslizador | ✅ | | Mover: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Color de acento Nocturne (violeta | Código (hex) | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Fondo El del estilo | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Fondo El del estilo | Elegir una imagen o un GIF | botón | ✅ | | Tocar: elegir archivo |
+| Fondo El del estilo | Elegir un video | botón | ✅ | | Tocar: elegir archivo |
+| — | Temas Comparte tu estilo como archivo .kiji o usa uno | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Temas Comparte tu estilo como | Tienda de estilos | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Temas Comparte tu estilo como | Exportar mi estilo | botón | ✅ | | Tocar: guardar archivo (220 bytes) |
+| Temas Comparte tu estilo como | Importar un tema | botón | ✅ | | Tocar: elegir archivo |
+| — | Tipografía La del estilo | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Tipografía La del estilo | La del estilo | interruptor | ✅ | | Tocar: ya está elegido |
+| Tipografía La del estilo | Space Grotesk | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Tipografía La del estilo | Inter | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Tipografía La del estilo | Newsreader | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Tipografía La del estilo | JetBrains Mono | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Tipografía La del estilo | La del sistema | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Densidad Cómoda | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Densidad Cómoda | Cómoda | interruptor | ✅ | | Tocar: ya está elegido |
+| Densidad Cómoda | Compacta | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Isla de música Al cambiar de canción, una cápsula arriba muestra cuál suena. Tócala para v… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Formato de hora Según el sistema (9:10 PM) | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Formato de hora Según el | Según el sistema (9:10 PM) | interruptor | ✅ | | Tocar: ya está elegido |
+| Formato de hora Según el | 12 horas (9:10 PM) | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Formato de hora Según el | 24 horas (21:10) | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Reducir animaciones Sin animaciones decorativas (por ejemplo, el anillo que respira del bo… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Modo alto rendimiento Animaciones a la máxima frecuencia de la pantalla, más partículas, d… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### configuracion-desktop
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores, letra, idioma y animaciones | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cuenta YouTube Music opcional: iniciar sesión y sincronizar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Reproductor y audio Ecualizador, transición, Bluetooth y batería | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letras Tamaño, fuentes y traducción de las letras | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Descargas y almacenamiento Descargas, caché, espacio, datos móviles y música local | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | En la PC Bandeja, atajos globales y controles de Windows | botón | ✅ | | Tocar: ya está elegido |
+| — | Privacidad y datos Qué guarda Kiji, historial, copias, registros y cuenta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Acerca de Versión, novedades, actualizaciones y créditos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Iniciar Kiji al encender la PC Kiji arranca en la bandeja, sin abrir la ventana y sin sona… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Al cerrar la ventana Preguntar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Al cerrar la ventana Preguntar | Preguntar | interruptor | ✅ | | Tocar: ya está elegido |
+| Al cerrar la ventana Preguntar | Minimizar a la bandeja | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Al cerrar la ventana Preguntar | Salir de Kiji | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Atajos globales Controlan la música aunque Kiji no esté al frente o esté en la bandeja | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Reproducir o pausar Ctrl + Alt + P | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Canción siguiente Ctrl + Alt + → | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Canción anterior Ctrl + Alt + ← | botón | ✅ | | desactivado en este estado, como corresponde |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### configuracion-lyrics
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores, letra, idioma y animaciones | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cuenta YouTube Music opcional: iniciar sesión y sincronizar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Reproductor y audio Ecualizador, transición, Bluetooth y batería | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letras Tamaño, fuentes y traducción de las letras | botón | ✅ | | Tocar: ya está elegido |
+| — | Descargas y almacenamiento Descargas, caché, espacio, datos móviles y música local | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | En la PC Bandeja, atajos globales y controles de Windows | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Privacidad y datos Qué guarda Kiji, historial, copias, registros y cuenta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Acerca de Versión, novedades, actualizaciones y créditos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Tamaño de las letras Normal | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Tamaño de las letras Normal | Chico | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Tamaño de las letras Normal | Normal | interruptor | ✅ | | Tocar: ya está elegido |
+| Tamaño de las letras Normal | Grande | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Diseño Automático | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Diseño Automático | Automático | interruptor | ✅ | | Tocar: ya está elegido |
+| Diseño Automático | Una columna | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Diseño Automático | Dos columnas | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Vista Completo | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Vista Completo | Completo | interruptor | ✅ | | Tocar: ya está elegido |
+| Vista Completo | Simple | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| Vista Completo | Escaparate | interruptor | ✅ | | Tocar: cambia de pantalla + cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Mostrar marca Kiji Un logo chico en una esquina del escaparate | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Fuentes de letras Todas prendidas. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Traducción de letras Al español · en tu dispositivo | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### configuracion-player
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores, letra, idioma y animaciones | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cuenta YouTube Music opcional: iniciar sesión y sincronizar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Reproductor y audio Ecualizador, transición, Bluetooth y batería | botón | ✅ | | Tocar: ya está elegido |
+| — | Letras Tamaño, fuentes y traducción de las letras | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Descargas y almacenamiento Descargas, caché, espacio, datos móviles y música local | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | En la PC Bandeja, atajos globales y controles de Windows | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Privacidad y datos Qué guarda Kiji, historial, copias, registros y cuenta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Acerca de Versión, novedades, actualizaciones y créditos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Recordar la cola al cerrar Al abrir Kiji, vuelve a la canción y al segundo donde quedó, en… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Saltar las partes sin música En los videos musicales salta intros, finales y diálogos con … | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Clásico | botón | ✅ | | Tocar: ya está elegido |
+| — | Compacto | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Inmersivo | botón | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Mostrar nombres de los botones Letra, Cola, Sonido, Temporizador y Momento, con su nombre … | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Reacciones de teatro 🍅 y 🌹 en el reproductor (y sacudir el teléfono para un tomate). Con… | interruptor | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Sonido Apagados: la música suena tal cual. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Transición suave entre canciones Apagada No | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Nueva playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Nombre de la playlist | campo | ✅ | | Escribir: cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Cancelar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist › Nueva playlist | Guardar | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar a playlist | Late Night Drive 4 canciones | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Agregar a playlist | Sunday Morning 2 canciones | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### configuracion-privacy
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores, letra, idioma y animaciones | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cuenta YouTube Music opcional: iniciar sesión y sincronizar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Reproductor y audio Ecualizador, transición, Bluetooth y batería | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letras Tamaño, fuentes y traducción de las letras | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Descargas y almacenamiento Descargas, caché, espacio, datos móviles y música local | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | En la PC Bandeja, atajos globales y controles de Windows | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Privacidad y datos Qué guarda Kiji, historial, copias, registros y cuenta | botón | ✅ | | Tocar: ya está elegido |
+| — | Acerca de Versión, novedades, actualizaciones y créditos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Guardar búsquedas recientes Se muestran arriba al buscar y quedan solo en este dispositivo… | interruptor | ✅ | | Tocar: cambia un ajuste + cambia lo que se ve |
+| — | Actualizar el descifrador de YouTube Si YouTube cambia, Kiji baja un descifrador nuevo del… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Borrar las búsquedas recientes 0 guardadas en este dispositivo | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Borrar el historial de escucha 6 canciones recordadas | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Borrar el historial de escucha | Cancelar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Borrar el historial de escucha | Borrar | botón | ✅ | | Tocar: cambia de pantalla + guarda datos + cambia lo que se ve |
+| — | Pruebas automáticas del extractor Al abrir Kiji (si pasaron 12 h), cada 12 h en la PC y un… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Salud del Extractor Cómo está funcionando YouTube hoy. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Guardar un registro en este dispositivo Ayuda a entender una falla. Sin datos personales, … | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Ofrecer un informe cuando algo falla Kiji pregunta si quieres avisar al desarrollador. Nun… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Ver el registro y los informes Leer el registro, descargar un informe (.txt) o mandarlo al… | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Importar desde otra app Playlists, me gusta e historial de Echo, Metrolist, InnerTune u Ou… | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Copia de seguridad de Kiji Copia automática diaria · última: hoy [hora] | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + guarda datos + cambia lo que se ve |
+
+### configuracion-storage
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+| — | Apariencia Estilo, tema, colores, letra, idioma y animaciones | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Cuenta YouTube Music opcional: iniciar sesión y sincronizar | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Reproductor y audio Ecualizador, transición, Bluetooth y batería | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Letras Tamaño, fuentes y traducción de las letras | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Descargas y almacenamiento Descargas, caché, espacio, datos móviles y música local | botón | ✅ | | Tocar: ya está elegido |
+| — | En la PC Bandeja, atajos globales y controles de Windows | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Privacidad y datos Qué guarda Kiji, historial, copias, registros y cuenta | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Acerca de Versión, novedades, actualizaciones y créditos | botón | ✅ | | Tocar: cambia lo que se ve |
+| — | Sincronizar con el teléfono Playlists, «Me gusta», rachas y estadísticas por tu Wi‑Fi, sin… | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Almacenamiento Cuánto ocupa Kiji y qué se puede limpiar. | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Música de este dispositivo Las canciones guardadas en el teléfono o la PC aparecen en la B… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Qué ver en la Biblioteca Elige qué aparece. Lo que ocultes no se borra. | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Qué ver en la Biblioteca | Cerrar | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| Qué ver en la Biblioteca | Música de este dispositivo Las canciones guardadas en el teléfono o la PC aparecen en la B… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Playlists | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Canciones | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Descargadas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Artistas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Álbumes | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| Qué ver en la Biblioteca | Carpetas | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Carpetas excluidas Las notas de voz y los audios de WhatsApp, Telegram y las grabadoras no… | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Ocultar audios cortos No muestra en la Biblioteca los audios de menos de 30 segundos (avis… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Descargar solo con WiFi No usa los datos móviles para descargar. | interruptor | ✅ | | Tocar: guarda datos + cambia lo que se ve |
+| — | Bajar la letra con las descargas Se guarda junto a la canción para verla sin internet. Se … | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Descargar lo que me gusta Al dar me gusta a una canción de YouTube, se baja sola para escu… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Límite de espacio para descargas Usado: 0 B Sin límite | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve. En la PC se abre tocando el valor, a la derecha |
+| — | Límite de la caché Lo ya escuchado se guarda para no bajarlo otra vez. Lo más viejo se bor… | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve. En la PC se abre tocando el valor, a la derecha |
+| — | Vaciar la caché Libera espacio. Las descargas no se tocan. | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Ahorro de datos Con datos móviles, YouTube suena en la calidad más baja (gasta unas 4 vece… | interruptor | ✅ | | Tocar: cambia un ajuste + guarda datos + cambia lo que se ve |
+| — | Ver y borrar descargas | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Atrás | botón | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Paper Lanterns Mira Solenne | fila | ✅ | | Tocar: cambia de pantalla + cambia lo que se ve |
+| — | Agregar a playlist | botón | ✅ | | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| — | Reproducir | botón | ✅ | | Tocar: reproducción + cambia lo que se ve |
+
+### configuracion
+
+| Dónde | Elemento | Tipo | Windows | Android | Notas |
+|---|---|---|---|---|---|
+| — | Buscar una opción… | campo | ✅ | | Escribir: cambia lo que se ve |
+

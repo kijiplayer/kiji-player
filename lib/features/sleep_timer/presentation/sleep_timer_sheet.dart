@@ -249,9 +249,9 @@ Future<Duration?> showExactMomentDialog(BuildContext context, Duration duration,
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  OutlinedButton(onPressed: () => move(-5), child: const Text('−5 s')),
+                  OutlinedButton(onPressed: selected > Duration.zero ? () => move(-5) : null, child: const Text('−5 s')),
                   const SizedBox(width: 12),
-                  OutlinedButton(onPressed: () => move(5), child: const Text('+5 s')),
+                  OutlinedButton(onPressed: selected < duration ? () => move(5) : null, child: const Text('+5 s')),
                 ],
               ),
             ],

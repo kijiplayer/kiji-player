@@ -85,7 +85,12 @@ Future<void> main(List<String> args) async {
   final parts = only == null ? (mode == 'visual' ? 35 : 40) : only.split(',').length;
   final jobs = <(String, Map<String, String>)>[
     if (mode == 'integracion')
-      for (final t in only?.split(',') ?? _tests().where((t) => t != 'qa')) (t, {'QA_PRUEBA': t})
+      for (final t in only?.split(',') ?? _tests().where((t) => t != 'qa'))
+        if (t == 'recorrido')
+          // Son 15 escenarios de unos 3 minutos: van en cinco partes a la vez.
+          for (var i = 0; i < 5; i++) ('$t-$i', {'QA_PRUEBA': t, 'QA_PARTE': '$i/5'})
+        else
+          (t, {'QA_PRUEBA': t})
     else
       for (var i = 0; i < parts; i++)
         ('$mode-$i', {'QA_MODO': mode, 'QA_PARTE': '$i/$parts', 'QA_SOLO': ?only}),

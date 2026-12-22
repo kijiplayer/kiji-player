@@ -571,69 +571,76 @@ void main() {
     return;
   }
 
-  testWidgets('Usuario nuevo, ventana chica: bienvenida y pantallas vacías', (tester) async {
+  // Con `QA_PARTE=i/n` corre solo su parte: `tool/qa_windows.dart` las lanza a la vez.
+  final part = (Platform.environment['QA_PARTE'] ?? '0/1').split('/').map(int.parse).toList();
+  var index = 0;
+  void scenario(String name, WidgetTesterCallback body, {Timeout? timeout}) {
+    if (index++ % part[1] == part[0]) testWidgets(name, body, timeout: timeout);
+  }
+
+  scenario('Usuario nuevo, ventana chica: bienvenida y pantallas vacías', (tester) async {
     await run(tester, 'nuevo-chica', window: const Size(420, 860), online: true, fresh: true);
   }, timeout: const Timeout(Duration(minutes: 5)));
 
-  testWidgets('Con datos, ventana chica, con internet', (tester) async {
+  scenario('Con datos, ventana chica, con internet', (tester) async {
     await run(tester, 'datos-chica', window: const Size(420, 860), online: true, fresh: false);
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Con datos, ventana grande, en inglés', (tester) async {
+  scenario('Con datos, ventana grande, en inglés', (tester) async {
     await run(tester, 'datos-grande-en', window: const Size(1440, 900), online: true, fresh: false, language: 'en');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Tema claro con acento Brasa, ventana chica', (tester) async {
+  scenario('Tema claro con acento Brasa, ventana chica', (tester) async {
     await run(tester, 'claro-chica', window: const Size(420, 860), online: true, fresh: false, theme: 'light',
         accent: 'ember');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Tema más oscuro con acento Aurora, ventana grande', (tester) async {
+  scenario('Tema más oscuro con acento Aurora, ventana grande', (tester) async {
     await run(tester, 'oscuro-grande', window: const Size(1440, 900), online: true, fresh: false, theme: 'darker',
         accent: 'aurora');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Ventana mínima (360 × 560), en inglés', (tester) async {
+  scenario('Ventana mínima (360 × 560), en inglés', (tester) async {
     await run(tester, 'minima-en', window: const Size(360, 560), online: false, fresh: false, language: 'en');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Ventana ancha y baja (1000 × 560), tema claro', (tester) async {
+  scenario('Ventana ancha y baja (1000 × 560), tema claro', (tester) async {
     await run(tester, 'ancha-baja', window: const Size(1000, 560), online: false, fresh: false, theme: 'light');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Usuario nuevo en ventana mínima', (tester) async {
+  scenario('Usuario nuevo en ventana mínima', (tester) async {
     await run(tester, 'nuevo-minima', window: const Size(360, 560), online: false, fresh: true);
   }, timeout: const Timeout(Duration(minutes: 5)));
 
-  testWidgets('Grafito, ventana chica, con internet', (tester) async {
+  scenario('Grafito, ventana chica, con internet', (tester) async {
     await run(tester, 'grafito-chica', window: const Size(420, 860), online: true, fresh: false, style: 'graphite');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Grafito, teléfono en horizontal (915 × 412)', (tester) async {
+  scenario('Grafito, teléfono en horizontal (915 × 412)', (tester) async {
     await run(tester, 'grafito-horizontal', window: const Size(915, 412), online: false, fresh: false,
         style: 'graphite');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Grafito, ventana mínima (360 × 560), en inglés', (tester) async {
+  scenario('Grafito, ventana mínima (360 × 560), en inglés', (tester) async {
     await run(tester, 'grafito-minima-en', window: const Size(360, 560), online: false, fresh: false,
         language: 'en', style: 'graphite');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Papel, ventana grande, en inglés', (tester) async {
+  scenario('Papel, ventana grande, en inglés', (tester) async {
     await run(tester, 'papel-grande-en', window: const Size(1440, 900), online: true, fresh: false,
         language: 'en', style: 'paper');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Papel, ventana mínima (360 × 560)', (tester) async {
+  scenario('Papel, ventana mínima (360 × 560)', (tester) async {
     await run(tester, 'papel-minima', window: const Size(360, 560), online: false, fresh: false, style: 'paper');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Papel, ventana ancha y baja (1000 × 560)', (tester) async {
+  scenario('Papel, ventana ancha y baja (1000 × 560)', (tester) async {
     await run(tester, 'papel-ancha-baja', window: const Size(1000, 560), online: false, fresh: false,
         style: 'paper');
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('Con datos, sin internet', (tester) async {
+  scenario('Con datos, sin internet', (tester) async {
     await run(tester, 'sin-internet', window: const Size(1100, 800), online: false, fresh: false);
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

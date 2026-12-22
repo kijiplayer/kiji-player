@@ -8,7 +8,7 @@
 // Datos inventados en una carpeta temporal (nunca los de Kiji de la PC).
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show Tristate;
+import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -240,7 +240,9 @@ class _Crawler {
       effects = _effects(idle, _Snapshot(app), noise);
       if (effects.isNotEmpty) entry['aviso'] = 'solo responde al lector de pantalla (${now.rect})';
     }
-    final chosen = now.data.flagsCollection.isSelected == Tristate.isTrue;
+    final flags = now.data.flagsCollection;
+    final chosen =
+        flags.isSelected == Tristate.isTrue || (flags.isInMutuallyExclusiveGroup && flags.isChecked == CheckedState.isTrue);
     entry[how] = effects.isEmpty ? (chosen ? 'ya está elegido' : 'SIN EFECTO') : effects.join(' + ');
     if (app.errors.length > errors) entry['errores'] = app.errors.sublist(errors);
     final top = app.topRoute;
