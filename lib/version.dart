@@ -7,4 +7,4 @@ const kijiVersion = '1.0.0';
 const kijiBuild = 18;
 
 /// Fecha en que se generó esta versión.
-const kijiBuildDate = '2026-12-17';
+const kijiBuildDate = '2026-12-22';

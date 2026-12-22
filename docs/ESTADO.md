@@ -43,6 +43,7 @@ tienda), `docs/MANTENIMIENTO.md` y capturas oficiales (canciones y portadas inve
 ## Publicar la 1.0 (checklist, solo con el «publica»)
 
 1. **Antes:** la Parte C (teléfono) probada, o la decisión de publicar sin ella. CI de `v1.0` en verde.
+   Si se publica otro día: cambiar `kijiBuildDate` en `lib/version.dart` (se ve en «Acerca de»). No usar `tool/version.dart`: subiría la compilación a 19.
 2. GitHub → Settings → Actions → General → marcar **«Allow GitHub Actions to create and approve pull requests»**.
 3. PR #53: quitar «BORRADOR (no unir)» del título, *Ready for review*, y unirlo a `master` con *Merge*.
 4. **Solver en `master`:** abrir

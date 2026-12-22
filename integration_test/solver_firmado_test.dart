@@ -17,6 +17,7 @@ import 'package:kiji_player/features/yt_music/data/yt_clients.dart';
 import 'package:kiji_player/features/yt_music/data/ytm_client.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 /// Sirve [files] (nombre → bytes) en 127.0.0.1 y cuenta los pedidos.
 Future<(HttpServer, List<String>)> _serve(Map<String, List<int>> files) async {
@@ -48,8 +49,23 @@ Dio _dio(HttpServer server) => Dio()
     ),
   );
 
+/// Carpetas temporales: ninguna prueba toca los datos de la Kiji instalada en esta PC.
+class _TempPaths extends PathProviderPlatform {
+  final Directory dir = Directory.systemTemp.createTempSync('kiji_prueba_');
+  String _sub(String name) => (Directory('${dir.path}/$name')..createSync(recursive: true)).path;
+  @override
+  Future<String?> getApplicationSupportPath() async => _sub('support');
+  @override
+  Future<String?> getApplicationDocumentsPath() async => _sub('documents');
+  @override
+  Future<String?> getApplicationCachePath() async => _sub('cache');
+  @override
+  Future<String?> getTemporaryPath() async => _sub('tmp');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  PathProviderPlatform.instance = _TempPaths();
 
   testWidgets('Kiji baja el solver firmado, lo usa y rechaza uno manipulado', (tester) async {
     expect(solverPublicKeys, isNotEmpty, reason: 'la llave pública tiene que estar en la app');
