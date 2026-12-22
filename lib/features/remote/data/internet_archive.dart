@@ -120,10 +120,17 @@ class InternetArchiveClient {
   /// Solo audio con FLAC y una licencia Creative Commons o de dominio público.
   static const _base = 'mediatype:(audio) AND format:(Flac) AND licenseurl:(*creativecommons.org*)';
 
+  /// Sin buscar nada: solo sellos de música. «Los más escuchados» de todo el archivo eran sermones, radio
+  /// antigua y grabaciones policiales.
+  static const _music = '$_base AND collection:(netlabels)';
+
+  /// Lo hablado que el archivo también guarda como audio.
+  static const _notSpoken = 'NOT collection:(radioprograms OR oldtimeradio OR podcasts OR audio_news OR audio_bookspoetry)';
+
   /// La consulta para [text]: solo letras, números y espacios (nada de sintaxis de búsqueda).
   static String queryFor(String text) {
     final words = text.replaceAll(RegExp(r'[^\p{L}\p{N}\s]', unicode: true), ' ').trim();
-    return words.isEmpty ? _base : '$_base AND ($words)';
+    return words.isEmpty ? _music : '$_base AND $_notSpoken AND ($words)';
   }
 
   /// La dirección de la búsqueda (separada para las pruebas).

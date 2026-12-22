@@ -31,11 +31,11 @@ void main() {
     expect(top.first.playCount, 9);
   });
 
-  test('"calculado en esta PC" en Windows y "en tu teléfono" en Android', () {
+  test('"calculado en esta PC" en Windows y "en tu dispositivo" en Android', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     expect(calculatedHereNote(), 'calculado en esta PC');
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    expect(calculatedHereNote(), 'calculado en tu teléfono');
+    expect(calculatedHereNote(), 'calculado en tu dispositivo');
     debugDefaultTargetPlatformOverride = null;
   });
 

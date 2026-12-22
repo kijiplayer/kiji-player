@@ -106,7 +106,7 @@ class GlassIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
-    this.size = 44,
+    this.size = 48,
     this.label,
     this.active = false,
     this.foreground,

@@ -1664,10 +1664,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enTuTelefonoAnonimaOCon =>
-      'En tu teléfono (privada) o con IA (Beta).';
+      'En tu dispositivo (privada) o con IA (Beta).';
 
   @override
-  String get enTuTelefono => 'en tu teléfono';
+  String get enTuTelefono => 'en tu dispositivo';
 
   @override
   String al(Object? p0, Object? p1) {
@@ -1765,7 +1765,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alAbrirUnaLetraCadaFuente =>
-      'Al abrir una letra, cada fuente recibe solo título, artista, álbum, duración o el id del video. La traducción en el teléfono no envía nada (solo se baja el modelo del idioma, una vez). Gemini es opcional y está apagado: si lo activas, las líneas de la letra van a Google con tu clave, que queda cifrada solo en este dispositivo.';
+      'Al abrir una letra, cada fuente recibe solo título, artista, álbum, duración o el id del video. La traducción en el dispositivo no envía nada (solo se baja el modelo del idioma, una vez). Gemini es opcional y está apagado: si lo activas, las líneas de la letra van a Google con tu clave, que queda cifrada solo en este dispositivo.';
 
   @override
   String get actualizacionesYGithub => 'Actualizaciones y GitHub';
@@ -1783,7 +1783,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tuGustoSeCalculaEnEste =>
-      'Tu gusto se calcula en este teléfono. A YouTube Music solo se le piden, sin cuenta, las canciones relacionadas con hasta 5 que escuchaste (solo su id). Tu historial no sale de aquí.';
+      'Tu gusto se calcula en este dispositivo. A YouTube Music solo se le piden, sin cuenta, las canciones relacionadas con hasta 5 que escuchaste (solo su id). Tu historial no sale de aquí.';
 
   @override
   String get borrarLasBusquedasRecientes => 'Borrar las búsquedas recientes';
@@ -2238,7 +2238,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get laLetraSeTraduceDentroDe =>
-      'La letra se traduce dentro de tu teléfono. No se envía a nadie y no pierdes anonimato. Solo una vez por idioma se descarga el modelo de traducción (el servidor solo sabe que alguien bajó ese idioma, no qué canción). Es buena para entender la letra, aunque a veces suena literal.';
+      'La letra se traduce dentro de tu dispositivo. No se envía a nadie y no pierdes anonimato. Solo una vez por idioma se descarga el modelo de traducción (el servidor solo sabe que alguien bajó ese idioma, no qué canción). Es buena para entender la letra, aunque a veces suena literal.';
 
   @override
   String get tituloArtistaAlbumYDuracion => 'título, artista, álbum y duración';
@@ -2283,7 +2283,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get traducirAl => 'Traducir al';
 
   @override
-  String get n1EnTuTelefonoAnonimo => '1 · En tu teléfono (anónimo)';
+  String get n1EnTuTelefonoAnonimo => '1 · En tu dispositivo (anónimo)';
 
   @override
   String get idiomasBajados => 'IDIOMAS BAJADOS';
@@ -2307,7 +2307,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get siLoApagasSeTraduceEn =>
-      'Si lo apagas, se traduce en el teléfono.';
+      'Si lo apagas, se traduce en el dispositivo.';
 
   @override
   String get pierdesParteDelAnonimatoLasLineas =>
@@ -2334,7 +2334,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get siNoQuieresNadaDeEsto =>
-      'Si no quieres nada de esto, la traducción en tu teléfono sigue disponible y es anónima.';
+      'Si no quieres nada de esto, la traducción en tu dispositivo sigue disponible y es anónima.';
 
   @override
   String get entiendoActivar => 'Entiendo, activar';
@@ -2354,7 +2354,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String mientrasTantoPuedesTraducirEnEl(Object? p0) {
-    return '$p0 Mientras tanto puedes traducir en el teléfono.';
+    return '$p0 Mientras tanto puedes traducir en el dispositivo.';
   }
 
   @override
@@ -2412,7 +2412,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String paraTraducirDelEnTuTelefono(Object? p0, Object? p1) {
-    return 'Para traducir del $p0 en tu teléfono hace falta bajar $p1 (una sola vez). El servidor solo sabe que alguien bajó ese idioma, no qué canción.';
+    return 'Para traducir del $p0 en tu dispositivo hace falta bajar $p1 (una sola vez). El servidor solo sabe que alguien bajó ese idioma, no qué canción.';
   }
 
   @override
@@ -2421,7 +2421,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get traducirEnElTelefono => 'Traducir en el teléfono';
+  String get traducirEnElTelefono => 'Traducir en el dispositivo';
 
   @override
   String get nunca => 'nunca';
@@ -2775,7 +2775,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sinConexionSeguimosConQueEsta(Object? p0) {
-    return 'Sin conexión. Seguimos con «$p0», que está guardada en el teléfono.';
+    return 'Sin conexión. Seguimos con «$p0», que está guardada en el dispositivo.';
   }
 
   @override
@@ -2834,7 +2834,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tusMasEscuchadas => 'Tus más escuchadas';
 
   @override
-  String get calculadoEnTuTelefono => 'calculado en tu teléfono';
+  String get calculadoEnTuTelefono => 'calculado en tu dispositivo';
 
   @override
   String get sinInternet => 'sin internet';
@@ -2844,7 +2844,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loQueEscuchesApareceAquiTodo =>
-      'Lo que escuches aparece aquí. Todo se calcula en tu teléfono; nada sale de él.';
+      'Lo que escuches aparece aquí. Todo se calcula en tu dispositivo; nada sale de él.';
 
   @override
   String get buscarMusica => 'Buscar música';
@@ -3604,18 +3604,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get traducirLaLetra => 'Traducir la letra';
 
   @override
-  String get traduccionEnElTelefono => 'Traducción en el teléfono';
+  String get traduccionEnElTelefono => 'Traducción en el dispositivo';
 
   @override
   String get traduccionEnElTelefonoTexto =>
-      'Privada: se hace en tu teléfono y, después de bajar el idioma, sin internet.';
+      'Privada: se hace en tu dispositivo y, después de bajar el idioma, sin internet.';
 
   @override
   String get traduccionConIa => 'Traducción con IA';
 
   @override
   String get traduccionConIaTexto =>
-      'Usa Gemini de Google y tu clave. Las líneas de la letra salen del teléfono.';
+      'Usa Gemini de Google y tu clave. Las líneas de la letra salen del dispositivo.';
 
   @override
   String get traduccionConIaPreparar =>
@@ -5051,7 +5051,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get activarSincronizacionNota =>
-      'Kiji puede leer tus Me gusta y las playlists de tu biblioteca para mostrarlos acá, como mucho cada 12 horas, guardados solo en este dispositivo. Tu cuenta solo cambia cuando tocas «Sincronizar». Lo puedes cambiar cuando quieras en Configuración → Cuenta.';
+      'Kiji puede leer tus Me gusta y las playlists de tu biblioteca para mostrarlos aquí, como mucho cada 12 horas, guardados solo en este dispositivo. Tu cuenta solo cambia cuando tocas «Sincronizar». Lo puedes cambiar cuando quieras en Configuración → Cuenta.';
 
   @override
   String get activarSincronizacion => 'Activar';
@@ -5059,84 +5059,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get conSesionActivaSincronizar =>
       'Ya tienes la sesión: activa «Sincronizar» en Configuración → Cuenta.';
-
-  @override
-  String get novedades09YoutubeTitulo => 'YouTube Music de ida y vuelta';
-
-  @override
-  String get novedades09YoutubeTexto =>
-      'Tus playlists de YouTube Music en Kiji, con todas las opciones. Lo que cambies se manda a tu cuenta al tocar «Sincronizar», en todas o en cada una. Es opcional.';
-
-  @override
-  String get novedades09RapidaTitulo => 'Más rápida';
-
-  @override
-  String get novedades09RapidaTexto =>
-      'La búsqueda ya no se traba y el vidrio tiene refracción de verdad, sin gastar más.';
-
-  @override
-  String get novedades09RapidaPcTexto =>
-      'Abre en menos de un segundo, se desliza sin saltos y usa la mitad de memoria.';
-
-  @override
-  String get novedades09RachasTitulo => 'Rachas con logros';
-
-  @override
-  String get novedades09RachasTexto =>
-      'Tus días seguidos escuchando, tu mejor racha y logros de 3 a 365 días, arriba de Inicio.';
-
-  @override
-  String get novedades09LiquidTitulo => 'Liquid Glass real';
-
-  @override
-  String get novedades09LiquidTexto =>
-      'Pruébalo: la barra y el mini-reproductor de vidrio líquido, transparentes y con animaciones tipo agua. Se prende en Configuración → Apariencia.';
-
-  @override
-  String get novedades09Subtitulo =>
-      'Kiji 0.9: más simple y con más para escuchar. Esto es lo mejor:';
-
-  @override
-  String get novedades09BibliotecaTitulo => 'Biblioteca más simple';
-
-  @override
-  String get novedades09BibliotecaTexto =>
-      'Una sola lista: arriba tus playlists, abajo tu música. Tú eliges qué se ve, y la música del teléfono es opcional.';
-
-  @override
-  String get novedades09EcualizadorTitulo => 'Ecualizador de 10 bandas';
-
-  @override
-  String get novedades09EcualizadorTexto =>
-      'Ahora también en Android (Android 9 o más nuevo). Tus ajustes se adaptan solos.';
-
-  @override
-  String get novedades09SponsorTitulo => 'Solo la música';
-
-  @override
-  String get novedades09SponsorTexto =>
-      'Salta intros, finales y diálogos de los videos con SponsorBlock. Apagado de fábrica.';
-
-  @override
-  String get novedades09PlaylistTitulo => 'Una playlist entera, sin conexión';
-
-  @override
-  String get novedades09PlaylistTexto =>
-      'Descárgala con un toque, con pausa y cancelar.';
-
-  @override
-  String get novedades09TarjetasTitulo => 'Tarjetas y frase del día';
-
-  @override
-  String get novedades09TarjetasTexto =>
-      'Comparte la canción que suena (Sonando ahora, Vinilo o Póster) y lee una frase de escritores, músicos y poetas cada día.';
-
-  @override
-  String get novedades09PcTitulo => 'En la PC';
-
-  @override
-  String get novedades09PcTexto =>
-      'Kiji puede abrirse al encender la computadora, en la bandeja y sin sonar. Y puedes editar el título, el artista, el álbum y la portada de tu música.';
 
   @override
   String get ecualizadorNoDisponibleAhora =>
@@ -5183,7 +5105,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get geminiEnPausa =>
-      'Gemini no está respondiendo ahora. Puedes traducir en el teléfono mientras tanto.';
+      'Gemini no está respondiendo ahora. Puedes traducir en el dispositivo mientras tanto.';
 
   @override
   String actualizarConTamano(String size) {
@@ -5433,7 +5355,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listasInteligentes => 'Listas inteligentes';
 
   @override
-  String get calculadasEnTuTelefono => 'Calculadas en tu teléfono';
+  String get calculadasEnTuTelefono => 'Calculadas en tu dispositivo';
 
   @override
   String get skipSinMusica => 'Partes sin música';
@@ -6582,7 +6504,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sincResumen =>
-      'Playlists, favoritas, rachas y estadísticas por tu Wi‑Fi, sin nube';
+      'Playlists, «Me gusta», rachas y estadísticas por tu Wi‑Fi, sin nube';
 
   @override
   String get sincNota =>
@@ -6609,7 +6531,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sincEmparejarCon(String name) {
-    return 'Kiji va a sincronizar tus playlists, favoritas, rachas y estadísticas con «$name». Acepta solo si acabas de leer el código en tu propia PC.';
+    return 'Kiji va a sincronizar tus playlists, «Me gusta», rachas y estadísticas con «$name». Acepta solo si acabas de leer el código en tu propia PC.';
   }
 
   @override
@@ -6698,7 +6620,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sincSiempre =>
-      'Siempre: playlists, favoritas, rachas y estadísticas. Los ajustes, solo si los eliges; se activan en los dos equipos.';
+      'Siempre: playlists, «Me gusta», rachas y estadísticas. Los ajustes, solo si los eliges; se activan en los dos equipos.';
 
   @override
   String get sincGrupoApariencia => 'Apariencia';
@@ -6744,4 +6666,70 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get bienvenidaPrueba3Texto =>
       'Siete estilos y temas de la comunidad. En el siguiente paso eliges el tuyo.';
+
+  @override
+  String get novedades10Subtitulo => 'Kiji 1.0 ya está aquí. Esto es lo mejor:';
+
+  @override
+  String get novedades10RuletaTitulo => 'Gira la ruleta';
+
+  @override
+  String get novedades10RuletaTexto =>
+      'El Inicio nuevo empieza con «Aleatorio»: gíralo y Kiji elige por ti. Debajo, tus artistas y tu semana.';
+
+  @override
+  String get novedades10InmersivoTitulo => 'Reproductor inmersivo';
+
+  @override
+  String get novedades10InmersivoTexto =>
+      'La pantalla toma los colores de la portada. Actívalo en Configuración → Reproductor; mientras tanto, sigue el tuyo.';
+
+  @override
+  String get novedades10ResumenTitulo => 'Tu resumen y DJ Kiji';
+
+  @override
+  String get novedades10ResumenTexto =>
+      'Tus artistas, canciones y horas por semana, mes o año, y una mezcla hecha con lo que escuchas. Todo se calcula aquí.';
+
+  @override
+  String get novedades10SincTitulo => 'Teléfono y PC, en sincronía';
+
+  @override
+  String get novedades10SincTexto =>
+      'Playlists, «Me gusta» y rachas por tu Wi‑Fi, cifradas y sin nube. Se empareja con un código, en Configuración.';
+
+  @override
+  String get novedades10EstilosTitulo => 'Siete estilos';
+
+  @override
+  String get novedades10EstilosTexto =>
+      'Llegan Marea, Recorte, Consola y Tocadiscos, y temas de la comunidad para instalar.';
+
+  @override
+  String get novedades10SonidoTitulo => 'Mejor sonido';
+
+  @override
+  String get novedades10SonidoTexto =>
+      'Sin silencios entre canciones, Volumen parejo, y Rayos X para ver la calidad real de un archivo.';
+
+  @override
+  String get novedades10FuentesTitulo => 'Más de dónde escuchar';
+
+  @override
+  String get novedades10FuentesTexto =>
+      'Música libre en FLAC del Internet Archive, y tu propio servidor Navidrome o WebDAV. En la Biblioteca.';
+
+  @override
+  String get novedades10AndroidTitulo => 'Isla, modo auto y widgets';
+
+  @override
+  String get novedades10AndroidTexto =>
+      'Un aviso con controles al cambiar de canción, botones gigantes para el auto, y widgets e íconos nuevos.';
+
+  @override
+  String get novedades10PcTitulo => 'En la PC';
+
+  @override
+  String get novedades10PcTexto =>
+      'Modo mini siempre encima, isla de música, panel con la letra y la cola, y listas en columnas.';
 }

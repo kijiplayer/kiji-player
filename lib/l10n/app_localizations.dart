@@ -2888,13 +2888,13 @@ abstract class AppLocalizations {
   /// No description provided for @enTuTelefonoAnonimaOCon.
   ///
   /// In es, this message translates to:
-  /// **'En tu teléfono (privada) o con IA (Beta).'**
+  /// **'En tu dispositivo (privada) o con IA (Beta).'**
   String get enTuTelefonoAnonimaOCon;
 
   /// No description provided for @enTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'en tu teléfono'**
+  /// **'en tu dispositivo'**
   String get enTuTelefono;
 
   /// No description provided for @al.
@@ -3056,7 +3056,7 @@ abstract class AppLocalizations {
   /// No description provided for @alAbrirUnaLetraCadaFuente.
   ///
   /// In es, this message translates to:
-  /// **'Al abrir una letra, cada fuente recibe solo título, artista, álbum, duración o el id del video. La traducción en el teléfono no envía nada (solo se baja el modelo del idioma, una vez). Gemini es opcional y está apagado: si lo activas, las líneas de la letra van a Google con tu clave, que queda cifrada solo en este dispositivo.'**
+  /// **'Al abrir una letra, cada fuente recibe solo título, artista, álbum, duración o el id del video. La traducción en el dispositivo no envía nada (solo se baja el modelo del idioma, una vez). Gemini es opcional y está apagado: si lo activas, las líneas de la letra van a Google con tu clave, que queda cifrada solo en este dispositivo.'**
   String get alAbrirUnaLetraCadaFuente;
 
   /// No description provided for @actualizacionesYGithub.
@@ -3086,7 +3086,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuGustoSeCalculaEnEste.
   ///
   /// In es, this message translates to:
-  /// **'Tu gusto se calcula en este teléfono. A YouTube Music solo se le piden, sin cuenta, las canciones relacionadas con hasta 5 que escuchaste (solo su id). Tu historial no sale de aquí.'**
+  /// **'Tu gusto se calcula en este dispositivo. A YouTube Music solo se le piden, sin cuenta, las canciones relacionadas con hasta 5 que escuchaste (solo su id). Tu historial no sale de aquí.'**
   String get tuGustoSeCalculaEnEste;
 
   /// No description provided for @borrarLasBusquedasRecientes.
@@ -3860,7 +3860,7 @@ abstract class AppLocalizations {
   /// No description provided for @laLetraSeTraduceDentroDe.
   ///
   /// In es, this message translates to:
-  /// **'La letra se traduce dentro de tu teléfono. No se envía a nadie y no pierdes anonimato. Solo una vez por idioma se descarga el modelo de traducción (el servidor solo sabe que alguien bajó ese idioma, no qué canción). Es buena para entender la letra, aunque a veces suena literal.'**
+  /// **'La letra se traduce dentro de tu dispositivo. No se envía a nadie y no pierdes anonimato. Solo una vez por idioma se descarga el modelo de traducción (el servidor solo sabe que alguien bajó ese idioma, no qué canción). Es buena para entender la letra, aunque a veces suena literal.'**
   String get laLetraSeTraduceDentroDe;
 
   /// No description provided for @tituloArtistaAlbumYDuracion.
@@ -3938,7 +3938,7 @@ abstract class AppLocalizations {
   /// No description provided for @n1EnTuTelefonoAnonimo.
   ///
   /// In es, this message translates to:
-  /// **'1 · En tu teléfono (anónimo)'**
+  /// **'1 · En tu dispositivo (anónimo)'**
   String get n1EnTuTelefonoAnonimo;
 
   /// No description provided for @idiomasBajados.
@@ -3980,7 +3980,7 @@ abstract class AppLocalizations {
   /// No description provided for @siLoApagasSeTraduceEn.
   ///
   /// In es, this message translates to:
-  /// **'Si lo apagas, se traduce en el teléfono.'**
+  /// **'Si lo apagas, se traduce en el dispositivo.'**
   String get siLoApagasSeTraduceEn;
 
   /// No description provided for @pierdesParteDelAnonimatoLasLineas.
@@ -4022,7 +4022,7 @@ abstract class AppLocalizations {
   /// No description provided for @siNoQuieresNadaDeEsto.
   ///
   /// In es, this message translates to:
-  /// **'Si no quieres nada de esto, la traducción en tu teléfono sigue disponible y es anónima.'**
+  /// **'Si no quieres nada de esto, la traducción en tu dispositivo sigue disponible y es anónima.'**
   String get siNoQuieresNadaDeEsto;
 
   /// No description provided for @entiendoActivar.
@@ -4058,7 +4058,7 @@ abstract class AppLocalizations {
   /// No description provided for @mientrasTantoPuedesTraducirEnEl.
   ///
   /// In es, this message translates to:
-  /// **'{p0} Mientras tanto puedes traducir en el teléfono.'**
+  /// **'{p0} Mientras tanto puedes traducir en el dispositivo.'**
   String mientrasTantoPuedesTraducirEnEl(Object? p0);
 
   /// No description provided for @comoConseguirTuClave.
@@ -4154,7 +4154,7 @@ abstract class AppLocalizations {
   /// No description provided for @paraTraducirDelEnTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'Para traducir del {p0} en tu teléfono hace falta bajar {p1} (una sola vez). El servidor solo sabe que alguien bajó ese idioma, no qué canción.'**
+  /// **'Para traducir del {p0} en tu dispositivo hace falta bajar {p1} (una sola vez). El servidor solo sabe que alguien bajó ese idioma, no qué canción.'**
   String paraTraducirDelEnTuTelefono(Object? p0, Object? p1);
 
   /// No description provided for @bajar.
@@ -4166,7 +4166,7 @@ abstract class AppLocalizations {
   /// No description provided for @traducirEnElTelefono.
   ///
   /// In es, this message translates to:
-  /// **'Traducir en el teléfono'**
+  /// **'Traducir en el dispositivo'**
   String get traducirEnElTelefono;
 
   /// No description provided for @nunca.
@@ -4724,7 +4724,7 @@ abstract class AppLocalizations {
   /// No description provided for @sinConexionSeguimosConQueEsta.
   ///
   /// In es, this message translates to:
-  /// **'Sin conexión. Seguimos con «{p0}», que está guardada en el teléfono.'**
+  /// **'Sin conexión. Seguimos con «{p0}», que está guardada en el dispositivo.'**
   String sinConexionSeguimosConQueEsta(Object? p0);
 
   /// No description provided for @sinConexionLaMusicaQuedoEn.
@@ -4820,7 +4820,7 @@ abstract class AppLocalizations {
   /// No description provided for @calculadoEnTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'calculado en tu teléfono'**
+  /// **'calculado en tu dispositivo'**
   String get calculadoEnTuTelefono;
 
   /// No description provided for @sinInternet.
@@ -4838,7 +4838,7 @@ abstract class AppLocalizations {
   /// No description provided for @loQueEscuchesApareceAquiTodo.
   ///
   /// In es, this message translates to:
-  /// **'Lo que escuches aparece aquí. Todo se calcula en tu teléfono; nada sale de él.'**
+  /// **'Lo que escuches aparece aquí. Todo se calcula en tu dispositivo; nada sale de él.'**
   String get loQueEscuchesApareceAquiTodo;
 
   /// No description provided for @buscarMusica.
@@ -5948,13 +5948,13 @@ abstract class AppLocalizations {
   /// No description provided for @traduccionEnElTelefono.
   ///
   /// In es, this message translates to:
-  /// **'Traducción en el teléfono'**
+  /// **'Traducción en el dispositivo'**
   String get traduccionEnElTelefono;
 
   /// No description provided for @traduccionEnElTelefonoTexto.
   ///
   /// In es, this message translates to:
-  /// **'Privada: se hace en tu teléfono y, después de bajar el idioma, sin internet.'**
+  /// **'Privada: se hace en tu dispositivo y, después de bajar el idioma, sin internet.'**
   String get traduccionEnElTelefonoTexto;
 
   /// No description provided for @traduccionConIa.
@@ -5966,7 +5966,7 @@ abstract class AppLocalizations {
   /// No description provided for @traduccionConIaTexto.
   ///
   /// In es, this message translates to:
-  /// **'Usa Gemini de Google y tu clave. Las líneas de la letra salen del teléfono.'**
+  /// **'Usa Gemini de Google y tu clave. Las líneas de la letra salen del dispositivo.'**
   String get traduccionConIaTexto;
 
   /// No description provided for @traduccionConIaPreparar.
@@ -8162,7 +8162,7 @@ abstract class AppLocalizations {
   /// Explicación de la pregunta de sincronizar
   ///
   /// In es, this message translates to:
-  /// **'Kiji puede leer tus Me gusta y las playlists de tu biblioteca para mostrarlos acá, como mucho cada 12 horas, guardados solo en este dispositivo. Tu cuenta solo cambia cuando tocas «Sincronizar». Lo puedes cambiar cuando quieras en Configuración → Cuenta.'**
+  /// **'Kiji puede leer tus Me gusta y las playlists de tu biblioteca para mostrarlos aquí, como mucho cada 12 horas, guardados solo en este dispositivo. Tu cuenta solo cambia cuando tocas «Sincronizar». Lo puedes cambiar cuando quieras en Configuración → Cuenta.'**
   String get activarSincronizacionNota;
 
   /// Botón: activar la sincronización
@@ -8176,138 +8176,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya tienes la sesión: activa «Sincronizar» en Configuración → Cuenta.'**
   String get conSesionActivaSincronizar;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'YouTube Music de ida y vuelta'**
-  String get novedades09YoutubeTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Tus playlists de YouTube Music en Kiji, con todas las opciones. Lo que cambies se manda a tu cuenta al tocar «Sincronizar», en todas o en cada una. Es opcional.'**
-  String get novedades09YoutubeTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Más rápida'**
-  String get novedades09RapidaTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'La búsqueda ya no se traba y el vidrio tiene refracción de verdad, sin gastar más.'**
-  String get novedades09RapidaTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Abre en menos de un segundo, se desliza sin saltos y usa la mitad de memoria.'**
-  String get novedades09RapidaPcTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Rachas con logros'**
-  String get novedades09RachasTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Tus días seguidos escuchando, tu mejor racha y logros de 3 a 365 días, arriba de Inicio.'**
-  String get novedades09RachasTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Liquid Glass real'**
-  String get novedades09LiquidTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Pruébalo: la barra y el mini-reproductor de vidrio líquido, transparentes y con animaciones tipo agua. Se prende en Configuración → Apariencia.'**
-  String get novedades09LiquidTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Kiji 0.9: más simple y con más para escuchar. Esto es lo mejor:'**
-  String get novedades09Subtitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Biblioteca más simple'**
-  String get novedades09BibliotecaTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Una sola lista: arriba tus playlists, abajo tu música. Tú eliges qué se ve, y la música del teléfono es opcional.'**
-  String get novedades09BibliotecaTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Ecualizador de 10 bandas'**
-  String get novedades09EcualizadorTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Ahora también en Android (Android 9 o más nuevo). Tus ajustes se adaptan solos.'**
-  String get novedades09EcualizadorTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Solo la música'**
-  String get novedades09SponsorTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Salta intros, finales y diálogos de los videos con SponsorBlock. Apagado de fábrica.'**
-  String get novedades09SponsorTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Una playlist entera, sin conexión'**
-  String get novedades09PlaylistTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Descárgala con un toque, con pausa y cancelar.'**
-  String get novedades09PlaylistTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Tarjetas y frase del día'**
-  String get novedades09TarjetasTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Comparte la canción que suena (Sonando ahora, Vinilo o Póster) y lee una frase de escritores, músicos y poetas cada día.'**
-  String get novedades09TarjetasTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'En la PC'**
-  String get novedades09PcTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Kiji puede abrirse al encender la computadora, en la bandeja y sin sonar. Y puedes editar el título, el artista, el álbum y la portada de tu música.'**
-  String get novedades09PcTexto;
 
   /// Sonido: Android no pudo crear el ecualizador (aviso suave)
   ///
@@ -8390,7 +8258,7 @@ abstract class AppLocalizations {
   /// Traducción: Gemini en pausa tras un rechazo; se ofrece traducir en el teléfono
   ///
   /// In es, this message translates to:
-  /// **'Gemini no está respondiendo ahora. Puedes traducir en el teléfono mientras tanto.'**
+  /// **'Gemini no está respondiendo ahora. Puedes traducir en el dispositivo mientras tanto.'**
   String get geminiEnPausa;
 
   /// Botón que baja e instala la versión nueva
@@ -8804,7 +8672,7 @@ abstract class AppLocalizations {
   /// No description provided for @calculadasEnTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'Calculadas en tu teléfono'**
+  /// **'Calculadas en tu dispositivo'**
   String get calculadasEnTuTelefono;
 
   /// No description provided for @skipSinMusica.
@@ -10700,7 +10568,7 @@ abstract class AppLocalizations {
   /// No description provided for @sincResumen.
   ///
   /// In es, this message translates to:
-  /// **'Playlists, favoritas, rachas y estadísticas por tu Wi‑Fi, sin nube'**
+  /// **'Playlists, «Me gusta», rachas y estadísticas por tu Wi‑Fi, sin nube'**
   String get sincResumen;
 
   /// No description provided for @sincNota.
@@ -10748,7 +10616,7 @@ abstract class AppLocalizations {
   /// No description provided for @sincEmparejarCon.
   ///
   /// In es, this message translates to:
-  /// **'Kiji va a sincronizar tus playlists, favoritas, rachas y estadísticas con «{name}». Acepta solo si acabas de leer el código en tu propia PC.'**
+  /// **'Kiji va a sincronizar tus playlists, «Me gusta», rachas y estadísticas con «{name}». Acepta solo si acabas de leer el código en tu propia PC.'**
   String sincEmparejarCon(String name);
 
   /// No description provided for @sincEmparejado.
@@ -10868,7 +10736,7 @@ abstract class AppLocalizations {
   /// No description provided for @sincSiempre.
   ///
   /// In es, this message translates to:
-  /// **'Siempre: playlists, favoritas, rachas y estadísticas. Los ajustes, solo si los eliges; se activan en los dos equipos.'**
+  /// **'Siempre: playlists, «Me gusta», rachas y estadísticas. Los ajustes, solo si los eliges; se activan en los dos equipos.'**
   String get sincSiempre;
 
   /// No description provided for @sincGrupoApariencia.
@@ -10948,6 +10816,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Siete estilos y temas de la comunidad. En el siguiente paso eliges el tuyo.'**
   String get bienvenidaPrueba3Texto;
+
+  /// No description provided for @novedades10Subtitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji 1.0 ya está aquí. Esto es lo mejor:'**
+  String get novedades10Subtitulo;
+
+  /// No description provided for @novedades10RuletaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Gira la ruleta'**
+  String get novedades10RuletaTitulo;
+
+  /// No description provided for @novedades10RuletaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El Inicio nuevo empieza con «Aleatorio»: gíralo y Kiji elige por ti. Debajo, tus artistas y tu semana.'**
+  String get novedades10RuletaTexto;
+
+  /// No description provided for @novedades10InmersivoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reproductor inmersivo'**
+  String get novedades10InmersivoTitulo;
+
+  /// No description provided for @novedades10InmersivoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'La pantalla toma los colores de la portada. Actívalo en Configuración → Reproductor; mientras tanto, sigue el tuyo.'**
+  String get novedades10InmersivoTexto;
+
+  /// No description provided for @novedades10ResumenTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu resumen y DJ Kiji'**
+  String get novedades10ResumenTitulo;
+
+  /// No description provided for @novedades10ResumenTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus artistas, canciones y horas por semana, mes o año, y una mezcla hecha con lo que escuchas. Todo se calcula aquí.'**
+  String get novedades10ResumenTexto;
+
+  /// No description provided for @novedades10SincTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono y PC, en sincronía'**
+  String get novedades10SincTitulo;
+
+  /// No description provided for @novedades10SincTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Playlists, «Me gusta» y rachas por tu Wi‑Fi, cifradas y sin nube. Se empareja con un código, en Configuración.'**
+  String get novedades10SincTexto;
+
+  /// No description provided for @novedades10EstilosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Siete estilos'**
+  String get novedades10EstilosTitulo;
+
+  /// No description provided for @novedades10EstilosTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegan Marea, Recorte, Consola y Tocadiscos, y temas de la comunidad para instalar.'**
+  String get novedades10EstilosTexto;
+
+  /// No description provided for @novedades10SonidoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor sonido'**
+  String get novedades10SonidoTitulo;
+
+  /// No description provided for @novedades10SonidoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin silencios entre canciones, Volumen parejo, y Rayos X para ver la calidad real de un archivo.'**
+  String get novedades10SonidoTexto;
+
+  /// No description provided for @novedades10FuentesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de dónde escuchar'**
+  String get novedades10FuentesTitulo;
+
+  /// No description provided for @novedades10FuentesTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Música libre en FLAC del Internet Archive, y tu propio servidor Navidrome o WebDAV. En la Biblioteca.'**
+  String get novedades10FuentesTexto;
+
+  /// No description provided for @novedades10AndroidTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Isla, modo auto y widgets'**
+  String get novedades10AndroidTitulo;
+
+  /// No description provided for @novedades10AndroidTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Un aviso con controles al cambiar de canción, botones gigantes para el auto, y widgets e íconos nuevos.'**
+  String get novedades10AndroidTexto;
+
+  /// No description provided for @novedades10PcTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'En la PC'**
+  String get novedades10PcTitulo;
+
+  /// No description provided for @novedades10PcTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo mini siempre encima, isla de música, panel con la letra y la cola, y listas en columnas.'**
+  String get novedades10PcTexto;
 }
 
 class _AppLocalizationsDelegate

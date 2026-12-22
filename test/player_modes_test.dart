@@ -80,7 +80,7 @@ void main() {
   });
 
   for (final style in KijiStyle.values) {
-    for (final (mode, full) in [('normal', false), ('compact', false), ('normal', true)]) {
+    for (final (mode, full) in [('normal', false), ('compact', false), ('immersive', false), ('normal', true)]) {
       for (final size in const [Size(360, 560), Size(420, 860), Size(800, 500), Size(1440, 900)]) {
         final name = full ? 'pantalla completa' : mode;
         testWidgets('Reproductor $name en ${style.name}, ${size.width.toInt()}×${size.height.toInt()}: sin desbordes', (

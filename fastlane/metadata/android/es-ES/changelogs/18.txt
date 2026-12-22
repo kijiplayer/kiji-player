@@ -1,4 +1,10 @@
-• YouTube vuelve a sonar por todas sus formas: Kiji usa el descifrador nuevo de yt-dlp.
-• El descifrador se actualiza sin esperar una versión de Kiji, solo si su firma es válida y sin enviar nada tuyo (se apaga en Privacidad).
-• En la PC, si una forma de pedir el audio falla, Kiji sigue con la siguiente.
-• «Reproduciendo desde» muestra el nombre de la playlist.
+• Inicio nuevo con la ruleta «Aleatorio» y DJ Kiji.
+• Reproductor inmersivo, isla de música y modo auto.
+• Tu resumen de la semana, el mes o el año, con pósters.
+• Teléfono y PC sincronizados por tu Wi‑Fi, sin nube.
+• Siete estilos y temas de la comunidad.
+• Sin silencios entre canciones, Volumen parejo y Rayos X.
+• Música libre en FLAC, Navidrome y WebDAV.
+• Widgets e íconos nuevos.
+• YouTube vuelve a sonar por todas sus formas.
+Tus datos se quedan como están.

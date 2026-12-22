@@ -20,36 +20,52 @@
 
 ---
 
-Kiji reproduce tu música guardada y la de YouTube Music, de forma anónima. Todo lo tuyo (la cola,
-las playlists, el historial y las descargas) se queda en tu dispositivo.
+Kiji reproduce la música de tu dispositivo, YouTube Music sin cuenta y tu propio servidor. Todo lo tuyo (la
+cola, las playlists, el historial, las estadísticas y las descargas) se queda en tu dispositivo.
 
-- Un reproductor a tu manera: tres estilos (Nocturne, Grafito y Papel), tu color, tu letra, un fondo
-  propio (foto, GIF o video) y hasta un estilo para cada canción.
-- Sonido: ecualizador con presets, bajos, velocidad, tono, efectos y mezcla entre canciones.
-- Letras sincronizadas y karaoke palabra por palabra, guardadas con las descargas y con traducción
-  en el propio teléfono.
-- Biblioteca con artistas, álbumes y carpetas de tu música, y descargas para escuchar sin conexión.
-- Importa playlists con un enlace (Spotify, Apple Music, SoundCloud o YouTube) o desde Echo Music,
-  Metrolist y `.m3u`. Si quieres, conecta tu YouTube Music (opcional y solo lectura).
-- Reacciones de teatro 🍅🌹: tomates hasta que cae el telón, rosas hasta la ovación, y «Tu Teatro».
-- Widgets para la pantalla de inicio (en beta).
-- Inicio con recomendaciones calculadas en tu dispositivo, temporizador y copia de seguridad completa.
+**Escuchar**
+- Un Inicio que empieza con la **ruleta «Aleatorio»**: gírala cuando no sepas qué poner. DJ Kiji arma una
+  mezcla con lo que escuchas.
+- Tus archivos, YouTube Music, música libre en FLAC del Internet Archive (Creative Commons y dominio
+  público, con la licencia siempre a la vista) y tu servidor Navidrome, compatible con Subsonic o WebDAV.
+- Descargas para escuchar sin conexión, con su letra.
+- Letras sincronizadas y karaoke palabra por palabra, con traducción en el propio dispositivo si quieres.
+
+**Sonido**
+- Ecualizador de 10 bandas (Android 9 o más nuevo, y Windows), bajos, velocidad, tono, mezcla entre
+  canciones y reproducción sin silencios.
+- Volumen parejo, para que ninguna canción te sorprenda, y Rayos X, que estima si un FLAC viene de un MP3.
+
+**Tuyo**
+- Siete estilos, de una terminal verde a un tocadiscos de madera, más tu color, tu letra y tu fondo, un
+  estilo para cada canción y temas de la comunidad.
+- Reproductor inmersivo o compacto, modo auto y, en Windows, un modo mini siempre encima.
+- Tu resumen por semana, mes o año, rachas y reacciones de teatro 🍅🌹.
+- Widgets y paquetes de íconos en Android.
+
+**Sin ataduras**
+- El teléfono y la PC se sincronizan por tu Wi‑Fi, con cifrado y sin nube.
+- Importa desde Spotify, Apple Music, SoundCloud, YouTube, Echo Music, Metrolist y `.m3u`. Copia de
+  seguridad completa.
 - En español e inglés.
+
+## Privacidad
+
+Kiji no tiene telemetría, analíticas, anuncios ni servidores propios. Iniciar sesión es siempre opcional. Tu
+resumen, tus recomendaciones y DJ Kiji se calculan en tu dispositivo. La red se usa para lo que pides
+(reproducir, buscar, letras) y para unas pocas comprobaciones que se apagan en Configuración. El detalle está
+en la [política de privacidad](https://kijiplayer.github.io/kiji-player/privacy/).
 
 ## Capturas
 
 <p align="center">
-  <img src="docs/capturas/reproductor_es.png" width="180" alt="Reproductor">
-  <img src="docs/capturas/inicio_es.png" width="180" alt="Inicio">
+  <img src="docs/capturas/inicio_es.png" width="180" alt="Inicio con la ruleta">
+  <img src="docs/capturas/reproductor_es.png" width="180" alt="Reproductor inmersivo">
   <img src="docs/capturas/letras_es.png" width="180" alt="Letra sincronizada">
+  <img src="docs/capturas/resumen_es.png" width="180" alt="Tu resumen">
 </p>
 <p align="center">
-  <img src="docs/capturas/biblioteca_es.png" width="180" alt="Biblioteca">
-  <img src="docs/capturas/bienvenida_es.png" width="180" alt="Bienvenida">
-  <img src="docs/capturas/teatro_es.png" width="180" alt="Reacciones de teatro: ovación">
-</p>
-<p align="center">
-  <img src="docs/capturas/widgets_es.png" width="420" alt="Widgets (beta)">
+  <img src="docs/capturas/pc_es.png" width="744" alt="Kiji en Windows">
 </p>
 
 <p align="center"><sub>Las canciones, artistas, portadas y letras de las capturas son inventadas.</sub></p>
@@ -57,7 +73,8 @@ las playlists, el historial y las descargas) se queda en tu dispositivo.
 ## Instalación
 
 Las versiones se publican en [Releases](https://github.com/kijiplayer/kiji-player/releases). Kiji
-funciona en Android 7 o más nuevo y en Windows 10/11.
+funciona en Android 7 o más nuevo y en Windows 10/11. Linux, próximamente: ya compila, pero falta probarlo
+lo suficiente para publicarlo.
 
 <p>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/kijiplayer/kiji-player"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Consíguelo en Obtainium" height="54"></a>
@@ -66,7 +83,7 @@ funciona en Android 7 o más nuevo y en Windows 10/11.
   <a href="https://sourceforge.net/p/kiji-player/"><img alt="Download Kiji Player" src="https://sourceforge.net/sflogo.php?type=18&amp;group_id=4178842" width=200></a>
 </p>
 
-Con Obtainium, Kiji se actualiza en Android directamente desde esas versiones. Si pregunta qué APK usar, elige `Kiji-Player.apk` (sirve en cualquier celular) o el de tu arquitectura (`arm64-v8a` en la mayoría).
+Con Obtainium, Kiji se actualiza en Android directamente desde esas versiones. Si pregunta qué APK usar, elige `Kiji-Player.apk` (sirve en cualquier teléfono) o el de tu arquitectura (`arm64-v8a` en la mayoría).
 
 En Windows también se puede instalar con [Scoop](https://scoop.sh):
 
@@ -97,7 +114,9 @@ Se basa en el trabajo de [Echo Music](https://github.com/EchoMusicApp/Echo-Music
 de los proyectos de los que ellos descienden. La lista completa, con qué se tomó de cada uno, está
 en [CREDITS.md](CREDITS.md).
 
-Kiji se programa con ayuda de inteligencia artificial, y cada cambio lo revisa y aprueba una persona.
+Kiji se programa con ayuda de inteligencia artificial: buena parte del código se escribe con un asistente
+de IA, y cada cambio lo revisa y aprueba una persona. La app solo usa IA si activas la traducción de letras
+con Gemini, con tu propia clave.
 
 Kiji es un proyecto independiente, compatible con YouTube Music. No está afiliado ni respaldado por
 Google ni YouTube.

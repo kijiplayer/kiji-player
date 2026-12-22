@@ -67,18 +67,24 @@ class ImmersivePlayer extends ConsumerWidget {
     final lyricsOn = ref.watch(settingsProvider.select((s) => s.playerLyrics));
     return LayoutBuilder(
       builder: (context, box) {
-        final cover = min(box.maxWidth - 120, box.maxHeight * (lyricsOn ? 0.32 : 0.4)).clamp(140.0, 420.0);
-        return Column(
+        final ideal = min(box.maxWidth - 120, box.maxHeight * (lyricsOn ? 0.32 : 0.4)).clamp(140.0, 420.0);
+        // Todo lo que no es la portada ocupa unos 590 px con los botones en columna. Si no entra (muchos
+        // teléfonos de 360 × 800), los botones van en fila, debajo del título; y si aun así no entra
+        // (ventana mínima, letra del sistema grande), se desliza.
+        final short = box.maxHeight < ideal + 590;
+        final cover = short ? min(ideal, box.maxHeight - (lyricsOn ? 550 : 440)).clamp(140.0, 420.0) : ideal;
+        Widget gap() => short ? const SizedBox(height: 8) : const Spacer();
+        final content = Column(
           key: const Key('immersive-player'),
           children: [
             topBar,
-            const Spacer(),
+            gap(),
             Center(
               child: _CoverArc(track: track, size: cover),
             ),
             const SizedBox(height: 8),
             const _Times(),
-            const Spacer(),
+            gap(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
@@ -107,16 +113,17 @@ class ImmersivePlayer extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  _SideButtons(track: track),
+                  if (!short) ...[const SizedBox(width: 12), _SideButtons(track: track)],
                 ],
               ),
             ),
+            if (short) _SideButtons(track: track, row: true),
             const SizedBox(height: 16),
             controls,
             const SizedBox(height: 12),
           ],
         );
+        return short ? SingleChildScrollView(child: content) : content;
       },
     );
   }
@@ -362,9 +369,12 @@ class LyricsPreview extends ConsumerWidget {
 
 /// Me gusta, cola, letra, compartir y más.
 class _SideButtons extends ConsumerWidget {
-  const _SideButtons({required this.track});
+  const _SideButtons({required this.track, this.row = false});
 
   final Track track;
+
+  /// En fila (pantallas bajas) en vez de en columna.
+  final bool row;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -374,8 +384,10 @@ class _SideButtons extends ConsumerWidget {
       padding: const EdgeInsets.only(top: 10),
       child: GlassIconButton(key: key, icon: icon, tooltip: label, active: on, onPressed: onTap),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return Flex(
+      direction: row ? Axis.horizontal : Axis.vertical,
+      mainAxisSize: row ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         button(
           const Key('immersive-like'),

@@ -142,7 +142,8 @@ class _Facts extends StatelessWidget {
               dense: true,
               title: Text(label, style: TextStyle(color: KijiColors.muted, fontSize: 13)),
               trailing: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 260),
+                // Nunca más de la mitad: con una ruta larga, la etiqueta quedaba de una letra por renglón.
+                constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width / 2).clamp(120.0, 260.0)),
                 child: Text(
                   value,
                   textAlign: TextAlign.end,

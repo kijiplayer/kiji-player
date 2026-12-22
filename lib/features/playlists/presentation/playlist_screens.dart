@@ -448,22 +448,31 @@ class _ListHeader extends ConsumerWidget {
               // corta con "…" en vez de salirse de la tarjeta.
               Row(
                 children: [
-                  Flexible(
-                    child: FilledButton.icon(
-                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, from: title),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: Text(tx.reproducir, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  // Los dos ocupan todo lo que dejan los botones redondos (un Spacer les quitaba un tercio).
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)),
+                            onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, from: title),
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: Text(tx.reproducir, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)),
+                            onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, shuffle: true, from: title),
+                            icon: const Icon(Icons.shuffle_rounded),
+                            label: Text(tx.aleatorio, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: OutlinedButton.icon(
-                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, shuffle: true, from: title),
-                      icon: const Icon(Icons.shuffle_rounded),
-                      label: Text(tx.aleatorio, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                  ),
-                  if (onMore != null || onDownload != null) const Spacer(),
                   if (onDownload != null)
                     IconButton.filledTonal(
                       key: const Key('playlist-download-all'),

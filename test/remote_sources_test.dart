@@ -63,6 +63,11 @@ void main() {
       expect(uri, isNot(contains('%5B%5D%5B%5D')));
     });
 
+    test('Sin buscar nada, solo sellos de música; al buscar, sin radio, podcasts ni noticias', () {
+      expect(InternetArchiveClient.queryFor('  '), contains('AND collection:(netlabels)'));
+      expect(InternetArchiveClient.queryFor('piano'), allOf(contains('NOT collection:(radioprograms'), endsWith('(piano)')));
+    });
+
     test('Un disco: FLAC ordenados, datos del MP3 hermano, enlace de descarga y licencia', () {
       final detail = InternetArchiveClient.parseArchiveMetadata('glass-harbor', _metadata())!;
       expect(detail.tracks.map((t) => t.title), ['First Light', 'Low Tide']);

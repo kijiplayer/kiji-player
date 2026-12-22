@@ -37,6 +37,9 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.47.0'
+  # Linux compila, pero nadie lo abrió todavía en una Linux de verdad: no va a la release. Cuando esté
+  # probado: 'true', y quitar el «próximamente» de docs/site y de los README.
+  PUBLICAR_LINUX: 'false'
   # La etiqueta que se publica: la del push o la que llega por workflow_call (vacía = prueba a mano).
   RELEASE_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
 
@@ -233,7 +236,8 @@ jobs:
           cp "dist/Kiji-Player-${version}-arm64-v8a.apk" dist/Kiji-Player-arm64.apk
           cp "dist/Kiji_Player_${version}_Windows_Setup.exe" dist/Kiji-Player-Windows-Setup.exe
           linux="dist/Kiji_Player_${version}_Linux_x86_64.tar.gz"
-          if [ -f "$linux" ]; then cp "$linux" dist/Kiji-Player-Linux-x86_64.tar.gz; else echo "::warning::Sin el .tar.gz de Linux en esta release."; fi
+          if [ "$PUBLICAR_LINUX" != true ]; then rm -f "$linux"; echo "::notice::Linux queda fuera de la release (PUBLICAR_LINUX)."; fi
+          if [ -f "$linux" ]; then cp "$linux" dist/Kiji-Player-Linux-x86_64.tar.gz; fi
       # Solo estos archivos van a la release (nada repetido ni suelto):
       #   APK: el universal con versión, los 3 por arquitectura, Kiji-Player.apk (el universal con
       #        nombre fijo, para la página; en Obtainium elegir ese o el de la arquitectura) y

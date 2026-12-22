@@ -1,4 +1,10 @@
-• YouTube plays through all its methods again: Kiji uses yt-dlp's new decoder.
-• The decoder can update without waiting for a new Kiji version, only if its signature is valid and without sending anything of yours (turn it off in Privacy).
-• On PC, if one way of getting the audio fails, Kiji moves on to the next.
-• “Playing from” shows the playlist's name.
+• New Home with the “Shuffle” wheel and DJ Kiji.
+• Immersive player, music island and car mode.
+• Your recap by week, month or year, with posters.
+• Phone and PC in sync over your Wi‑Fi, no cloud.
+• Seven styles and community themes.
+• Gapless playback, even volume and X‑ray.
+• Free music in FLAC, Navidrome and WebDAV.
+• New widgets and icons.
+• YouTube plays through every path again.
+Your data stays as it is.
