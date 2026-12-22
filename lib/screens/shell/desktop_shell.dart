@@ -142,9 +142,16 @@ class _Sidebar extends ConsumerWidget {
               children: [
                 const SizedBox(height: 12),
                 ListTile(
+                  // El alto que ListTile dice necesitar no cuenta este margen: con letra grande la columna se desbordaba.
+                  minVerticalPadding: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KijiRadii.tile)),
                   leading: Icon(Icons.settings_outlined, color: KijiColors.muted),
-                  title: Text(tx.settingsTitle),
+                  // En una línea: «Configuración» se partía con letra grande.
+                  title: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(tx.settingsTitle, maxLines: 1),
+                  ),
                   onTap: () => SettingsScreen.open(context),
                 ),
                 const SizedBox(height: 8),

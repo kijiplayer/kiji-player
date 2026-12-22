@@ -38,6 +38,9 @@ abstract final class AppTheme {
   /// Tema de Material para la paleta activa ([KijiColors.palette]): oscuro, más oscuro o claro.
   static ThemeData darkWith({bool reduceMotion = false}) {
     final brightness = KijiColors.palette.brightness;
+    // Botones tonales y flotantes: un velo del acento del estilo. Los que arma Material a partir de un acento casi negro
+    // (Papel, Recorte) salían verdes o celestes, ajenos al estilo.
+    final tonal = Color.alphaBlend(KijiColors.violet.withValues(alpha: 0.22), KijiColors.surface);
     final colorScheme = ColorScheme.fromSeed(
       seedColor: KijiColors.violet,
       brightness: brightness,
@@ -48,6 +51,10 @@ abstract final class AppTheme {
       secondary: KijiColors.cyan,
       onSecondary: KijiColors.onAccent,
       onSurface: KijiColors.text,
+      primaryContainer: tonal,
+      onPrimaryContainer: KijiColors.text,
+      secondaryContainer: tonal,
+      onSecondaryContainer: KijiColors.text,
     );
 
     // El cuerpo: la fuente del sistema en Nocturne; Inter en Grafito y Papel.

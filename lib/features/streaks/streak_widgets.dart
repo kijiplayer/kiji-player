@@ -262,27 +262,41 @@ class _StreakScreenState extends ConsumerState<StreakScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          // El mes, con sus días encendidos.
-          Row(
-            children: [
-              IconButton(
-                tooltip: tx.mesAnterior,
-                onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
-                icon: const Icon(Icons.chevron_left_rounded),
+          // El mes, con sus días encendidos. Con tope de ancho: a lo ancho de la ventana de la PC los días quedaban enormes y
+          // separados, y el mes no entraba en la pantalla.
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: tx.mesAnterior,
+                        onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
+                        icon: const Icon(Icons.chevron_left_rounded),
+                      ),
+                      Expanded(
+                        child: Text(
+                          loc.formatMonthYear(_month),
+                          textAlign: TextAlign.center,
+                          style: KijiText.title(size: 17),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: tx.mesSiguiente,
+                        onPressed: _month.year == now.year && _month.month == now.month
+                            ? null
+                            : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
+                        icon: const Icon(Icons.chevron_right_rounded),
+                      ),
+                    ],
+                  ),
+                  _MonthGrid(month: _month, days: data.days, today: now),
+                ],
               ),
-              Expanded(
-                child: Text(loc.formatMonthYear(_month), textAlign: TextAlign.center, style: KijiText.title(size: 17)),
-              ),
-              IconButton(
-                tooltip: tx.mesSiguiente,
-                onPressed: _month.year == now.year && _month.month == now.month
-                    ? null
-                    : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-            ],
+            ),
           ),
-          _MonthGrid(month: _month, days: data.days, today: now),
           const SizedBox(height: 24),
           Text(tx.rachaLogros, style: KijiText.title(size: 18)),
           const SizedBox(height: 10),

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../features/playback_extras/car_mode.dart';
 
 import '../../features/audio_quality/presentation/track_info_screen.dart';
@@ -157,7 +158,11 @@ class PlayerScreen extends ConsumerWidget {
                         }
                         // Pantalla baja (teléfono en horizontal, ventana chica): compacto, sea cual sea el modo
                         // elegido. Si no, el play quedaba debajo del borde.
-                        final compact = choseCompact || (!full && constraints.maxHeight < 620);
+                        final compact = choseCompact || (!full && constraints.maxHeight < 680);
+                        // Lo que ocupa todo menos la portada: así los botones de abajo quedan a la vista (a 1280×720 se
+                        // cortaban).
+                        final rest =
+                            (KijiLook.museum ? 558.0 : 530.0) + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1);
                         // Pantalla completa: la portada grande. Compacto: chica, al lado del título.
                         // Ventana ancha: todo en una columna centrada (la onda, el título y los controles no
                         // quedan de punta a punta).
@@ -169,7 +174,15 @@ class PlayerScreen extends ConsumerWidget {
                             ? min(640.0, min(width - 48, constraints.maxHeight * 0.58))
                             : compact
                             ? min(132.0, constraints.maxHeight * 0.24)
-                            : min(KijiSizes.playerCover, min(width - 48, constraints.maxHeight * 0.38));
+                            : max(
+                                140.0,
+                                [
+                                  KijiSizes.playerCover,
+                                  width - 48,
+                                  constraints.maxHeight * 0.38,
+                                  constraints.maxHeight - rest,
+                                ].reduce(min),
+                              );
                         final cover = RepaintBoundary(
                           child: _Cover(track: track, size: coverSize, playing: playback.isPlaying),
                         );
@@ -532,11 +545,7 @@ class _TitleRow extends ConsumerWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                title,
-                const SizedBox(height: 4),
-                artist,
-              ],
+              children: [title, const SizedBox(height: 4), artist],
             ),
           ),
           ...actions,
@@ -555,7 +564,10 @@ class _TitleRow extends ConsumerWidget {
           ],
         ),
         // Calidad (1.0): «24-bit / 44,1 kHz», «Opus 133 kbps»; abre la ficha de la pista.
-        Align(alignment: AlignmentDirectional.centerStart, child: QualityBadge(track: track)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: QualityBadge(track: track),
+        ),
       ],
     );
   }

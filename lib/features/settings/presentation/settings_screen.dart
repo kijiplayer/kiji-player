@@ -113,6 +113,10 @@ enum SettingsSection {
   final IconData icon;
 }
 
+/// Lo que solo existe en el teléfono (vibrar, el volumen y el Bluetooth del sistema): en la PC no haría nada.
+bool get _isPhone =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
 /// Una opción de Configuración: lo que se busca y cómo se dibuja.
 class SettingOption {
   const SettingOption({
@@ -511,7 +515,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(theaterReactions: value)),
         ),
       ),
-      SettingOption(
+      if (_isPhone) SettingOption(
         section: SettingsSection.player,
         title: tx.vibracionDelTeatro,
         subtitle: tx.vibracionDelTeatroNota,
@@ -561,7 +565,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           );
         },
       ),
-      SettingOption(
+      if (_isPhone) SettingOption(
         section: SettingsSection.player,
         title: tx.pausarAlSilenciar,
         subtitle: tx.siBajasElVolumenACero,
@@ -573,7 +577,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(pauseOnMute: value)),
         ),
       ),
-      SettingOption(
+      if (_isPhone) SettingOption(
         section: SettingsSection.player,
         title: tx.retomarAlConectarElBluetooth,
         subtitle: tx.alConectarAuricularesOUnParlante,

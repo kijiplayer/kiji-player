@@ -15,6 +15,7 @@ import '../../../widgets/album_cover.dart';
 import '../../customize/presentation/track_text.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+
 import '../../../widgets/bar_title.dart';
 
 /// "Qué suena después": reordenar arrastrando, quitar (con Deshacer) y
@@ -172,72 +173,90 @@ class _QueueTile extends StatelessWidget {
         onDismissed: (_) => onRemove(),
         child: Material(
           color: isCurrent ? AppColors.surfaceContainer : Colors.transparent,
-          child: ListTile(
-            onTap: onTap,
-            leading: Stack(
-              alignment: Alignment.center,
-              children: [
-                TrackArtwork(track: track, size: 44, radius: 8, showDownloadState: false),
-                if (isCurrent) Icon(isPlaying ? Icons.graphic_eq_rounded : Icons.pause_rounded, color: Colors.white),
-              ],
-            ),
-            title: TrackTitleText(
-              track,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: isCurrent ? AppColors.seed : null,
-                fontWeight: isCurrent ? FontWeight.w600 : null,
-              ),
-            ),
-            subtitle: Row(
-              children: [
-                if (pauseAfter) ...[
-                  Icon(Icons.bedtime_rounded, size: 14, color: KijiColors.cyan),
-                  const SizedBox(width: 4),
-                ],
-                Expanded(child: TrackArtistText(track, maxLines: 1, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                PopupMenuButton<String>(
-                  tooltip: tx.masOpciones,
-                  icon: Icon(
-                    pauseAfter ? Icons.bedtime_rounded : Icons.more_vert_rounded,
-                    color: pauseAfter ? KijiColors.cyan : AppColors.onSurfaceMuted,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // En el panel de la PC (320 px) «Quitar» va en el menú: con los tres botones no se leía el título.
+              final narrow = box.maxWidth < 350;
+              return ListTile(
+                contentPadding: narrow ? const EdgeInsets.only(left: 16, right: 4) : null,
+                onTap: onTap,
+                leading: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    TrackArtwork(track: track, size: 44, radius: 8, showDownloadState: false),
+                    if (isCurrent)
+                      Icon(isPlaying ? Icons.graphic_eq_rounded : Icons.pause_rounded, color: Colors.white),
+                  ],
+                ),
+                title: TrackTitleText(
+                  track,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isCurrent ? AppColors.seed : null,
+                    fontWeight: isCurrent ? FontWeight.w600 : null,
                   ),
-                  onSelected: (_) => onTogglePauseAfter(),
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 'pausa',
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(pauseAfter ? Icons.bedtime_off_outlined : Icons.bedtime_outlined),
-                        title: Text(pauseAfter ? tx.quitarLaPausaProgramada : tx.pausarAlTerminarEsta),
+                ),
+                subtitle: Row(
+                  children: [
+                    if (pauseAfter) ...[
+                      Icon(Icons.bedtime_rounded, size: 14, color: KijiColors.cyan),
+                      const SizedBox(width: 4),
+                    ],
+                    Expanded(child: TrackArtistText(track, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  ],
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PopupMenuButton<String>(
+                      tooltip: tx.masOpciones,
+                      icon: Icon(
+                        pauseAfter ? Icons.bedtime_rounded : Icons.more_vert_rounded,
+                        color: pauseAfter ? KijiColors.cyan : AppColors.onSurfaceMuted,
+                      ),
+                      onSelected: (value) => value == 'quitar' ? onRemove() : onTogglePauseAfter(),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'pausa',
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(pauseAfter ? Icons.bedtime_off_outlined : Icons.bedtime_outlined),
+                            title: Text(pauseAfter ? tx.quitarLaPausaProgramada : tx.pausarAlTerminarEsta),
+                          ),
+                        ),
+                        if (narrow)
+                          PopupMenuItem(
+                            value: 'quitar',
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.close_rounded),
+                              title: Text(tx.quitarDeLaCola),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (!narrow)
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        tooltip: tx.quitarDeLaCola,
+                        color: AppColors.onSurfaceMuted,
+                        onPressed: onRemove,
+                      ),
+                    ReorderableDragStartListener(
+                      index: index,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.grab,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Icon(Icons.drag_handle_rounded, semanticLabel: tx.arrastrarParaMover),
+                        ),
                       ),
                     ),
                   ],
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  tooltip: tx.quitarDeLaCola,
-                  color: AppColors.onSurfaceMuted,
-                  onPressed: onRemove,
-                ),
-                ReorderableDragStartListener(
-                  index: index,
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.grab,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Icon(Icons.drag_handle_rounded, semanticLabel: tx.arrastrarParaMover),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
