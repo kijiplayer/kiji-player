@@ -492,6 +492,10 @@ abstract final class KijiColors {
   static Color get surface => palette.surface;
   static Color get surfaceHigh => palette.surfaceHigh;
 
+  /// Códigos QR: siempre negro sobre blanco, para que los lea cualquier cámara.
+  static const qrPaper = Color(0xFFFFFFFF);
+  static const qrInk = Color(0xFF000000);
+
   /// El "me gusta".
   static Color get like => palette.like ?? palette.violet;
 

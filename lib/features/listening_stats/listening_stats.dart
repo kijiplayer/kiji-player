@@ -261,6 +261,10 @@ class ListeningStatsNotifier extends Notifier<ListeningLog> {
   final Future<Directory> Function() _directory;
   JsonFile? _file;
   Timer? _save;
+  final _loaded = Completer<void>();
+
+  /// Termina cuando se leyó lo guardado.
+  Future<void> get loaded => _loaded.future;
 
   Future<JsonFile> _jsonFile() async =>
       _file ??= JsonFile(p.join((await _directory()).path, 'listening_stats.json'), logTag: 'ESCUCHA');
@@ -285,6 +289,8 @@ class ListeningStatsNotifier extends Notifier<ListeningLog> {
       state = merged;
     } catch (error) {
       debugPrint('=== ESCUCHA: no se pudo leer el registro: $error ===');
+    } finally {
+      if (!_loaded.isCompleted) _loaded.complete();
     }
   }
 
@@ -295,6 +301,12 @@ class ListeningStatsNotifier extends Notifier<ListeningLog> {
       _save = null;
       unawaited(flush());
     });
+  }
+
+  /// Sincronización con el teléfono o la PC (1.0): el registro ya juntado.
+  void replaceFromSync(ListeningLog merged) {
+    state = merged;
+    unawaited(flush());
   }
 
   Future<void> flush() async {

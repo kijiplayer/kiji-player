@@ -180,6 +180,12 @@ class StreaksNotifier extends Notifier<StreakData> {
     unawaited(_save());
   }
 
+  /// Sincronización con el teléfono o la PC (1.0): los días y logros ya juntados.
+  void replaceFromSync(StreakData merged) {
+    state = merged.copyWith(celebrate: () => state.celebrate);
+    unawaited(_save());
+  }
+
   /// El festejo ya se mostró.
   void celebrated() {
     if (state.celebrate != null) state = state.copyWith(celebrate: () => null);

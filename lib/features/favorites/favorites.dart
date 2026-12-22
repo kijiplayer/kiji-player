@@ -15,6 +15,10 @@ import '../settings/data/settings_store.dart';
 /// automática.
 class FavoritesNotifier extends Notifier<Map<String, Track>> {
   JsonFile? _file;
+  final _loaded = Completer<void>();
+
+  /// Termina cuando se leyó lo guardado.
+  Future<void> get loaded => _loaded.future;
 
   Future<JsonFile> _jsonFile() async =>
       _file ??= JsonFile(p.join((await getApplicationSupportDirectory()).path, 'favorites.json'), logTag: 'FAVORITAS');
@@ -35,6 +39,8 @@ class FavoritesNotifier extends Notifier<Map<String, Track>> {
       };
     } catch (error) {
       debugPrint('=== FAVORITAS: no se pudo leer: $error ===');
+    } finally {
+      if (!_loaded.isCompleted) _loaded.complete();
     }
   }
 

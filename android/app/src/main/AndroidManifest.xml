@@ -52,6 +52,15 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Los enlaces los recibe KijiActivity (kiji/links), no las rutas de Flutter. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+            <!-- QR de la PC (Sincronizar teléfono y PC): kiji://sync. Kiji pregunta antes de emparejar. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kiji" android:host="sync" />
+            </intent-filter>
         </activity>
         <!-- Ícono del lanzador: uno solo prendido a la vez (AppIcon.kt). -->
         <activity-alias

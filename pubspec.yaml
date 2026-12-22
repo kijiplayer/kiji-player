@@ -73,6 +73,7 @@ dependencies:
   cryptography: ^2.9.0
   smb_connect: ^0.0.9
   xml: ^7.1.0
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

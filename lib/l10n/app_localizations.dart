@@ -10678,6 +10678,228 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pastel'**
   String get paqueteIconosPastel;
+
+  /// No description provided for @telefonoSincronizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono sincronizado'**
+  String get telefonoSincronizado;
+
+  /// No description provided for @sincTituloPc.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar con el teléfono'**
+  String get sincTituloPc;
+
+  /// No description provided for @sincTituloTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar con la PC'**
+  String get sincTituloTelefono;
+
+  /// No description provided for @sincResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Playlists, favoritas, rachas y estadísticas por tu Wi‑Fi, sin nube'**
+  String get sincResumen;
+
+  /// No description provided for @sincNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji del teléfono y Kiji de la PC se hablan directo por la red de tu casa, con la conexión cifrada. Sin servidores ni cuentas: nada sale de tu red.'**
+  String get sincNota;
+
+  /// No description provided for @sincPrenderPc.
+  ///
+  /// In es, this message translates to:
+  /// **'Permitir que el teléfono se conecte'**
+  String get sincPrenderPc;
+
+  /// No description provided for @sincPrenderPcNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo mientras Kiji está abierto. Si Windows pregunta, permite las redes privadas.'**
+  String get sincPrenderPcNota;
+
+  /// No description provided for @sincAutomatica.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar al abrir Kiji'**
+  String get sincAutomatica;
+
+  /// No description provided for @sincAutomaticaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Si la PC está encendida y en la misma red.'**
+  String get sincAutomaticaNota;
+
+  /// No description provided for @sincEmparejar.
+  ///
+  /// In es, this message translates to:
+  /// **'Emparejar'**
+  String get sincEmparejar;
+
+  /// No description provided for @sincEmparejarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Emparejar con esta PC?'**
+  String get sincEmparejarTitulo;
+
+  /// No description provided for @sincEmparejarCon.
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji va a sincronizar tus playlists, favoritas, rachas y estadísticas con «{name}». Acepta solo si acabas de leer el código en tu propia PC.'**
+  String sincEmparejarCon(String name);
+
+  /// No description provided for @sincEmparejado.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo: el teléfono y la PC están emparejados.'**
+  String get sincEmparejado;
+
+  /// No description provided for @sincNoSePudoEmparejar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar con la PC. Revisa que los dos estén en la misma red y que Kiji esté abierto en la PC.'**
+  String get sincNoSePudoEmparejar;
+
+  /// No description provided for @sincCodeInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese código no es de Kiji. Revísalo en la PC.'**
+  String get sincCodeInvalido;
+
+  /// No description provided for @sincNoSePudo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo sincronizar. Revisa que la PC esté encendida, con Kiji abierto y en la misma red.'**
+  String get sincNoSePudo;
+
+  /// No description provided for @sincListo.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Todo estaba al día} =1{Sincronizado: 1 novedad} other{Sincronizado: {count} novedades}}'**
+  String sincListo(int count);
+
+  /// No description provided for @sincDesemparejar.
+  ///
+  /// In es, this message translates to:
+  /// **'Desemparejar'**
+  String get sincDesemparejar;
+
+  /// No description provided for @sincDesemparejarNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejan de sincronizarse y se borra la clave. Lo que ya se sincronizó se queda en los dos. Para volver a emparejar hace falta un código nuevo.'**
+  String get sincDesemparejarNota;
+
+  /// No description provided for @sincEmparejadoCon.
+  ///
+  /// In es, this message translates to:
+  /// **'Emparejado con {name}'**
+  String sincEmparejadoCon(String name);
+
+  /// No description provided for @sincTodaviaNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no se sincronizó'**
+  String get sincTodaviaNo;
+
+  /// No description provided for @sincUltima.
+  ///
+  /// In es, this message translates to:
+  /// **'{ago} · {count, plural, =0{sin novedades} =1{1 novedad} other{{count} novedades}}'**
+  String sincUltima(String ago, int count);
+
+  /// No description provided for @sincAhora.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar ahora'**
+  String get sincAhora;
+
+  /// No description provided for @sincVerCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el código'**
+  String get sincVerCodigo;
+
+  /// No description provided for @sincOcultarCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar el código'**
+  String get sincOcultarCodigo;
+
+  /// No description provided for @sincSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta PC no está conectada a una red. Conéctala al Wi‑Fi o por cable y vuelve a abrir esta pantalla.'**
+  String get sincSinRed;
+
+  /// No description provided for @sincComoEmparejarTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'En la PC, abre Kiji → Configuración → Sincronizar con el teléfono. Lee el código QR con la cámara de tu teléfono, o escribe aquí el código que aparece debajo.'**
+  String get sincComoEmparejarTelefono;
+
+  /// No description provided for @sincCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de la PC'**
+  String get sincCodigo;
+
+  /// No description provided for @sincComoEmparejarPc.
+  ///
+  /// In es, this message translates to:
+  /// **'Lee este código con la cámara del teléfono, conectado a la misma red. No lo compartas: con él, cualquiera en tu red podría emparejarse.'**
+  String get sincComoEmparejarPc;
+
+  /// No description provided for @sincOCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'O escríbelo en Kiji del teléfono (Configuración → Sincronizar con la PC):'**
+  String get sincOCodigo;
+
+  /// No description provided for @sincQueSeSincroniza.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se sincroniza'**
+  String get sincQueSeSincroniza;
+
+  /// No description provided for @sincSiempre.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre: playlists, favoritas, rachas y estadísticas. Los ajustes, solo si los eliges; se activan en los dos equipos.'**
+  String get sincSiempre;
+
+  /// No description provided for @sincGrupoApariencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get sincGrupoApariencia;
+
+  /// No description provided for @sincGrupoAparienciaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Estilo, tema, colores y tipografía'**
+  String get sincGrupoAparienciaNota;
+
+  /// No description provided for @sincGrupoReproduccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Reproducción'**
+  String get sincGrupoReproduccion;
+
+  /// No description provided for @sincGrupoReproduccionNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Mezcla entre canciones, sin silencios y Volumen parejo'**
+  String get sincGrupoReproduccionNota;
+
+  /// No description provided for @sincNuncaBorra.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar suma, no borra. Si cambiaste la misma playlist en los dos equipos, queda la versión más reciente. Las canciones guardadas como archivo suenan si el otro equipo también las tiene.'**
+  String get sincNuncaBorra;
 }
 
 class _AppLocalizationsDelegate

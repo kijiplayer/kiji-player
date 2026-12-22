@@ -6,6 +6,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:kiji_player/features/phone_sync/presentation/phone_sync_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_icon/domain/app_icon.dart';
@@ -650,6 +651,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
       ],
       // Contenido
+      // Sincronizar teléfono y PC por la red local (1.0).
+      SettingOption(
+        section: SettingsSection.storage,
+        title: DesktopWindow.isDesktop ? tx.sincTituloPc : tx.sincTituloTelefono,
+        subtitle: tx.sincResumen,
+        keywords: const ['sincronizar', 'sync', 'telefono', 'phone', 'pc', 'wifi', 'qr', 'emparejar', 'pair'], // l10n-ignore
+        builder: (context, ref) => ListTile(
+          key: const Key('settings-phone-sync'),
+          leading: const Icon(Icons.sync_rounded),
+          title: Text(DesktopWindow.isDesktop ? tx.sincTituloPc : tx.sincTituloTelefono),
+          subtitle: Text(tx.sincResumen),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => PhoneSyncScreen.open(context),
+        ),
+      ),
       // 0.9: la música del dispositivo es opcional (se pregunta la primera vez en la Biblioteca).
       SettingOption(
         section: SettingsSection.storage,

@@ -6570,4 +6570,150 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get paqueteIconosPastel => 'Pastel';
+
+  @override
+  String get telefonoSincronizado => 'Teléfono sincronizado';
+
+  @override
+  String get sincTituloPc => 'Sincronizar con el teléfono';
+
+  @override
+  String get sincTituloTelefono => 'Sincronizar con la PC';
+
+  @override
+  String get sincResumen =>
+      'Playlists, favoritas, rachas y estadísticas por tu Wi‑Fi, sin nube';
+
+  @override
+  String get sincNota =>
+      'Kiji del teléfono y Kiji de la PC se hablan directo por la red de tu casa, con la conexión cifrada. Sin servidores ni cuentas: nada sale de tu red.';
+
+  @override
+  String get sincPrenderPc => 'Permitir que el teléfono se conecte';
+
+  @override
+  String get sincPrenderPcNota =>
+      'Solo mientras Kiji está abierto. Si Windows pregunta, permite las redes privadas.';
+
+  @override
+  String get sincAutomatica => 'Sincronizar al abrir Kiji';
+
+  @override
+  String get sincAutomaticaNota => 'Si la PC está encendida y en la misma red.';
+
+  @override
+  String get sincEmparejar => 'Emparejar';
+
+  @override
+  String get sincEmparejarTitulo => '¿Emparejar con esta PC?';
+
+  @override
+  String sincEmparejarCon(String name) {
+    return 'Kiji va a sincronizar tus playlists, favoritas, rachas y estadísticas con «$name». Acepta solo si acabas de leer el código en tu propia PC.';
+  }
+
+  @override
+  String get sincEmparejado => 'Listo: el teléfono y la PC están emparejados.';
+
+  @override
+  String get sincNoSePudoEmparejar =>
+      'No se pudo conectar con la PC. Revisa que los dos estén en la misma red y que Kiji esté abierto en la PC.';
+
+  @override
+  String get sincCodeInvalido => 'Ese código no es de Kiji. Revísalo en la PC.';
+
+  @override
+  String get sincNoSePudo =>
+      'No se pudo sincronizar. Revisa que la PC esté encendida, con Kiji abierto y en la misma red.';
+
+  @override
+  String sincListo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sincronizado: $count novedades',
+      one: 'Sincronizado: 1 novedad',
+      zero: 'Todo estaba al día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sincDesemparejar => 'Desemparejar';
+
+  @override
+  String get sincDesemparejarNota =>
+      'Dejan de sincronizarse y se borra la clave. Lo que ya se sincronizó se queda en los dos. Para volver a emparejar hace falta un código nuevo.';
+
+  @override
+  String sincEmparejadoCon(String name) {
+    return 'Emparejado con $name';
+  }
+
+  @override
+  String get sincTodaviaNo => 'Todavía no se sincronizó';
+
+  @override
+  String sincUltima(String ago, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novedades',
+      one: '1 novedad',
+      zero: 'sin novedades',
+    );
+    return '$ago · $_temp0';
+  }
+
+  @override
+  String get sincAhora => 'Sincronizar ahora';
+
+  @override
+  String get sincVerCodigo => 'Ver el código';
+
+  @override
+  String get sincOcultarCodigo => 'Ocultar el código';
+
+  @override
+  String get sincSinRed =>
+      'Esta PC no está conectada a una red. Conéctala al Wi‑Fi o por cable y vuelve a abrir esta pantalla.';
+
+  @override
+  String get sincComoEmparejarTelefono =>
+      'En la PC, abre Kiji → Configuración → Sincronizar con el teléfono. Lee el código QR con la cámara de tu teléfono, o escribe aquí el código que aparece debajo.';
+
+  @override
+  String get sincCodigo => 'Código de la PC';
+
+  @override
+  String get sincComoEmparejarPc =>
+      'Lee este código con la cámara del teléfono, conectado a la misma red. No lo compartas: con él, cualquiera en tu red podría emparejarse.';
+
+  @override
+  String get sincOCodigo =>
+      'O escríbelo en Kiji del teléfono (Configuración → Sincronizar con la PC):';
+
+  @override
+  String get sincQueSeSincroniza => 'Qué se sincroniza';
+
+  @override
+  String get sincSiempre =>
+      'Siempre: playlists, favoritas, rachas y estadísticas. Los ajustes, solo si los eliges; se activan en los dos equipos.';
+
+  @override
+  String get sincGrupoApariencia => 'Apariencia';
+
+  @override
+  String get sincGrupoAparienciaNota => 'Estilo, tema, colores y tipografía';
+
+  @override
+  String get sincGrupoReproduccion => 'Reproducción';
+
+  @override
+  String get sincGrupoReproduccionNota =>
+      'Mezcla entre canciones, sin silencios y Volumen parejo';
+
+  @override
+  String get sincNuncaBorra =>
+      'Sincronizar suma, no borra. Si cambiaste la misma playlist en los dos equipos, queda la versión más reciente. Las canciones guardadas como archivo suenan si el otro equipo también las tiene.';
 }

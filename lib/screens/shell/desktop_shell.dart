@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kiji_player/features/phone_sync/presentation/phone_sync_screen.dart';
 import '../../features/desktop/mini_mode.dart';
 
 import '../../features/style/presentation/custom_background.dart';
@@ -147,6 +148,7 @@ class _Sidebar extends ConsumerWidget {
                   onTap: () => SettingsScreen.open(context),
                 ),
                 const SizedBox(height: 8),
+                const PhoneSyncIndicator(),
                 const _HealthBox(),
               ],
             ),

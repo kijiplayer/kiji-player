@@ -6555,4 +6555,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paqueteIconosPastel => 'Pastel';
+
+  @override
+  String get telefonoSincronizado => 'Phone synced';
+
+  @override
+  String get sincTituloPc => 'Sync with your phone';
+
+  @override
+  String get sincTituloTelefono => 'Sync with your PC';
+
+  @override
+  String get sincResumen =>
+      'Playlists, favorites, streaks and stats over your Wi‑Fi, no cloud';
+
+  @override
+  String get sincNota =>
+      'Kiji on your phone and Kiji on your PC talk directly over your home network, over an encrypted connection. No servers, no accounts: nothing leaves your network.';
+
+  @override
+  String get sincPrenderPc => 'Let your phone connect';
+
+  @override
+  String get sincPrenderPcNota =>
+      'Only while Kiji is open. If Windows asks, allow private networks.';
+
+  @override
+  String get sincAutomatica => 'Sync when Kiji opens';
+
+  @override
+  String get sincAutomaticaNota => 'If your PC is on and on the same network.';
+
+  @override
+  String get sincEmparejar => 'Pair';
+
+  @override
+  String get sincEmparejarTitulo => 'Pair with this PC?';
+
+  @override
+  String sincEmparejarCon(String name) {
+    return 'Kiji will sync your playlists, favorites, streaks and stats with “$name”. Accept only if you just scanned the code on your own PC.';
+  }
+
+  @override
+  String get sincEmparejado => 'Done: your phone and PC are paired.';
+
+  @override
+  String get sincNoSePudoEmparejar =>
+      'Couldn’t connect to the PC. Check that both are on the same network and Kiji is open on the PC.';
+
+  @override
+  String get sincCodeInvalido => 'That isn’t a Kiji code. Check it on the PC.';
+
+  @override
+  String get sincNoSePudo =>
+      'Couldn’t sync. Check that the PC is on, with Kiji open, on the same network.';
+
+  @override
+  String sincListo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Synced: $count updates',
+      one: 'Synced: 1 update',
+      zero: 'Everything was up to date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sincDesemparejar => 'Unpair';
+
+  @override
+  String get sincDesemparejarNota =>
+      'They stop syncing and the key is deleted. Anything already synced stays on both. Pairing again needs a new code.';
+
+  @override
+  String sincEmparejadoCon(String name) {
+    return 'Paired with $name';
+  }
+
+  @override
+  String get sincTodaviaNo => 'Not synced yet';
+
+  @override
+  String sincUltima(String ago, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates',
+      one: '1 update',
+      zero: 'no updates',
+    );
+    return '$ago · $_temp0';
+  }
+
+  @override
+  String get sincAhora => 'Sync now';
+
+  @override
+  String get sincVerCodigo => 'Show the code';
+
+  @override
+  String get sincOcultarCodigo => 'Hide the code';
+
+  @override
+  String get sincSinRed =>
+      'This PC isn’t connected to a network. Connect it by Wi‑Fi or cable and open this screen again.';
+
+  @override
+  String get sincComoEmparejarTelefono =>
+      'On your PC, open Kiji → Settings → Sync with your phone. Scan the QR code with your phone’s camera, or type the code shown below it here.';
+
+  @override
+  String get sincCodigo => 'PC code';
+
+  @override
+  String get sincComoEmparejarPc =>
+      'Scan this code with your phone’s camera, on the same network. Don’t share it: anyone on your network could pair with it.';
+
+  @override
+  String get sincOCodigo =>
+      'Or type it in Kiji on your phone (Settings → Sync with your PC):';
+
+  @override
+  String get sincQueSeSincroniza => 'What gets synced';
+
+  @override
+  String get sincSiempre =>
+      'Always: playlists, favorites, streaks and stats. Settings only if you choose them, on both devices.';
+
+  @override
+  String get sincGrupoApariencia => 'Appearance';
+
+  @override
+  String get sincGrupoAparienciaNota => 'Style, theme, colors and font';
+
+  @override
+  String get sincGrupoReproduccion => 'Playback';
+
+  @override
+  String get sincGrupoReproduccionNota => 'Crossfade, gapless and even volume';
+
+  @override
+  String get sincNuncaBorra =>
+      'Syncing adds, it never deletes. If you changed the same playlist on both devices, the most recent version stays. Songs stored as files play if the other device has them too.';
 }

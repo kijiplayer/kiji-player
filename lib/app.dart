@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:kiji_player/features/phone_sync/data/phone_sync.dart';
+import 'package:kiji_player/features/phone_sync/presentation/sync_links.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -141,6 +143,9 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
         if (signedIn) await ref.read(playbackProvider.notifier).playTrack(offer.track);
       });
     });
+    // Sincronización teléfono–PC (1.0): apagada hasta emparejar.
+    ref.listenManual(phoneAutoSyncProvider, (_, _) {}, fireImmediately: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => watchSyncLinks());
     // Bienvenida (solo a quien recién instala, una única vez).
     _maybeWelcome();
     // Nunca mientras suena música: si llegó un aviso sonando, se ofrece al pausar.
