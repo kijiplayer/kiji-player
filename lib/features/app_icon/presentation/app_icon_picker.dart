@@ -95,6 +95,7 @@ class _Picker extends ConsumerWidget {
                 children: [
                   for (final variant in variants)
                     Semantics(
+                      container: true,
                       button: true,
                       selected: chosen == variant,
                       label: variant,

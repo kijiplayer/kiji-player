@@ -403,6 +403,7 @@ class _Badge extends StatelessWidget {
         ? tx.rachaLogroGanado(date == null ? earnedOn! : MaterialLocalizations.of(context).formatShortDate(date))
         : tx.rachaLogroFalta(missing);
     return Semantics(
+      container: true,
       label: '${tx.rachaLogroDias(days)}. $detail',
       button: onShare != null,
       hint: onShare == null ? null : tx.rachaCompartirLogro,

@@ -471,6 +471,7 @@ class _PlayPause extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Semantics(
+      container: true,
       button: true,
       label: playing ? tx.pausar : tx.reproducir,
       onTap: ref.read(playbackProvider.notifier).togglePlayPause,

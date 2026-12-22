@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/desktop/mini_mode.dart';
 import '../providers/playback_provider.dart';
+import '../providers/shell_provider.dart';
+import 'global_mini_player.dart';
 
 /// Atajos de teclado para la PC, y para tablets o celulares
 /// con teclado:
@@ -10,6 +13,7 @@ import '../providers/playback_provider.dart';
 /// - ← / →: retroceder / adelantar 5 segundos.
 /// - ↑ / ↓: subir / bajar el volumen.
 /// - Teclas multimedia del teclado: reproducir/pausar, siguiente, anterior.
+/// - Ctrl K (o ⌘K): ir al buscador, desde cualquier pantalla (cierra las que estén encima).
 ///
 /// Mientras se escribe en un campo de texto (el buscador), las teclas
 /// escriben y no controlan la música.
@@ -27,6 +31,13 @@ class PlaybackShortcuts extends ConsumerWidget {
       autofocus: true,
       onKeyEvent: (node, event) {
         if (event is! KeyDownEvent && event is! KeyRepeatEvent) return KeyEventResult.ignored;
+        final keyboard = HardwareKeyboard.instance;
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.keyK &&
+            (keyboard.isControlPressed || keyboard.isMetaPressed)) {
+          _openSearch(ref);
+          return KeyEventResult.handled;
+        }
         if (_isTyping()) return KeyEventResult.ignored;
 
         final playback = ref.read(playbackProvider.notifier);
@@ -55,6 +66,20 @@ class PlaybackShortcuts extends ConsumerWidget {
       },
       child: child,
     );
+  }
+
+  static void _openSearch(WidgetRef ref) {
+    if (ref.read(miniModeProvider)) return;
+    // La bienvenida no se salta.
+    var welcome = false;
+    kijiNavigatorKey.currentState?.popUntil((route) {
+      welcome = route.settings.name == KijiRoutes.welcome;
+      return welcome || route.isFirst;
+    });
+    if (welcome) return;
+    ref.read(shellTabProvider.notifier).state = ShellTab.search;
+    // Después del cambio de pestaña, cuando el campo ya existe.
+    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(searchFocusProvider).requestFocus());
   }
 
   /// true si el foco está en un campo de texto.

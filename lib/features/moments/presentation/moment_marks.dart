@@ -78,6 +78,7 @@ class MomentMarks extends ConsumerWidget {
                     top: 5,
                     height: 8,
                     child: Semantics(
+                      container: true,
                       button: true,
                       label: tx.tramoDeA(formatDuration(m.position), formatDuration(m.end!)),
                       child: GestureDetector(
@@ -100,6 +101,7 @@ class MomentMarks extends ConsumerWidget {
                     width: 24,
                     height: 24,
                     child: Semantics(
+                      container: true,
                       button: true,
                       label: tx.momentoEn(formatDuration(m.position)),
                       child: GestureDetector(

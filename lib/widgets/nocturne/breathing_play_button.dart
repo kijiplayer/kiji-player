@@ -130,6 +130,7 @@ class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerPr
             );
           },
           child: Semantics(
+            container: true,
             button: true,
             label: widget.isPlaying ? tx.pausar : tx.reproducir,
             child: Tooltip(

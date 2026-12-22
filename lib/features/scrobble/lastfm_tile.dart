@@ -176,7 +176,19 @@ class _LastFmSheetState extends ConsumerState<_LastFmSheet> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      FilledButton.tonal(onPressed: _saveOwnKeys, child: Text(tx.guardar)),
+                      // Hacen falta las dos (vacías, solo para quitar las que ya estaban).
+                      ListenableBuilder(
+                        listenable: Listenable.merge([_key, _secret]),
+                        builder: (context, _) {
+                          final empty = _key.text.trim().isEmpty && _secret.text.trim().isEmpty;
+                          final full = _key.text.trim().isNotEmpty && _secret.text.trim().isNotEmpty;
+                          return FilledButton.tonal(
+                            key: const Key('lastfm-save-keys'),
+                            onPressed: full || (empty && state.ownKeys != null) ? _saveOwnKeys : null,
+                            child: Text(tx.guardar),
+                          );
+                        },
+                      ),
                       const SizedBox(width: 8),
                       TextButton.icon(
                         icon: const Icon(Icons.open_in_new_rounded, size: 18),

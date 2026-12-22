@@ -7325,6 +7325,12 @@ abstract class AppLocalizations {
   /// **'El del estilo'**
   String get acentoDelEstilo;
 
+  /// No description provided for @colorNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Color {n}'**
+  String colorNumero(int n);
+
   /// Selector de color: el tono (la rueda de colores).
   ///
   /// In es, this message translates to:

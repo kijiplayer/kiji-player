@@ -583,6 +583,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       itemBuilder: (context, index) {
         final track = results[index];
         return GestureDetector(
+          // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+          excludeFromSemantics: true,
           onSecondaryTap: () => showTrackActions(context, ref, track),
           child: ListTile(
             selected: _selection.contains(track.id),
@@ -637,6 +639,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final isResolving = _resolvingVideoId == result.videoId;
     final track = ytTrackFromResult(result, audioUrl: '');
     return GestureDetector(
+      // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+      excludeFromSemantics: true,
       onSecondaryTap: () => showTrackActions(context, ref, track),
       child: ListTile(
         selected: _selection.contains(track.id),

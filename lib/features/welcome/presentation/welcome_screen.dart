@@ -555,6 +555,7 @@ class _GradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       label: label,
       onTap: onPressed,

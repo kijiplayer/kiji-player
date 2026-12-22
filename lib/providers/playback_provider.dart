@@ -453,7 +453,8 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       )
       ..add(
         player.durationStream.listen((duration) {
-          if (duration != null) {
+          // En la PC, mpv avisa «0» mientras abre el archivo: se deja la duración que ya se sabía.
+          if (duration != null && duration > Duration.zero) {
             state = state.copyWith(duration: duration);
             final track = state.track;
             if (_shownInSystem && track != null) {

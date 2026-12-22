@@ -103,6 +103,7 @@ class TranslationService {
     try {
       route = await models.route(from, target);
     } catch (error) {
+      debugPrint('=== TRADUCCION: no se pudo leer la lista de idiomas: $error ===');
       throw TranslationException(tx.noSePudoConsultarLaLista);
     }
     if (route == null) {

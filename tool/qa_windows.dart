@@ -38,7 +38,7 @@ Future<void> _build(List<String> defines) async {
 }
 
 /// Corre una parte y devuelve cómo terminó. Solo cierra el proceso que abrió.
-Future<String> _run(String name, Map<String, String> env, String out, Duration limit) async {
+Future<String> _run(String exe, String name, Map<String, String> env, String out, Duration limit) async {
   final temp = Directory('${Directory.systemTemp.path}\\kiji_qa_tmp\\$name');
   if (temp.existsSync()) temp.deleteSync(recursive: true);
   temp.createSync(recursive: true);
@@ -46,7 +46,7 @@ Future<String> _run(String name, Map<String, String> env, String out, Duration l
   final sink = log.openWrite();
   final watch = Stopwatch()..start();
   final process = await Process.start(
-    File(_exe).absolute.path,
+    File(exe).absolute.path,
     const [],
     environment: {'KIJI_PRUEBAS': '1', 'TEMP': temp.path, 'TMP': temp.path, 'QA_SALIDA': out, ...env},
   );
@@ -81,13 +81,18 @@ Future<void> main(List<String> args) async {
   if (mode == 'compilar') return _build(args.skip(1).toList());
   final processes = int.parse(option('procesos') ?? '4');
   final only = option('solo');
+  // Más partes que procesos: cada uno toma la siguiente al terminar, y si una se cierra solo se pierde esa.
+  final parts = only == null ? (mode == 'visual' ? 35 : 40) : only.split(',').length;
   final jobs = <(String, Map<String, String>)>[
     if (mode == 'integracion')
       for (final t in only?.split(',') ?? _tests().where((t) => t != 'qa')) (t, {'QA_PRUEBA': t})
     else
-      for (var i = 0; i < processes; i++)
-        ('$mode-$i', {'QA_MODO': mode, 'QA_PARTE': '$i/$processes', 'QA_SOLO': ?only}),
+      for (var i = 0; i < parts; i++)
+        ('$mode-$i', {'QA_MODO': mode, 'QA_PARTE': '$i/$parts', 'QA_SOLO': ?only}),
   ];
+  // Se corre una copia: así se puede compilar otra vez mientras tanto.
+  final copy = Directory('build/qa/${DateTime.now().millisecondsSinceEpoch}')..createSync(recursive: true);
+  await Process.run('robocopy', [File(_exe).parent.path.replaceAll('/', '\\'), copy.path.replaceAll('/', '\\'), '/E']);
   final results = <String>[];
   final queue = [...jobs];
   await Future.wait([
@@ -95,9 +100,10 @@ Future<void> main(List<String> args) async {
       () async {
         while (queue.isNotEmpty) {
           final (name, env) = queue.removeAt(0);
-          results.add(await _run(name, env, out, const Duration(minutes: 25)));
+          results.add(await _run('${copy.path}/kiji_player.exe', name, env, out, const Duration(minutes: 40)));
         }
       }(),
   ]);
+  copy.deleteSync(recursive: true);
   exitCode = results.every((r) => r == 'bien') ? 0 : 1;
 }

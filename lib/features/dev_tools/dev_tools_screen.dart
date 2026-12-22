@@ -332,7 +332,7 @@ class _CacheTabState extends ConsumerState<_CacheTab> {
         final partial = info.files.where((f) => f.$1.endsWith('.part')).length;
         return RefreshIndicator(
           onRefresh: () async {
-            setState(() => _info = _load());
+            setState(() { _info = _load(); });
             await _info;
           },
           child: ListView(

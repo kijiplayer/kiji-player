@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,6 +175,10 @@ class _CoverArcState extends ConsumerState<_CoverArc> {
 
   double get _box => widget.size + 64;
 
+  /// Sobre las marcas (con lugar para el dedo), no sobre la portada.
+  bool _onArc(Offset local) =>
+      ((local - Offset(_box / 2, _box / 2)).distance - (widget.size / 2 + 18)).abs() <= 26;
+
   void _move(Offset local) {
     final value = arcProgressAt(local - Offset(_box / 2, _box / 2));
     if (value == null) return;
@@ -204,6 +209,8 @@ class _CoverArcState extends ConsumerState<_CoverArc> {
           ),
         );
     return Semantics(
+      // Un nodo propio: si no, el lector de pantalla junta el título, el artista y los tiempos en uno solo.
+      container: true,
       slider: true,
       label: tx.posicionDeLaCancion,
       value: '${(progress * 100).round()} %',
@@ -211,13 +218,21 @@ class _CoverArcState extends ConsumerState<_CoverArc> {
       decreasedValue: '${max(0, (progress * 100).round() - 5)} %',
       onIncrease: () => ref.read(playbackProvider.notifier).seekToProgress(min(1, progress + 0.05)),
       onDecrease: () => ref.read(playbackProvider.notifier).seekToProgress(max(0, progress - 0.05)),
-      child: GestureDetector(
+      child: RawGestureDetector(
         key: const Key('immersive-arc'),
         behavior: HitTestBehavior.translucent,
-        onPanStart: (d) => _move(d.localPosition),
-        onPanUpdate: (d) => _move(d.localPosition),
-        onPanEnd: (_) => _release(),
-        onPanCancel: _release,
+        excludeFromSemantics: true,
+        gestures: {
+          _ArcDragRecognizer: GestureRecognizerFactoryWithHandlers<_ArcDragRecognizer>(
+            _ArcDragRecognizer.new,
+            (recognizer) => recognizer
+              ..onArc = _onArc
+              ..onStart = ((d) => _move(d.localPosition))
+              ..onUpdate = ((d) => _move(d.localPosition))
+              ..onEnd = ((_) => _release())
+              ..onCancel = _release,
+          ),
+        },
         child: SizedBox.square(
           dimension: _box,
           child: Stack(
@@ -250,6 +265,21 @@ class _CoverArcState extends ConsumerState<_CoverArc> {
         ),
       ),
     );
+  }
+}
+
+/// Lo que empieza sobre el arco es del arco desde el primer toque. Con un arrastre común, a los costados el
+/// dedo se mueve en vertical y el gesto se lo quedaba «deslizar» (cerrar el reproductor o abrir la letra).
+class _ArcDragRecognizer extends PanGestureRecognizer {
+  bool Function(Offset local) onArc = (_) => true;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) => onArc(event.localPosition) && super.isPointerAllowed(event);
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolvePointer(event.pointer, GestureDisposition.accepted);
   }
 }
 

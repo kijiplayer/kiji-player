@@ -214,6 +214,8 @@ class _LocalGroupScreenState extends ConsumerState<LocalGroupScreen> {
               final track = _tracks[index];
               final selected = _selection.contains(track.id);
               return GestureDetector(
+                // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+                excludeFromSemantics: true,
                 onSecondaryTap: () => showTrackActions(context, ref, track),
                 child: ListTile(
                   selected: selected,

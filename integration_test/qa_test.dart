@@ -8,6 +8,7 @@
 // Datos inventados en una carpeta temporal (nunca los de Kiji de la PC).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -20,6 +21,7 @@ import 'package:kiji_player/features/desktop/mini_mode.dart';
 import 'package:kiji_player/features/sleep_timer/sleep_timer_provider.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
 import 'package:kiji_player/providers/shell_provider.dart';
+import 'package:window_manager/window_manager.dart';
 
 import 'support/demo_app.dart';
 import 'support/qa_app.dart';
@@ -102,6 +104,9 @@ String _kind(QaControl c) {
   return '${c.role}|${label.replaceAll(RegExp(r'[\d:.,]+'), '#')}';
 }
 
+const _typed = 'pap';
+const _number = '25';
+
 class _Crawler {
   _Crawler(this.app, this.screen, this.report);
   final QaApp app;
@@ -122,6 +127,20 @@ class _Crawler {
     await app.home(screen.tab);
     await app.open(screen);
     await app.settle(screen.online ? 14 : 9);
+    // Buscar recuerda la última pestaña: se vuelve a «Todo», donde están los géneros.
+    final all = screen.name == 'buscar' ? controlsOf(t).where((c) => c.label == 'Todo').firstOrNull : null;
+    if (all != null) {
+      await t.tapAt(all.rect.center);
+      await app.settle(14);
+    }
+    // Lo que se escribió en una vuelta anterior no queda filtrando la pantalla.
+    for (final field in find.byType(EditableText).hitTestable().evaluate().toList()) {
+      final widget = field.widget as EditableText;
+      if (widget.controller.text != _typed && widget.controller.text != _number) continue;
+      await t.enterText(find.byWidget(widget), '');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await app.settle(screen.online ? 14 : 6);
+    }
     for (final step in path) {
       final again = _find(step);
       if (again == null) return false;
@@ -141,14 +160,40 @@ class _Crawler {
       case 'mantener':
         await t.longPressAt(c.rect.center);
       case 'mover':
-        await t.tapAt(Offset(c.rect.left + c.rect.width * 0.23, c.rect.center.dy));
+        // Lo que lee el lector de pantalla es solo la perilla: el deslizador entero es más ancho.
+        final box = find
+            .byWidgetPredicate((w) => w is Slider || w is RangeSlider)
+            .evaluate()
+            .map((e) => t.getRect(find.byElementPredicate((x) => x == e)))
+            .where((r) => r.contains(c.rect.center))
+            .firstOrNull;
+        if (box == null) {
+          // Un control propio (el arco del reproductor inmersivo): se arrastra por el borde.
+          final start = Offset(c.rect.left + 14, c.rect.center.dy);
+          await t.dragFrom(start, Offset(c.rect.width * 0.2, -c.rect.height * 0.4));
+          return;
+        }
+        final left = c.rect.center.dx > box.center.dx;
+        await t.tapAt(Offset(box.left + box.width * (left ? 0.23 : 0.77), box.center.dy));
       case 'escribir':
         await t.tapAt(c.rect.center);
         await app.settle(3);
         final field = find.byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus);
-        if (field.evaluate().isNotEmpty) await t.enterText(field.first, 'pap');
+        if (field.evaluate().isNotEmpty) {
+          final keyboard = t.widget<EditableText>(field.first).keyboardType;
+          await t.enterText(field.first, keyboard.index == TextInputType.number.index ? _number : _typed);
+        }
       default:
-        await t.tapAt(c.rect.center);
+        // En una fila con interruptor, el mouse va al interruptor.
+        final box = c.role != 'interruptor'
+            ? null
+            : find
+                  .byWidgetPredicate((w) => w is Switch || w is Checkbox)
+                  .evaluate()
+                  .map((e) => t.getRect(find.byElementPredicate((x) => x == e)))
+                  .where((r) => c.rect.contains(r.center))
+                  .firstOrNull;
+        await t.tapAt((box ?? c.rect).center);
     }
   }
 
@@ -200,8 +245,17 @@ class _Crawler {
           await app.settle(wait == 0 ? 7 : 8);
           effects = _effects(idle, _Snapshot(app), noise);
         }
+        // Una acción que solo existe para el lector de pantalla (la barrita de una hoja) o que el mouse no alcanzó.
+        if (effects.isEmpty && how == 'tocar') {
+          final node = _find(c);
+          if (node != null) semanticsOwner(t).performAction(node.id, SemanticsAction.tap);
+          await app.settle(12);
+          effects = _effects(idle, _Snapshot(app), noise);
+          if (effects.isNotEmpty) entry['aviso'] = 'solo responde al lector de pantalla (${now.rect})';
+        }
         // El resto de lo que haga (abrir algo después de cargar) se ve al final.
-        entry[how] = effects.isEmpty ? 'SIN EFECTO' : effects.join(' + ');
+        final chosen = now.data.flagsCollection.isSelected == Tristate.isTrue;
+        entry[how] = effects.isEmpty ? (chosen ? 'ya está elegido' : 'SIN EFECTO') : effects.join(' + ');
         if (app.errors.length > errors) entry['errores'] = app.errors.sublist(errors);
         final top = app.topRoute;
         // Una hoja nueva encima (no la de antes, que vuelve a verse al cerrar otra).
@@ -268,6 +322,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   JustAudioMediaKit.prefetchPlaylist = true;
   JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
+  setUpAll(windowManager.ensureInitialized);
   demoRoot = Directory('${Directory.systemTemp.path}/kiji_qa_datos');
   final (part, parts) = _part;
   final only = _env['QA_SOLO']?.split(',');

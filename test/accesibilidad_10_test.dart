@@ -15,6 +15,7 @@ import 'package:kiji_player/features/remote/presentation/free_music_screen.dart'
 import 'package:kiji_player/features/remote/presentation/servers_screen.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/shuffle_wheel/presentation/shuffle_wheel_card.dart';
+import 'package:kiji_player/features/sleep_timer/sleep_timer_provider.dart';
 import 'package:kiji_player/features/storage/storage_screen.dart';
 import 'package:kiji_player/features/style/presentation/theme_store_screen.dart';
 import 'package:kiji_player/models/track.dart';
@@ -66,6 +67,8 @@ void main() {
     'tienda de estilos': (const Size(360, 720), () => const ThemeStoreScreen()),
     'sincronizar': (const Size(360, 720), () => const PhoneSyncScreen()),
     'modo mini': (const Size(360, 160), () => const MiniModeView()),
+    // Con «Marcar en la onda» prendido, la guía no entra en la ventanita: ahí no aparece.
+    'modo mini, marcando en la onda': (const Size(360, 160), () => const MiniModeView()),
   };
   for (final MapEntry(key: name, value: (size, build)) in screens.entries) {
     testWidgets('$name: con nombre, 48 px y sin desbordes con el texto al 130 %', (tester) async {
@@ -86,6 +89,7 @@ void main() {
       );
       addTearDown(container.dispose);
       await container.read(settingsProvider.notifier).update((s) => s.copyWith(playerMode: 'immersive'));
+      container.read(sleepTimerMarkingProvider.notifier).state = name.contains('marcando');
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -106,7 +110,7 @@ void main() {
       expect(errors.where((e) => e.contains('overflowed')), isEmpty);
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       // El modo mini es solo de la PC (mouse).
-      if (name != 'modo mini') await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      if (!name.startsWith('modo mini')) await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       handle.dispose();
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 40));
@@ -115,7 +119,7 @@ void main() {
 
   // `excludeSemantics: true` descarta también la acción del InkWell de adentro: sin `onTap` en el propio
   // Semantics, el lector de pantalla lee «botón» y no lo puede activar.
-  test('Ningún botón leído por los lectores de pantalla queda sin acción', () {
+  test('Ningún botón leído por los lectores de pantalla queda sin acción ni pegado a otro', () {
     final broken = <String>[];
     for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
@@ -123,7 +127,9 @@ void main() {
       for (final match in RegExp(r'\bSemantics\(').allMatches(text)) {
         final end = text.indexOf(RegExp(r'\bchild:'), match.end);
         final args = text.substring(match.end, end < 0 ? text.length : end);
-        if (args.contains('excludeSemantics: true') && args.contains('button:') && !args.contains('onTap:')) {
+        // Sin `container`, dos botones de una misma fila se juntan en uno solo del ancho de la fila.
+        final joins = args.contains('button:') && !args.contains('container:');
+        if (joins || args.contains('excludeSemantics: true') && args.contains('button:') && !args.contains('onTap:')) {
           broken.add('${file.path}:${'\n'.allMatches(text.substring(0, match.start)).length + 1}');
         }
       }

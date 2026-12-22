@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/style/presentation/custom_background.dart';
@@ -64,33 +63,20 @@ class HomeScreen extends ConsumerWidget {
       );
     });
 
-    return CallbackShortcuts(
-      bindings: {
-        // Ctrl K (o ⌘K): ir al buscador desde cualquier pestaña.
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () => _focusSearch(ref),
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () => _focusSearch(ref),
-      },
-      // El fondo propio (si se eligió) queda detrás de las pantallas principales. Lo publica ya
-      // desenfocado para los vidrios de encima (GlassBackdropHost, 0.8.3).
-      child: GlassBackdropHost(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const CustomBackground(),
-            LayoutBuilder(
-              builder: (context, constraints) =>
-                  constraints.maxWidth >= KijiSizes.desktopBreakpoint ? const DesktopShell() : const _MobileShell(),
-            ),
-          ],
-        ),
+    // El fondo propio (si se eligió) queda detrás de las pantallas principales. Lo publica ya
+    // desenfocado para los vidrios de encima (GlassBackdropHost, 0.8.3).
+    return GlassBackdropHost(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const CustomBackground(),
+          LayoutBuilder(
+            builder: (context, constraints) =>
+                constraints.maxWidth >= KijiSizes.desktopBreakpoint ? const DesktopShell() : const _MobileShell(),
+          ),
+        ],
       ),
     );
-  }
-
-  static void _focusSearch(WidgetRef ref) {
-    ref.read(shellTabProvider.notifier).state = ShellTab.search;
-    // Después del cambio de pestaña, cuando el campo ya existe.
-    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(searchFocusProvider).requestFocus());
   }
 }
 

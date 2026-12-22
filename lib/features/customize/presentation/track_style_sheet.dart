@@ -53,18 +53,23 @@ class TrackStyleSheet extends ConsumerWidget {
 
     Widget dot(Color color, {required bool selected, required VoidCallback onTap, String? label}) => Tooltip(
       message: label ?? colorHex(color),
-      child: InkResponse(
-        onTap: onTap,
-        radius: 22,
-        child: Container(
-          width: 36,
-          height: 36,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: selected ? KijiColors.text : Colors.transparent, width: 2),
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: selected,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 22,
+          child: Container(
+            width: 36,
+            height: 36,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: selected ? KijiColors.text : Colors.transparent, width: 2),
+            ),
+            child: ClipOval(child: ColoredBox(color: color)),
           ),
-          child: ClipOval(child: ColoredBox(color: color)),
         ),
       ),
     );

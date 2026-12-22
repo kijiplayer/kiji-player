@@ -802,6 +802,7 @@ class _BottomActions extends ConsumerWidget {
       }
       final button = InkResponse(onTap: onTap, radius: labels ? 34 : 26, child: content);
       return Semantics(
+        container: true,
         button: true,
         label: name,
         onTap: onTap,

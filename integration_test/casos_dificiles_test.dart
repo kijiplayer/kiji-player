@@ -1,7 +1,7 @@
 // Casos difíciles de la 1.0 en la app real de Windows (solo en la PC), con datos inventados:
 //   dart run tool/qa_windows.dart integracion --solo casos_dificiles
 // Sin biblioteca, biblioteca de 5.000 canciones, títulos larguísimos y con caracteres raros, cambiar de canción muy
-// rápido, cerrar y abrir a mitad de una canción, archivos dañados o borrados, sin internet, y el teclado.
+// rápido, cerrar y abrir a mitad de una canción, archivos dañados o borrados, y el teclado.
 import 'dart:async';
 import 'dart:io';
 
@@ -106,6 +106,8 @@ void main() {
     debugPrint('=== PRUEBA: 5.000 canciones: ${slow.length} cuadros, p90 ${slow[slow.length * 9 ~/ 10]} ms, máx ${slow.last} ms ===');
     // En debug todo es más lento; aun así, nada de trabarse medio segundo.
     expect(slow.last, lessThan(500));
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await app.settle(4);
     final field = find.byType(TextField);
     await tester.enterText(field.first, 'número 4999');
     await app.settle(12);
@@ -137,6 +139,11 @@ void main() {
 
   testWidgets('Cambiar de canción muy rápido: suena la última elegida', (tester) async {
     final app = await QaApp.start(tester, 'rapido', size: const Size(1280, 720));
+    // La duración nunca pasa por 0:00 al cambiar de canción.
+    final zero = <String>[];
+    app.container.listen(playbackProvider, (_, s) {
+      if (s.track != null && s.duration == Duration.zero) zero.add(s.track!.title);
+    });
     await tester.runAsync(() => app.player.playQueue(app.tracks));
     await until(app, () => now(app).isPlaying, 'suena la primera');
     for (var i = 0; i < 25; i++) {
@@ -151,6 +158,8 @@ void main() {
     expect(now(app).track!.id, app.tracks[3].id);
     expect(now(app).position - from, greaterThan(const Duration(milliseconds: 700)), reason: 'avanza');
     expect(now(app).duration.inSeconds, inInclusiveRange(23, 25), reason: 'la duración es la de esa canción');
+
+    expect(zero, isEmpty, reason: 'duración 0:00 a la vista');
 
     // Aleatorio: las mismas canciones, y al apagarlo vuelve el orden. Repetir: todo → una → no.
     final ids = [for (final t in now(app).queue) t.id];
@@ -206,7 +215,7 @@ void main() {
     expect(await app.close(), isEmpty);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
-  testWidgets('Archivo dañado, archivo borrado y YouTube sin internet: avisa y sigue', (tester) async {
+  testWidgets('Archivos dañados, vacíos o borrados: avisa y sigue; y el teclado desde cualquier pantalla', (tester) async {
     final app = await QaApp.start(tester, 'danado', size: const Size(1280, 720));
     final bad = File('${demoRoot.path}/tonos/roto.mp3')..writeAsBytesSync(List.generate(4000, (i) => (i * 7919) % 256));
     Track fake(String id, String url, TrackSource source) => Track(
@@ -219,11 +228,23 @@ void main() {
       durationMs: 20000,
     );
     final broken = fake('rota', bad.path, TrackSource.local);
+    final empty = fake('vacía', (File('${demoRoot.path}/tonos/vacio.mp3')..writeAsBytesSync([])).path, TrackSource.local);
+    final text = fake(
+      'texto',
+      (File('${demoRoot.path}/tonos/texto.flac')..writeAsStringSync('esto no es música\n' * 400)).path,
+      TrackSource.local,
+    );
     final gone = fake('borrada', '${demoRoot.path}/tonos/no-existe.mp3', TrackSource.local);
-    for (final track in [broken, gone]) {
+    for (final track in [broken, empty, text, gone]) {
       await tester.runAsync(() => app.player.playQueue([track, app.tracks[1]]));
       await until(app, () => now(app).track?.id == app.tracks[1].id && now(app).isPlaying, '${track.id}: pasa a la siguiente', seconds: 45);
     }
+    // Una dañada en medio: al terminar la primera, sigue con la tercera (también sin silencios).
+    await tester.runAsync(() => app.player.playQueue([app.tracks[0], broken, app.tracks[2]]));
+    await until(app, () => now(app).isPlaying, 'suena la primera');
+    await wait(app, const Duration(seconds: 1));
+    await tester.runAsync(() => app.player.seekTo(const Duration(seconds: 9)));
+    await until(app, () => now(app).track?.id == app.tracks[2].id && now(app).isPlaying, 'saltó la dañada', seconds: 40);
     // El teclado, con la app de verdad.
     await app.home();
     await chord(tester, LogicalKeyboardKey.space);

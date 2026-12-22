@@ -78,6 +78,7 @@ class AchievementsGrid extends StatelessWidget {
     children: [
       for (final a in achievements)
         Semantics(
+          container: true,
           button: a.earned,
           label: '${a.title}. ${a.earned ? tx.logroGanado : tx.logroAvance(a.value, a.goal)}',
           onTap: a.earned ? () => AchievementShareScreen.open(context, a) : null,

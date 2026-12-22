@@ -46,7 +46,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
     if (ok != true) return;
     await (await KijiLogs.file()).delete();
-    if (mounted) setState(() => _data = _load());
+    if (mounted) setState(() { _data = _load(); });
   }
 
   @override

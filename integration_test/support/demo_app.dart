@@ -136,7 +136,8 @@ Future<Uint8List> _launchCover(int i, Color a, Color b) async {
   return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
 }
 
-Uint8List _tone(int seconds, double hz, {int rate = 8000}) {
+/// Un tono inventado, como archivo .wav.
+Uint8List demoTone(int seconds, double hz, {int rate = 8000}) {
   final samples = rate * seconds;
   final data = ByteData(44 + samples * 2);
   void ascii(int at, String s) {
@@ -211,7 +212,7 @@ Future<List<Track>> seedDemo(
     final s = songs[i];
     final seconds = launch ? 158 + i * 9 : 24;
     final file = File('${tones.path}/${launch ? 'lanzamiento' : 'tono'}_$i.wav');
-    if (!file.existsSync()) file.writeAsBytesSync(_tone(seconds, 220.0 + i * 55, rate: launch ? 44100 : 8000));
+    if (!file.existsSync()) file.writeAsBytesSync(demoTone(seconds, 220.0 + i * 55, rate: launch ? 44100 : 8000));
     final track = Track(
       id: 'local-${9001 + i}',
       title: s.$1,
@@ -303,16 +304,20 @@ Future<List<Track>> seedDemo(
 class DemoSource implements LocalLibrarySource {
   DemoSource(this.tracks);
   final List<Track> tracks;
+  final _folders = [demoRoot.path];
   @override
   bool get usesFolders => true;
   @override
-  Future<List<String>> folders() async => [demoRoot.path];
+  Future<List<String>> folders() async => [..._folders];
   @override
   Future<bool> hasAccess() async => true;
   @override
-  Future<bool> requestAccess() async => true;
+  Future<bool> requestAccess() async {
+    _folders.add('${demoRoot.path}/tonos');
+    return true;
+  }
   @override
-  Future<void> removeFolder(String folder) async {}
+  Future<void> removeFolder(String folder) async => _folders.remove(folder);
   @override
   Future<List<Track>> loadTracks({bool force = false, LocalExclusions exclusions = LocalExclusions.defaults}) async => tracks;
 }

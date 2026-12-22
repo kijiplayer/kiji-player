@@ -194,6 +194,7 @@ class _AlbumBody extends ConsumerWidget {
         final count = await ref.read(archiveDownloadsProvider.notifier).downloadAlbum(detail);
         if (count > 0) messenger.showSnackBar(SnackBar(content: Text(tx.discoDescargado(count))));
       } catch (error) {
+        debugPrint('=== MUSICA LIBRE: la descarga se cortó: $error ===');
         messenger.showSnackBar(SnackBar(content: Text(tx.laDescargaSeCorto)));
       }
     }

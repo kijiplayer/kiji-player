@@ -142,6 +142,7 @@ class _Star extends ConsumerWidget {
       left: center.dx - size / 2 - 12,
       top: center.dy - size / 2,
       child: Semantics(
+        container: true,
         button: true,
         label: star.isNew ? '${star.artist} · ${tx.nuevoParaTi}' : star.artist,
         onTap: () => _open(context, ref),
@@ -493,6 +494,7 @@ class _SonandoCardState extends ConsumerState<SonandoCard> with SingleTickerProv
       _spin.stop();
     }
     return Semantics(
+      container: true,
       button: true,
       label: '${tx.sonando}: ${track.title} · ${track.artist}',
       onTap: () => PlayerScreen.open(context),

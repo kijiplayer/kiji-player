@@ -129,6 +129,7 @@ class _PillItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       selected: selected,
       button: true,
       label: destination.labelOf(context),

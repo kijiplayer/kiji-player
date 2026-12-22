@@ -29,6 +29,7 @@ class QualityBadge extends ConsumerWidget {
     if (quality == null) return const SizedBox.shrink();
     final color = quality.hiRes ? KijiColors.cyan : KijiColors.muted;
     return Semantics(
+      container: true,
       button: true,
       label: '${tx.fichaCalidad}: ${quality.label}',
       child: InkWell(

@@ -2691,6 +2691,8 @@
   "@acentoPropio": {"description": "Color de acento elegido por el usuario."},
   "acentoDelEstilo": "El del estilo",
   "@acentoDelEstilo": {"description": "Color de acento: el propio de Grafito o Papel."},
+  "colorNumero": "Color {n}",
+  "@colorNumero": {"placeholders": {"n": {"type": "int"}}},
   "colorMatiz": "Tono",
   "@colorMatiz": {"description": "Selector de color: el tono (la rueda de colores)."},
   "colorLuz": "Luz",

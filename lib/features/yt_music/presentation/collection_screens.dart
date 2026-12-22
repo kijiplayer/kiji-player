@@ -109,6 +109,8 @@ class _SongsList extends ConsumerWidget {
       children: [
         for (final (index, track) in tracks.indexed)
           GestureDetector(
+            // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+            excludeFromSemantics: true,
             onSecondaryTap: () => showTrackActions(context, ref, track),
             child: ListTile(
               leading: _Art(track: track),

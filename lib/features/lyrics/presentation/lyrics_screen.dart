@@ -336,6 +336,7 @@ Future<void> importLrc(BuildContext context, WidgetRef ref, LyricsRequest reques
     ref.invalidate(lyricsOffsetProvider(request.id));
     if (context.mounted) _say(context, tx.letraImportada);
   } catch (error) {
+    debugPrint('=== LETRAS: el archivo elegido no sirve: ${error.runtimeType} ===');
     if (context.mounted) _say(context, tx.eseArchivoNoTieneUnaLetra);
   }
 }

@@ -10,6 +10,8 @@ import 'package:kiji_player/features/downloads/data/storage_info_impl.dart';
 import 'package:kiji_player/features/local_library/data/desktop_folder_source.dart';
 import 'package:kiji_player/features/local_library/data/local_scanner.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
+import 'package:kiji_player/providers/shell_provider.dart';
+import 'package:kiji_player/widgets/global_mini_player.dart';
 import 'package:kiji_player/widgets/playback_shortcuts.dart';
 
 import 'helpers/fake_mp3.dart';
@@ -119,6 +121,45 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       expect(calls, ['toggle', 'seek 5', 'volume 0.1'], reason: 'escribiendo no se toca la música');
     });
+  });
+
+  testWidgets('Ctrl K abre el buscador desde otra pantalla, pero no salta la bienvenida', (tester) async {
+    final container = ProviderContainer(
+      overrides: [playbackProvider.overrideWith(() => _RecordingPlayback([]))],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          navigatorKey: kijiNavigatorKey,
+          builder: (_, child) => PlaybackShortcuts(child: child!),
+          home: Consumer(builder: (_, ref, _) => Scaffold(body: TextField(focusNode: ref.watch(searchFocusProvider)))),
+        ),
+      ),
+    );
+    Future<void> press() async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+    }
+
+    Route<void> page(String name) => MaterialPageRoute(
+      settings: RouteSettings(name: name),
+      builder: (_) => Scaffold(body: Text(name)),
+    );
+    kijiNavigatorKey.currentState!.push(page(KijiRoutes.welcome));
+    await tester.pumpAndSettle();
+    await press();
+    expect(find.text(KijiRoutes.welcome), findsOneWidget);
+    kijiNavigatorKey.currentState!.pop();
+    kijiNavigatorKey.currentState!.push(page('reproductor'));
+    await tester.pumpAndSettle();
+    await press();
+    expect(find.text('reproductor'), findsNothing);
+    expect(container.read(shellTabProvider), ShellTab.search);
+    expect(container.read(searchFocusProvider).hasFocus, isTrue);
   });
 }
 

@@ -150,7 +150,7 @@ class MiniModeView extends ConsumerWidget {
                           style: TextStyle(color: KijiColors.muted, fontSize: 12),
                         ),
                       const Spacer(),
-                      const SizedBox(height: 30, child: TimerWaveform(height: 22, barWidth: 2)),
+                      const SizedBox(height: 30, child: TimerWaveform(height: 22, barWidth: 2, canMark: false)),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [

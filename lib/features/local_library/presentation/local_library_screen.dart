@@ -733,6 +733,8 @@ class _SongTile extends ConsumerWidget {
       ],
     );
     return GestureDetector(
+      // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+      excludeFromSemantics: true,
       onSecondaryTap: () => showTrackActions(context, ref, track),
       child: ListTile(
         selected: selected,
@@ -780,6 +782,8 @@ class _SongCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final radius = KijiLook.cover(12);
     return GestureDetector(
+      // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+      excludeFromSemantics: true,
       onSecondaryTap: () => showTrackActions(context, ref, track),
       child: Material(
         color: selected ? KijiSelected.tile : Colors.transparent,
@@ -848,6 +852,7 @@ class LibraryTabs extends StatelessWidget {
       final color = pill ? (on ? c.onFill : KijiColors.muted) : (on ? KijiColors.text : KijiColors.muted);
       final count = counts[t];
       return Semantics(
+        container: true,
         selected: on,
         button: true,
         child: InkWell(
@@ -956,23 +961,28 @@ class _SongsToolbar extends ConsumerWidget {
             ),
           ),
         ),
-        PopupMenuButton<String>(
-          key: const Key('library-sort'),
-          tooltip: tx.ordenar,
-          initialValue: sort,
-          onSelected: (value) => notifier.update((s) => s.copyWith(librarySort: value)),
-          itemBuilder: (context) => [
-            for (final value in AppSettings.librarySorts) PopupMenuItem(value: value, child: Text(sortLabel(value))),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.sort_rounded, size: 18, color: KijiColors.muted),
-                const SizedBox(width: 4),
-                Text(sortLabel(sort), style: TextStyle(fontSize: 13, color: KijiColors.muted)),
-              ],
+        // Un nodo propio: si no, el lector de pantalla lo mezclaba con toda la fila.
+        Semantics(
+          container: true,
+          button: true,
+          child: PopupMenuButton<String>(
+            key: const Key('library-sort'),
+            tooltip: tx.ordenar,
+            initialValue: sort,
+            onSelected: (value) => notifier.update((s) => s.copyWith(librarySort: value)),
+            itemBuilder: (context) => [
+              for (final value in AppSettings.librarySorts) PopupMenuItem(value: value, child: Text(sortLabel(value))),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.sort_rounded, size: 18, color: KijiColors.muted),
+                  const SizedBox(width: 4),
+                  Text(sortLabel(sort), style: TextStyle(fontSize: 13, color: KijiColors.muted)),
+                ],
+              ),
             ),
           ),
         ),

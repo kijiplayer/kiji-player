@@ -4,12 +4,14 @@
 // de filtros de mpv (`af`), para que media_kit no la pise al cambiar el tono, y la lista de
 // reproductores vivos para aplicarles los efectos a todos (también al de la mezcla), y mpv sin cargar
 // archivos junto al audio (la letra <id>.lrc lo hacía fallar). Sin nombre de
-// biblioteca (`library;`), que el análisis de Kiji marca como innecesario.
+// biblioteca (`library;`), que el análisis de Kiji marca como innecesario. Un archivo que no abre
+// termina la carga con error (antes quedaba esperando para siempre).
 
 library;
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 import 'package:logging/logging.dart';
@@ -19,6 +21,14 @@ import 'src/set_property.dart';
 /// An [AudioPlayerPlatform] which wraps `package:media_kit`'s [Player]
 class MediaKitPlayer extends AudioPlayerPlatform {
   static const kErrorCode = 1;
+
+  /// Kiji: los errores de mpv con los que un archivo no llega a abrir.
+  static bool stopsLoading(String error) =>
+      error.startsWith('Failed to open') ||
+      error.startsWith('Failed to recognize') ||
+      error.startsWith('No video or audio streams') ||
+      error.startsWith('Cannot open') ||
+      error.startsWith('tcp:');
 
   /// `package:media_kit`'s [Player]
   late final Player _player;
@@ -205,7 +215,19 @@ class MediaKitPlayer extends AudioPlayerPlatform {
       }),
       _player.stream.error.listen((error) {
         final errorUri = RegExp(r'Failed to open (.*)\.').firstMatch(error)?[1];
-        if (errorUri == null || errorUri == _currentMedia?.uri) {
+        if (_processingState == ProcessingStateMessage.loading) {
+          // Kiji (1.0): un archivo que no abre termina la carga con error. Antes la carga quedaba esperando para
+          // siempre y la cola se detenía. Lo demás (una portada incluida dañada) no impide que suene.
+          if (stopsLoading(error) && (errorUri == null || errorUri == _currentMedia?.uri)) {
+            _processingState = ProcessingStateMessage.idle;
+            _errorCode = kErrorCode;
+            _errorMessage = error;
+            _updatePlaybackEvent();
+            if (_loadCompleter?.isCompleted == false) {
+              _loadCompleter?.completeError(PlatformException(code: '$kErrorCode', message: error));
+            }
+          }
+        } else if (errorUri == null || errorUri == _currentMedia?.uri) {
           _processingState = ProcessingStateMessage.idle;
           _errorCode = kErrorCode;
           _errorMessage = error;
@@ -290,7 +312,8 @@ class MediaKitPlayer extends AudioPlayerPlatform {
   Future<LoadResponse> load(LoadRequest request) async {
     _logger.finest('load(${request.toMap()})');
     _mediaOpened = false;
-    _loadCompleter = Completer();
+    // Kiji: el error puede llegar antes de que load() espere el resultado.
+    _loadCompleter = Completer()..future.ignore();
     _currentIndex = request.initialIndex ?? 0;
     _bufferedPosition = Duration.zero;
     _position = Duration.zero;

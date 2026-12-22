@@ -55,6 +55,7 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Semantics(
+          container: true,
           button: true,
           label: label,
           onTap: onTap,

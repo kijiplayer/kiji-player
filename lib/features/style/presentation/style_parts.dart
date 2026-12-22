@@ -61,6 +61,7 @@ class StyleCard extends StatelessWidget {
     );
     // Un solo anuncio por tarjeta: "Papel. Claro y tranquilo…".
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: '${styleName(style)}. ${_phrase(style)}',

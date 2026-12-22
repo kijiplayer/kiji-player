@@ -4515,6 +4515,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acentoDelEstilo => 'The style\'s own';
 
   @override
+  String colorNumero(int n) {
+    return 'Color $n';
+  }
+
+  @override
   String get colorMatiz => 'Hue';
 
   @override
