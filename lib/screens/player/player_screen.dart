@@ -358,7 +358,7 @@ class _TopBar extends ConsumerWidget {
                   (context) => showNewMomentSheet(context, ref),
                 ),
                 tool(
-                  'playlist',
+                  'playlist', // l10n-ignore
                   Icons.playlist_add_rounded,
                   tx.agregarAPlaylist,
                   (context) => showAddToPlaylistSheet(context, ref, [track]),
