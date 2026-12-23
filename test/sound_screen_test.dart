@@ -145,6 +145,16 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('Sonido 8D se prende aunque los efectos estén apagados, como la reverb (QA 1.0 en Android)', (
+    tester,
+  ) async {
+    final engine = _Engine(const SoundCapabilities(reverb: true, spatial: true));
+    await _pump(tester, engine);
+    await tester.tap(find.byKey(const Key('sound-spatial')));
+    await tester.pumpAndSettle();
+    expect((engine.last?.enabled, engine.last?.spatial), (true, true));
+  });
+
   testWidgets('Se dibuja en los tres estilos', (tester) async {
     addTearDown(() {
       KijiLook.style = KijiStyle.nocturne;

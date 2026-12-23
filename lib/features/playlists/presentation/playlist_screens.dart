@@ -698,104 +698,141 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
       );
     }
 
+    final header = <Widget>[
+      _ListHeader(
+        cover: PlaylistCover(playlist: playlist, size: 84, radius: 14),
+        description: playlist.description,
+        title: playlist.name,
+        subtitle: playlist.importedFrom == null
+            ? _count(playlist.tracks.length)
+            : tx.importadaDe(_count(playlist.tracks.length), playlist.importedFrom),
+        // De YouTube Music (0.9): su estado y su propio «Sincronizar».
+        footer: playlist.yt == null ? null : YtPlaylistSyncRow(playlist: playlist),
+        tracks: playlist.tracks,
+        // De un toque: el mismo aviso de antes (cuánto ocupa) y después, la tarjeta con
+        // avance, Pausar/Seguir y Cancelar.
+        onDownload: !isPlayStore && playlist.tracks.any((t) => t.youtubeVideoId != null)
+            ? () => confirmPlaylistDownload(context, ref, playlist)
+            : null,
+        onMore: () => showPlaylistOptions(
+          context,
+          ref,
+          playlist,
+          onPlay: () => _play(ref, playlist.tracks, from: playlist.name),
+          onShuffle: () => _play(ref, playlist.tracks, shuffle: true, from: playlist.name),
+          onDelete: delete,
+        ),
+      ),
+      PlaylistDownloadCard(playlistId: playlist.id),
+      if (fromYouTube > 0 && (downloaded > 0 || failed > 0))
+        _DownloadFilterBar(
+          downloaded: downloaded,
+          total: fromYouTube,
+          failed: failed,
+          filter: filter,
+          onFilter: (f) {
+            _selection.clear();
+            setState(() => _filter = f);
+          },
+        ),
+      if (playlist.tracks.length > 1)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+          child: TextField(
+            controller: _search,
+            textInputAction: TextInputAction.search,
+            textAlignVertical: TextAlignVertical.center,
+            decoration: InputDecoration(
+              isDense: true,
+              prefixIcon: const Icon(Icons.search_rounded),
+              hintText: tx.buscarEnLaPlaylist,
+              suffixIcon: searching
+                  ? IconButton(
+                      tooltip: tx.borrarBusqueda,
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () {
+                        _search.clear();
+                        _selection.clear();
+                        setState(() => _query = '');
+                      },
+                    )
+                  : null,
+            ),
+            onChanged: (text) {
+              _selection.clear();
+              setState(() => _query = normalizeForSearch(text.trim()));
+            },
+          ),
+        ),
+      if (columns && visible.isNotEmpty) const TrackColumnsHeader(),
+    ];
+
     return Scaffold(
       appBar: AppBar(),
       // La barra de la selección va encima de la cabecera: la lista no se corre bajo el dedo.
       body: Stack(
         children: [
-          Column(
-            children: [
-              _ListHeader(
-                cover: PlaylistCover(playlist: playlist, size: 84, radius: 14),
-                description: playlist.description,
-                title: playlist.name,
-                subtitle: playlist.importedFrom == null
-                    ? _count(playlist.tracks.length)
-                    : tx.importadaDe(_count(playlist.tracks.length), playlist.importedFrom),
-                // De YouTube Music (0.9): su estado y su propio «Sincronizar».
-                footer: playlist.yt == null ? null : YtPlaylistSyncRow(playlist: playlist),
-                tracks: playlist.tracks,
-                // De un toque: el mismo aviso de antes (cuánto ocupa) y después, la tarjeta con
-                // avance, Pausar/Seguir y Cancelar.
-                onDownload: !isPlayStore && playlist.tracks.any((t) => t.youtubeVideoId != null)
-                    ? () => confirmPlaylistDownload(context, ref, playlist)
-                    : null,
-                onMore: () => showPlaylistOptions(
-                  context,
-                  ref,
-                  playlist,
-                  onPlay: () => _play(ref, playlist.tracks, from: playlist.name),
-                  onShuffle: () => _play(ref, playlist.tracks, shuffle: true, from: playlist.name),
-                  onDelete: delete,
-                ),
-              ),
-              PlaylistDownloadCard(playlistId: playlist.id),
-              if (fromYouTube > 0 && (downloaded > 0 || failed > 0))
-                _DownloadFilterBar(
-                  downloaded: downloaded,
-                  total: fromYouTube,
-                  failed: failed,
-                  filter: filter,
-                  onFilter: (f) {
-                    _selection.clear();
-                    setState(() => _filter = f);
-                  },
-                ),
-              if (playlist.tracks.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                  child: TextField(
-                    controller: _search,
-                    textInputAction: TextInputAction.search,
-                    textAlignVertical: TextAlignVertical.center,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      hintText: tx.buscarEnLaPlaylist,
-                      suffixIcon: searching
-                          ? IconButton(
-                              tooltip: tx.borrarBusqueda,
-                              icon: const Icon(Icons.close_rounded),
-                              onPressed: () {
-                                _search.clear();
-                                _selection.clear();
-                                setState(() => _query = '');
-                              },
-                            )
-                          : null,
-                    ),
-                    onChanged: (text) {
-                      _selection.clear();
-                      setState(() => _query = normalizeForSearch(text.trim()));
-                    },
-                  ),
-                ),
-              if (columns && visible.isNotEmpty) const TrackColumnsHeader(),
-              Expanded(
-                // Con búsqueda o filtro, la lista no se reordena (los lugares visibles no son los reales).
-                child: filter == _TrackFilter.all && !searching
-                    ? ReorderableListView.builder(
-                        buildDefaultDragHandles: false,
-                        padding: const EdgeInsets.only(bottom: 120),
+          LayoutBuilder(
+            builder: (context, box) {
+              // Teléfono en horizontal (o ventana baja): la cabecera se desplaza con la lista. Fija, no dejaba verla.
+              final short = box.maxHeight < 520;
+              void move(int from, int to) {
+                // Las claves son lugares: al mover, la selección ya no vale.
+                _selection.clear();
+                notifier.moveTrack(playlist.id, from, to);
+              }
+
+              // Con búsqueda o filtro, la lista no se reordena (los lugares visibles no son los reales).
+              final reorderable = filter == _TrackFilter.all && !searching;
+              final nothing = Center(
+                child: Text(tx.ningunaCancionConEsteFiltro, style: TextStyle(color: KijiColors.muted)),
+              );
+              if (short) {
+                return CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(child: Column(children: header)),
+                    if (reorderable)
+                      SliverReorderableList(
                         itemCount: playlist.tracks.length,
-                        onReorderItem: (from, to) {
-                          // Las claves son lugares: al mover, la selección ya no vale.
-                          _selection.clear();
-                          notifier.moveTrack(playlist.id, from, to);
-                        },
+                        onReorderItem: move,
+                        // La fila que se arrastra va suelta sobre la pantalla: necesita su propio Material.
+                        proxyDecorator: (child, _, _) => Material(color: KijiColors.surface, child: child),
                         itemBuilder: (context, index) => tile(index, reorderable: true),
                       )
-                    : visible.isEmpty
-                    ? Center(
-                        child: Text(tx.ningunaCancionConEsteFiltro, style: TextStyle(color: KijiColors.muted)),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 120),
+                    else if (visible.isEmpty)
+                      SliverToBoxAdapter(child: nothing)
+                    else
+                      SliverList.builder(
                         itemCount: visible.length,
                         itemBuilder: (context, i) => tile(visible[i], reorderable: false),
                       ),
-              ),
-            ],
+                    const SliverPadding(padding: EdgeInsets.only(bottom: 120)),
+                  ],
+                );
+              }
+              return Column(
+                children: [
+                  ...header,
+                  Expanded(
+                    child: reorderable
+                        ? ReorderableListView.builder(
+                            buildDefaultDragHandles: false,
+                            padding: const EdgeInsets.only(bottom: 120),
+                            itemCount: playlist.tracks.length,
+                            onReorderItem: move,
+                            itemBuilder: (context, index) => tile(index, reorderable: true),
+                          )
+                        : visible.isEmpty
+                        ? nothing
+                        : ListView.builder(
+                            padding: const EdgeInsets.only(bottom: 120),
+                            itemCount: visible.length,
+                            itemBuilder: (context, i) => tile(visible[i], reorderable: false),
+                          ),
+                  ),
+                ],
+              );
+            },
           ),
           Positioned(
             top: 0,

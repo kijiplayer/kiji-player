@@ -1,3 +1,5 @@
+import 'dart:math';
+
 // Inspirado en Echo Music (https://github.com/EchoMusicApp/Echo-Music), GPL-3.0.
 // Archivo de referencia: app/src/main/kotlin/.../ui/player/Queue.kt (lista de la cola,
 // arrastrar para reordenar y deslizar para quitar).
@@ -39,18 +41,22 @@ class QueueScreen extends ConsumerWidget {
       appBar: AppBar(
         title: BarTitle(tx.cola),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(24),
+          preferredSize: Size.fromHeight(24 * max(1, MediaQuery.textScalerOf(context).scale(14) / 14)),
           child: Padding(
             padding: const EdgeInsets.only(left: 16, bottom: 8),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text(
-                queue.isEmpty
-                    ? tx.laColaEstaVacia
-                    : upNext <= 0
-                    ? tx.esLaUltimaCancionDeLaCola
-                    : tx.despuesDeEstaN(upNext),
-                style: TextStyle(color: AppColors.onSurfaceMuted),
+              // Un renglón siempre: partido en dos (letra del sistema muy grande) no entraba en la barra.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  queue.isEmpty
+                      ? tx.laColaEstaVacia
+                      : upNext <= 0
+                      ? tx.esLaUltimaCancionDeLaCola
+                      : tx.despuesDeEstaN(upNext),
+                  style: TextStyle(color: AppColors.onSurfaceMuted),
+                ),
               ),
             ),
           ),

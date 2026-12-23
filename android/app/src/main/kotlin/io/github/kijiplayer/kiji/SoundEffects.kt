@@ -156,7 +156,9 @@ object SoundEffects {
     @android.annotation.TargetApi(Build.VERSION_CODES.P)
     private class TenBandEq(id: Int) : Eq {
         private val bands = listOf(31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0)
-        private val effect: DynamicsProcessing
+
+        /** También lo usa el sonido 8D (ver [Spatial8D]). */
+        val effect: DynamicsProcessing
 
         init {
             val config = DynamicsProcessing.Config.Builder(
@@ -198,11 +200,13 @@ object SoundEffects {
         }
         useSession(id)
         val eqOn = enabled && gains.any { it != 0.0 }
-        val eqOk = if (!eqOn && equalizer == null) true else try {
+        val eightD = enabled && spatialOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+        val eqOk = if (!eqOn && !eightD && equalizer == null) true else try {
             val eq = equalizerFor(id)
             if (eq == null) false else {
-                eq.setGains(gains)
-                eq.setEnabled(eqOn)
+                eq.setGains(if (eqOn) gains else List(gains.size) { 0.0 })
+                // El 8D mueve la ganancia de entrada del de 10 bandas: tiene que estar encendido.
+                eq.setEnabled(eqOn || (eightD && eq is TenBandEq))
                 true
             }
         } catch (e: Exception) {
@@ -220,7 +224,6 @@ object SoundEffects {
             warnOnce("bass", "refuerzo de bajos no disponible: ${e.javaClass.simpleName}")
             false
         }
-        val eightD = enabled && spatialOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
         // Con 8D y sin reverb elegida, una sala chica: ayuda a que el sonido parezca alrededor y no adentro.
         val reverbOn = enabled && (mode != 0 || eightD)
         val reverbOk = if (!reverbOn && reverb == null) true else try {
@@ -240,7 +243,7 @@ object SoundEffects {
         }
         val spatialOk = if (!eightD && spatial == null) true else try {
             if (eightD) {
-                (spatial ?: Spatial8D(id).also { spatial = it }).start()
+                (spatial ?: Spatial8D(id, (equalizer as? TenBandEq)?.effect).also { spatial = it }).start()
             } else {
                 spatial?.stop()
             }
@@ -258,10 +261,11 @@ object SoundEffects {
     /** Suelta los tres efectos (cambio de sesión, reproductor cerrado o motor destruido). */
     fun release() {
         for (release in listOfNotNull(
+            // Primero el 8D: usa el efecto del ecualizador.
+            spatial?.let { it::release },
             equalizer?.let { it::release },
             bass?.let { it::release },
             reverb?.let { it::release },
-            spatial?.let { it::release },
         )) {
             try {
                 release()
@@ -277,27 +281,32 @@ object SoundEffects {
     }
 
     /**
-     * Sonido 8D (1.0): un DynamicsProcessing aparte, sin etapas, solo con la ganancia de entrada de cada canal.
+     * Sonido 8D (1.0): la ganancia de entrada de cada canal del DynamicsProcessing. Android tiene uno solo por
+     * sesión: con uno aparte, el 8D dejaba sin efecto al ecualizador. Por eso usa el de las 10 bandas ([shared]) y
+     * solo crea uno propio si el ecualizador es el del sistema.
      * Cada [TICK_MS] se recalcula: la música da una vuelta cada [PERIOD_MS]. Solo baja (nunca sube, así no
      * recorta): el oído lejano baja hasta [DEPTH_DB] y, cuando el sonido pasa "por detrás", los dos bajan un poco.
      */
     @android.annotation.TargetApi(Build.VERSION_CODES.P)
-    private class Spatial8D(id: Int) {
+    private class Spatial8D(id: Int, private val shared: DynamicsProcessing?) {
         private val effect: DynamicsProcessing
         private val handler = Handler(Looper.getMainLooper())
         private var running = false
         private val startedAt = SystemClock.elapsedRealtime()
 
         init {
-            val config = DynamicsProcessing.Config.Builder(
-                DynamicsProcessing.VARIANT_FAVOR_TIME_RESOLUTION,
-                2,
-                false, 0,
-                false, 0,
-                false, 0,
-                false,
-            ).build()
-            effect = DynamicsProcessing(1, id, config)
+            effect = shared ?: DynamicsProcessing(
+                0,
+                id,
+                DynamicsProcessing.Config.Builder(
+                    DynamicsProcessing.VARIANT_FAVOR_TIME_RESOLUTION,
+                    2,
+                    false, 0,
+                    false, 0,
+                    false, 0,
+                    false,
+                ).build(),
+            )
         }
 
         private val tick = object : Runnable {
@@ -317,7 +326,7 @@ object SoundEffects {
         }
 
         fun start() {
-            effect.enabled = true
+            if (shared == null) effect.enabled = true
             if (running) return
             running = true
             handler.post(tick)
@@ -328,7 +337,7 @@ object SoundEffects {
             handler.removeCallbacks(tick)
             try {
                 effect.setInputGainAllChannelsTo(0f)
-                effect.enabled = false
+                if (shared == null) effect.enabled = false
             } catch (e: Exception) {
                 Log.w(TAG, "=== SONIDO: al apagar 8D: ${e.javaClass.simpleName} ===")
             }
@@ -337,7 +346,7 @@ object SoundEffects {
         fun release() {
             running = false
             handler.removeCallbacks(tick)
-            effect.release()
+            if (shared == null) effect.release()
         }
     }
 

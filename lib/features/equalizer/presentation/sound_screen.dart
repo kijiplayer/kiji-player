@@ -148,8 +148,9 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
                 secondary: const Icon(Icons.surround_sound_rounded),
                 title: Text(tx.sonido8d),
                 subtitle: Text(tx.sonido8dNota),
-                value: settings.spatial,
-                onChanged: settings.enabled ? _notifier.setSpatial : null,
+                // Como la reverb: tocarlo enciende los efectos (antes quedaba gris, sin decir por qué).
+                value: settings.enabled && settings.spatial,
+                onChanged: _notifier.setSpatial,
               ),
             ),
           _title(tx.mezclaEntreCanciones),

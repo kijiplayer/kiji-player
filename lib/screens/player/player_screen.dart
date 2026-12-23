@@ -810,8 +810,8 @@ class _BottomActions extends ConsumerWidget {
         // Cada botón, del ancho de su nombre (como mínimo 60 px); si la fila no entra, se achica
         // entera (FittedBox de abajo), nunca se corta un nombre.
         content = Container(
-          constraints: const BoxConstraints(minWidth: 60),
-          height: 56,
+          // Con la letra del sistema muy grande crece un poco; la fila entera se achica si no entra.
+          constraints: const BoxConstraints(minWidth: 60, minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,

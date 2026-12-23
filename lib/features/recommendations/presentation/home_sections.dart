@@ -46,7 +46,13 @@ class SectionTitle extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(KijiText.sectionText(title), style: KijiText.section(size: 18), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  KijiText.sectionText(title),
+                  style: KijiText.section(size: 18),
+                  // Con la letra del sistema muy grande, dos renglones en vez de cortarse.
+                  maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 if (note != null) Text(note!, style: KijiText.mono(size: 11), overflow: TextOverflow.ellipsis),
               ],
             ),
@@ -92,7 +98,8 @@ class TrackShelf extends ConsumerWidget {
         children: [
           SectionTitle(title, note: note, onPlayAll: playAll ? () => _playAll(ref, tracks) : null),
           SizedBox(
-            height: 196,
+            // La portada y dos renglones, que crecen con la letra del sistema.
+            height: 148 + 48 * MediaQuery.textScalerOf(context).scale(14) / 14,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: tracks.length,

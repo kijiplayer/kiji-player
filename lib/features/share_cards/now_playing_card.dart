@@ -302,22 +302,20 @@ class _ShareCardScreenState extends State<_ShareCardScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: BarTitle(tx.compartirTarjeta)),
     body: SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: FittedBox(
-                  child: RepaintBoundary(
-                    key: _key,
-                    child: NowPlayingCard(track: widget.track, style: _style, format: _format),
-                  ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final preview = Padding(
+            padding: const EdgeInsets.all(16),
+            child: Center(
+              child: FittedBox(
+                child: RepaintBoundary(
+                  key: _key,
+                  child: NowPlayingCard(track: widget.track, style: _style, format: _format),
                 ),
               ),
             ),
-          ),
-          Padding(
+          );
+          final options = Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -332,8 +330,17 @@ class _ShareCardScreenState extends State<_ShareCardScreen> {
                 ),
               ],
             ),
-          ),
-        ],
+          );
+          // Teléfono en horizontal: la tarjeta a un lado y las opciones al otro (abajo no entraban).
+          return box.maxHeight < 480
+              ? Row(
+                  children: [
+                    Expanded(child: preview),
+                    Expanded(child: SingleChildScrollView(child: options)),
+                  ],
+                )
+              : Column(children: [Expanded(child: preview), options]);
+        },
       ),
     ),
   );

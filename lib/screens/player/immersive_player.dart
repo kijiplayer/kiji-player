@@ -72,7 +72,8 @@ class ImmersivePlayer extends ConsumerWidget {
         // Todo lo que no es la portada ocupa unos 590 px con los botones en columna. Si no entra (muchos
         // teléfonos de 360 × 800), los botones van en fila, debajo del título; y si aun así no entra
         // (ventana mínima, letra del sistema grande), se desliza.
-        final short = box.maxHeight < ideal + 590;
+        final rest = 590 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1);
+        final short = box.maxHeight < ideal + rest;
         final cover = short ? min(ideal, box.maxHeight - (lyricsOn ? 550 : 440)).clamp(140.0, 420.0) : ideal;
         Widget gap() => short ? const SizedBox(height: 8) : const Spacer();
         final content = Column(
