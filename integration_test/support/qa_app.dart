@@ -406,7 +406,7 @@ final qaScreens = <QaScreen>[
     a.container.read(playerFullscreenProvider.notifier).state = true;
     return PlayerScreen.open(qaContext);
   }),
-  QaScreen('reproductor-menu', (a) => showPlayerMenu(qaContext, _first(a))),
+  QaScreen('reproductor-menu', (a) => showPlayerMenu(qaContext, a.ref, _first(a), tools: true)),
   QaScreen('cola', (_) => QueueScreen.open(qaContext)),
   QaScreen('letra', (_) => LyricsScreen.open(qaContext)),
   for (final panel in ['simple', 'showcase'])
