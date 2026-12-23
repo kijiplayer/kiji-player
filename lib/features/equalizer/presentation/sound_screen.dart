@@ -4,6 +4,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../settings/data/settings_store.dart';
@@ -114,6 +115,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             _card(
               _sliderRow(
                 value: _bassDrag ?? settings.bass,
+                name: tx.refuerzoDeBajos,
                 label: '${((_bassDrag ?? settings.bass) * 100).round()} %',
                 divisions: 20,
                 onChanged: (value) {
@@ -194,6 +196,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
   Widget _sliderRow({
     required double value,
     required String label,
+    required String name,
     double min = 0,
     double max = 1,
     int? divisions,
@@ -209,6 +212,8 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             max: max,
             divisions: divisions,
             value: value.clamp(min, max),
+            // Sin esto, el lector de pantalla decía solo un porcentaje («33 %»).
+            semanticFormatterCallback: (_) => '$name: $label',
             onChanged: onChanged,
             onChangeEnd: onChangeEnd,
           ),
@@ -363,18 +368,25 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
                           height: 200,
                           child: RotatedBox(
                             quarterTurns: 3,
-                            child: Slider(
-                              min: bands.minDb,
-                              max: bands.maxDb,
-                              value: (_dragging[i] ?? gains[i]).clamp(bands.minDb, bands.maxDb),
-                              onChanged: (value) {
-                                setState(() => _dragging[i] = value);
-                                _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)), persist: false);
-                              },
-                              onChangeEnd: (value) async {
-                                await _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)));
-                                if (mounted) setState(() => _dragging.remove(i));
-                              },
+                            child: ThumbOnly(
+                              enabled: !desktop,
+                              fraction:
+                                  ((_dragging[i] ?? gains[i]).clamp(bands.minDb, bands.maxDb) - bands.minDb) /
+                                  (bands.maxDb - bands.minDb),
+                              child: Slider(
+                                min: bands.minDb,
+                                max: bands.maxDb,
+                                value: (_dragging[i] ?? gains[i]).clamp(bands.minDb, bands.maxDb),
+                                semanticFormatterCallback: (value) => '${_hz(bands.centers[i])} Hz: ${_db(value)} dB', // l10n-ignore
+                                onChanged: (value) {
+                                  setState(() => _dragging[i] = value);
+                                  _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)), persist: false);
+                                },
+                                onChangeEnd: (value) async {
+                                  await _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)));
+                                  if (mounted) setState(() => _dragging.remove(i));
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -406,6 +418,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             min: minSpeed,
             max: maxSpeed,
             divisions: 30,
+            name: tx.velocidad,
             label: '${speed.toStringAsFixed(2)}x',
             onChanged: (value) {
               setState(() => _speedDrag = value);
@@ -422,6 +435,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             min: -maxSemitones.toDouble(),
             max: maxSemitones.toDouble(),
             divisions: maxSemitones * 2,
+            name: tx.tono,
             label: '${settings.semitones > 0 ? '+' : ''}${settings.semitones}',
             onChanged: (value) => _notifier.setSemitones(value.round()),
           ),
@@ -465,6 +479,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             value: seconds.toDouble(),
             max: AppSettings.maxCrossfadeSeconds.toDouble(),
             divisions: AppSettings.maxCrossfadeSeconds,
+            name: tx.mezclaEntreCanciones,
             label: seconds == 0 ? tx.no : '$seconds s',
             onChanged: (value) => setState(() => _crossfadeDrag = value),
             onChangeEnd: (value) async {
@@ -486,6 +501,42 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
   static String _db(double db) => '${db > 0 ? '+' : ''}${db.toStringAsFixed(1)}';
 
   static String _hz(double hz) => hz >= 1000 ? '${(hz / 1000).toStringAsFixed(hz >= 10000 ? 0 : 1)}k' : '${hz.round()}';
+}
+
+/// Deja tocar un [Slider] solo por su botón. En el teléfono, las bandas verticales ocupan todo el ancho
+/// de una pantalla que se desplaza: al deslizar para bajar, el dedo se llevaba una banda a +15 dB.
+/// [fraction] es dónde está el botón, de 0 a 1. Con [enabled] en falso no cambia nada (con ratón).
+class ThumbOnly extends SingleChildRenderObjectWidget {
+  const ThumbOnly({super.key, required this.enabled, required this.fraction, required super.child});
+
+  final bool enabled;
+  final double fraction;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderThumbOnly(enabled, fraction);
+
+  @override
+  void updateRenderObject(BuildContext context, covariant RenderObject renderObject) => (renderObject as _RenderThumbOnly)
+    ..enabled = enabled
+    ..fraction = fraction;
+}
+
+class _RenderThumbOnly extends RenderProxyBox {
+  _RenderThumbOnly(this.enabled, this.fraction);
+
+  bool enabled;
+  double fraction;
+
+  /// Medio lado de la zona del botón (48 px en total, el mínimo cómodo para el dedo).
+  static const _reach = 24.0;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    // El Slider deja un margen de 24 px a cada lado de su línea.
+    final thumb = _reach + fraction * (size.width - _reach * 2);
+    if (enabled && (position.dx - thumb).abs() > _reach) return false;
+    return super.hitTest(result, position: position);
+  }
 }
 
 /// Pide el nombre de un preset propio. El campo es suyo: se suelta cuando el diálogo termina de
