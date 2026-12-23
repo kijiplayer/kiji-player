@@ -77,6 +77,7 @@ class WindowsMediaControls implements SystemMediaControls {
     required MediaProcessing processing,
     required Duration position,
     required Duration bufferedPosition,
+    double speed = 1,
   }) {
     // Se avisa al cambiar play/pausa, al saltar a otro punto o cada 5 s: Windows calcula el resto.
     final now = DateTime.now();

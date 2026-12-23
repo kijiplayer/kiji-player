@@ -205,6 +205,8 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
         debugPrint('=== SONIDO: no se pudo cambiar velocidad/tono: $error ===');
       }
     }
+    // La notificación calcula la barra con la velocidad: sin avisarle, se desfasaba.
+    _pushSystemState();
   }
 
   bool _wasPlaying = false;
@@ -497,6 +499,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
             },
       position: player.position,
       bufferedPosition: player.bufferedPosition,
+      speed: player.speed,
     );
   }
 

@@ -141,7 +141,7 @@ void main() {
     final settings = c.read(equalizerProvider).settings;
     expect(settings.enabled, isTrue);
     expect(settings.general.gainsFor(tenBands)[5], greaterThan(0));
-    expect(find.semantics.byValue(RegExp(r'^1\.0k Hz: \+')), findsOne, reason: 'antes se leía solo «100 %»');
+    expect(find.semantics.byValue(RegExp(r'^1 kHz: \+')), findsOne, reason: 'antes se leía solo «100 %»');
     handle.dispose();
   });
 

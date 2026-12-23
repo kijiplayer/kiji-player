@@ -378,7 +378,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
                                 min: bands.minDb,
                                 max: bands.maxDb,
                                 value: (_dragging[i] ?? gains[i]).clamp(bands.minDb, bands.maxDb),
-                                semanticFormatterCallback: (value) => '${_hz(bands.centers[i])} Hz: ${_db(value)} dB', // l10n-ignore
+                                semanticFormatterCallback: (value) => '${_spokenHz(bands.centers[i])}: ${_db(value)} dB', // l10n-ignore
                                 onChanged: (value) {
                                   setState(() => _dragging[i] = value);
                                   _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)), persist: false);
@@ -500,6 +500,9 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
   };
 
   static String _db(double db) => '${db > 0 ? '+' : ''}${db.toStringAsFixed(1)}';
+
+  /// Para el lector de pantalla: «1 kHz», no «1.0k Hz».
+  static String _spokenHz(double hz) => hz >= 1000 ? '${(hz / 1000).round()} kHz' : '${hz.round()} Hz'; // l10n-ignore
 
   static String _hz(double hz) => hz >= 1000 ? '${(hz / 1000).toStringAsFixed(hz >= 10000 ? 0 : 1)}k' : '${hz.round()}';
 }
