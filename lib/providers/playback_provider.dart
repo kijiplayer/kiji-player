@@ -1599,7 +1599,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       currentIndex: next.index,
       isInitialized: true,
       position: Duration.zero,
-      duration: Duration(milliseconds: track.durationMs),
+      // Las de una carpeta en red no traen la duración: la del reproductor, que ya abrió el archivo. Con 0, la
+      // barra quedaba vacía y la siguiente volvía a entrar con un corte.
+      duration: track.durationMs > 0 ? Duration(milliseconds: track.durationMs) : _audioPlayer.duration ?? Duration.zero,
     );
     _setOrigin(track, next.origin);
     if (_shownInSystem) unawaited(_showInSystem(track, duration: _audioPlayer.duration));

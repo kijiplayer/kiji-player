@@ -200,6 +200,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: TextField(
         controller: _query,
         onChanged: (_) => setState(() {}),
+        textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
           hintText: tr(context).settingsSearchHint,
           prefixIcon: Icon(Icons.search_rounded, color: KijiColors.muted),

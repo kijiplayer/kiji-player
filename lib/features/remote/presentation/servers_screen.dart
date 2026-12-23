@@ -337,6 +337,7 @@ class _ServerBrowseScreenState extends ConsumerState<ServerBrowseScreen> {
                 child: TextField(
                   key: const Key('server-search'),
                   textInputAction: TextInputAction.search,
+                  textAlignVertical: TextAlignVertical.center,
                   decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: tx.buscarEnElServidor),
                   onSubmitted: (value) {
                     _search = value.trim();

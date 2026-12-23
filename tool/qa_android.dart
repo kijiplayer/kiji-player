@@ -16,7 +16,7 @@ const _activity = '$_package/io.github.kijiplayer.kiji.KijiActivity';
 /// Las que tienen sentido en Android (las otras usan mpv o la ventana de la PC).
 const _tests = [
   'qa', 'casos_dificiles', 'gestos', 'crossfade', 'recorrido', 'extractor_playback', 'solver_firmado', //
-  'download_engines', 'quieto',
+  'download_engines', 'quieto', 'sin_silencios',
 ];
 
 Future<String> _adb(String serial, List<String> args) async {

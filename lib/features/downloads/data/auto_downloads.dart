@@ -139,6 +139,10 @@ class AutoDownloadsNotifier extends Notifier<AutoDownloadsState> {
   @override
   AutoDownloadsState build() {
     ref.onDispose(() => _connection?.cancel());
+    // Cambió lo que se está bajando: se guarda, por si el sistema cierra Kiji a mitad.
+    ref.listen(downloadsProvider.select((d) => _downloading(d).map((t) => t.id).join(' ')), (_, _) {
+      if (_loaded) unawaited(_save());
+    });
     unawaited(Future.microtask(_load));
     return const AutoDownloadsState();
   }
@@ -279,9 +283,15 @@ class AutoDownloadsNotifier extends Notifier<AutoDownloadsState> {
     unawaited(_save());
   }
 
+  static Iterable<Track> _downloading(DownloadsState downloads) =>
+      downloads.active.values.where((d) => d.status != ActiveDownloadStatus.failed).map((d) => d.track);
+
+  /// Las que se están bajando también se guardan: antes salían de la lista al empezar y, si Android cerraba Kiji a
+  /// mitad de una tanda, se perdían sin aviso. Al reabrir siguen (desde su `.part`).
   Future<void> _save() async {
     try {
-      await (await ref.read(autoDownloadsFileProvider)).write([for (final t in state.pending) t.toJson()]);
+      final all = _merge([..._downloading(ref.read(downloadsProvider))], state.pending);
+      await (await ref.read(autoDownloadsFileProvider)).write([for (final t in all) t.toJson()]);
     } catch (error) {
       debugPrint('=== DESCARGAS AUTO: no se pudo guardar la lista de espera: $error ===');
     }

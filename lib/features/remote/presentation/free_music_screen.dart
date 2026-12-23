@@ -72,6 +72,7 @@ class _FreeMusicScreenState extends ConsumerState<FreeMusicScreen> {
             key: const Key('free-music-search'),
             controller: _controller,
             textInputAction: TextInputAction.search,
+            textAlignVertical: TextAlignVertical.center,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search_rounded),
               hintText: tx.buscarDiscosLibres,
