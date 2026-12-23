@@ -95,14 +95,20 @@ class LyricsRepository {
   /// si no, la primera fuente que la tenga, salteando las de
   /// [disabled]. Si ninguna respondió (sin conexión), tira
   /// [LyricsUnavailableException] y no se guarda nada.
+  ///
+  /// [stillWanted] se pregunta justo antes de salir a internet: con false, no se le pregunta a nadie.
   Future<Lyrics> get(
     LyricsRequest request, {
     Set<LyricsSource> disabled = const {},
     List<LyricsSource> order = LyricsSource.online,
+    Future<bool> Function()? stillWanted,
   }) async {
     final file = await _fileFor(request.id);
     final local = await _onDevice(request, file, keepNotFound: true);
     if (local != null) return local;
+    if (stillWanted != null && !await stillWanted()) {
+      throw LyricsUnavailableException(tx.elServicioDeLetrasNoRespondio);
+    }
 
     // 4) Las fuentes, en el orden que eligió el usuario.
     final lyrics = await _fromSources(request, disabled, order);
@@ -224,7 +230,9 @@ class LyricsRepository {
         return lyrics;
       } on LyricsUnavailableException catch (error) {
         if (error.refused) {
-          final pause = await _pauses.refuse(_pauseId(f.source));
+          // LRCLIB es la principal y suele frenar solo un momento (429): empieza con una pausa más corta.
+          final first = f.source == LyricsSource.lrclib ? const Duration(minutes: 5) : null;
+          final pause = await _pauses.refuse(_pauseId(f.source), first: first);
           debugPrint('=== LETRAS: ${f.source.label} en pausa ${pause.inMinutes} min ===');
         }
         rethrow;
