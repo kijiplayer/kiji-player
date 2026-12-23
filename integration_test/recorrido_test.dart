@@ -59,6 +59,7 @@ import 'package:kiji_player/widgets/global_mini_player.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'support/demo_app.dart';
+import 'support/qa_env.dart';
 
 final _shots = Directory('${demoRoot.path}/capturas');
 
@@ -572,7 +573,7 @@ void main() {
   }
 
   // Con `QA_PARTE=i/n` corre solo su parte: `tool/qa_windows.dart` las lanza a la vez.
-  final part = (Platform.environment['QA_PARTE'] ?? '0/1').split('/').map(int.parse).toList();
+  final part = (qaEnv['QA_PARTE'] ?? '0/1').split('/').map(int.parse).toList();
   var index = 0;
   void scenario(String name, WidgetTesterCallback body, {Timeout? timeout}) {
     if (index++ % part[1] == part[0]) testWidgets(name, body, timeout: timeout);

@@ -25,8 +25,9 @@ import 'package:window_manager/window_manager.dart';
 
 import 'support/demo_app.dart';
 import 'support/qa_app.dart';
+import 'support/qa_env.dart';
 
-final _env = Platform.environment;
+final _env = qaEnv;
 final _out = _env['QA_SALIDA'] ?? '${Directory.systemTemp.path}/kiji_qa';
 
 /// La parte que le toca a este proceso: «2/4».
@@ -298,7 +299,18 @@ class _Crawler {
 
 // --- Visual -----------------------------------------------------------------------------------
 
-const _sizes = {
+/// En Android: celular chico, el de siempre, acostado, pantalla dividida y tableta.
+final _sizes = Platform.isAndroid ? _phoneSizes : _windowSizes;
+
+const _phoneSizes = {
+  '360x740': Size(360, 740),
+  '412x915': Size(412, 915),
+  '915x412': Size(915, 412),
+  '412x440': Size(412, 440),
+  '800x1280': Size(800, 1280),
+};
+
+const _windowSizes = {
   'minima': Size(360, 560),
   '800x600': Size(800, 600),
   '1280x720': Size(1280, 720),
@@ -315,7 +327,8 @@ final visualCombos = [
         style: style,
         theme: (i + j).isEven ? 'dark' : 'light',
         language: ((i + 1) * (j + 1) ~/ 2 + j).isEven ? 'es' : 'en',
-        scale: (i * 2 + j) % 3 == 0 ? 1.3 : 1.0,
+        // En Android la letra del sistema llega al 200 %.
+        scale: (i * 2 + j) % 3 == 0 ? (Platform.isAndroid ? 2.0 : 1.3) : 1.0,
       ),
 ];
 
@@ -327,6 +340,12 @@ Future<void> _visual(WidgetTester tester, int index) async {
     'visual-$tag',
     size: _sizes[c.size]!,
     textScale: c.scale,
+    // Barra de estado y barra de gestos; acostado, la cámara queda a la izquierda.
+    padding: !Platform.isAndroid
+        ? EdgeInsets.zero
+        : _sizes[c.size]!.aspectRatio > 1.5
+        ? const EdgeInsets.only(left: 36, top: 24, bottom: 20)
+        : const EdgeInsets.only(top: 36, bottom: 24),
     settings: (s) => s.copyWith(style: c.style, theme: c.theme, language: c.language, phoneMusic: 'on'),
   );
   final user = {
@@ -359,7 +378,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   JustAudioMediaKit.prefetchPlaylist = true;
   JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
-  setUpAll(windowManager.ensureInitialized);
+  if (!Platform.isAndroid) setUpAll(windowManager.ensureInitialized);
   demoRoot = Directory('${Directory.systemTemp.path}/kiji_qa_datos');
   final (part, parts) = _part;
   final only = _env['QA_SOLO']?.split(',');
@@ -389,9 +408,9 @@ void main() {
         tester,
         name,
         // Muy alta: así casi todo lo que hay en la pantalla está a la vista sin desplazar.
-        size: const Size(1280, 2600),
+        size: Size(Platform.isAndroid ? 412 : 1280, 2600),
         online: screen.online,
-        settings: (s) => s.copyWith(phoneMusic: 'on'),
+        settings: (s) => s.copyWith(phoneMusic: 'on', batteryAsked: screen.name != 'reproductor-normal'),
       );
       final report = <Map<String, Object?>>[];
       final errors = <String>[];

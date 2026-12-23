@@ -223,6 +223,7 @@ class QaApp {
     String tag, {
     required Size size,
     double textScale = 1,
+    EdgeInsets padding = EdgeInsets.zero,
     bool online = false,
     AppSettings Function(AppSettings)? settings,
     void Function(Directory support, List<Track> tracks)? prepare,
@@ -254,6 +255,10 @@ class QaApp {
     addTearDown(() => HttpOverrides.global = null);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
+    final bars = FakeViewPadding(left: padding.left, top: padding.top, right: padding.right, bottom: padding.bottom);
+    tester.view
+      ..padding = bars
+      ..viewPadding = bars;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -575,6 +580,7 @@ List<String> visualProblems(WidgetTester tester, Set<String> userTexts) {
         if (clip.overlaps(rect)) {
           final own = !userTexts.any(text.contains);
           if (own && object.didExceedMaxLines) problems.add('cortado: "$text"');
+          if (rect.top < tester.view.padding.top - 1 && rect.bottom > 0) problems.add('bajo la barra de estado: "$text"');
           if (!horizontal && (rect.right > size.width + 1 || rect.left < -1)) problems.add('fuera de la ventana: "$text"');
           texts.add((text, rect.intersect(clip), floats));
         }
