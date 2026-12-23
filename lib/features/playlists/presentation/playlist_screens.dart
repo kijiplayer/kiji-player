@@ -747,6 +747,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
                   child: TextField(
                     controller: _search,
                     textInputAction: TextInputAction.search,
+                    textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
                       isDense: true,
                       prefixIcon: const Icon(Icons.search_rounded),

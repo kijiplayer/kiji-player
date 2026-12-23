@@ -39,9 +39,9 @@ enum ShareCardFormat {
   final double height;
 
   String get label => switch (this) {
-    ShareCardFormat.story => 'Story', // l10n-ignore
-    ShareCardFormat.post => 'Post', // l10n-ignore
-    ShareCardFormat.square => 'Square', // l10n-ignore
+    ShareCardFormat.story => tx.formatoHistoria,
+    ShareCardFormat.post => tx.formatoPublicacion,
+    ShareCardFormat.square => tx.formatoCuadrado,
   };
 }
 

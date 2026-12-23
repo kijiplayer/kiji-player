@@ -6737,4 +6737,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get novedades10PcTexto =>
       'Modo mini siempre encima, isla de música, panel con la letra y la cola, y listas en columnas.';
+
+  @override
+  String get formatoHistoria => 'Historia';
+
+  @override
+  String get formatoPublicacion => 'Publicación';
+
+  @override
+  String get formatoCuadrado => 'Cuadrado';
 }

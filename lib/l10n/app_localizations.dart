@@ -10936,6 +10936,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Modo mini siempre encima, isla de música, panel con la letra y la cola, y listas en columnas.'**
   String get novedades10PcTexto;
+
+  /// Tarjeta para compartir: formato vertical 9:16, para historias.
+  ///
+  /// In es, this message translates to:
+  /// **'Historia'**
+  String get formatoHistoria;
+
+  /// No description provided for @formatoPublicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación'**
+  String get formatoPublicacion;
+
+  /// No description provided for @formatoCuadrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadrado'**
+  String get formatoCuadrado;
 }
 
 class _AppLocalizationsDelegate

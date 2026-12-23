@@ -1825,5 +1825,8 @@
   "novedades10AndroidTitulo": "Island, car mode and widgets",
   "novedades10AndroidTexto": "A notice with controls when the song changes, giant buttons for the car, and new widgets and icons.",
   "novedades10PcTitulo": "On your PC",
-  "novedades10PcTexto": "An always-on-top mini mode, the music island, a panel with lyrics and queue, and lists in columns."
+  "novedades10PcTexto": "An always-on-top mini mode, the music island, a panel with lyrics and queue, and lists in columns.",
+  "formatoHistoria": "Story",
+  "formatoPublicacion": "Post",
+  "formatoCuadrado": "Square"
 }

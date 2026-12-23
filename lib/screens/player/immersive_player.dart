@@ -422,7 +422,7 @@ class _SideButtons extends ConsumerWidget {
         button(
           const Key('immersive-like'),
           liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          liked ? tx.quitarDeMeGusta : tx.meGusta,
+          liked ? tx.quitarDeMeGusta : tx.meGustaBoton,
           () => ref.read(favoritesProvider.notifier).toggle(track),
           on: liked,
         ),

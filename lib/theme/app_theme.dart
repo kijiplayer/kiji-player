@@ -170,6 +170,9 @@ extension KijiSelectionTheme on ThemeData {
         side: BorderSide(color: c.border),
         // El chip resuelve el color del texto por estado (no el estilo entero).
         labelStyle: TextStyle(
+          // Sin la familia, en Android los chips salían con la fuente del sistema.
+          fontFamily: KijiText.bodyFamily,
+          fontSize: 14,
           color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? c.onFill : c.muted),
           fontWeight: FontWeight.w600,
         ),

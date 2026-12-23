@@ -3766,5 +3766,9 @@
   "novedades10AndroidTitulo": "Isla, modo auto y widgets",
   "novedades10AndroidTexto": "Un aviso con controles al cambiar de canción, botones gigantes para el auto, y widgets e íconos nuevos.",
   "novedades10PcTitulo": "En la PC",
-  "novedades10PcTexto": "Modo mini siempre encima, isla de música, panel con la letra y la cola, y listas en columnas."
+  "novedades10PcTexto": "Modo mini siempre encima, isla de música, panel con la letra y la cola, y listas en columnas.",
+  "formatoHistoria": "Historia",
+  "@formatoHistoria": {"description": "Tarjeta para compartir: formato vertical 9:16, para historias."},
+  "formatoPublicacion": "Publicación",
+  "formatoCuadrado": "Cuadrado"
 }

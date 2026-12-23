@@ -84,17 +84,22 @@ class _MusicIslandState extends ConsumerState<MusicIsland> {
                     ignoring: !visible,
                     child: track == null
                         ? const SizedBox.shrink()
-                        : _Island(
-                            track: track,
-                            open: open,
-                            calm: calm,
-                            onTap: () => _show(open ? _IslandState.pill : _IslandState.open),
-                            onOpenPlayer: () {
-                              setState(() => _state = _IslandState.hidden);
-                              final context = kijiNavigatorKey.currentContext;
-                              if (context != null) unawaited(PlayerScreen.open(context));
-                            },
-                            onAction: () => _show(_IslandState.open),
+                        // Escondida, sus barritas no se animan: hacían dibujar toda la pantalla sin parar
+                        // mientras sonaba algo (60 cuadros por segundo y medio núcleo del teléfono).
+                        : TickerMode(
+                            enabled: visible,
+                            child: _Island(
+                              track: track,
+                              open: open,
+                              calm: calm,
+                              onTap: () => _show(open ? _IslandState.pill : _IslandState.open),
+                              onOpenPlayer: () {
+                                setState(() => _state = _IslandState.hidden);
+                                final context = kijiNavigatorKey.currentContext;
+                                if (context != null) unawaited(PlayerScreen.open(context));
+                              },
+                              onAction: () => _show(_IslandState.open),
+                            ),
                           ),
                   ),
                 ),

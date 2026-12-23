@@ -147,6 +147,7 @@ class _LiveLogState extends State<_LiveLog> {
                 child: TextField(
                   controller: _filter,
                   onChanged: (_) => setState(() {}),
+                  textAlignVertical: TextAlignVertical.center,
                   decoration: const InputDecoration(
                     isDense: true,
                     hintText: 'Filtrar (EXTRACTOR, MEZCLA, CACHE…)',

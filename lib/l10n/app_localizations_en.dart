@@ -6721,4 +6721,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get novedades10PcTexto =>
       'An always-on-top mini mode, the music island, a panel with lyrics and queue, and lists in columns.';
+
+  @override
+  String get formatoHistoria => 'Story';
+
+  @override
+  String get formatoPublicacion => 'Post';
+
+  @override
+  String get formatoCuadrado => 'Square';
 }
