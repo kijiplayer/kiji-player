@@ -1,4 +1,4 @@
-# Estado de Kiji (22/12/2026)
+# Estado de Kiji (23/12/2026)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
@@ -15,6 +15,17 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
   (VISIONOS «bloqueo» desde la IP de GitHub + solver ✅ → «aviso»).
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
+
+## Prueba en Android (23/12, EN PAUSA)
+
+Avanzada, sin terminar: la columna Android de `docs/QA-1.0.md` todavía no se llenó. **La 1.0 aún no está lista para «publica».**
+
+- **Arreglado, con prueba:** servidores por HTTP, gasto de la isla de música, bandas del ecualizador que se movían al desplazar, 8D que
+  anulaba al ecualizador, menú del inmersivo, descargas perdidas al cerrar, duración al pasar sin silencios, Almacenamiento que contaba
+  dos veces, letra del sistema al 200 % y teléfono en horizontal, velocidad en la notificación y letras pedidas al saltar rápido.
+- **Por arreglar:** mini-reproductor en pantalla dividida y `casos_dificiles` en el emulador de Android 14.
+- **Falta:** repetir la ronda visual, la integración completa, el resto de las funciones en el teléfono, la comparación con la 0.9.0, la prueba larga de 2 h,
+  la sincronización real por QR y el cierre. Lista exacta en `kiji-interno\qa-1.0\android\RETOMAR.md`.
 
 ## Auditoría completa en Windows (22/12, segunda sesión)
 
