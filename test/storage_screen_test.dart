@@ -51,6 +51,22 @@ void main() {
     expect((await cleaner.measure(downloads: 0, free: (_) async => null)).audioCache, 0);
   });
 
+  test('Android: la caché y los temporales comparten carpeta; ni se cuenta dos veces ni se borra de paso', () async {
+    Future<Directory> shared() async => Directory(p.join(root.path, 'cache'));
+    final android = StorageCleaner(
+      cache: shared,
+      support: () async => Directory(p.join(root.path, 'support')),
+      temporary: shared,
+    );
+    final song = write('cache/stream_cache/a.webm', 3000);
+    write('cache/file_picker/z.bin', 50);
+    final usage = await android.measure(downloads: 0, free: (_) async => null);
+    expect((usage.audioCache, usage.temporary, usage.total), (3000, 50, 3050));
+    expect(await android.clearTemporary(), 50);
+    expect(song.existsSync(), isTrue);
+    expect(await android.clearAudioCache(), 3000);
+  });
+
   test('Sin carpetas todavía: cero, sin errores', () async {
     final usage = await cleaner.measure(downloads: 0, free: (_) async => null);
     expect(usage.total, 0);

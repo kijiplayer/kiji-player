@@ -76,20 +76,25 @@ class StorageCleaner {
 
   Future<StorageUsage> measure({required int downloads, required Future<int?> Function(String path) free}) async {
     final support = await _support();
+    final audio = await sizeOf(await audioCache());
+    // En Android la carpeta temporal y la de la caché son la misma: sin restar, la caché se contaba dos veces.
+    final temporary = await _temporary();
+    final shared = p.isWithin(temporary.path, (await audioCache()).path) ? audio : 0;
     return StorageUsage(
       downloads: downloads,
-      audioCache: await sizeOf(await audioCache()),
+      audioCache: audio,
       covers: await sizeOf(await covers()),
-      temporary: await sizeOf(await _temporary()),
+      temporary: await sizeOf(temporary) - shared,
       free: await free(support.path),
     );
   }
 
-  /// Borra lo que hay dentro de [dir] (no la carpeta). Devuelve los bytes liberados.
-  static Future<int> empty(Directory dir) async {
+  /// Borra lo que hay dentro de [dir] (no la carpeta), menos [keep]. Devuelve los bytes liberados.
+  static Future<int> empty(Directory dir, {String? keep}) async {
     var freed = 0;
     if (!await dir.exists()) return 0;
     await for (final entity in dir.list(followLinks: false)) {
+      if (keep != null && p.equals(entity.path, keep)) continue;
       try {
         final size = entity is File ? await entity.length() : await sizeOf(Directory(entity.path));
         await entity.delete(recursive: true);
@@ -104,7 +109,7 @@ class StorageCleaner {
 
   Future<int> clearAudioCache() async => empty(await audioCache());
 
-  Future<int> clearTemporary() async => empty(await _temporary());
+  Future<int> clearTemporary() async => empty(await _temporary(), keep: (await audioCache()).path);
 }
 
 final storageCleanerProvider = Provider<StorageCleaner>((ref) => StorageCleaner());
