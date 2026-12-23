@@ -64,7 +64,9 @@ String playingFromLabel(Track track, {required bool downloaded, AudioOrigin? ori
 }
 
 /// El menú «Más opciones» del reproductor (también desde el reproductor inmersivo).
-void showPlayerMenu(BuildContext context, Track track) => _TopBar.showMenu(context, track);
+/// [tools]: con Sonido, temporizador, momento, playlist y ficha (el inmersivo no los tiene a la vista).
+void showPlayerMenu(BuildContext context, WidgetRef ref, Track track, {bool tools = false}) =>
+    _TopBar.showMenu(context, ref, track, tools: tools);
 
 /// Reproductor a pantalla completa (Kiji Nocturne).
 class PlayerScreen extends ConsumerWidget {
@@ -303,7 +305,7 @@ class _TopBar extends ConsumerWidget {
             GlassIconButton(
               icon: Icons.more_horiz_rounded,
               tooltip: tx.masOpciones,
-              onPressed: () => showMenu(context, track),
+              onPressed: () => showMenu(context, ref, track),
             )
           else
             const SizedBox(width: 44),
@@ -312,8 +314,19 @@ class _TopBar extends ConsumerWidget {
     );
   }
 
-  static void showMenu(BuildContext context, Track track) {
+  static void showMenu(BuildContext context, WidgetRef ref, Track track, {bool tools = false}) {
     final navigator = Navigator.of(context);
+    // Cierra el menú y abre lo elegido sobre el reproductor, con el [ref] del reproductor: el de la hoja deja de
+    // servir al cerrarse.
+    Widget tool(String key, IconData icon, String title, void Function(BuildContext context) open) => ListTile(
+      key: Key('player-menu-$key'),
+      leading: Icon(icon),
+      title: Text(title),
+      onTap: () {
+        navigator.pop();
+        open(navigator.context);
+      },
+    );
     showKijiSheet<void>(
       context: context,
       // Con el teléfono en horizontal la hoja tiene poco alto: se desplaza (antes se desbordaba).
@@ -329,22 +342,42 @@ class _TopBar extends ConsumerWidget {
                   subtitle: Text(tx.descargarDentroDeKiji),
                   trailing: DownloadButton(track: track),
                 )
-              else
+              else if (track.source == TrackSource.local)
                 ListTile(
                   leading: const Icon(Icons.phone_android_rounded),
                   title: Text(tx.cancionGuardadaEnElDispositivo),
                   subtitle: Text(tx.yaSuenaSinConexion),
                 ),
-              Consumer(
-                builder: (context, ref, _) => ListTile(
-                  leading: const Icon(Icons.palette_outlined),
-                  title: Text(tx.estiloDeEstaCancion),
-                  subtitle: Text(tx.estiloDeEstaCancionNota),
-                  onTap: () {
-                    Navigator.pop(context);
-                    showTrackStyleSheet(navigator.context, ref, track);
-                  },
+              if (tools) ...[
+                tool('sound', Icons.graphic_eq_rounded, tx.sonido, SoundScreen.open),
+                tool('timer', Icons.bedtime_outlined, tx.temporizador, showSleepTimerSheet),
+                tool(
+                  'moment',
+                  Icons.bookmark_add_outlined,
+                  tx.guardarEsteMomento,
+                  (context) => showNewMomentSheet(context, ref),
                 ),
+                tool(
+                  'playlist',
+                  Icons.playlist_add_rounded,
+                  tx.agregarAPlaylist,
+                  (context) => showAddToPlaylistSheet(context, ref, [track]),
+                ),
+                tool(
+                  'info',
+                  Icons.info_outline_rounded,
+                  tx.fichaDeLaPista,
+                  (context) => TrackInfoScreen.open(context, track),
+                ),
+              ],
+              ListTile(
+                leading: const Icon(Icons.palette_outlined),
+                title: Text(tx.estiloDeEstaCancion),
+                subtitle: Text(tx.estiloDeEstaCancionNota),
+                onTap: () {
+                  Navigator.pop(context);
+                  showTrackStyleSheet(navigator.context, ref, track);
+                },
               ),
               ListTile(
                 key: const Key('player-car-mode'),

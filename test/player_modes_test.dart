@@ -126,6 +126,56 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Lo que suena desde internet no dice «Ya suena sin conexión» (QA 1.0 en Android)', (tester) async {
+    for (final (source, says) in [(TrackSource.remote, findsNothing), (TrackSource.local, findsOneWidget)]) {
+      final track = Track(
+        id: 'inventada-${source.name}',
+        title: 'Canción inventada',
+        artist: 'Grupo Inventado',
+        coverColor: const Color(0xFF3A6EA5),
+        audioUrl: '',
+        source: source,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [settingsProvider.overrideWith(() => SettingsNotifier(directory: _noDisk))],
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, ref, _) =>
+                  TextButton(onPressed: () => showPlayerMenu(context, ref, track), child: const Text('menú')),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('menú'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ya suena sin conexión'), says, reason: source.name);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('Inmersivo: el ⋯ lleva a Sonido, temporizador, momento, playlist y ficha (QA 1.0 en Android)', (
+    tester,
+  ) async {
+    for (final key in ['sound', 'timer', 'moment', 'playlist', 'info']) {
+      await _pump(tester, const Size(420, 860), mode: 'immersive');
+      await tester.tap(find.byTooltip('Más opciones'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final item = find.byKey(Key('player-menu-$key'));
+      await tester.ensureVisible(item);
+      await tester.pump();
+      await tester.tap(item);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.takeException(), isNull, reason: key);
+      expect(item, findsNothing, reason: '$key: el menú se cerró');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('Pantalla completa: desde el ⋯, las barras se esconden solas y Esc sale', (tester) async {
     final screen = _Mode();
     final container = await _pump(tester, const Size(1280, 800), screen: screen);

@@ -444,7 +444,7 @@ class _SideButtons extends ConsumerWidget {
           showShareCardScreen(context, track);
         }),
         button(const Key('immersive-more'), Icons.more_horiz_rounded, tx.masOpciones, () {
-          showPlayerMenu(context, track);
+          showPlayerMenu(context, ref, track, tools: true);
         }),
       ],
     );
