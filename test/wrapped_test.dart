@@ -120,6 +120,32 @@ void main() {
       expect(find.text('85'), findsOneWidget);
     });
 
+    testWidgets('teléfono en horizontal: la tarjeta usa el alto y los botones van al lado (QA 1.0 en Android)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(915, 412);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            listeningStatsProvider.overrideWith(() => _Log(sample())),
+            listeningClockProvider.overrideWithValue(() => now),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: WrappedScreen(),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byKey(const Key('wrapped-pages'))).height, greaterThan(300));
+      expect(find.byKey(const Key('wrapped-year')).hitTestable(), findsOneWidget);
+      expect(find.byKey(const Key('wrapped-share')).hitTestable(), findsOneWidget);
+    });
+
     testWidgets('sin música: una sola tarjeta que lo dice, sin póster', (tester) async {
       await tester.pumpWidget(
         ProviderScope(

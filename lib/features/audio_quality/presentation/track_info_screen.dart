@@ -16,6 +16,7 @@ import '../domain/audio_quality.dart';
 import '../domain/xray.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+
 import '../../../widgets/bar_title.dart';
 
 /// Etiqueta de calidad (1.0): «24-bit / 44,1 kHz», «Opus 133 kbps». Tocarla abre la ficha.
@@ -140,19 +141,27 @@ class _Facts extends StatelessWidget {
       child: Column(
         children: [
           for (final (label, value) in rows)
-            ListTile(
-              dense: true,
-              title: Text(label, style: TextStyle(color: KijiColors.muted, fontSize: 13)),
-              trailing: ConstrainedBox(
-                // Nunca más de la mitad: con una ruta larga, la etiqueta quedaba de una letra por renglón.
-                constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width / 2).clamp(120.0, 260.0)),
-                child: Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: KijiText.mono(size: 12, color: KijiColors.text),
-                ),
+            // Una fila propia y no un ListTile: su «trailing» cortaba los valores de dos renglones.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(label, style: TextStyle(color: KijiColors.muted, fontSize: 13)),
+                  ),
+                  const SizedBox(width: 12),
+                  ConstrainedBox(
+                    // Nunca más de la mitad: con una ruta larga, la etiqueta quedaba de una letra por renglón.
+                    constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width / 2).clamp(120.0, 260.0)),
+                    child: Text(
+                      value,
+                      textAlign: TextAlign.end,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: KijiText.mono(size: 12, color: KijiColors.text),
+                    ),
+                  ),
+                ],
               ),
             ),
           if (q == null)

@@ -132,6 +132,105 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
             ),
           ];
     final last = cards.length - 1;
+    // Los tres a la vista: si no entran en una fila, bajan a otra (achicarlos los dejaba difíciles de tocar).
+    final periods = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Wrap(
+        spacing: 8,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final (key, text, period) in [
+            ('week', tx.resumenSemana, WrappedPeriod.week(now)),
+            ('month', tx.resumenMes, WrappedPeriod.month(now.year, now.month)),
+            ('year', tx.resumenAno, WrappedPeriod.year(now.year)),
+          ])
+            ChoiceChip(
+              key: Key('wrapped-$key'),
+              label: Text(text),
+              selected: _period == period,
+              onSelected: (_) => _choose(period),
+            ),
+        ],
+      ),
+    );
+    final story = Stack(
+      children: [
+        PageView(
+          key: const Key('wrapped-pages'),
+          controller: _pages,
+          onPageChanged: (i) => setState(() => _page = i),
+          children: [
+            for (final card in cards)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Center(child: FittedBox(child: card)),
+              ),
+          ],
+        ),
+        // Flechas para la PC (con el mouse no se desliza).
+        if (_page > 0)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              tooltip: tx.anterior,
+              onPressed: () => _go(-1, cards.length),
+              icon: const Icon(Icons.chevron_left_rounded, size: 36),
+            ),
+          ),
+        if (_page < last)
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              key: const Key('wrapped-next'),
+              tooltip: tx.siguiente,
+              onPressed: () => _go(1, cards.length),
+              icon: const Icon(Icons.chevron_right_rounded, size: 36),
+            ),
+          ),
+      ],
+    );
+    final dots = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < cards.length; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            margin: const EdgeInsets.all(3),
+            width: i == _page ? 18 : 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: i == _page ? KijiColors.cyan : KijiColors.muted.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(KijiRadii.pill),
+            ),
+          ),
+      ],
+    );
+    final footer = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(tx.soloEnEsteDispositivo, style: TextStyle(color: KijiColors.muted, fontSize: 12)),
+          ),
+          const SizedBox(width: 12),
+          if (!stats.isEmpty)
+            FilledButton.icon(
+              key: const Key('wrapped-share'),
+              onPressed: _sharing
+                  ? null
+                  : () async {
+                      if (_page != last) {
+                        _go(last - _page, cards.length);
+                        await Future<void>.delayed(const Duration(milliseconds: 320));
+                      }
+                      if (mounted) await _share(stats);
+                    },
+              icon: const Icon(Icons.ios_share_rounded),
+              label: Text(tx.compartirPoster),
+            ),
+        ],
+      ),
+    );
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(1, cards.length),
@@ -152,112 +251,29 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
             ],
           ),
           body: SafeArea(
-            child: Column(
-              children: [
-                // Los tres a la vista: si no entran en una fila, bajan a otra (achicarlos los dejaba difíciles de tocar).
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Wrap(
-                    spacing: 8,
-                    alignment: WrapAlignment.center,
+            child: MediaQuery.sizeOf(context).height < 520
+                // Teléfono en horizontal: la tarjeta con todo el alto y lo demás al lado (quedaba diminuta).
+                ? Row(
                     children: [
-                      for (final (key, text, period) in [
-                        ('week', tx.resumenSemana, WrappedPeriod.week(now)),
-                        ('month', tx.resumenMes, WrappedPeriod.month(now.year, now.month)),
-                        ('year', tx.resumenAno, WrappedPeriod.year(now.year)),
-                      ])
-                        ChoiceChip(
-                          key: Key('wrapped-$key'),
-                          label: Text(text),
-                          selected: _period == period,
-                          onSelected: (_) => _choose(period),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      PageView(
-                        key: const Key('wrapped-pages'),
-                        controller: _pages,
-                        onPageChanged: (i) => setState(() => _page = i),
-                        children: [
-                          for (final card in cards)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                              child: Center(child: FittedBox(child: card)),
-                            ),
-                        ],
-                      ),
-                      // Flechas para la PC (con el mouse no se desliza).
-                      if (_page > 0)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: IconButton(
-                            tooltip: tx.anterior,
-                            onPressed: () => _go(-1, cards.length),
-                            icon: const Icon(Icons.chevron_left_rounded, size: 36),
-                          ),
-                        ),
-                      if (_page < last)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: IconButton(
-                            key: const Key('wrapped-next'),
-                            tooltip: tx.siguiente,
-                            onPressed: () => _go(1, cards.length),
-                            icon: const Icon(Icons.chevron_right_rounded, size: 36),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < cards.length; i++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.all(3),
-                        width: i == _page ? 18 : 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: i == _page ? KijiColors.cyan : KijiColors.muted.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(KijiRadii.pill),
-                        ),
-                      ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: Row(
-                    children: [
+                      Expanded(child: story),
                       Expanded(
-                        child: Text(tx.soloEnEsteDispositivo, style: TextStyle(color: KijiColors.muted, fontSize: 12)),
-                      ),
-                      const SizedBox(width: 12),
-                      if (!stats.isEmpty)
-                        FilledButton.icon(
-                          key: const Key('wrapped-share'),
-                          onPressed: _sharing
-                              ? null
-                              : () async {
-                                  if (_page != last) {
-                                    _go(last - _page, cards.length);
-                                    await Future<void>.delayed(const Duration(milliseconds: 320));
-                                  }
-                                  if (mounted) await _share(stats);
-                                },
-                          icon: const Icon(Icons.ios_share_rounded),
-                          label: Text(tx.compartirPoster),
+                        child: Center(
+                          child: SingleChildScrollView(
+                            child: Column(children: [periods, const SizedBox(height: 12), dots, footer]),
+                          ),
                         ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      periods,
+                      const SizedBox(height: 8),
+                      Expanded(child: story),
+                      dots,
+                      footer,
                     ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

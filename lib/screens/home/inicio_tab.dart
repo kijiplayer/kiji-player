@@ -63,11 +63,15 @@ class InicioTab extends ConsumerWidget {
 
     // Arriba, la aurora con los colores de lo que suena (o los de Kiji), más tenue que en el
     // reproductor y desvanecida hacia abajo.
+    // Llega hasta los bordes de la pantalla: dentro del área segura se veía cortada bajo la barra de
+    // estado y, en horizontal, al lado de la cámara.
+    final view = View.of(context);
+    final edges = EdgeInsets.fromViewPadding(view.padding, view.devicePixelRatio);
     final aurora = Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      height: 380,
+      top: -edges.top,
+      left: -edges.left,
+      right: -edges.right,
+      height: 380 + edges.top,
       child: IgnorePointer(
         child: MusicPulse(
           builder: (context, pulse) => AuroraBackground(
@@ -84,6 +88,7 @@ class InicioTab extends ConsumerWidget {
 
     // Orden de Inicio: nunca se ve vacío. Con un fondo propio, sin la aurora encima.
     return Stack(
+      clipBehavior: Clip.none,
       children: [if (!ref.watch(hasCustomBackgroundProvider)) aurora, _feed(context, ref, playback, recent, isNew)],
     );
   }

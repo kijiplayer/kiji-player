@@ -263,7 +263,8 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
                   const SizedBox(height: 14),
                   // Sección sola (0.9): sin la tarjeta de espacio ni las pestañas; el espacio queda
                   // en Descargadas, donde sirve.
-                  if (section == null || section == LibraryTab.downloads)
+                  // En horizontal no: ocupaba casi todo el alto y la lista no se veía.
+                  if (section == null || (section == LibraryTab.downloads && MediaQuery.sizeOf(context).height >= 520))
                     _StorageCard(
                       songCount: all.length,
                       onPlayAll: songs.isEmpty ? null : () => ref.read(playbackProvider.notifier).playQueue(songs),
