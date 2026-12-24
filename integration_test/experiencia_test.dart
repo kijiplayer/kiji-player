@@ -1,4 +1,4 @@
-// Etapa 4 de la 1.0 (Experiencia) en la app real de Windows (solo en la PC):
+// Etapa 4 de la 1.0 (Experiencia) en la app real: en Windows y, sin el modo mini, en un emulador (tool/qa_android.dart):
 //   flutter test integration_test/experiencia_test.dart -d windows [--dart-define=KIJI_CAPTURAS=<carpeta>]
 // Con datos temporales (nunca los de Kiji de la PC), tonos y nombres inventados: isla de música, «Tu resumen»,
 // DJ Kiji, modo auto y modo mini (la ventana de verdad se achica, queda encima y vuelve).
@@ -124,7 +124,7 @@ void main() {
     }
     File('${support.path}/listening_stats.json').writeAsStringSync(jsonEncode(log.toJson()));
 
-    tester.view.physicalSize = const Size(1100, 1300);
+    tester.view.physicalSize = Platform.isAndroid ? const Size(412, 915) : const Size(1100, 1300);
     tester.view.devicePixelRatio = 1;
     final container = ProviderContainer();
     addTearDown(container.dispose);
@@ -212,6 +212,15 @@ void main() {
     expect(container.read(playbackProvider).isPlaying, !wasPlaying);
     await tester.tap(find.byKey(const Key('car-exit')));
     await wait(const Duration(milliseconds: 600));
+
+    // El modo mini es de la PC.
+    if (Platform.isAndroid) {
+      await tester.runAsync(() async {
+        if (container.read(playbackProvider).isPlaying) await playback.togglePlayPause();
+      });
+      tester.view.reset();
+      return;
+    }
 
     // 5. Modo mini: la ventana de verdad se achica y queda encima; al ampliar, vuelve.
     tester.view.reset();

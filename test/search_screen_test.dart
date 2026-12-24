@@ -7,9 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/yt_music/data/ytm_browse_parser.dart';
 import 'package:kiji_player/features/yt_music/data/ytm_client.dart';
+import 'package:kiji_player/features/recommendations/data/home_feed_provider.dart';
 import 'package:kiji_player/features/recommendations/data/search_history.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
+import 'package:kiji_player/features/yt_music/presentation/collection_screens.dart';
 import 'package:kiji_player/features/yt_music/presentation/search_screen.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -84,6 +86,23 @@ class _Failing extends _FakeClient {
       _fail();
 }
 
+/// Apunta en qué idioma se piden los géneros.
+class _Moods extends _FakeClient {
+  final asked = <String?>[];
+
+  @override
+  Future<List<YtMood>> moods({String? language}) async {
+    asked.add(language);
+    return const [];
+  }
+
+  @override
+  Future<List<YtShelf>> moodCategory(String params, {String? language}) async {
+    asked.add(language);
+    return const [];
+  }
+}
+
 class _Settings extends SettingsNotifier {
   @override
   AppSettings build() => const AppSettings();
@@ -92,6 +111,47 @@ class _Settings extends SettingsNotifier {
 }
 
 void main() {
+  testWidgets('Mientras se escribe no dice «Sin resultados»: todavía no se buscó (QA 1.0 en Android)', (tester) async {
+    Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(_Settings.new),
+          searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
+        ],
+        child: MaterialApp(home: Scaffold(body: SearchScreen(client: _FakeClient(pageSize: 0)))),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'inv');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(tx.sinResultados), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Ya se buscó y no hay nada: ahora sí.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(tx.sinResultados), findsOneWidget);
+  });
+
+  test('Los géneros se piden en el idioma recién elegido, no en el anterior (QA 1.0 en Android)', () async {
+    setKijiLocale(const Locale('en'));
+    addTearDown(() => setKijiLocale(const Locale('es')));
+    final client = _Moods();
+    final container = ProviderContainer(
+      overrides: [settingsProvider.overrideWith(_Settings.new), ytMusicClientProvider.overrideWithValue(client)],
+    );
+    addTearDown(container.dispose);
+    container.listen(moodsProvider, (_, _) {});
+    container.listen(moodCategoryProvider('p1'), (_, _) {});
+    await container.read(settingsProvider.notifier).update((s) => s.copyWith(language: 'en'));
+    await container.pump();
+    client.asked.clear();
+    // La app aplica el idioma nuevo después (al dibujarse): acá sigue el anterior.
+    await container.read(settingsProvider.notifier).update((s) => s.copyWith(language: 'es'));
+    await container.pump();
+    expect(kijiLanguage, 'en');
+    expect(client.asked, ['es', 'es']);
+  });
+
   for (final (status, reason) in [(403, 'YouTube frena'), (null, 'sin internet')]) {
     testWidgets('Buscar cuando no se puede: el aviso dice lo que pasa ($reason, QA 1.0 en Android)', (tester) async {
       Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');

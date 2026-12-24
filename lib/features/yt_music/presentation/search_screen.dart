@@ -252,7 +252,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     emit();
     await Future.wait(rest);
     final overview = build();
-    if (overview.isEmpty && failures == 5) throw lastError ?? StateError('falló toda la búsqueda');
+    // Vacío y con alguna parte fallida: no se sabe si no hay nada; se dice el error, no «Sin resultados».
+    if (overview.isEmpty && failures > 0) throw lastError ?? StateError('falló la búsqueda');
     return overview;
   }
 
@@ -553,6 +554,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
+  /// Nada para mostrar: «Sin resultados», pero solo si ya se buscó. Mientras se escribe, la búsqueda todavía no salió
+  /// (antes se leía «Sin resultados» desde la primera letra).
+  Widget _nothingFound() => Center(
+    child: _debounce?.isActive ?? false
+        ? const CircularProgressIndicator()
+        : Text(tx.sinResultados, style: TextStyle(color: AppColors.onSurfaceMuted)),
+  );
+
   /// Artistas o álbumes de YouTube Music (anónimo).
   Widget _buildCollections() {
     if (_loading) return const Center(child: CircularProgressIndicator());
@@ -563,9 +572,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     if (_controller.text.trim().isEmpty) return _buildBeforeTyping();
     if (_collections.isEmpty) {
-      return Center(
-        child: Text(tx.sinResultados, style: TextStyle(color: AppColors.onSurfaceMuted)),
-      );
+      return _nothingFound();
     }
     return _withMore(
       ListView.builder(
@@ -696,9 +703,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (_controller.text.trim().isEmpty) return _buildBeforeTyping();
     final o = _overview;
     if (o.isEmpty) {
-      return Center(
-        child: Text(tx.sinResultados, style: TextStyle(color: AppColors.onSurfaceMuted)),
-      );
+      return _nothingFound();
     }
     final top = o.top;
     final children = <Widget>[
@@ -741,9 +746,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     if (_controller.text.trim().isEmpty) return _buildBeforeTyping();
     if (_results.isEmpty) {
-      return Center(
-        child: Text(tx.sinResultados, style: TextStyle(color: AppColors.onSurfaceMuted)),
-      );
+      return _nothingFound();
     }
 
     // Los resultados entran escalonados; otra búsqueda vuelve a escalonar.

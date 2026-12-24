@@ -137,9 +137,11 @@ class YtMusicClient {
 
   // `hl`: el idioma de la app. YouTube devuelve en ese idioma los estados de ánimo, los géneros y
   // los subtítulos ("Playlist" / "Lista de reproducción"); antes iba fijo en español.
-  Map<String, dynamic> get _context => {
+  Map<String, dynamic> get _context => _contextIn(ytLanguage);
+
+  static Map<String, dynamic> _contextIn(String language) => {
     'context': {
-      'client': {'clientName': 'WEB_REMIX', 'clientVersion': '1.20260213.01.00', 'hl': ytLanguage, 'gl': 'US'},
+      'client': {'clientName': 'WEB_REMIX', 'clientVersion': '1.20260213.01.00', 'hl': language, 'gl': 'US'},
     },
   };
 
@@ -235,11 +237,11 @@ class YtMusicClient {
     return response.data;
   }
 
-  Future<Map<String, dynamic>?> _browse(String browseId) async {
+  Future<Map<String, dynamic>?> _browse(String browseId, {String? language}) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/browse',
       queryParameters: {'key': _apiKey},
-      data: {..._context, 'browseId': browseId},
+      data: {..._contextIn(language ?? ytLanguage), 'browseId': browseId},
     );
     return response.data;
   }
@@ -361,18 +363,22 @@ class YtMusicClient {
   /// Pistas de una playlist de YouTube Music (sin el prefijo `VL`).
   Future<List<YtMusicSearchResult>> playlistTracks(String playlistId) => _next({'playlistId': playlistId});
 
-  /// Géneros y estados de ánimo ("Para empezar", anónimo).
-  Future<List<YtMood>> moods() async {
-    final data = await _browse('FEmusic_moods_and_genres');
+  /// Géneros y estados de ánimo ("Para empezar", anónimo), en [language] ('es' o 'en').
+  Future<List<YtMood>> moods({String? language}) async {
+    final data = await _browse('FEmusic_moods_and_genres', language: language);
     return data == null ? const [] : parseMoods(data);
   }
 
   /// Carruseles de playlists de un género o estado de ánimo.
-  Future<List<YtShelf>> moodCategory(String params) async {
+  Future<List<YtShelf>> moodCategory(String params, {String? language}) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/browse',
       queryParameters: {'key': _apiKey},
-      data: {..._context, 'browseId': 'FEmusic_moods_and_genres_category', 'params': params},
+      data: {
+        ..._contextIn(language ?? ytLanguage),
+        'browseId': 'FEmusic_moods_and_genres_category',
+        'params': params,
+      },
     );
     final data = response.data;
     return data == null ? const [] : parseMoodCategory(data);

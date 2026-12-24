@@ -195,6 +195,9 @@ fuera de la ventana, y se miran las capturas.
 | 42 | Widgets: recién puestos mostraban una canción vieja hasta el próximo cambio; al pasar canciones rápido podía quedar la anterior; y con Kiji cerrada ❤️ y 🍅 no hacían nada | `identity_icons_widgets_test`, `home_widgets_order_test` |
 | 43 | Widgets: textos en el idioma del teléfono y no en el de Kiji; «1 días»; en Teatro el título chocaba con la cenefa | `home_widgets_test`, capturas |
 | 44 | Batería: con varios adornos a la vista (el disco de «Sonando ahora» y la llama de la racha; la onda y el anillo del reproductor) cada uno pedía sus cuadros y se sumaban: 60 o más por segundo. Ahora llevan el mismo compás: 30 en total | `ornament_loop_test`, `quieto_test` |
+| 45 | Buscar: mientras se escribía ya decía «Sin resultados», antes de buscar nada; y si una parte de la búsqueda fallaba y el resto venía vacío, también | `search_screen_test` |
+| 46 | Géneros y estados de ánimo en el idioma anterior al cambiar el de Kiji (en la bienvenida: elegir «Español» con el teléfono en inglés los dejaba en inglés) | `search_screen_test` |
+| 47 | Política de privacidad: faltaba decir que Kiji comprueba solo si YouTube sigue respondiendo (y cómo apagarlo) y que un archivo se baja de jsDelivr | Red revisada en el emulador, `privacy_link_test` |
 
 ## 7. Todos los elementos
 

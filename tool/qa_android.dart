@@ -16,7 +16,8 @@ const _activity = '$_package/io.github.kijiplayer.kiji.KijiActivity';
 /// Las que tienen sentido en Android (las otras usan mpv o la ventana de la PC).
 const _tests = [
   'qa', 'casos_dificiles', 'gestos', 'crossfade', 'recorrido', 'extractor_playback', 'solver_firmado', //
-  'download_engines', 'quieto', 'sin_silencios', 'efectos_android', 'sonido_real',
+  'download_engines', 'quieto', 'sin_silencios', 'efectos_android', 'sonido_real', 'translation', //
+  'descarga_con_letra', 'experiencia',
 ];
 
 Future<String> _adb(String serial, List<String> args) async {
@@ -92,9 +93,14 @@ Future<void> main(List<String> args) async {
   final out = (Platform.environment['QA_SALIDA'] ?? '${Directory.systemTemp.path}/kiji_qa_android').replaceAll('\\', '/');
   final only = option('solo');
   final parts = int.parse(option('partes') ?? (mode == 'visual' ? '35' : only == null ? '40' : '${only.split(',').length}'));
-  final devices = [
+  final open = [
     for (final line in const LineSplitter().convert((await Process.run('adb', ['devices'])).stdout as String))
       if (line.startsWith('emulator-') && line.endsWith('device')) line.split('\t').first,
+  ];
+  // Apartado para probar algo a mano a la vez: adb shell setprop debug.kiji.qa no
+  final devices = [
+    for (final d in open)
+      if ((await _adb(d, ['shell', 'getprop', 'debug.kiji.qa'])).trim() != 'no') d,
   ];
   if (devices.isEmpty) {
     stderr.writeln('No hay ningún emulador abierto.');
