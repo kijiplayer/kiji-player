@@ -52,6 +52,24 @@ class _FakeMonitor extends AudioOutputMonitor {
   Stream<AudioOutputKind> get changes => controller.stream;
 }
 
+/// Las capacidades del teléfono llegan justo mientras se lee la salida de audio.
+class _LateCapsEngine extends FakeSoundEngine {
+  final ready = Completer<void>();
+  @override
+  Future<SoundCapabilities> capabilities() => ready.future.then((_) => caps);
+}
+
+class _SlowMonitor extends _FakeMonitor {
+  _SlowMonitor(super.output, this.engine);
+  final _LateCapsEngine engine;
+  @override
+  Future<AudioOutputKind> current() async {
+    engine.ready.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    return output;
+  }
+}
+
 // Deja correr los microtasks y futures pendientes (carga y aplicación).
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 50));
 
@@ -385,6 +403,22 @@ void main() {
       expect(c.read(equalizerProvider).settings.reverb, ReverbMode.stadium, reason: 'queda elegida igual');
       eq.audioSessionChanged(42);
       expect(engine.session, 42);
+    });
+
+    test('lo que tiene el teléfono no se pierde si la salida de audio tarda en leerse', () async {
+      // Pasaba en Android: las capacidades llegaban mientras se leía la salida, y se pisaban con el estado viejo.
+      // Las secciones de bajos, reverb y 8D desaparecían hasta volver a abrir Kiji.
+      final engine = _LateCapsEngine();
+      final c = container(engine, _SlowMonitor(AudioOutputKind.speaker, engine));
+      final eq = c.read(equalizerProvider.notifier);
+      c.read(equalizerProvider);
+      await eq.loaded;
+      await eq.setBass(1);
+      final state = c.read(equalizerProvider);
+      expect(state.capabilities.bass, isTrue);
+      expect(state.bands, isNotNull);
+      expect(state.headroom, lessThan(1), reason: 'con los bajos al máximo hace falta margen');
+      expect(engine.last?.bass, 1);
     });
 
     test('velocidad y tono vuelven a lo normal con otra canción, salvo que se mantengan', () async {

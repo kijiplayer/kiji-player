@@ -115,7 +115,10 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
     } catch (error) {
       debugPrint('=== ECUALIZADOR: no se pudieron leer los ajustes (queda apagado): $error ===');
     }
-    state = state.copyWith(output: await monitor.current());
+    // Primero se espera: con el `await` adentro, `state` se lee antes y se pisa lo que llegó mientras tanto
+    // (las bandas y las capacidades del teléfono).
+    final output = await monitor.current();
+    state = state.copyWith(output: output);
     if (!_loaded.isCompleted) _loaded.complete();
     await _apply();
   }
