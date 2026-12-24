@@ -2698,6 +2698,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get misArchivos => 'Mis archivos';
 
   @override
+  String get busquedaFrenada =>
+      'YouTube no está respondiendo a las búsquedas ahora. Prueba de nuevo en un rato.';
+
+  @override
   String get noSePudoBuscarRevisaTu =>
       'No se pudo buscar. Revisa tu conexión a Internet.';
 

@@ -10,6 +10,8 @@ import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/share_cards/now_playing_card.dart';
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
+import 'package:kiji_player/providers/shell_provider.dart';
+import 'package:kiji_player/screens/home/home_screen.dart';
 import 'package:kiji_player/screens/player/player_screen.dart';
 
 const _track = Track(
@@ -59,6 +61,8 @@ Future<Directory> _noDisk() async => throw const FileSystemException('sin disco 
 void main() {
   final screens = <String, (String, Widget Function())>{
     for (final mode in ['normal', 'compact', 'immersive']) 'reproductor $mode': (mode, () => const PlayerScreen()),
+    // Pantalla dividida y tableta: el armazón entero, con el mini-reproductor y las pestañas.
+    'armazón de Inicio': ('normal', () => const HomeScreen()),
     'cola': ('normal', () => const QueueScreen()),
     'fila de canciones': (
       'normal',
@@ -69,7 +73,7 @@ void main() {
     'compartir tarjeta': ('normal', () => const _OpenShareCard()),
   };
   for (final MapEntry(key: name, value: (mode, build)) in screens.entries) {
-    for (final (size, scale) in const [(Size(360, 740), 2.0), (Size(412, 915), 2.0), (Size(915, 412), 1.0), (Size(915, 412), 2.0)]) {
+    for (final (size, scale) in const [(Size(360, 740), 2.0), (Size(412, 915), 2.0), (Size(915, 412), 1.0), (Size(915, 412), 2.0), (Size(412, 440), 1.0), (Size(412, 440), 2.0)]) {
       testWidgets('$name a ${size.width.toInt()}×${size.height.toInt()}, letra al ${(scale * 100).toInt()} %', (
         tester,
       ) async {
@@ -95,4 +99,24 @@ void main() {
       });
     }
   }
+
+  testWidgets('Tableta en horizontal con el teclado abierto: nada se desborda', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(
+      overrides: [
+        playbackProvider.overrideWith(_Playback.new),
+        settingsProvider.overrideWith(() => SettingsNotifier(directory: _noDisk)),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(shellTabProvider.notifier).state = ShellTab.search;
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: HomeScreen())));
+    await tester.pump(const Duration(milliseconds: 300));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 560);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

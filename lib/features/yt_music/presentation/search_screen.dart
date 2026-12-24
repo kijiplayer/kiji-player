@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -191,17 +192,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _ => YtCollectionKind.album,
   };
 
+  /// YouTube respondió, pero no quiso (403, 429, 5xx).
+  static bool _refused(Object error) => error is DioException && error.response != null;
+
+  /// Para el registro: sin el párrafo de ayuda de Dio en cada falla.
+  static String _brief(Object error) =>
+      error is DioException ? '${error.type.name} ${error.response?.statusCode ?? ''}'.trim() : '$error';
+
   /// Pestaña Todo: todo a la vez; si una parte falla, se muestra el resto. Con [onPartial], se
   /// muestra apenas llegan el resultado principal y las canciones, y se completa con artistas,
   /// álbumes y playlists a medida que llegan (antes se esperaba al más lento de los cinco).
   Future<SearchOverview> _loadOverview(String query, {void Function(SearchOverview overview)? onPartial}) async {
     var failures = 0;
+    Object? lastError;
     Future<T?> part<T>(String what, Future<T> future) async {
       try {
         return await future;
       } catch (error) {
         failures++;
-        debugPrint('=== BÚSQUEDA: Todo sin $what: $error ===');
+        // Una respuesta de rechazo dice más que un corte: es la que se muestra.
+        if (lastError == null || _refused(error)) lastError = error;
+        debugPrint('=== BÚSQUEDA: Todo sin $what: ${_brief(error)} ===');
         return null;
       }
     }
@@ -241,7 +252,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     emit();
     await Future.wait(rest);
     final overview = build();
-    if (overview.isEmpty && failures == 5) throw StateError('falló toda la búsqueda');
+    if (overview.isEmpty && failures == 5) throw lastError ?? StateError('falló toda la búsqueda');
     return overview;
   }
 
@@ -311,10 +322,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     } catch (error) {
       if (!mounted || generation != _generation) return;
       setState(() {
-        _error = tx.noSePudoBuscarRevisaTu;
+        // Con internet pero YouTube frenando (403, 429): no mandar a revisar la conexión.
+        _error = _refused(error) ? tx.busquedaFrenada : tx.noSePudoBuscarRevisaTu;
         _loading = false;
       });
-      debugPrint('=== BÚSQUEDA: error al buscar ${_kind.name}: $error ===');
+      debugPrint('=== BÚSQUEDA: error al buscar ${_kind.name}: ${_brief(error)} ===');
     }
   }
 
@@ -344,7 +356,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       }
     } catch (error) {
       // Sin aviso: lo ya cargado queda, y al volver a bajar se reintenta.
-      debugPrint('=== BÚSQUEDA: no se pudo traer más resultados: $error ===');
+      debugPrint('=== BÚSQUEDA: no se pudo traer más resultados: ${_brief(error)} ===');
     } finally {
       if (mounted && generation == _generation) {
         setState(() => _loadingMore = false);

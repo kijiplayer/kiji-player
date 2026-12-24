@@ -133,7 +133,14 @@ class _ShuffleWheelCardState extends ConsumerState<ShuffleWheelCard> with Single
             children: [
               Icon(Icons.shuffle_rounded, size: 18, color: KijiColors.cyan),
               const SizedBox(width: 8),
-              Text(KijiText.sectionText(tx.aleatorio), style: KijiText.section(size: 16)),
+              Expanded(
+                child: Text(
+                  KijiText.sectionText(tx.aleatorio),
+                  style: KijiText.section(size: 16),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),

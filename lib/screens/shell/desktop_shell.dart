@@ -48,6 +48,8 @@ class DesktopShell extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: ref.watch(hasCustomBackgroundProvider) ? Colors.transparent : null,
+      // Tableta en horizontal: el teclado va encima. Achicar todo dejaba la barra, la cola y el buscador sin lugar.
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Column(
           children: [

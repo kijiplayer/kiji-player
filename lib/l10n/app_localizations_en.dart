@@ -2694,6 +2694,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get misArchivos => 'My files';
 
   @override
+  String get busquedaFrenada =>
+      'YouTube isn\'t answering searches right now. Try again in a while.';
+
+  @override
   String get noSePudoBuscarRevisaTu =>
       'Couldn\'t search. Check your internet connection.';
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,6 +60,30 @@ class _SlowCollections extends _FakeClient {
   }
 }
 
+/// YouTube frena las búsquedas ([status]) o, con null, no hay internet.
+class _Failing extends _FakeClient {
+  _Failing(this.status);
+  final int? status;
+
+  Never _fail() {
+    final options = RequestOptions(path: '/search');
+    throw DioException(
+      requestOptions: options,
+      type: status == null ? DioExceptionType.connectionError : DioExceptionType.badResponse,
+      response: status == null ? null : Response(requestOptions: options, statusCode: status),
+    );
+  }
+
+  @override
+  Future<YtSearchPage<YtMusicSearchResult>> searchSongsPage(String q, {bool songsOnly = true, String? continuation}) async =>
+      _fail();
+  @override
+  Future<YtTopResult?> searchTop(String query) async => _fail();
+  @override
+  Future<YtSearchPage<YtCollection>> searchCollectionsPage(String q, YtCollectionKind k, {String? continuation}) async =>
+      _fail();
+}
+
 class _Settings extends SettingsNotifier {
   @override
   AppSettings build() => const AppSettings();
@@ -67,6 +92,25 @@ class _Settings extends SettingsNotifier {
 }
 
 void main() {
+  for (final (status, reason) in [(403, 'YouTube frena'), (null, 'sin internet')]) {
+    testWidgets('Buscar cuando no se puede: el aviso dice lo que pasa ($reason, QA 1.0 en Android)', (tester) async {
+      Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith(_Settings.new),
+            searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
+          ],
+          child: MaterialApp(home: Scaffold(body: SearchScreen(client: _Failing(status)))),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'inventada');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text(status == null ? tx.noSePudoBuscarRevisaTu : tx.busquedaFrenada), findsOneWidget);
+    });
+  }
+
   testWidgets('Recientes: se pueden dejar de guardar (se borran y no se muestran más)', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;

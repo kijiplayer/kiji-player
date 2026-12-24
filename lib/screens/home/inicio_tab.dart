@@ -215,7 +215,9 @@ class _GreetingState extends State<_Greeting> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              // Con la letra muy grande, la racha baja a otro renglón.
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const KijiLogo(size: 22),
                   const SizedBox(width: 8),

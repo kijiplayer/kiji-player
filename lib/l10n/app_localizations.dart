@@ -4595,6 +4595,12 @@ abstract class AppLocalizations {
   /// **'Mis archivos'**
   String get misArchivos;
 
+  /// No description provided for @busquedaFrenada.
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube no está respondiendo a las búsquedas ahora. Prueba de nuevo en un rato.'**
+  String get busquedaFrenada;
+
   /// No description provided for @noSePudoBuscarRevisaTu.
   ///
   /// In es, this message translates to:

@@ -748,6 +748,7 @@
   "artistas": "Artists",
   "albumes": "Albums",
   "misArchivos": "My files",
+  "busquedaFrenada": "YouTube isn't answering searches right now. Try again in a while.",
   "noSePudoBuscarRevisaTu": "Couldn't search. Check your internet connection.",
   "recientes": "RECENT",
   "quitar": "Remove",

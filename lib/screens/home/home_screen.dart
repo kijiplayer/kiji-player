@@ -101,9 +101,14 @@ class _MobileShell extends ConsumerWidget {
   /// Por debajo de este alto (celular horizontal), mini-reproductor y pestañas van en una fila.
   static const shortHeight = 520.0;
 
+  /// Ancho desde el que las dos entran en la misma fila.
+  static const shortMinWidth = 600.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final short = MediaQuery.sizeOf(context).height < shortHeight;
+    final size = MediaQuery.sizeOf(context);
+    // En pantalla dividida la ventana es baja pero también angosta: ahí las dos no entran en una fila.
+    final short = size.height < shortHeight && size.width >= shortMinWidth;
     // «Liquid Glass real» (0.9): la barra de liquid_glass_widgets tal como viene, con el
     // mini-reproductor como accesorio encima (como en iOS 26). En horizontal, la de siempre.
     if (!short) {
