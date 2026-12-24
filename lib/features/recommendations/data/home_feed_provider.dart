@@ -138,6 +138,6 @@ final _chosenLanguageProvider = Provider<String>(
 );
 
 final ytPlaylistTracksProvider = FutureProvider.family<List<Track>, String>((ref, playlistId) async {
-  final results = await ref.read(ytMusicClientProvider).playlistTracks(playlistId);
-  return [for (final r in results) ytTrackFromResult(r, audioUrl: '')];
+  final playlist = await ref.read(ytMusicClientProvider).playlist(playlistId);
+  return [for (final r in playlist.tracks) ytTrackFromResult(r, audioUrl: '')];
 });

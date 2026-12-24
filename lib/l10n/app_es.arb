@@ -2820,6 +2820,8 @@
   "@eseEnlaceNoEsDeUnaPlaylist": {"description": "Importar por enlace: enlace no reconocido."},
   "importarDesdeUnEnlace": "IMPORTAR DESDE UN ENLACE",
   "@importarDesdeUnEnlace": {"description": "Importar: título de la sección del enlace."},
+  "importarPuedeFaltar": "Puede que falten canciones: la página pública de {source} solo deja leer las primeras {count}. Para traer la lista entera, usa el archivo que exporta {source}.",
+  "@importarPuedeFaltar": {"description": "Importar por enlace: la página del servicio corta las listas largas.", "placeholders": {"source": {"type": "String"}, "count": {"type": "int"}}},
   "importarDesdeUnEnlaceNota": "Pega el enlace público de una playlist de YouTube Music, Spotify, Apple Music o SoundCloud. Kiji solo abre ese enlace (sin iniciar sesión) y busca cada canción en YouTube Music.",
   "@importarDesdeUnEnlaceNota": {"description": "Importar: qué hace el enlace (privacidad)."},
   "pegaElEnlaceDeLaPlaylist": "Pega el enlace de la playlist",

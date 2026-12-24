@@ -94,6 +94,7 @@ class YtMusicClient {
     PlayerScriptSource? playerScripts,
     PoTokenProvider? poTokens,
     @visibleForTesting Dio? playerDio,
+    @visibleForTesting HttpClientAdapter? adapter,
   }) : _playerDio =
            playerDio ??
            Dio(BaseOptions(connectTimeout: const Duration(seconds: 15), receiveTimeout: const Duration(seconds: 15))),
@@ -113,7 +114,9 @@ class YtMusicClient {
           connectTimeout: const Duration(seconds: 15),
           receiveTimeout: const Duration(seconds: 15),
         ),
-      );
+      ) {
+    if (adapter != null) _dio.httpClientAdapter = adapter;
+  }
 
   /// Una sola WebView y un solo reproductor para toda la app.
   static final JsChallengeSolver sharedSolver = WebViewEjsSolver();
@@ -360,8 +363,44 @@ class YtMusicClient {
     ];
   }
 
-  /// Pistas de una playlist de YouTube Music (sin el prefijo `VL`).
-  Future<List<YtMusicSearchResult>> playlistTracks(String playlistId) => _next({'playlistId': playlistId});
+  /// Una playlist pública de YouTube Music entera (sin el prefijo `VL`): su nombre y todas sus canciones, de a 100
+  /// por página. Si una página falla, falla todo: una lista cortada no se da por completa. Las listas sin página
+  /// propia (las «mix», `RD…`) salen de la cola del reproductor, que trae hasta 50.
+  Future<YtPlaylist> playlist(String playlistId) async {
+    Map<String, dynamic>? data;
+    try {
+      data = await _browse('VL$playlistId');
+    } on DioException catch (error) {
+      // Sin respuesta es que no hay internet; con respuesta, que esa lista no tiene página.
+      if (error.response == null) rethrow;
+      debugPrint('=== YTM: la lista no tiene página (${error.response?.statusCode}); se lee de la cola ===');
+    }
+    final name = data == null ? null : parsePlaylistName(data);
+    final tracks = <String, YtMusicSearchResult>{};
+    for (var page = 0; data != null && page < _maxPlaylistPages; page++) {
+      final part = parsePlaylistPage(data);
+      for (final t in part.items) {
+        tracks.putIfAbsent(t.videoId, () => t);
+      }
+      final token = part.continuation;
+      if (token == null || part.items.isEmpty) break;
+      data = await _browseMore(token);
+    }
+    if (tracks.isEmpty) return YtPlaylist(name, await _next({'playlistId': playlistId}));
+    return YtPlaylist(name, tracks.values.toList());
+  }
+
+  /// 5.000 canciones, el máximo de una playlist de YouTube.
+  static const _maxPlaylistPages = 50;
+
+  Future<Map<String, dynamic>?> _browseMore(String token) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/browse',
+      queryParameters: {'key': _apiKey, 'ctoken': token, 'continuation': token, 'type': 'next'},
+      data: {..._context, 'continuation': token},
+    );
+    return response.data;
+  }
 
   /// Géneros y estados de ánimo ("Para empezar", anónimo), en [language] ('es' o 'en').
   Future<List<YtMood>> moods({String? language}) async {

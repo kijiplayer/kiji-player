@@ -4812,6 +4812,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importarDesdeUnEnlace => 'IMPORT FROM A LINK';
 
   @override
+  String importarPuedeFaltar(String source, int count) {
+    return 'Some songs may be missing: $source\'s public page only shows the first $count. To bring the whole list, use the file $source exports.';
+  }
+
+  @override
   String get importarDesdeUnEnlaceNota =>
       'Paste the public link to a YouTube Music, Spotify, Apple Music or SoundCloud playlist. Kiji only opens that link (no sign-in) and looks for each song on YouTube Music.';
 

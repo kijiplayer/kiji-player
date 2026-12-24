@@ -4816,6 +4816,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importarDesdeUnEnlace => 'IMPORTAR DESDE UN ENLACE';
 
   @override
+  String importarPuedeFaltar(String source, int count) {
+    return 'Puede que falten canciones: la página pública de $source solo deja leer las primeras $count. Para traer la lista entera, usa el archivo que exporta $source.';
+  }
+
+  @override
   String get importarDesdeUnEnlaceNota =>
       'Pega el enlace público de una playlist de YouTube Music, Spotify, Apple Music o SoundCloud. Kiji solo abre ese enlace (sin iniciar sesión) y busca cada canción en YouTube Music.';
 

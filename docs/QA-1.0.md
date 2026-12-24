@@ -200,6 +200,7 @@ fuera de la ventana, y se miran las capturas.
 | 47 | Política de privacidad: faltaba decir que Kiji comprueba solo si YouTube sigue respondiendo (y cómo apagarlo) y que un archivo se baja de jsDelivr | Red revisada en el emulador, `privacy_link_test` |
 | 48 | Nocturne: el resplandor del play no respiraba en Android (quedaba siempre a plena intensidad) y dejaba unos 25 errores por segundo en el registro mientras sonaba | `nocturne_test`, registro del emulador |
 | 49 | Avisos largos (sin conexión, YouTube frenando, listas vacías) pegados al borde y sin centrar; en Buscar la pestaña elegida quedaba fuera de la vista | `search_screen_test` |
+| 50 | Importar por enlace: una playlist de YouTube Music de más de 50 llegaba cortada a 50 sin avisar y con el nombre «YouTube Music»; ahora entra completa y con su nombre (también al abrirla desde Kiji). Si la página de Spotify, Apple Music o SoundCloud corta la lista, se avisa | `link_import_test`, enlace real en el emulador |
 
 ## 7. Todos los elementos
 

@@ -7715,6 +7715,12 @@ abstract class AppLocalizations {
   /// **'IMPORTAR DESDE UN ENLACE'**
   String get importarDesdeUnEnlace;
 
+  /// Importar por enlace: la página del servicio corta las listas largas.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede que falten canciones: la página pública de {source} solo deja leer las primeras {count}. Para traer la lista entera, usa el archivo que exporta {source}.'**
+  String importarPuedeFaltar(String source, int count);
+
   /// Importar: qué hace el enlace (privacidad).
   ///
   /// In es, this message translates to:

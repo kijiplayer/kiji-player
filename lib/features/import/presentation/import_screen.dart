@@ -312,6 +312,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                     ),
                   if (plan.bundle.playlists.length > 8)
                     Text(tx.yMas(plan.bundle.playlists.length - 8), style: TextStyle(color: KijiColors.muted)),
+                  if (plan.bundle.maybeCut) ...[
+                    const SizedBox(height: 8),
+                    Text(tx.importarPuedeFaltar(plan.bundle.source, plan.bundle.allSongs.length)),
+                  ],
                   if (plan.unresolved.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     ExpansionTile(
