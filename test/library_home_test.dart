@@ -3,10 +3,12 @@ import 'dart:async';
 // Biblioteca 0.9 («una sola lista»): playlists a la vista, la música del dispositivo opcional,
 // qué se ve lo elige el usuario y «Quitar descarga» en el menú de cada canción. Datos inventados.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/downloads/domain/downloaded_track.dart';
 import 'package:kiji_player/features/local_library/presentation/library_home.dart';
+import 'package:kiji_player/features/local_library/presentation/local_library_screen.dart';
 import 'package:kiji_player/features/queue/presentation/track_actions.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
@@ -76,6 +78,24 @@ class _Source implements LocalLibrarySource {
   @override
   Future<List<Track>> loadTracks({bool force = false, LocalExclusions exclusions = LocalExclusions.defaults}) async =>
       const [];
+}
+
+/// Android con el permiso negado. [canAsk]: si todavía puede mostrar el diálogo.
+class _Denied extends _Source {
+  bool canAsk = true;
+  bool lastTime = false;
+  bool granted = false;
+  @override
+  Future<bool> hasAccess() async => granted;
+  @override
+  Future<bool> requestAccess() async {
+    // Su pantalla se abre un instante siempre, también cuando no muestra nada (así es en Android 10).
+    WidgetsBinding.instance
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    if (lastTime) canAsk = false;
+    return false;
+  }
 }
 
 final _source = _Source();
@@ -189,6 +209,51 @@ void main() {
     unawaited(showTrackActions(context, saved, other));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('track-action-download')), findsOneWidget);
+  });
+
+  testWidgets('«Conceder permiso» abre los ajustes si Android ya no pregunta, y no molesta si acaba de preguntar', (tester) async {
+    var settings = 0;
+    const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+    final source = _Denied();
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'shouldShowRequestPermissionRationale') return source.canAsk;
+      if (call.method == 'openAppSettings') settings++;
+      return true;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(() => _Settings(const AppSettings(phoneMusic: 'on'))),
+          downloadsProvider.overrideWith(_Downloads.new),
+          playbackProvider.overrideWith(_Idle.new),
+          localLibrarySourceProvider.overrideWithValue(source),
+        ],
+        child: const MaterialApp(home: LocalLibraryScreen(section: LibraryTab.songs)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Muestra el diálogo del sistema y se niega (una vez, y otra con «No volver a preguntar»): no se abre nada más.
+    for (final last in [false, true]) {
+      source.lastTime = last;
+      await tester.tap(find.text('Grant permission'));
+      await tester.pumpAndSettle();
+      expect(settings, 0);
+    }
+    // «No volver a preguntar»: Android niega sin mostrar nada. Antes el botón no hacía nada.
+    await tester.tap(find.text('Grant permission'));
+    await tester.pumpAndSettle();
+    expect(settings, 1);
+    // Vuelve de los ajustes con el permiso dado: la música aparece sola.
+    source.granted = true;
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Grant permission'), findsNothing);
   });
 
   testWidgets('«Sí, mostrarla» pide el permiso en ese momento (sin errores aunque la tarjeta se vaya)', (tester) async {

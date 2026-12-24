@@ -1,11 +1,14 @@
 package io.github.kijiplayer.kiji
 
+import android.Manifest
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -87,9 +90,13 @@ object KijiChannels {
                         }
                     }
                 }
-                // Carpeta pública Documentos, para la copia de seguridad.
+                // Carpeta pública Documentos, para la copia de seguridad. En Android 10 o menos hace falta el permiso
+                // de almacenamiento para escribir ahí: sin él, null, y las copias van a la carpeta de la app.
                 "documentsDir" -> result.success(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS).absolutePath
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q &&
+                        app.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+                    ) null
+                    else Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS).absolutePath
                 )
                 else -> result.notImplemented()
             }

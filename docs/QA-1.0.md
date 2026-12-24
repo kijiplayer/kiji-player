@@ -187,6 +187,8 @@ fuera de la ventana, y se miran las capturas.
 | 34 | Android: con el preset «Bajos» y los bajos al máximo la música bajaba 23 dB. El margen de seguridad iba en el volumen, que Android aplica después del limitador: se bajaba dos veces. Ahora va en la entrada del ecualizador | `sound_effects_android_test`, `efectos_android`, `sonido_real` |
 | 35 | Sincronizar con la PC: después de un rato sin usarse, el primer intento se perdía (Wi‑Fi dormido) y salía «No se pudo sincronizar». Ahora insiste tres veces | `phone_sync_test` |
 | 36 | «Volumen parejo» en Android: una canción de YouTube no se nivelaba la primera vez que sonaba. El motor nativo recibía el volumen que informa YouTube y no lo pasaba | `extractor_engines_test`, a mano en el teléfono |
+| 37 | Android: si se negó el permiso de la música y Android ya no lo vuelve a preguntar, el botón «Conceder permiso» no hacía nada. Ahora abre los ajustes de Kiji y, al volver con el permiso dado, la música aparece sola | `library_home_test` |
+| 38 | Android 10 y anteriores: la copia de seguridad en la carpeta pública no se podía guardar nunca (también en la 0.9.0): faltaba declarar el permiso, y sin él ahora se guarda en la carpeta de Kiji | `android_manifest_test` |
 
 ## 7. Todos los elementos
 

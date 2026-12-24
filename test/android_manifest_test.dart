@@ -11,6 +11,15 @@ void main() {
     expect(application, contains('android:requestLegacyExternalStorage="true"'));
   });
 
+  // QA 1.0 (Android): sin este permiso, en Android 10 o menos ninguna copia de seguridad se podía guardar.
+  test('Android 10 o menos: permiso para guardar la copia en Documentos; en los demás no se pide', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(
+      manifest,
+      matches(RegExp(r'<uses-permission\s+android:name="android.permission.WRITE_EXTERNAL_STORAGE"\s+android:maxSdkVersion="29"')),
+    );
+  });
+
   // QA 1.0 (Android): con HTTP prohibido, un Navidrome o un WebDAV de la casa se agregaba bien y no sonaba nunca.
   test('HTTP: sirve para los servidores propios; YouTube, GitHub e Internet Archive, siempre con HTTPS', () {
     final config = File('android/app/src/main/res/xml/network_security_config.xml').readAsStringSync();

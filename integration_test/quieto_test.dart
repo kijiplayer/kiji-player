@@ -39,14 +39,21 @@ void main() {
       ]) {
         await open();
         await app.settle(200);
-        // Los adornos descansan entre un cuadro y otro (SparseTicker): se mira durante un rato, no un instante.
-        var count = 0;
-        for (var i = 0; i < 30 && count == 0; i++) {
-          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 11)));
-          count = binding.transientCallbackCount;
-        }
-        debugPrint('=== QUIETO $style $name: $count animaciones ===');
-        if (count > 0) SchedulerBinding.instance.debugAssertNoTransientCallbacks('$style $name');
+        // Cuántos cuadros se dibujan de verdad en 3 segundos: lo que gasta batería. El avance de la canción pide unos
+        // pocos; una animación que no para, 30 o más por segundo.
+        var frames = 0;
+        void count(List<FrameTiming> timings) => frames += timings.length;
+        binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+        await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 1200)); // lo que venía de antes
+          SchedulerBinding.instance.addTimingsCallback(count);
+          await Future<void>.delayed(const Duration(milliseconds: 3000));
+          SchedulerBinding.instance.removeTimingsCallback(count);
+        });
+        binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fadePointers;
+        debugPrint('=== QUIETO $style $name: ${(frames / 3).toStringAsFixed(1)} cuadros por segundo ===');
+        // «Sonando ahora», en Inicio, tiene una onda que se mueve despacio.
+        expect(frames / 3, lessThan(name == 'inicio' ? 35 : 15), reason: '$style $name dibuja sin parar');
         tester.takeException();
       }
       await app.close();

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../models/track.dart';
 import '../../../providers/downloads_provider.dart';
@@ -105,13 +106,17 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
   void initState() {
     super.initState();
     _selection.addListener(_onSelection);
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_backFromSettings()));
     _load();
   }
 
   void _onSelection() => setState(() {});
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _selection
       ..removeListener(_onSelection)
       ..dispose();
@@ -172,6 +177,24 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
     _selection.clear();
     setState(() => _tab = tab);
     ref.read(settingsProvider.notifier).update((s) => s.copyWith(libraryTab: tab.name));
+  }
+
+  /// «Conceder permiso». Si se negó con «No volver a preguntar», Android ya no muestra nada (el botón parecía roto): se
+  /// abren los ajustes de Kiji, y al volver con el permiso dado, la música aparece sola. Se sabe por lo que dice Android
+  /// antes y después de pedirlo: si acaba de preguntar, uno de los dos es `true` y no se abre nada. (No sirve mirar si
+  /// Kiji quedó inactiva: Android abre su pantalla un instante aunque no muestre nada.)
+  Future<void> _askPermission() async {
+    final before = await _canAsk();
+    await _load();
+    if (!mounted || before || _status != _LibraryStatus.denied || await _canAsk()) return;
+    await openAppSettings();
+  }
+
+  static Future<bool> _canAsk() async =>
+      await Permission.audio.shouldShowRequestRationale || await Permission.storage.shouldShowRequestRationale;
+
+  Future<void> _backFromSettings() async {
+    if (_status == _LibraryStatus.denied && await _source.hasAccess() && mounted) await _load();
   }
 
   Future<void> _chooseFolder() async {
@@ -444,7 +467,7 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
               icon: Icons.lock_outline_rounded,
               message: tx.kijiNecesitaPermisoParaLeerTu,
               actionLabel: tx.concederPermiso,
-              onAction: _load,
+              onAction: _askPermission,
             ),
     _LibraryStatus.error => _InfoCard(
       icon: Icons.error_outline_rounded,
