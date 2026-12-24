@@ -4595,6 +4595,18 @@ abstract class AppLocalizations {
   /// **'Mis archivos'**
   String get misArchivos;
 
+  /// No description provided for @idiomasDeTraduccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas para traducir'**
+  String get idiomasDeTraduccion;
+
+  /// No description provided for @idiomasDeTraduccionNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Los que bajaste para traducir letras sin internet.'**
+  String get idiomasDeTraduccionNota;
+
   /// No description provided for @busquedaFrenada.
   ///
   /// In es, this message translates to:

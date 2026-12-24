@@ -748,6 +748,8 @@
   "artistas": "Artists",
   "albumes": "Albums",
   "misArchivos": "My files",
+  "idiomasDeTraduccion": "Translation languages",
+  "idiomasDeTraduccionNota": "The ones you downloaded to translate lyrics offline.",
   "busquedaFrenada": "YouTube isn't answering searches right now. Try again in a while.",
   "noSePudoBuscarRevisaTu": "Couldn't search. Check your internet connection.",
   "recientes": "RECENT",

@@ -11,6 +11,7 @@ import '../../utils/byte_formatter.dart';
 import '../../widgets/nocturne/glass.dart';
 import '../downloads/data/storage_info_impl.dart';
 import '../downloads/presentation/downloads_screen.dart';
+import '../translation/presentation/lyrics_settings_screens.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../widgets/bar_title.dart';
@@ -23,15 +24,19 @@ class StorageUsage {
     required this.covers,
     required this.temporary,
     required this.free,
+    this.translation = 0,
   });
 
   final int downloads;
   final int audioCache;
   final int covers;
   final int temporary;
+
+  /// Los idiomas bajados para traducir letras en el dispositivo (decenas de MB cada uno).
+  final int translation;
   final int? free;
 
-  int get total => downloads + audioCache + covers + temporary;
+  int get total => downloads + audioCache + covers + translation + temporary;
 }
 
 /// Mide y limpia lo que se puede limpiar. Las carpetas se pueden cambiar en las pruebas.
@@ -54,6 +59,9 @@ class StorageCleaner {
   /// Portadas guardadas (las bajadas y las leídas de tu música). Solo se mide: borrarlas dejaría
   /// la música local sin portada hasta volver a escanear.
   Future<Directory> covers() async => Directory(p.join((await _support()).path, 'artwork'));
+
+  /// Idiomas para traducir. Solo se mide: se borran desde Traducción de letras.
+  Future<Directory> translation() async => Directory(p.join((await _support()).path, 'translation'));
 
   static Future<int> sizeOf(Directory dir) async {
     var total = 0;
@@ -84,6 +92,7 @@ class StorageCleaner {
       downloads: downloads,
       audioCache: audio,
       covers: await sizeOf(await covers()),
+      translation: await sizeOf(await translation()),
       temporary: await sizeOf(temporary) - shared,
       free: await free(support.path),
     );
@@ -187,6 +196,21 @@ class StorageScreen extends ConsumerWidget {
               note: tx.portadasGuardadasNota,
               bytes: u.covers,
             ),
+            if (u.translation > 0)
+              _Row(
+                key: const Key('storage-translation'),
+                color: KijiColors.text,
+                icon: Icons.translate_rounded,
+                title: tx.idiomasDeTraduccion,
+                note: tx.idiomasDeTraduccionNota,
+                bytes: u.translation,
+                action: TextButton(
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => const TranslationSettingsScreen())),
+                  child: Text(tx.ver),
+                ),
+              ),
             _Row(
               key: const Key('storage-temporary'),
               color: KijiColors.muted,
@@ -218,6 +242,7 @@ class _UsageBar extends StatelessWidget {
       (usage.downloads, KijiColors.violet),
       (usage.audioCache, KijiColors.cyan),
       (usage.covers, KijiColors.like),
+      (usage.translation, KijiColors.text),
       (usage.temporary, KijiColors.muted),
     ].where((part) => part.$1 > 0).toList();
     return ClipRRect(

@@ -2694,6 +2694,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get misArchivos => 'My files';
 
   @override
+  String get idiomasDeTraduccion => 'Translation languages';
+
+  @override
+  String get idiomasDeTraduccionNota =>
+      'The ones you downloaded to translate lyrics offline.';
+
+  @override
   String get busquedaFrenada =>
       'YouTube isn\'t answering searches right now. Try again in a while.';
 

@@ -28,13 +28,15 @@ void main() {
     write('cache/stream_cache/a.webm', 3000);
     write('cache/stream_cache/b.m4a.part', 500);
     write('support/artwork/x.img', 200);
+    write('support/translation/en-es/modelo.bin', 700);
     write('tmp/algo/y.bin', 100);
     final usage = await cleaner.measure(downloads: 9000, free: (_) async => 123);
     expect(usage.audioCache, 3500);
     expect(usage.covers, 200);
+    expect(usage.translation, 700, reason: 'QA 1.0 en Android: no se contaba');
     expect(usage.temporary, 100);
     expect(usage.downloads, 9000);
-    expect(usage.total, 12800);
+    expect(usage.total, 13500);
     expect(usage.free, 123);
   });
 
