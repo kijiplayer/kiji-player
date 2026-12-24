@@ -147,6 +147,35 @@ fuera de la ventana, y se miran las capturas.
 | 30 | Temporizador, «En un momento exacto»: «−5 s» en 0:00 y «+5 s» al final se veían activos y no hacían nada | `sleep_timer_moment_test` |
 | 31 | Colores de acento y de la canción: sin nombre para el lector de pantalla (salió al arreglar otro punto) | `qa_controles_test` |
 
+## 6b. Problemas encontrados y arreglados (Android)
+
+| # | Problema | Prueba que lo cuida |
+|---|---|---|
+| 1 | Los servidores propios por HTTP (Navidrome, WebDAV en casa) no conectaban: Android bloqueaba el tráfico sin cifrar | `android_manifest_test` |
+| 2 | La isla de música, aun escondida, gastaba batería dibujando | `experiencia` |
+| 3 | Ecualizador: al desplazar la pantalla se movían las bandas | `sound_screen_test` |
+| 4 | El sonido 8D anulaba el ecualizador y Volumen parejo (compiten por el mismo efecto del sistema) | `sound_screen_test`, `efectos_android` |
+| 5 | Una descarga se perdía si Kiji se cerraba a mitad | `downloads_test` |
+| 6 | Sin silencios: la duración mostrada era la de la canción anterior | `sin_silencios` |
+| 7 | Almacenamiento contaba dos veces la caché de audio y no contaba los idiomas de traducción | `storage_screen_test` |
+| 8 | Reproductor inmersivo: faltaban Sonido, temporizador, momento, playlist y ficha | `controles` |
+| 9 | Playlist, Descargadas, ficha y Tu resumen cortados con el teléfono en horizontal | `playlist_screen_test`, `wrapped_test` |
+| 10 | Letra del sistema al 200 %: tarjetas y botones que se salían | `letra_grande_android_test` |
+| 11 | La barra de la notificación avanzaba a 1× con otra velocidad puesta | `media_notification_test` |
+| 12 | Al pasar canciones rápido se pedía la letra de todas y LRCLIB frenaba a Kiji | `lyrics_word_race_test` |
+| 13 | Pantalla dividida: el mini-reproductor se desbordaba 12–52 px | `letra_grande_android_test` |
+| 14 | Tableta con teclado abierto: Buscar se desbordaba | `letra_grande_android_test`, `casos_dificiles` |
+| 15 | Si YouTube frena las búsquedas, el aviso le echaba la culpa a la conexión | `search_screen_test` |
+| 16 | «Estadísticas» abría «Tu resumen»: la semana, los logros y los artistas del mes no tenían entrada | `inicio_accesos_test` |
+| 17 | La tarjeta de racha y la frase del día no se mostraban, aunque sus interruptores seguían en Ajustes | `inicio_accesos_test` |
+| 18 | «En 1 días», «1 horas de música» y parecidos | `inicio_accesos_test` |
+| 19 | Tus artistas: nombres tapados por el círculo de al lado | `home_v1_test` |
+| 20 | Los archivos de un servidor sin datos contaban al servidor como artista | `home_v1_test` |
+| 21 | Selector de íconos: el lector de pantalla leía nombres internos | `app_icon_test` |
+| 22 | El logo era un cuadro negro en Papel y Recorte | `selected_contrast_test` |
+| 23 | La portada que no llegó por falta de internet no volvía a pedirse | `portada_reintento_test` |
+| 24 | Fila de controles del reproductor, 0,2 px fuera en columnas angostas | `controles_angostos_test` |
+
 ## 7. Todos los elementos
 
 Con «no aplica» o ⚠️ en una nota se explica por qué. Los elementos «desactivados» se comprobaron en el estado en que no

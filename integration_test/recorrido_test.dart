@@ -331,6 +331,8 @@ Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container,
     final result = find.byKey(ValueKey('resultado-${tx.tema}'));
     for (var i = 0; i < 30 && result.evaluate().isEmpty; i++) {
       await _settle(tester, 2); // un emulador tarda más
+      // En Android, el teclado de verdad puede pisar lo escrito: se escribe de nuevo.
+      if (i % 6 == 5) await tester.enterText(field.first, tx.tema);
     }
     await tester.tap(result);
     await _settle(tester, 4);
