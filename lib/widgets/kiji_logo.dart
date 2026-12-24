@@ -31,6 +31,22 @@ class KijiLogo extends StatelessWidget {
       );
 }
 
+/// El fondo del logo: oscuro, y claro cuando el estilo pinta las barras con tinta (Papel y Recorte),
+/// que sobre el fondo oscuro no se veían.
+Color kijiLogoTile(Color first, Color last) {
+  const dark = Color(0xFF0B0B14), light = Color(0xFFF7F4EC);
+  double worst(Color tile) {
+    double contrast(Color c) {
+      final a = c.computeLuminance() + 0.05, b = tile.computeLuminance() + 0.05;
+      return math.max(a, b) / math.min(a, b);
+    }
+
+    return math.min(contrast(first), contrast(last));
+  }
+
+  return worst(dark) >= 3 || worst(dark) >= worst(light) ? dark : light;
+}
+
 /// Dibuja el logo. La bienvenida lo anima con [grow] y [breath].
 class KijiLogoPainter extends CustomPainter {
   KijiLogoPainter({this.grow = const [1, 1, 1, 1, 1], this.breath, this.border = false});
@@ -49,7 +65,7 @@ class KijiLogoPainter extends CustomPainter {
     final s = size.width / 200;
     canvas.scale(s);
     final bg = RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 200, 200), const Radius.circular(46));
-    canvas.drawRRect(bg, Paint()..color = const Color(0xFF0B0B14));
+    canvas.drawRRect(bg, Paint()..color = kijiLogoTile(KijiColors.violet, KijiColors.cyan));
     if (border) {
       canvas.drawRRect(
         bg,
