@@ -26,6 +26,10 @@ void main() {
       player.play().ignore();
       await Future<void>.delayed(const Duration(milliseconds: 500));
       final session = player.androidAudioSessionId ?? await player.androidAudioSessionIdStream.firstWhere((id) => id != null);
+      // Lo que se muestra en Sonido sale de aquí: si falta uno, esa sección no aparece.
+      final found = await channel.invokeMapMethod<String, bool>('capabilities');
+      debugPrint('=== EFECTOS: disponibles $found ===');
+      expect(found!.values, everyElement(isTrue), reason: 'disponibles: $found');
       final flat = List.filled(10, 0.0);
       // 440 Hz cae en la banda de 500 Hz (de 354 a 707): se baja 12 dB.
       final cut = [...flat]..[4] = -12;

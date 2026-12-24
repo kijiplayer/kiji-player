@@ -54,6 +54,7 @@ class AndroidSoundEngine extends SoundEngine {
   Future<SoundCapabilities> capabilities() async {
     try {
       final found = await _channel.invokeMapMethod<String, bool>('capabilities') ?? const {};
+      debugPrint('=== SONIDO: el teléfono tiene $found ===');
       return SoundCapabilities(
         bass: found['bass'] ?? false,
         reverb: found['reverb'] ?? false,

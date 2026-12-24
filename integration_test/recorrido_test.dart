@@ -149,6 +149,13 @@ Future<void> _step(WidgetTester tester, String name, Future<void> Function() bod
 /// Selección múltiple: mantener presionada la primera fila, captura, "todas", captura y cerrar.
 Future<void> _selection(WidgetTester tester, String name, {Finder? only}) async {
   final rows = only ?? find.byType(ListTile);
+  // Con el teléfono girado, el encabezado ocupa toda la ventana y las filas todavía no existen: se baja hasta verlas.
+  for (var i = 0; i < 6 && rows.evaluate().isEmpty; i++) {
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    if (page.evaluate().isEmpty) break;
+    await tester.drag(page.last, const Offset(0, -120), warnIfMissed: false);
+    await _settle(tester, 6);
+  }
   if (rows.evaluate().isEmpty) throw StateError('no hay filas para elegir');
   // En una ventana baja (teléfono girado) la primera fila queda debajo del mini-reproductor: se sube
   // la lista primero, como haría una persona.
@@ -331,8 +338,6 @@ Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container,
     final result = find.byKey(ValueKey('resultado-${tx.tema}'));
     for (var i = 0; i < 30 && result.evaluate().isEmpty; i++) {
       await _settle(tester, 2); // un emulador tarda más
-      // En Android, el teclado de verdad puede pisar lo escrito: se escribe de nuevo.
-      if (i % 6 == 5) await tester.enterText(field.first, tx.tema);
     }
     await tester.tap(result);
     await _settle(tester, 4);
@@ -408,6 +413,9 @@ void main() {
         ..padding = bars
         ..viewPadding = bars
         ..systemGestureInsets = bars;
+      // El teclado de verdad del emulador borra lo que escribe la prueba.
+      tester.testTextInput.register();
+      addTearDown(tester.testTextInput.unregister);
     }
     addTearDown(tester.view.reset);
 

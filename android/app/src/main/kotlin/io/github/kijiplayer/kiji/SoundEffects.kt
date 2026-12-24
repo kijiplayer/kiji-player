@@ -167,9 +167,15 @@ object SoundEffects {
                 true, bands.size, // pre-ecualizador con 10 bandas
                 false, 0, // sin compresor multibanda
                 false, 0, // sin post-ecualizador
-                false, // sin limitador
+                true, // limitador
             ).build()
             effect = DynamicsProcessing(0, id, config)
+            // Lo que el ecualizador sube de más en una canción ya grabada al tope: el limitador baja solo esos picos,
+            // sin tocar el resto. Sin él se recortaban (se oía rasposo). El mismo grupo para los dos canales: si uno
+            // se pasa, bajan juntos y la música no se corre de lado.
+            effect.setLimiterAllChannelsTo(
+                DynamicsProcessing.Limiter(true, true, 0, LIMIT_ATTACK_MS, LIMIT_RELEASE_MS, LIMIT_RATIO, LIMIT_DB, 0f),
+            )
             setGains(List(bands.size) { 0.0 })
         }
 
@@ -349,6 +355,11 @@ object SoundEffects {
             if (shared == null) effect.release()
         }
     }
+
+    private const val LIMIT_ATTACK_MS = 1f
+    private const val LIMIT_RELEASE_MS = 60f
+    private const val LIMIT_RATIO = 20f
+    private const val LIMIT_DB = -1.5f
 
     private const val TICK_MS = 30L
     private const val PERIOD_MS = 8000.0

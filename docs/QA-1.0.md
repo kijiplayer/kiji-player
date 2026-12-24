@@ -178,6 +178,8 @@ fuera de la ventana, y se miran las capturas.
 | 25 | Reproductor inmersivo: las marcas del arco pasaban por encima de las esquinas de la portada | `immersive_player_test` |
 | 26 | Portadas de las descargas borrosas y mal encuadradas: a una cuadrada con fondo liso se le recortaba el fondo (15 de 60). Las ya guardadas se recuperan solas | `cover_trim_test`, `cover_upgrade_test` |
 | 27 | Una portada vertical se veía borrosa al llenar el cuadro | `cover_image_test` |
+| 28 | Volumen parejo: la primera vez, una canción fuerte subía a todo volumen a los 5 s y bajaba de golpe al terminar el análisis (9 a 45 s en el teléfono) | `normalize_volume_test`; falta oírlo en el teléfono |
+| 29 | Ecualizador en Android: una canción grabada al tope se recortaba (9 veces más golpes con «Bajos»). Ahora hay un limitador | `sonido_real`, a mano; falta medirlo con el rock |
 
 ## 7. Todos los elementos
 

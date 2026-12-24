@@ -191,7 +191,10 @@ void main() {
       }
     }
 
-    await eventually(() => !saved().contains('yt-a') && saved().contains('yt-c'));
+    await eventually(() {
+      final now = saved(); // una sola lectura: entre dos, el archivo puede cambiar
+      return now.contains('yt-c') && !now.contains('yt-a');
+    });
     c.dispose();
 
     downloads = _FakeDownloads();

@@ -3,7 +3,9 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiji_player/features/loudness/data/loudness_analyzer.dart';
 import 'package:kiji_player/features/loudness/domain/loudness.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
 import 'package:kiji_player/features/yt_music/data/ytm_client.dart';
@@ -36,6 +38,31 @@ void main() {
   test('sin datos o solo silencio, no cambia nada', () {
     expect(normalizationGain(Uint8List(0)), 1);
     expect(normalizationGain(_flat(-58, 100)), 1);
+  });
+
+  test('la idea rápida (Android): tramos cortos repartidos por toda la canción', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('kiji/loudness');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final starts = <double>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'pcm');
+      starts.add((call.arguments as Map)['start'] as double);
+      // Un segundo a 8000 Hz: la primera mitad de la canción, fuerte; la segunda, 20 dB más suave.
+      final value = starts.last < 0.5 ? 13000 : 1300;
+      final data = ByteData(4 + 8000 * 2)..setInt32(0, 8000, Endian.little);
+      for (var i = 0; i < 8000; i++) {
+        data.setInt16(4 + i * 2, i.isEven ? value : -value, Endian.little);
+      }
+      return data.buffer.asUint8List();
+    });
+    final levels = await AndroidLoudnessAnalyzer().quick('/inventada.mp3');
+    expect(starts.length, 8);
+    expect(starts.first, lessThan(0.1));
+    expect(starts.last, greaterThan(0.9));
+    // −8 dBFS en media canción y −28 en la otra mitad: −11 de promedio, 7 por encima de la referencia.
+    expect(_toDb(normalizationGain(levels!)), closeTo(-7, 0.5));
   });
 
   test('el ajuste viene apagado y se guarda', () {

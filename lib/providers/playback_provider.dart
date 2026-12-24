@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart';
@@ -1254,7 +1255,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   Future<void> _dispose() async {
     await _stopTail();
     _levelWatch?.close();
+    _quickLevelWatch?.close();
     _levelFallback?.cancel();
+    _levelGlide?.cancel();
     _saveTimer?.cancel();
     _duckTimer?.cancel();
     unawaited(_sessionSubscription?.cancel());
@@ -1398,21 +1401,32 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   bool _levelKnown = false;
   Timer? _levelFallback;
 
+  /// La idea rápida del volumen, mientras termina el análisis entero.
+  ProviderSubscription<AsyncValue<Uint8List?>>? _quickLevelWatch;
+  bool _levelGuessed = false;
+
+  /// Ya pasó la espera: si no se sabe nada de la canción, va a su volumen normal.
+  bool _levelWaited = false;
+
   void _watchLevel(Track track) {
     _levelWatch?.close();
     _levelWatch = null;
+    _quickLevelWatch?.close();
+    _quickLevelWatch = null;
     if (!ref.read(settingsProvider).normalizeVolume) {
       _levelTrack = null;
       _setLevel(1);
       return;
     }
     // La canción nueva sigue con el nivel de la anterior hasta saber el suyo (así nunca entra de golpe más
-    // fuerte); si a los 5 s no se sabe, vuelve a lo normal.
+    // fuerte); si a los 5 s no se sabe y nadie lo está averiguando, vuelve a lo normal. Antes volvía igual, y como en
+    // un teléfono el análisis tarda más, la canción fuerte subía a todo volumen y recién después bajaba.
     if (_levelTrack != track.id) {
-      _levelKnown = false;
+      _levelKnown = _levelGuessed = _levelWaited = false;
       _levelFallback?.cancel();
       _levelFallback = Timer(const Duration(seconds: 5), () {
-        if (_levelTrack == track.id && !_levelKnown) _setLevel(1);
+        _levelWaited = true;
+        if (_levelTrack == track.id && !ref.read(loudnessProvider(track.id)).isLoading) _levelUnknown();
       });
     }
     _levelTrack = track.id;
@@ -1429,11 +1443,24 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     }
     _levelWatch = ref.listen(loudnessProvider(track.id), (_, next) {
       final loudness = next.value;
-      if (loudness != null && _levelTrack == track.id) {
+      if (_levelTrack != track.id) return;
+      if (loudness != null) {
         _levelKnown = true;
         _setLevel(normalizationGain(loudness.levels));
+      } else if (_levelWaited && !next.isLoading) {
+        _levelUnknown();
       }
     }, fireImmediately: true);
+    _quickLevelWatch = ref.listen(quickLoudnessProvider(track.id), (_, next) {
+      final levels = next.value;
+      if (levels == null || _levelTrack != track.id || _levelKnown) return;
+      _levelGuessed = true;
+      _setLevel(normalizationGain(levels));
+    }, fireImmediately: true);
+  }
+
+  void _levelUnknown() {
+    if (!_levelKnown && !_levelGuessed) _setLevel(1);
   }
 
   /// «Volumen parejo» con el dato de YouTube: reemplaza al análisis del archivo.
@@ -1445,11 +1472,29 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     _setLevel(youTubeNormalizationGain(loudnessDb));
   }
 
+  /// Adónde va [_level]: si la canción ya se oye, llega de a poco (un salto de volumen se nota más que la diferencia).
+  double _levelGoal = 1;
+  Timer? _levelGlide;
+
   void _setLevel(double level) {
-    if (level == _level) return;
-    _level = level;
+    if (level == _levelGoal) return;
+    _levelGoal = level;
+    _levelGlide?.cancel();
     debugPrint('=== SONIDO: volumen parejo ${level.toStringAsFixed(2)} ===');
-    unawaited(_applyVolume());
+    if (!state.isPlaying || state.position < const Duration(milliseconds: 300)) {
+      _level = level;
+      unawaited(_applyVolume());
+      return;
+    }
+    final from = _level;
+    var step = 0;
+    _levelGlide = Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      step++;
+      final t = step / 24; // 1,2 s, parejo para el oído (en dB)
+      _level = t >= 1 ? level : from * pow(level / from, t);
+      if (t >= 1) timer.cancel();
+      unawaited(_applyVolume());
+    });
   }
 
   bool _fadeInPending = false;

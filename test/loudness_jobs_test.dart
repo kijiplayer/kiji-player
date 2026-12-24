@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/loudness/data/loudness_analyzer.dart';
 
 /// Un análisis que termina cuando la prueba quiere, y que se corta con [cancel].
-class _SlowAnalyzer implements LoudnessAnalyzer {
+class _SlowAnalyzer extends LoudnessAnalyzer {
   final started = <String>[];
   var running = 0;
   var maxRunning = 0;

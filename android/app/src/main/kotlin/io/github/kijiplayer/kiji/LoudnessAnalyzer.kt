@@ -25,6 +25,9 @@ object LoudnessAnalyzer {
 
     // Un archivo por vez y fuera del hilo principal.
     private val worker = Executors.newSingleThreadExecutor()
+
+    // Los tramos cortos van aparte: no esperan a que termine el análisis de una canción entera.
+    private val slices = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
     // "cancel" lo sube: el análisis en curso (de otra canción) se corta en el próximo bloque.
@@ -43,7 +46,7 @@ object LoudnessAnalyzer {
                 val path = call.argument<String>("path") ?: return@setMethodCallHandler result.error("args", "sin ruta", null)
                 val start = call.argument<Double>("start") ?: 0.3
                 val seconds = call.argument<Int>("seconds") ?: 30
-                worker.execute {
+                slices.execute {
                     try {
                         val pcm = pcm(path, start, seconds)
                         main.post { result.success(pcm) }

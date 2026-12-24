@@ -16,16 +16,17 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
 
-## Prueba en Android (23/12, EN PAUSA)
+## Prueba en Android (23/12, EN PAUSA desde las 23:35)
 
-Avanzada, sin terminar: la columna Android de `docs/QA-1.0.md` todavía no se llenó. **La 1.0 aún no está lista para «publica».**
+**La 1.0 aún no está lista para «publica».** Lista exacta para seguir, con herramientas y medidas, en `kiji-interno\qa-1.0\android\RETOMAR.md`.
 
-- **Arreglado, con prueba:** servidores por HTTP, gasto de la isla de música, bandas del ecualizador que se movían al desplazar, 8D que
-  anulaba al ecualizador, menú del inmersivo, descargas perdidas al cerrar, duración al pasar sin silencios, Almacenamiento que contaba
-  dos veces, letra del sistema al 200 % y teléfono en horizontal, velocidad en la notificación y letras pedidas al saltar rápido.
-- **Por arreglar:** mini-reproductor en pantalla dividida y `casos_dificiles` en el emulador de Android 14.
-- **Falta:** repetir la ronda visual, la integración completa, el resto de las funciones en el teléfono, la comparación con la 0.9.0, la prueba larga de 2 h,
-  la sincronización real por QR y el cierre. Lista exacta en `kiji-interno\qa-1.0\android\RETOMAR.md`.
+- **Arreglado, con prueba:** 29 problemas, en la sección 6b de `docs/QA-1.0.md`. Los dos últimos (Volumen parejo y limitador del ecualizador) están
+  escritos y probados en la PC; falta comprobarlos con música real en el emulador y en el teléfono.
+- **Bien en el teléfono:** reproducción local, YouTube, descargas y servidores, estilos, estadísticas y logros, letra al 200 %, navegación por botones,
+  corte de internet, sincronización por enlace. Prueba larga: 49 minutos sin cortes (faltan las 2 horas).
+- **Por aclarar:** bajos y 8D no actúan en la prueba `sonido_real` del emulador, y 71 % de CPU con el reproductor abierto en la prueba larga.
+- **Falta:** rondas completas en el emulador (`recorrido`, `controles`, `visual`), 0.9.0 contra 1.0, el resto del teléfono, la columna Android de
+  `QA-1.0.md`, QR y Bluetooth con David, la instalación en la Kiji normal y los instaladores finales.
 
 ## Auditoría completa en Windows (22/12, segunda sesión)
 
