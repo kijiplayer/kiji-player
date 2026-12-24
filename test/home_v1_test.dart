@@ -82,6 +82,16 @@ void main() {
     expect(stars.last.isNew, isTrue);
   });
 
+  test('«Artista desconocido» suma minutos, pero no es un artista', () {
+    setKijiLocale(const Locale('es'));
+    final now = DateTime(2026, 12, 16, 20);
+    final log = const ListeningLog().add(tx.artistaDesconocido, 600, now).add('Glass Harbor', 60, now);
+    expect(log.summary(now).minutes, 11);
+    expect([for (final (name, _) in log.summary(now).topArtists) name], ['Glass Harbor']);
+    final history = [HistoryEntry(track: _t('a', artist: tx.artistaDesconocido), lastPlayed: now, playCount: 3)];
+    expect(constellationFor(history, const []), isEmpty);
+  });
+
   test('Constelación: los círculos no se pisan y quedan dentro', () {
     for (final width in [340.0, 390.0, 900.0]) {
       const height = 290.0;

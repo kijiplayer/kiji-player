@@ -382,7 +382,7 @@ class YourWeekCard extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  _Figure(value: '${week.minutes}', label: tx.minutosEscuchados),
+                  _Figure(value: '${week.minutes}', label: tx.minutosEscuchados(week.minutes)),
                   _Figure(value: week.topArtist ?? '—', label: tx.artistaTop, small: true),
                   _Figure(value: '$streak', label: tx.diasDeRacha(streak)),
                   Icon(Icons.chevron_right_rounded, color: KijiColors.muted),

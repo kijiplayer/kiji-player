@@ -363,7 +363,7 @@ class _MinutesCard extends StatelessWidget {
         const Spacer(),
         Text(tx.resumenEscuchaste, style: TextStyle(color: _soft, fontSize: 20)),
         FittedBox(child: Text('${stats.minutes}', style: _big(110))),
-        Text(tx.resumenMinutos, style: _big(32)),
+        Text(tx.resumenMinutos(stats.minutes), style: _big(32)),
         const SizedBox(height: 24),
         Text(
           tx.resumenDiasYArtistas(stats.activeDays, stats.artistCount),
@@ -575,7 +575,7 @@ class WrappedPoster extends StatelessWidget {
             const SizedBox(width: 8),
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Text(tx.resumenMinutos, style: TextStyle(color: _soft, fontSize: 18)),
+              child: Text(tx.resumenMinutos(stats.minutes), style: TextStyle(color: _soft, fontSize: 18)),
             ),
           ],
         ),

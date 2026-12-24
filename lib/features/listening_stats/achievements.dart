@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
@@ -73,7 +75,16 @@ class AchievementsGrid extends StatelessWidget {
   final List<ListeningAchievement> achievements;
 
   @override
-  Widget build(BuildContext context) => Wrap(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // Columnas de unos 100 px que ocupan todo el ancho (antes quedaba un hueco a la derecha).
+      const gap = 8.0;
+      final columns = max(2, ((box.maxWidth + gap) / (100 + gap)).floor());
+      return _wrap(context, (box.maxWidth - gap * (columns - 1)) / columns);
+    },
+  );
+
+  Widget _wrap(BuildContext context, double width) => Wrap(
     spacing: 8,
     runSpacing: 12,
     children: [
@@ -89,7 +100,7 @@ class AchievementsGrid extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             onTap: a.earned ? () => AchievementShareScreen.open(context, a) : null,
             child: SizedBox(
-              width: 100,
+              width: width,
               child: Column(
                 children: [
                   Container(
@@ -222,7 +233,7 @@ class AchievementPoster extends StatelessWidget {
               Text('${achievement.goal}', style: KijiText.display(size: 96).copyWith(color: Colors.white, height: 1)),
               Text(
                 switch (achievement.kind) {
-                  AchievementKind.hours => tx.logroHorasDeMusica,
+                  AchievementKind.hours => tx.logroHorasDeMusica(achievement.goal),
                   AchievementKind.artists => tx.logroArtistasDistintos,
                   AchievementKind.days => tx.logroDiasConMusica,
                 },

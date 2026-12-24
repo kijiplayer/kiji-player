@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:smb_connect/smb_connect.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/track.dart';
 import '../domain/media_server.dart';
 
@@ -108,7 +109,7 @@ class SmbClient {
     return Track(
       id: serverTrackId(ServerKind.smb, server.id, path),
       title: titleFromFileName(parts.last),
-      artist: parts.length >= 3 ? parts[parts.length - 3] : server.name,
+      artist: parts.length >= 3 ? parts[parts.length - 3] : tx.artistaDesconocido,
       album: parts.length >= 2 ? parts[parts.length - 2] : null,
       coverColor: Color(_colors[index % _colors.length]),
       audioUrl: path,

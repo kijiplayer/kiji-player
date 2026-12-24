@@ -100,6 +100,8 @@ void main() {
     expect(tx.resumenDiasYArtistas(3, 1), 'En 3 días con música, con 1 artista distinto.');
     expect(tx.resumenMejorDia('hoy', 1), 'Tu mejor día: hoy, 1 minuto');
     expect(tx.cancionesRecordadas(1), '1 canción recordada');
+    expect(tx.logroHorasDeMusica(1), 'hora de música');
+    expect(tx.diasDeRacha(1), 'día de racha');
     setKijiLocale(const Locale('en'));
     expect(tx.resumenDiasYArtistas(1, 1), 'Across 1 day with music, with 1 artist.');
     expect(tx.cancionesParaBajar(1), '1 song to download.');

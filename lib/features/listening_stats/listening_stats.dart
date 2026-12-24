@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/track.dart';
 import '../../providers/playback_provider.dart';
 import '../../utils/json_file.dart';
@@ -70,7 +71,7 @@ class ListeningLog {
       }
     }
     final today = nextDays.putIfAbsent(key, () => {});
-    final name = artist.trim().isEmpty ? '?' : artist.trim();
+    final name = isKnownArtist(artist) ? artist.trim() : '?';
     today[name] = (today[name] ?? 0) + seconds;
     final hourRow = nextHours.putIfAbsent(key, () => List.filled(24, 0));
     hourRow[now.hour] += seconds;
@@ -322,6 +323,10 @@ final listeningStatsProvider = NotifierProvider<ListeningStatsNotifier, Listenin
 
 /// Reloj (se cambia en las pruebas).
 final listeningClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Si se sabe quién es: «Artista desconocido» (archivos sin datos) suma minutos, pero no compite con
+/// los artistas de verdad en los resúmenes, los logros ni la constelación.
+bool isKnownArtist(String artist) => artist.trim().isNotEmpty && artist.trim() != tx.artistaDesconocido;
 
 /// Suma el tiempo que suena algo, de a 10 s, al artista que suena. El temporizador se cancela
 /// cuando se desecha el provider (al cerrar Kiji).

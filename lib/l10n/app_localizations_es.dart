@@ -5832,7 +5832,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tuSemana => 'Tu semana';
 
   @override
-  String get minutosEscuchados => 'minutos';
+  String minutosEscuchados(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'minutos',
+      one: 'minuto',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get artistaTop => 'artista top';
@@ -6165,7 +6173,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resumenEscuchaste => 'Escuchaste';
 
   @override
-  String get resumenMinutos => 'minutos';
+  String resumenMinutos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'minutos',
+      one: 'minuto',
+    );
+    return '$_temp0';
+  }
 
   @override
   String resumenDiasYArtistas(int p0, int p1) {
@@ -6330,7 +6346,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logroNuevo => 'Logro en Kiji';
 
   @override
-  String get logroHorasDeMusica => 'horas de música';
+  String logroHorasDeMusica(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'horas de música',
+      one: 'hora de música',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get logroArtistasDistintos => 'artistas distintos';

@@ -9302,8 +9302,8 @@ abstract class AppLocalizations {
   /// Tu semana: debajo del número de minutos escuchados.
   ///
   /// In es, this message translates to:
-  /// **'minutos'**
-  String get minutosEscuchados;
+  /// **'{count, plural, =1{minuto} other{minutos}}'**
+  String minutosEscuchados(int count);
 
   /// Tu semana: debajo del artista que más escuchaste.
   ///
@@ -9818,8 +9818,8 @@ abstract class AppLocalizations {
   /// Wrapped: after the minutes number
   ///
   /// In es, this message translates to:
-  /// **'minutos'**
-  String get resumenMinutos;
+  /// **'{count, plural, =1{minuto} other{minutos}}'**
+  String resumenMinutos(int count);
 
   /// Wrapped: active days and artist count
   ///
@@ -10034,8 +10034,8 @@ abstract class AppLocalizations {
   /// Achievement poster: under the number
   ///
   /// In es, this message translates to:
-  /// **'horas de música'**
-  String get logroHorasDeMusica;
+  /// **'{count, plural, =1{hora de música} other{horas de música}}'**
+  String logroHorasDeMusica(int count);
 
   /// Achievement poster: under the number
   ///

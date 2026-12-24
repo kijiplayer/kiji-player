@@ -1,5 +1,6 @@
 import '../../models/track.dart';
 import '../history/listening_history.dart';
+import 'listening_stats.dart' show isKnownArtist;
 
 /// Un artista de la constelación de Inicio (1.0).
 class ConstellationStar {
@@ -29,7 +30,7 @@ List<ConstellationStar> constellationFor(
   final tracks = <String, List<HistoryEntry>>{};
   for (final e in history) {
     final name = e.track.artist.trim();
-    if (name.isEmpty) continue;
+    if (!isKnownArtist(name)) continue;
     plays[name] = (plays[name] ?? 0) + e.playCount;
     (tracks[name] ??= []).add(e);
   }
@@ -48,7 +49,7 @@ List<ConstellationStar> constellationFor(
   final added = <String>{};
   for (final t in recommended) {
     final name = t.artist.trim();
-    if (name.isEmpty || known.contains(name.toLowerCase()) || !added.add(name.toLowerCase())) continue;
+    if (!isKnownArtist(name) || known.contains(name.toLowerCase()) || !added.add(name.toLowerCase())) continue;
     stars.add(ConstellationStar(
       artist: name,
       tracks: [for (final r in recommended) if (r.artist.trim() == name) r],
