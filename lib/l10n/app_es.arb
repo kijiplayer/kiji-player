@@ -1847,6 +1847,16 @@
   "sinConexionLaMusicaQuedoEn": "Sin conexión: la música quedó en pausa. Cuando vuelva internet, toca play.",
   "pasamosALaSiguiente": "Pasamos a la siguiente.",
   "youtubeNoEstaDejandoReproducirAhora": "YouTube no está dejando reproducir ahora. Prueba en un rato o escucha tu música guardada.",
+  "cargando": "Cargando",
+  "noSePudoReproducirTocaPlay": "No se pudo reproducir. Toca play para probar otra vez.",
+  "descargaDanadaSuenaPorInternet": "La descarga de «{p0}» está dañada: suena por internet. Puedes descargarla otra vez.",
+  "@descargaDanadaSuenaPorInternet": {
+    "placeholders": {
+      "p0": {
+        "type": "Object?"
+      }
+    }
+  },
   "noSePudoReproducirPasamosA": "No se pudo reproducir «{p0}». Pasamos a la siguiente.",
   "@noSePudoReproducirPasamosA": {
     "placeholders": {

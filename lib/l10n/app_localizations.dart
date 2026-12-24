@@ -4763,6 +4763,24 @@ abstract class AppLocalizations {
   /// **'YouTube no está dejando reproducir ahora. Prueba en un rato o escucha tu música guardada.'**
   String get youtubeNoEstaDejandoReproducirAhora;
 
+  /// No description provided for @cargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando'**
+  String get cargando;
+
+  /// No description provided for @noSePudoReproducirTocaPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo reproducir. Toca play para probar otra vez.'**
+  String get noSePudoReproducirTocaPlay;
+
+  /// No description provided for @descargaDanadaSuenaPorInternet.
+  ///
+  /// In es, this message translates to:
+  /// **'La descarga de «{p0}» está dañada: suena por internet. Puedes descargarla otra vez.'**
+  String descargaDanadaSuenaPorInternet(Object? p0);
+
   /// No description provided for @noSePudoReproducirPasamosA.
   ///
   /// In es, this message translates to:

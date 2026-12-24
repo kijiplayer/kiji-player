@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 
 import '../../providers/playback_provider.dart';
+import '../../widgets/nocturne/loading_ring.dart';
 import '../customize/presentation/track_text.dart';
 import '../favorites/favorites.dart';
 
@@ -75,11 +76,11 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
               child: Center(
                 // El ícono, proporcional al botón (más de la mitad del lado corto).
                 child: LayoutBuilder(
-                  builder: (context, box) => Icon(
-                    icon,
-                    size: (box.biggest.shortestSide * (main ? 0.62 : 0.55)).clamp(48.0, 220.0),
-                    color: main ? Colors.black : ink,
-                  ),
+                  builder: (context, box) {
+                    final size = (box.biggest.shortestSide * (main ? 0.62 : 0.55)).clamp(48.0, 220.0);
+                    final glyph = Icon(icon, size: size, color: main ? Colors.black : ink);
+                    return main ? LoadingRing(size: size, width: 6, color: Colors.black, child: glyph) : glyph;
+                  },
                 ),
               ),
             ),

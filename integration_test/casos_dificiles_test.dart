@@ -215,6 +215,57 @@ void main() {
     expect(await app.close(), isEmpty);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  testWidgets('Tocar play apenas abre Kiji, en cualquier momento: siempre suena, y la siguiente también', (tester) async {
+    // Kiji prepara sola la canción restaurada a los 2 s: tocar play justo ahí la dejaba en pausa, o el reproductor
+    // trabado hasta reiniciar la app (24/12/2026).
+    var app = await QaApp.start(tester, 'apenas', size: const Size(1280, 720));
+    final tracks = app.tracks;
+    await tester.runAsync(() => app.player.playQueue(tracks, startIndex: 1));
+    await until(app, () => now(app).isPlaying, 'suena');
+    await tester.runAsync(() => app.player.seekTo(const Duration(seconds: 5)));
+    await wait(app, const Duration(milliseconds: 500));
+    await tester.runAsync(() => app.player.saveNow());
+    expect(await app.close(), isEmpty);
+    for (final ms in [0, 900, 1700, 1900, 1960, 2000, 2030, 2060, 2100, 2150, 2250, 2600]) {
+      app = await QaApp.start(tester, 'apenas', size: const Size(1280, 720), keepData: true, library: tracks);
+      await until(app, () => now(app).track != null, 'se restaura');
+      final clock = Stopwatch()..start();
+      while (clock.elapsedMilliseconds < ms) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      app.where = 'play a los $ms ms';
+      unawaited(app.player.togglePlayPause());
+      // Un segundo toque, impaciente, no molesta.
+      if (ms.isEven && ms > 1950) {
+        await tester.pump(const Duration(milliseconds: 40));
+        if (!now(app).isPlaying) unawaited(app.player.togglePlayPause());
+      }
+      await until(app, () => now(app).isPlaying && now(app).isInitialized, 'play a los $ms ms: suena', seconds: 8);
+      final from = now(app).position;
+      await until(app, () => now(app).position > from + const Duration(milliseconds: 500), 'play a los $ms ms: avanza', seconds: 8);
+      expect(now(app).track!.id, tracks[1].id);
+      expect(now(app).position, greaterThan(const Duration(seconds: 4)), reason: 'desde donde estaba');
+      unawaited(app.player.nextTrack());
+      await until(app, () => now(app).track!.id == tracks[2].id && now(app).isPlaying && now(app).position > const Duration(milliseconds: 300), 'play a los $ms ms: la siguiente', seconds: 8);
+      expect(await app.close(), isEmpty, reason: 'play a los $ms ms');
+    }
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  testWidgets('En pausa, llevar la barra hasta el final no arranca la siguiente', (tester) async {
+    final app = await QaApp.start(tester, 'final', size: const Size(1280, 720));
+    await tester.runAsync(() => app.player.playQueue(app.tracks, startIndex: 0));
+    await until(app, () => now(app).isPlaying, 'suena');
+    await tester.runAsync(() => app.player.pause());
+    await until(app, () => !now(app).isPlaying, 'en pausa');
+    await tester.runAsync(() => app.player.seekToProgress(1));
+    await wait(app, const Duration(seconds: 3));
+    expect(now(app).isPlaying, isFalse);
+    expect(now(app).track!.id, app.tracks[0].id);
+    unawaited(app.player.togglePlayPause());
+    await until(app, () => now(app).track!.id == app.tracks[1].id && now(app).isPlaying, 'al tocar play, sigue');
+    expect(await app.close(), isEmpty);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   testWidgets('Archivos dañados, vacíos o borrados: avisa y sigue; y el teclado desde cualquier pantalla', (tester) async {
     final app = await QaApp.start(tester, 'danado', size: const Size(1280, 720));
     final bad = File('${demoRoot.path}/tonos/roto.mp3')..writeAsBytesSync(List.generate(4000, (i) => (i * 7919) % 256));

@@ -2849,6 +2849,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'YouTube no está dejando reproducir ahora. Prueba en un rato o escucha tu música guardada.';
 
   @override
+  String get cargando => 'Cargando';
+
+  @override
+  String get noSePudoReproducirTocaPlay =>
+      'No se pudo reproducir. Toca play para probar otra vez.';
+
+  @override
+  String descargaDanadaSuenaPorInternet(Object? p0) {
+    return 'La descarga de «$p0» está dañada: suena por internet. Puedes descargarla otra vez.';
+  }
+
+  @override
   String noSePudoReproducirPasamosA(Object? p0) {
     return 'No se pudo reproducir «$p0». Pasamos a la siguiente.';
   }

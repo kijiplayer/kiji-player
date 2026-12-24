@@ -201,6 +201,11 @@ fuera de la ventana, y se miran las capturas.
 | 48 | Nocturne: el resplandor del play no respiraba en Android (quedaba siempre a plena intensidad) y dejaba unos 25 errores por segundo en el registro mientras sonaba | `nocturne_test`, registro del emulador |
 | 49 | Avisos largos (sin conexión, YouTube frenando, listas vacías) pegados al borde y sin centrar; en Buscar la pestaña elegida quedaba fuera de la vista | `search_screen_test` |
 | 50 | Importar por enlace: una playlist de YouTube Music de más de 50 llegaba cortada a 50 sin avisar y con el nombre «YouTube Music»; ahora entra completa y con su nombre (también al abrirla desde Kiji). Si la página de Spotify, Apple Music o SoundCloud corta la lista, se avisa | `link_import_test`, enlace real en el emulador |
+| 51 | Letra: en piezas instrumentales mostraba «[Música]» (anotación de los subtítulos automáticos de YouTube) como si fuera letra | `lyrics_screen_test` |
+| 52 | Tocar play unos 2 s después de abrir Kiji (justo cuando prepara sola la canción restaurada), o varias canciones seguidas al abrir: quedaba en pausa sin decir nada, o el reproductor se trababa y ninguna canción sonaba hasta reiniciar la app (también en la 0.9.0, en Android y en Windows). Ahora un play gana siempre, y si el reproductor se traba se suelta solo | `test/player_opener_test.dart`, `test/play_al_abrir_test.dart` e `integration_test/casos_dificiles_test.dart` |
+| 53 | Tocar play en una canción de internet no mostraba nada durante unos segundos, y el aviso de «no se pudo reproducir» tapaba el play y culpaba a YouTube aunque la canción estuviera descargada. Ahora gira un anillo alrededor del play (y la notificación responde al toque), los avisos salen arriba y dicen lo que pasó | `test/cargando_test.dart` |
+| 54 | Sin conexión, una cola de un servidor propio (o una cola entera que no abre, con «repetir») daba vueltas sin parar entre las canciones, con un aviso por cada una. Y un corte mientras estaba en pausa hacía sonar la música sola. Ahora se detiene con un solo aviso, y en pausa nada suena solo | `test/play_al_abrir_test.dart` |
+| 55 | Una descarga dañada (a medias o rota) no sonaba nunca, aunque hubiera internet. Ahora suena por internet, avisa que se puede descargar otra vez y no borra nada | `_openFile` en `playback_provider.dart` |
 
 ## 7. Todos los elementos
 

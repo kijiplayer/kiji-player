@@ -9,6 +9,7 @@ import 'package:kiji_player/l10n/l10n.dart';
 import '../../providers/playback_provider.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/album_cover.dart';
+import '../../widgets/nocturne/loading_ring.dart';
 import '../sleep_timer/presentation/timer_waveform.dart';
 import '../customize/presentation/track_text.dart';
 import 'desktop_window.dart';
@@ -159,11 +160,14 @@ class MiniModeView extends ConsumerWidget {
                             onPressed: track == null ? null : notifier.previousTrack,
                             icon: const Icon(Icons.skip_previous_rounded),
                           ),
-                          IconButton.filled(
-                            key: const Key('mini-mode-play'),
-                            tooltip: playing ? tx.pausar : tx.reproducir,
-                            onPressed: track == null ? null : notifier.togglePlayPause,
-                            icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                          LoadingRing(
+                            size: 46,
+                            child: IconButton.filled(
+                              key: const Key('mini-mode-play'),
+                              tooltip: playing ? tx.pausar : tx.reproducir,
+                              onPressed: track == null ? null : notifier.togglePlayPause,
+                              icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                            ),
                           ),
                           IconButton(
                             tooltip: tx.siguiente,

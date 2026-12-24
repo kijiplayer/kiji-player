@@ -1,0 +1,232 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiji_player/features/playback_memory/data/playback_memory_store.dart';
+import 'package:kiji_player/features/playback_memory/domain/playback_snapshot.dart';
+import 'package:kiji_player/models/track.dart';
+import 'package:kiji_player/providers/playback_provider.dart';
+import 'package:kiji_player/utils/app_visible.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
+import 'support/fake_audio.dart';
+
+class _Paths extends PathProviderPlatform {
+  _Paths(this.path);
+  final String path;
+  @override
+  Future<String?> getApplicationSupportPath() async => path;
+  @override
+  Future<String?> getApplicationDocumentsPath() async => path;
+  @override
+  Future<String?> getApplicationCachePath() async => p.join(path, 'cache');
+  @override
+  Future<String?> getTemporaryPath() async => p.join(path, 'tmp');
+}
+
+/// El reproductor de Kiji de punta a punta, con un motor simulado: abrir con una canción restaurada y tocar play en
+/// cualquier momento. Antes, según el instante, quedaba en pausa sin decir nada o trabado (24/12/2026).
+void main() {
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory dir;
+  late FakeJustAudio engine;
+  late ProviderContainer kiji;
+  Timer? frames;
+  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('kiji_play_');
+    PathProviderPlatform.instance = _Paths(dir.path);
+    // La pantalla «se dibuja» 60 veces por segundo (el arranque espera al primer cuadro).
+    frames = Timer.periodic(const Duration(milliseconds: 16), (_) {
+      binding.handleBeginFrame(null);
+      binding.handleDrawFrame();
+    });
+    debugAppVisible = () async {};
+    // Todo lo de estas pruebas está en el dispositivo: sin conexión, Kiji no busca nada afuera.
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(connectivity, (call) async => ['none']);
+  });
+  tearDown(() async {
+    kiji.dispose();
+    frames?.cancel();
+    debugAppVisible = null;
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(connectivity, null);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    try {
+      dir.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Windows a veces tarda en soltar un archivo: la carpeta temporal se borra sola después.
+    }
+  });
+
+  Track song(String name) {
+    final file = File(p.join(dir.path, '$name.mp3'))..writeAsBytesSync([1]);
+    return Track(
+      id: name,
+      title: 'Marea $name',
+      artist: 'The Velvet Tides',
+      coverColor: const Color(0xFF445566),
+      durationMs: 180000,
+      source: TrackSource.local,
+      audioUrl: file.path,
+    );
+  }
+
+  PlaybackState now() => kiji.read(playbackProvider);
+  PlaybackNotifier player() => kiji.read(playbackProvider.notifier);
+  Future<void> wait(int ms) => Future<void>.delayed(Duration(milliseconds: ms));
+  Future<void> until(bool Function() ready, String what, {int ms = 5000}) async {
+    for (var i = 0; i < ms / 10; i++) {
+      if (ready()) return;
+      await wait(10);
+    }
+    fail('no pasó: $what (cargas: ${engine.loads})');
+  }
+
+  /// Abre Kiji con [names] en la cola, la primera a los 65 s, y espera a que la restaure.
+  Future<void> open(List<String> names, {Duration? create, Duration? slowLoad, String repeat = 'off'}) async {
+    engine = FakeJustAudio.install(create: create, slowLoad: slowLoad);
+    await PlaybackMemoryStore(directory: () async => dir).save(
+      PlaybackSnapshot(
+        queue: [for (final name in names) song(name)],
+        currentIndex: 0,
+        positionMs: 65000,
+        repeatMode: repeat,
+        shuffleEnabled: false,
+      ),
+    );
+    kiji = ProviderContainer()..listen(playbackProvider, (_, _) {});
+    await until(() => now().track != null, 'la cola restaurada');
+    expect(now().position, const Duration(seconds: 65));
+    expect(now().isPlaying, isFalse);
+  }
+
+  for (final ms in [0, 300, 1900, 1980, 2050, 2150, 2400]) {
+    test('Play $ms ms después de abrir: suena la restaurada, y después la siguiente', () async {
+      await open(['a', 'b', 'c'], create: const Duration(milliseconds: 250));
+      await wait(ms);
+      unawaited(player().play());
+      await until(() => engine.sounding == 'a.mp3', 'que suene la restaurada');
+      expect(now().position.inSeconds, greaterThanOrEqualTo(65));
+      // Lo que preparaba la restaurada a los 2 s ya no molesta.
+      await wait(ms < 2100 ? 2300 - ms : 0);
+      expect(engine.sounding, 'a.mp3');
+      expect(engine.loads, ['a.mp3'], reason: 'una sola carga');
+      await player().nextTrack();
+      await until(() => engine.sounding == 'b.mp3', 'que suene la siguiente');
+    });
+  }
+
+  test('Una lenta: tocar play varias veces no la empieza de nuevo, y se ve que está cargando', () async {
+    await open(['lenta', 'b'], slowLoad: const Duration(milliseconds: 1200));
+    unawaited(player().play());
+    await wait(100);
+    expect(now().isLoading, isFalse, reason: 'todavía no: una del dispositivo está al instante');
+    await wait(500);
+    expect(now().isLoading, isTrue);
+    unawaited(player().togglePlayPause());
+    await wait(200);
+    unawaited(player().togglePlayPause());
+    await until(() => engine.sounding == 'lenta.mp3', 'que suene');
+    expect(engine.loads, ['lenta.mp3']);
+    await wait(50);
+    expect(now().isLoading, isFalse);
+  });
+
+  test('Play mientras se prepara sola la restaurada: suena apenas está lista', () async {
+    await open(['lenta', 'b'], slowLoad: const Duration(milliseconds: 1500));
+    await until(() => engine.loads.isNotEmpty, 'que se prepare sola');
+    expect(now().isLoading, isFalse, reason: 'nadie tocó play');
+    await wait(200);
+    unawaited(player().play());
+    await until(() => engine.sounding == 'lenta.mp3', 'que suene');
+    expect(engine.loads, ['lenta.mp3']);
+  });
+
+  test('Pausa mientras carga: queda lista y en silencio; al tocar play suena', () async {
+    await open(['lenta', 'b'], slowLoad: const Duration(milliseconds: 800));
+    unawaited(player().play());
+    await wait(500);
+    expect(now().isLoading, isTrue);
+    await player().pause();
+    expect(now().isLoading, isFalse);
+    await until(() => now().isInitialized, 'que quede lista');
+    await wait(200);
+    expect(engine.sounding, isNull);
+    expect(now().isPlaying, isFalse);
+    await player().play();
+    await until(() => engine.sounding == 'lenta.mp3', 'que suene al tocar play');
+  });
+
+  test('Mover la barra antes de que esté lista: empieza desde ahí', () async {
+    await open(['a', 'b']);
+    await player().seekTo(const Duration(seconds: 90));
+    expect(now().position, const Duration(seconds: 90));
+    unawaited(player().play());
+    await until(() => engine.sounding == 'a.mp3', 'que suene');
+    expect(now().position.inSeconds, inInclusiveRange(90, 92));
+    await player().playQueue([song('lenta'), song('b')]).timeout(
+      const Duration(milliseconds: 200),
+      onTimeout: () => player().seekToProgress(0.5),
+    );
+    await until(() => engine.sounding == 'lenta.mp3', 'que suene la lenta', ms: 8000);
+    await wait(50);
+    expect(now().position.inSeconds, inInclusiveRange(90, 92));
+  });
+
+  test('Un corte en pausa no hace sonar nada; al tocar play sigue desde ahí', () async {
+    await open(['a', 'b']);
+    unawaited(player().play());
+    await until(() => engine.sounding == 'a.mp3', 'que suene');
+    await player().pause();
+    await wait(50);
+    engine.players.values.single.fail();
+    await wait(500);
+    expect(engine.sounding, isNull);
+    expect(now().track?.id, 'a');
+    expect(now().isPlaying, isFalse);
+    expect(kiji.read(playbackNoticeProvider), isNull);
+    unawaited(player().play());
+    await until(() => engine.sounding == 'a.mp3', 'que vuelva a sonar');
+    expect(now().position.inSeconds, inInclusiveRange(64, 68));
+  });
+
+  test('Una cola entera que no abre, con «repetir»: se detiene en vez de dar vueltas', () async {
+    await open(['danada1', 'danada2', 'danada3'], repeat: 'all');
+    unawaited(player().play());
+    await wait(1500);
+    expect(engine.loads.length, lessThanOrEqualTo(4));
+    expect(engine.sounding, isNull);
+    expect(now().isPlaying, isFalse);
+    expect(now().isLoading, isFalse);
+  });
+
+  test('Sin conexión, una cola de un servidor propio: avisa y queda en pausa, sin dar vueltas', () async {
+    engine = FakeJustAudio.install();
+    kiji = ProviderContainer()..listen(playbackProvider, (_, _) {});
+    var notices = 0;
+    kiji.listen(playbackNoticeProvider, (_, notice) => notices += notice == null ? 0 : 1);
+    await wait(200);
+    unawaited(
+      player().playQueue([
+        for (var i = 0; i < 6; i++)
+          Track(
+            id: 'ia-marea/$i.flac',
+            title: 'Marea $i',
+            artist: 'The Velvet Tides',
+            coverColor: const Color(0xFF445566),
+            durationMs: 180000,
+            source: TrackSource.remote,
+            audioUrl: 'https://example.invalid/$i.flac',
+          ),
+      ]),
+    );
+    await wait(1500);
+    expect(engine.sounding, isNull);
+    expect(now().isPlaying, isFalse);
+    expect(notices, 1);
+  });
+}

@@ -12,6 +12,7 @@ import '../../providers/shell_provider.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/nocturne/liquid_glass.dart';
 import '../../widgets/mini_player.dart';
+import '../../widgets/top_notice.dart';
 import '../shell/desktop_shell.dart';
 import '../shell/pill_nav_bar.dart';
 import 'inicio_tab.dart';
@@ -28,23 +29,16 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Arriba: abajo tapaban el play justo cuando hacía falta tocarlo.
     ref.listen<PlaybackNotice?>(playbackNoticeProvider, (previous, notice) {
       if (notice == null) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(notice.message),
-          duration: Duration(seconds: notice.action == null ? 4 : 8),
-          // Con acción, Flutter lo deja fijo por defecto; un aviso no debería
-          // quedarse tapando la pantalla.
-          persist: false,
-          action: switch (notice.action) {
-            NoticeAction.openDownloads => SnackBarAction(
-              label: tx.verDescargadas,
-              onPressed: () => DownloadsScreen.open(context),
-            ),
-            null => null,
-          },
-        ),
+      final openDownloads = notice.action == NoticeAction.openDownloads;
+      showTopNotice(
+        context,
+        message: notice.message,
+        duration: Duration(seconds: openDownloads ? 8 : 4),
+        actionLabel: openDownloads ? tx.verDescargadas : null,
+        onAction: openDownloads ? (navigator) => DownloadsScreen.open(navigator.context) : null,
       );
       ref.read(playbackNoticeProvider.notifier).state = null;
     });
@@ -53,13 +47,12 @@ class HomeScreen extends ConsumerWidget {
     ref.listen<UpdateState>(updateProvider, (previous, next) {
       final latest = next.latest;
       if (latest == null || previous?.latest?.version == latest.version) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tx.hayUnaVersionNuevaDeKiji(latest.version)),
-          duration: const Duration(seconds: 8),
-          persist: false,
-          action: SnackBarAction(label: tx.ver, onPressed: () => showReleaseSheet(context, latest)),
-        ),
+      showTopNotice(
+        context,
+        message: tx.hayUnaVersionNuevaDeKiji(latest.version),
+        duration: const Duration(seconds: 8),
+        actionLabel: tx.ver,
+        onAction: (navigator) => showReleaseSheet(navigator.context, latest),
       );
     });
 

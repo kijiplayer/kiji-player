@@ -11,6 +11,7 @@ import '../models/track.dart';
 import '../providers/playback_provider.dart';
 import '../screens/player/player_screen.dart';
 import '../theme/kiji_tokens.dart';
+import 'nocturne/loading_ring.dart';
 import 'nocturne/ornament_loop.dart';
 import 'album_cover.dart';
 import 'global_mini_player.dart';
@@ -222,7 +223,11 @@ class _Island extends ConsumerWidget {
                               onAction();
                               notifier.togglePlayPause();
                             },
-                            icon: Icon(playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded),
+                            icon: LoadingRing(
+                              size: 40,
+                              color: ink,
+                              child: Icon(playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded),
+                            ),
                           ),
                           IconButton(
                             tooltip: tx.siguiente,

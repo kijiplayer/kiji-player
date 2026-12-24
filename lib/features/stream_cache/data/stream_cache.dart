@@ -59,6 +59,15 @@ class StreamCache {
     }
   }
 
+  /// Borra [file] porque está dañado y no se pudo abrir (es solo una copia: se vuelve a bajar).
+  Future<void> discard(File file) async {
+    try {
+      await file.delete();
+    } catch (error) {
+      debugPrint('=== CACHE: no se pudo borrar ${p.basename(file.path)}: ${error.runtimeType} ===');
+    }
+  }
+
   /// Bytes que ocupa la caché.
   Future<int> sizeBytes() async {
     var total = 0;

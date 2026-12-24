@@ -17,6 +17,7 @@ import '../../customize/presentation/track_text.dart';
 import '../../loudness/data/loudness_analyzer.dart';
 import '../../loudness/domain/loudness.dart';
 import '../../settings/data/settings_store.dart';
+import '../../../widgets/nocturne/loading_ring.dart';
 import 'lyrics_side_panel.dart' show LyricsPanelFrame, LyricsTimes;
 
 import 'package:kiji_player/l10n/l10n.dart';
@@ -484,7 +485,11 @@ class _PlayPause extends ConsumerWidget {
           onTap: ref.read(playbackProvider.notifier).togglePlayPause,
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 32),
+            child: LoadingRing(
+              size: 56,
+              color: Colors.white,
+              child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 32),
+            ),
           ),
         ),
       ),

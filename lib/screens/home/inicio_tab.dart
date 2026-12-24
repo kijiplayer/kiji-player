@@ -35,6 +35,7 @@ import '../../features/quotes/quote_card.dart';
 import '../../features/quotes/quotes.dart';
 import '../../features/streaks/streak_widgets.dart';
 import '../../features/settings/data/settings_store.dart';
+import '../../widgets/nocturne/loading_ring.dart';
 
 /// Saludo según la hora (5–12 mañana, 12–20 tarde, resto noche).
 String greetingFor(DateTime now) {
@@ -315,27 +316,30 @@ class _ContinueCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Material(
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              color: Colors.transparent,
-              child: Ink(
-                width: 48,
-                height: 48,
-                // Grafito: un aro fino (como el play del reproductor).
-                decoration: KijiLook.museum
-                    ? BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: KijiColors.text.withValues(alpha: 0.85), width: 1.2),
-                      )
-                    : BoxDecoration(shape: BoxShape.circle, gradient: KijiColors.accentGradientDiagonal),
-                child: InkWell(
-                  onTap: () => ref.read(playbackProvider.notifier).togglePlayPause(),
-                  child: Tooltip(
-                    message: isPlaying ? tx.pausar : tx.reproducir,
-                    child: Icon(
-                      isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                      color: KijiLook.museum ? KijiColors.text : KijiColors.onAccent,
+            LoadingRing(
+              size: 56,
+              child: Material(
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                color: Colors.transparent,
+                child: Ink(
+                  width: 48,
+                  height: 48,
+                  // Grafito: un aro fino (como el play del reproductor).
+                  decoration: KijiLook.museum
+                      ? BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: KijiColors.text.withValues(alpha: 0.85), width: 1.2),
+                        )
+                      : BoxDecoration(shape: BoxShape.circle, gradient: KijiColors.accentGradientDiagonal),
+                  child: InkWell(
+                    onTap: () => ref.read(playbackProvider.notifier).togglePlayPause(),
+                    child: Tooltip(
+                      message: isPlaying ? tx.pausar : tx.reproducir,
+                      child: Icon(
+                        isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        color: KijiLook.museum ? KijiColors.text : KijiColors.onAccent,
+                      ),
                     ),
                   ),
                 ),

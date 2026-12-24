@@ -315,12 +315,23 @@ class MediaKitPlayer extends AudioPlayerPlatform {
     ));
   }
 
+  /// Kiji (1.0): la carga en curso ya no importa (empezó otra, o se cierra el reproductor) y termina «abortada», como
+  /// en Android. Antes quedaba esperando para siempre.
+  void _abortLoad() {
+    final pending = _loadCompleter;
+    _loadCompleter = null;
+    if (pending != null && !pending.isCompleted) pending.completeError(_aborted);
+  }
+
+  static final _aborted = PlatformException(code: 'abort', message: 'Loading aborted');
+
   @override
   Future<LoadResponse> load(LoadRequest request) async {
     _logger.finest('load(${request.toMap()})');
+    _abortLoad();
     _mediaOpened = false;
     // Kiji: el error puede llegar antes de que load() espere el resultado.
-    _loadCompleter = Completer()..future.ignore();
+    final completer = _loadCompleter = Completer<Duration?>()..future.ignore();
     _currentIndex = request.initialIndex ?? 0;
     _bufferedPosition = Duration.zero;
     _position = Duration.zero;
@@ -344,6 +355,8 @@ class MediaKitPlayer extends AudioPlayerPlatform {
       _logger.finest('playable is ${playable.toString()}');
       await _player.open(playable, play: _playing);
     }
+    // Kiji: empezó otra carga mientras abría; esta ya no toca nada (le ponía su posición a la otra).
+    if (!identical(completer, _loadCompleter)) throw _aborted;
     _mediaOpened = true;
 
     if (request.initialPosition != null) {
@@ -351,8 +364,7 @@ class MediaKitPlayer extends AudioPlayerPlatform {
     }
 
     _updatePlaybackEvent();
-    final duration = await _loadCompleter?.future;
-    return LoadResponse(duration: duration);
+    return LoadResponse(duration: await completer.future);
   }
 
   @override
@@ -490,6 +502,7 @@ class MediaKitPlayer extends AudioPlayerPlatform {
   Future<void> release() async {
     _logger.info('releasing player resources');
     live.remove(this); // Kiji
+    _abortLoad();
     _mediaOpened = false;
     await _player.dispose();
     // cancel all stream subscriptions

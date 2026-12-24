@@ -41,6 +41,7 @@ import 'museum.dart';
 import '../../widgets/nocturne/breathing_play_button.dart';
 import '../../widgets/nocturne/micro_motion.dart';
 import '../../widgets/nocturne/glass.dart';
+import '../../widgets/nocturne/loading_ring.dart';
 import '../../widgets/nocturne/waveform_progress.dart' show waveformBars;
 import '../../features/customize/presentation/track_text.dart';
 import '../../features/playlists/presentation/playlist_screens.dart';
@@ -697,11 +698,14 @@ class PlaybackControlsRow extends ConsumerWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: compact
-                ? BreathingPlayButton(
-                    isPlaying: playback.isPlaying,
-                    onPressed: notifier.togglePlayPause,
-                    reduceMotion: reduceMotion(context, ref),
-                    size: 52,
+                ? LoadingRing(
+                    size: 60,
+                    child: BreathingPlayButton(
+                      isPlaying: playback.isPlaying,
+                      onPressed: notifier.togglePlayPause,
+                      reduceMotion: reduceMotion(context, ref),
+                      size: 52,
+                    ),
                   )
                 : ProgressPlayButton(isPlaying: playback.isPlaying, onPressed: notifier.togglePlayPause, size: playSize),
           ),
@@ -973,12 +977,16 @@ class ProgressPlayButton extends ConsumerWidget {
               ),
             ),
           ),
-          BreathingPlayButton(
-            isPlaying: isPlaying,
-            onPressed: onPressed,
-            reduceMotion: reduceMotion(context, ref),
-            size: size,
-            breathingRing: false,
+          // El anillo de carga va justo entre el play y las marcas.
+          LoadingRing(
+            size: size * 1.1,
+            child: BreathingPlayButton(
+              isPlaying: isPlaying,
+              onPressed: onPressed,
+              reduceMotion: reduceMotion(context, ref),
+              size: size,
+              breathingRing: false,
+            ),
           ),
         ],
       ),

@@ -60,6 +60,10 @@ class TheaterSounds {
   static final instance = TheaterSounds._();
 
   final _players = <String, AudioPlayer>{};
+
+  /// La carga de cada sonido, una sola vez: dos toques seguidos la pedían dos veces, una interrumpía a la otra y ese
+  /// sonido no volvía a salir (ver `PlayerOpener`).
+  final _loads = <String, Future<void>>{};
   final _idle = <String, Timer>{};
 
   /// Un reproductor sin usar se suelta a los [idleRelease]: cada uno tiene su audio en el
@@ -85,14 +89,15 @@ class TheaterSounds {
     _idle.remove(name)?.cancel();
     try {
       final player = _players[name] ??= AudioPlayer(handleInterruptions: false, handleAudioSessionActivation: false);
-      if (player.audioSource == null) await player.setAsset('assets/sounds/$name.wav');
+      await (_loads[name] ??= player.setAsset('assets/sounds/$name.wav'));
       await player.setVolume(volume.clamp(0.0, 1.0));
       await player.seek(Duration.zero);
       unawaited(player.play());
+      _idle.remove(name)?.cancel();
+      _idle[name] = Timer(idleRelease, () => unawaited(_release(name)));
     } catch (error) {
       debugPrint('=== TEATRO: no sonó $name: ${error.runtimeType} ===');
-    } finally {
-      _idle[name] = Timer(idleRelease, () => unawaited(_release(name)));
+      unawaited(_release(name)); // la próxima vez, con un reproductor nuevo
     }
   }
 
@@ -105,6 +110,7 @@ class TheaterSounds {
     _idle.clear();
     final players = [..._players.values];
     _players.clear();
+    _loads.clear();
     for (final player in players) {
       unawaited(player.dispose().catchError((Object e) => debugPrint('=== TEATRO: no se pudo soltar un sonido: ${e.runtimeType} ===')));
     }
@@ -112,6 +118,7 @@ class TheaterSounds {
 
   Future<void> _release(String name) async {
     _idle.remove(name)?.cancel();
+    unawaited(_loads.remove(name));
     final player = _players.remove(name);
     if (player == null) return;
     try {
