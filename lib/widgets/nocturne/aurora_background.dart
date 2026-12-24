@@ -3,10 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 
 import '../../theme/kiji_tokens.dart';
 import 'liquid_glass.dart';
+import 'ornament_loop.dart';
 
 /// Fondo "aurora": manchas de luz con los colores de la portada que se mueven muy despacio (una
 /// vuelta cada uno o dos minutos). Elegante y quieto a la vista; no distrae.
@@ -58,7 +58,8 @@ class AuroraBackground extends StatefulWidget {
 }
 
 class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(_tick);
+  // La aurora se mueve tan despacio que ~30 imágenes por segundo alcanzan; en alto rendimiento, 60 (las partículas).
+  late final SparseTicker _ticker = SparseTicker(this, _tick);
   late final AppLifecycleListener _lifecycle;
 
   /// Segundos de "tiempo de aurora": avanza solo mientras se mueve (al pausar no salta).
@@ -195,10 +196,10 @@ class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerPr
     _lastTick = elapsed;
     if (_blend < 1) _blend = min(1, _blend + dt / 1.1);
     if (widget.moving) _time.value += dt;
-    // La aurora se mueve tan despacio que ~30 imágenes por segundo alcanzan, también en alto
-    // rendimiento (redibujarla a cada cuadro bajaba a ~50 fps en la PC). Las partículas, sí a
-    // cada cuadro.
-    if (elapsed - _lastPaint >= const Duration(milliseconds: 33) || _blend < 1) {
+    _ticker.fps = KijiEffects.rich ? 60 : 30;
+    // En alto rendimiento la aurora se redibuja una de cada dos veces (a cada cuadro bajaba a ~50 fps en la PC); en
+    // las otras se mueven solo las partículas.
+    if (elapsed - _lastPaint >= const Duration(milliseconds: 25) || _blend < 1) {
       _lastPaint = elapsed;
       _render();
     } else if (KijiEffects.rich && widget.moving) {

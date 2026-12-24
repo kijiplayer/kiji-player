@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/kiji_tokens.dart';
+import 'ornament_loop.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -30,7 +31,7 @@ class BreathingPlayButton extends StatefulWidget {
 }
 
 class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(vsync: this, duration: KijiMotion.breath);
+  late final OrnamentLoop _breath = OrnamentLoop(vsync: this, period: KijiMotion.breath, reverse: true);
 
   /// Play que se transforma en pausa.
   late final AnimationController _morph = AnimationController(
@@ -61,7 +62,7 @@ class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerPr
   @override
   void initState() {
     super.initState();
-    if (_animate) _breath.repeat(reverse: true);
+    if (_animate) _breath.repeat();
   }
 
   @override
@@ -72,10 +73,9 @@ class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerPr
       widget.reduceMotion ? _morph.value = target : _morph.animateTo(target, curve: Curves.easeInOut);
     }
     if (_animate && !_breath.isAnimating) {
-      _breath.repeat(reverse: true);
+      _breath.repeat();
     } else if (!_animate && _breath.isAnimating) {
-      _breath.stop();
-      _breath.value = 0;
+      _breath.reset();
     }
   }
 

@@ -10,6 +10,8 @@ import 'package:kiji_player/providers/playback_provider.dart';
 import 'package:kiji_player/widgets/global_mini_player.dart';
 import 'package:kiji_player/widgets/music_island.dart';
 
+import 'helpers/motion.dart';
+
 Track _track(int i) => Track(
   id: 'local-inventada$i',
   title: 'Canción inventada $i',
@@ -54,7 +56,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
-    expect(tester.binding.transientCallbackCount, 0, reason: 'antes de aparecer');
+    expect(await isMoving(tester), isFalse, reason: 'antes de aparecer');
 
     final playback = container.read(playbackProvider.notifier) as _Playback;
     playback.show(1); // La primera no se anuncia.
@@ -63,11 +65,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Canción inventada 2'), findsOneWidget);
-    expect(tester.binding.transientCallbackCount, greaterThan(0), reason: 'a la vista, las barritas bailan');
+    expect(await isMoving(tester), isTrue, reason: 'a la vista, las barritas bailan');
 
     await tester.pump(MusicIsland.shortStay);
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.binding.transientCallbackCount, 0, reason: 'escondida otra vez');
+    expect(await isMoving(tester), isFalse, reason: 'escondida otra vez');
   });
 }

@@ -11,6 +11,7 @@ import '../models/track.dart';
 import '../providers/playback_provider.dart';
 import '../screens/player/player_screen.dart';
 import '../theme/kiji_tokens.dart';
+import 'nocturne/ornament_loop.dart';
 import 'album_cover.dart';
 import 'global_mini_player.dart';
 
@@ -255,18 +256,18 @@ class _Bars extends StatefulWidget {
 }
 
 class _BarsState extends State<_Bars> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+  late final _c = OrnamentLoop(vsync: this, period: const Duration(milliseconds: 900), reverse: true);
 
   @override
   void initState() {
     super.initState();
-    if (widget.playing) _c.repeat(reverse: true);
+    if (widget.playing) _c.repeat();
   }
 
   @override
   void didUpdateWidget(_Bars old) {
     super.didUpdateWidget(old);
-    if (widget.playing && !_c.isAnimating) _c.repeat(reverse: true);
+    if (widget.playing) _c.repeat();
     if (!widget.playing) _c.stop();
   }
 

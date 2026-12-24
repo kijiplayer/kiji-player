@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../theme/kiji_tokens.dart';
+import '../../../widgets/nocturne/ornament_loop.dart';
 
 /// Estilo Tocadiscos (1.0): la portada como la etiqueta de un disco de vinilo, con sus surcos, que
 /// gira mientras suena (una vuelta cada [turn]) y se detiene suave al pausar. Con "reducir
@@ -28,7 +29,8 @@ class VinylCover extends StatefulWidget {
 }
 
 class _VinylCoverState extends State<VinylCover> with SingleTickerProviderStateMixin {
-  late final AnimationController _spin = AnimationController(vsync: this, duration: VinylCover.turn);
+  // 60 por segundo: a 30, el giro de la portada se ve a saltos.
+  late final OrnamentLoop _spin = OrnamentLoop(vsync: this, period: VinylCover.turn, fps: 60);
 
   @override
   void initState() {

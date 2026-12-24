@@ -39,7 +39,12 @@ void main() {
       ]) {
         await open();
         await app.settle(200);
-        final count = binding.transientCallbackCount;
+        // Los adornos descansan entre un cuadro y otro (SparseTicker): se mira durante un rato, no un instante.
+        var count = 0;
+        for (var i = 0; i < 30 && count == 0; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 11)));
+          count = binding.transientCallbackCount;
+        }
         debugPrint('=== QUIETO $style $name: $count animaciones ===');
         if (count > 0) SchedulerBinding.instance.debugAssertNoTransientCallbacks('$style $name');
         tester.takeException();

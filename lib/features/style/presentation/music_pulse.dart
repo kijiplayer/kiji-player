@@ -1,13 +1,13 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../providers/playback_provider.dart';
 import '../../settings/data/settings_store.dart';
 import '../../../theme/kiji_tokens.dart';
+import '../../../widgets/nocturne/ornament_loop.dart';
 import '../../loudness/data/loudness_analyzer.dart';
 import '../../loudness/domain/loudness.dart';
 
@@ -41,7 +41,7 @@ double followLevel(double current, double target) =>
 
 class _MusicPulseState extends ConsumerState<MusicPulse> with SingleTickerProviderStateMixin {
   final _level = ValueNotifier<double>(0);
-  late final Ticker _ticker = createTicker(_tick);
+  late final SparseTicker _ticker = SparseTicker(this, _tick);
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
     onStateChange: (_) => mounted ? setState(() {}) : null,
   );
@@ -49,12 +49,21 @@ class _MusicPulseState extends ConsumerState<MusicPulse> with SingleTickerProvid
   Duration _anchor = Duration.zero;
   final _sinceAnchor = Stopwatch();
 
+  Duration _lastTick = Duration.zero;
+
   void _tick(Duration elapsed) {
+    final steps = ((elapsed - _lastTick).inMicroseconds / 16667).round().clamp(1, 6);
+    _lastTick = elapsed;
     final loudness = _loudness;
     final target = loudness == null
         ? 0.55 * breathAt(elapsed.inMicroseconds / 1e6)
         : loudness.at(_anchor + Duration(milliseconds: min(1000, _sinceAnchor.elapsedMilliseconds)));
-    _level.value = followLevel(_level.value, target);
+    // [followLevel] es un paso de 1/60 s: a 30 cuadros por segundo van dos.
+    var level = _level.value;
+    for (var i = 0; i < steps; i++) {
+      level = followLevel(level, target);
+    }
+    _level.value = level;
   }
 
   @override

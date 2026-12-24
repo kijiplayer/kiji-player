@@ -9,6 +9,7 @@ import '../../providers/appearance_provider.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/kiji_logo.dart';
 import '../../widgets/nocturne/glass.dart';
+import '../../widgets/nocturne/ornament_loop.dart';
 import '../../widgets/top_notice.dart';
 import '../lyrics/presentation/lyrics_share.dart' show renderToPng;
 import '../settings/data/settings_store.dart';
@@ -47,7 +48,7 @@ class AnimatedStreakFire extends ConsumerStatefulWidget {
 }
 
 class _AnimatedStreakFireState extends ConsumerState<AnimatedStreakFire> with SingleTickerProviderStateMixin {
-  late final _flicker = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+  late final _flicker = OrnamentLoop(vsync: this, period: const Duration(milliseconds: 1400));
 
   @override
   void dispose() {

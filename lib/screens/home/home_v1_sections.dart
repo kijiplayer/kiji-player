@@ -24,6 +24,7 @@ import '../../theme/kiji_tokens.dart';
 import '../../widgets/album_cover.dart';
 import '../../widgets/nocturne/glass.dart';
 import '../../widgets/nocturne/kiji_sheet.dart';
+import '../../widgets/nocturne/ornament_loop.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../widgets/bar_title.dart';
@@ -528,7 +529,7 @@ class SonandoCard extends ConsumerStatefulWidget {
 }
 
 class _SonandoCardState extends ConsumerState<SonandoCard> with SingleTickerProviderStateMixin {
-  late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+  late final OrnamentLoop _spin = OrnamentLoop(vsync: this, period: const Duration(seconds: 6));
 
   @override
   void dispose() {

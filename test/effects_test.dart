@@ -6,6 +6,8 @@ import 'package:kiji_player/theme/kiji_tokens.dart';
 import 'package:kiji_player/widgets/nocturne/aurora_background.dart';
 import 'package:kiji_player/widgets/nocturne/micro_motion.dart';
 
+import 'helpers/motion.dart';
+
 void main() {
   tearDown(() {
     KijiEffects.rich = false;
@@ -23,31 +25,31 @@ void main() {
     const colors = [Colors.red, Colors.blue];
     await tester.pumpWidget(app(const AuroraBackground(colors: colors)));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.hasRunningAnimations, isTrue);
+    expect(await isMoving(tester), isTrue);
 
     await tester.pumpWidget(app(const AuroraBackground(colors: colors, moving: false)));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(await isMoving(tester), isFalse);
   });
 
   testWidgets('Al cambiar de canción, la aurora pasa a los colores nuevos y se detiene si está quieta', (tester) async {
     await tester.pumpWidget(app(const AuroraBackground(colors: [Colors.red], moving: false)));
     await tester.pumpWidget(app(const AuroraBackground(colors: [Colors.green], moving: false)));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.hasRunningAnimations, isTrue, reason: 'mezcla los colores');
+    expect(await isMoving(tester), isTrue, reason: 'mezcla los colores');
     await tester.pump(const Duration(seconds: 2));
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(await isMoving(tester), isFalse);
   });
 
   testWidgets('Con "Reducir animaciones" (de Kiji o del sistema) la aurora no se mueve', (tester) async {
     await tester.pumpWidget(app(const AuroraBackground(colors: [Colors.red]), disableAnimations: true));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(await isMoving(tester), isFalse);
 
     KijiEffects.calm = true;
     await tester.pumpWidget(app(const AuroraBackground(colors: [Colors.red], key: ValueKey('otra'))));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(await isMoving(tester), isFalse);
   });
 
   test('La aurora se dibuja chica y se estira (más grande en alto rendimiento)', () {
