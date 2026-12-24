@@ -699,7 +699,17 @@ class PlaybackControlsRow extends ConsumerWidget {
             size: 52,
           )
         else
-          ProgressPlayButton(isPlaying: playback.isPlaying, onPressed: notifier.togglePlayPause, size: playSize),
+          // En una columna muy angosta se achica un poco el play, en vez de salirse la fila.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ProgressPlayButton(
+                isPlaying: playback.isPlaying,
+                onPressed: notifier.togglePlayPause,
+                size: playSize,
+              ),
+            ),
+          ),
         PressScale(
           child: IconButton(
             tooltip: tx.siguiente,

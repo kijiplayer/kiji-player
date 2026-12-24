@@ -324,10 +324,7 @@ Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container,
     }
     // La lista quedó abajo (en la última sección) y el buscador, arriba, ya no existe: se sube.
     final home = find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scrollable));
-    for (var i = 0; i < 8 && home.evaluate().isNotEmpty; i++) {
-      await tester.drag(home.first, const Offset(0, 600), warnIfMissed: false);
-      await tester.pump(const Duration(milliseconds: 60));
-    }
+    if (home.evaluate().isNotEmpty) tester.state<ScrollableState>(home.first).position.jumpTo(0);
     await _settle(tester, 4);
     final field = find.descendant(of: find.byType(SettingsScreen), matching: find.byType(TextField));
     await tester.enterText(field.first, tx.tema);
@@ -399,6 +396,14 @@ void main() {
 
     tester.view.physicalSize = window;
     tester.view.devicePixelRatio = 1;
+    if (Platform.isAndroid) {
+      // Las barras del emulador llegan en píxeles de su pantalla: con densidad 1 ocuparían un tercio.
+      const bars = FakeViewPadding(top: 28, bottom: 24);
+      tester.view
+        ..padding = bars
+        ..viewPadding = bars
+        ..systemGestureInsets = bars;
+    }
     addTearDown(tester.view.reset);
 
     final flutterErrors = <String>[];
