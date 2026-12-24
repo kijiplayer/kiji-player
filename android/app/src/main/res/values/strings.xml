@@ -27,6 +27,7 @@
     <string name="kiji_widget_controls_description">Anterior, play, siguiente y me gusta, grandes. En beta.</string>
     <string name="kiji_widget_streak">Kiji · Racha (beta)</string>
     <string name="kiji_widget_streak_description">Tus días seguidos escuchando música y tu semana. En beta.</string>
+    <string name="kiji_widget_streak_day">día seguido · mejor: %1$d</string>
     <string name="kiji_widget_streak_days">días seguidos · mejor: %1$d</string>
     <string name="kiji_widget_streak_none">Pon música hoy para empezar tu racha</string>
 </resources>

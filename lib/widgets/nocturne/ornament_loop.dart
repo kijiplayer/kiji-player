@@ -10,6 +10,9 @@ import 'package:flutter/widgets.dart';
 /// vuelve a dibujar la pantalla entera. Con el reproductor abierto, eso gastaba más que la música misma. Lo que
 /// sigue al dedo o cambia de pantalla no pasa por aquí: va a la frecuencia máxima.
 ///
+/// Todos llevan el mismo compás (la hora del cuadro, en pasos de 1/[fps]): si no, cada adorno pedía su propio cuadro y
+/// dos juntos dibujaban 60 por segundo (el disco de «Sonando ahora» y la llama de la racha, en Inicio).
+///
 /// Sigue siendo un Ticker por dentro: se detiene solo cuando su pantalla queda tapada (TickerMode).
 class SparseTicker {
   SparseTicker(TickerProvider vsync, this._onTick, {this.fps = 30}) {
@@ -57,8 +60,10 @@ class SparseTicker {
     _elapsed += now - (_last ?? now);
     _last = now;
     _ticker.stop();
-    // Se despierta medio refresco (de 120 Hz) antes, para que el cuadro salga justo a tiempo.
-    _rest = Timer(Duration(microseconds: 1000000 ~/ fps - 4200), () {
+    final beat = 1000000 ~/ fps;
+    var rest = beat - now.inMicroseconds % beat;
+    if (rest < beat ~/ 4) rest += beat; // el cuadro llegó tarde: se espera al siguiente
+    _rest = Timer(Duration(microseconds: rest), () {
       if (_active && !_ticker.isActive) _ticker.start();
     });
     _onTick(_elapsed);

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/track.dart';
 import '../../../providers/playback_provider.dart';
 import '../../../theme/kiji_tokens.dart';
@@ -52,6 +53,8 @@ Map<String, Object?> widgetPayload({
     // La familia del estilo (Consola se dibuja como Grafito y Recorte como Papel); los colores
     // van aparte, los de cada estilo.
     'style': KijiLook.base.name,
+    // El idioma de Kiji (si no, el widget usaría el del teléfono).
+    'lang': kijiLanguage,
     'streak': streak,
     'streakBest': streakBest,
     'week': week,
@@ -105,6 +108,7 @@ final homeWidgetsProvider = Provider<void>((ref) {
   const channel = MethodChannel('kiji/widgets');
   Timer? nextLine;
   var sending = false;
+  var again = false;
   String? lyricsFor;
   Lyrics? lyrics;
 
@@ -128,7 +132,12 @@ final homeWidgetsProvider = Provider<void>((ref) {
   }
 
   Future<void> send() async {
-    if (sending) return;
+    // Algo cambió mientras se mandaba lo anterior (se pasan canciones rápido): se manda otra vez al terminar. Si no, el
+    // widget quedaba con la canción de antes.
+    if (sending) {
+      again = true;
+      return;
+    }
     sending = true;
     nextLine?.cancel();
     nextLine = null;
@@ -168,6 +177,10 @@ final homeWidgetsProvider = Provider<void>((ref) {
       debugPrint('=== WIDGETS: no se pudieron actualizar: ${error.runtimeType} ===');
     } finally {
       sending = false;
+    }
+    if (again) {
+      again = false;
+      await send();
     }
   }
 
@@ -214,8 +227,8 @@ final homeWidgetsProvider = Provider<void>((ref) {
   ref.listen(favoritesProvider.select((f) => f.length), (_, _) => unawaited(send()));
   ref.listen(theaterProvider.select((t) => t.today(DateTime.now())), (_, _) => unawaited(send()));
   ref.listen(settingsProvider.select((s) => s.theaterReactions), (_, _) => unawaited(send()));
-  // Otro estilo o color: los widgets también (después de que la app cambie la paleta).
-  ref.listen(settingsProvider.select((s) => (s.style, s.theme, s.accent, s.customAccent)), (_, _) {
+  // Otro estilo, color o idioma: los widgets también (después de que la app cambie la paleta).
+  ref.listen(settingsProvider.select((s) => (s.style, s.theme, s.accent, s.customAccent, s.language)), (_, _) {
     unawaited(Future<void>.delayed(const Duration(milliseconds: 400), send));
   });
   ref.onDispose(() {

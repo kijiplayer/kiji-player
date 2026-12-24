@@ -27,6 +27,7 @@
     <string name="kiji_widget_controls_description">Previous, play, next and like, big. In beta.</string>
     <string name="kiji_widget_streak">Kiji · Streak (beta)</string>
     <string name="kiji_widget_streak_description">Your days in a row listening to music and your week. In beta.</string>
+    <string name="kiji_widget_streak_day">day in a row · best: %1$d</string>
     <string name="kiji_widget_streak_days">days in a row · best: %1$d</string>
     <string name="kiji_widget_streak_none">Play music today to start your streak</string>
 </resources>

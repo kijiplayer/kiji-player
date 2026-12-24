@@ -40,10 +40,11 @@ import javax.crypto.spec.GCMParameterSpec
  * notificación (antes vivían en la actividad y ahí fallaban con MissingPluginException).
  */
 object KijiChannels {
-    /** El motor de Flutter se destruye: se sueltan los efectos de audio. */
+    /** El motor de Flutter se destruye (Kiji se cierra): se sueltan los efectos de audio y los widgets. */
     @JvmStatic
     fun unregister() {
         SoundEffects.release()
+        KijiWidgets.unregister()
     }
 
     @JvmStatic

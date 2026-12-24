@@ -55,7 +55,9 @@
             android:src="@drawable/kiji_widget_next"
             android:contentDescription="@string/kiji_widget_next" />
 
-        <View
+        <!-- Un hueco a la derecha. No puede ser <View>: antes de Android 12 los widgets no la admiten y el sistema muestra
+             «No se pudo cargar el widget». -->
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />

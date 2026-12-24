@@ -82,6 +82,34 @@ void main() {
       }
     });
 
+    test('Al poner un widget se pide el estado de ahora (antes mostraba una canción vieja hasta el próximo cambio)', () {
+      final kt = File('android/app/src/main/kotlin/io/github/kijiplayer/kiji/KijiWidgets.kt').readAsStringSync();
+      final onUpdate = RegExp(r'override fun onUpdate\(.*?\n    }', dotAll: true).firstMatch(kt)![0]!;
+      expect(onUpdate, contains('KijiWidgets.askRefresh()'));
+      // Al cerrarse Kiji se sueltan: si no, ❤️ y 🍅 le hablaban a un motor que ya no estaba.
+      final channels = File('android/app/src/main/kotlin/io/github/kijiplayer/kiji/KijiChannels.kt').readAsStringSync();
+      expect(channels, contains('KijiWidgets.unregister()'));
+      expect(RegExp(r'fun unregister\(\) \{\s+channel = null').hasMatch(kt), isTrue);
+    });
+
+    test('Los diseños solo usan lo que admiten los widgets (también en Android 10) y la portada no se deforma', () {
+      // Con otra cosa (un <View>, por ejemplo), Android muestra «No se pudo cargar el widget».
+      const allowed = {'FrameLayout', 'LinearLayout', 'RelativeLayout', 'GridLayout', 'TextView', 'ImageView', 'ImageButton', 'Button', 'ProgressBar'};
+      final layouts = Directory('android/app/src/main/res/layout')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.uri.pathSegments.last.startsWith('kiji_widget_'));
+      expect(layouts, isNotEmpty);
+      for (final f in layouts) {
+        final xml = f.readAsStringSync().replaceAll(RegExp('<!--.*?-->', dotAll: true), '');
+        final used = {for (final m in RegExp(r'<([A-Za-z][\w.]*)').allMatches(xml)) m[1]};
+        expect(used.difference(allowed), isEmpty, reason: f.path);
+        for (final m in RegExp('<ImageView.*?/>', dotAll: true).allMatches(xml)) {
+          if (m[0]!.contains('@+id/widget_cover')) expect(m[0], isNot(contains('fitXY')), reason: f.path);
+        }
+      }
+    });
+
     test('Los textos de Android no tienen apóstrofos sin escapar (rompen la compilación)', () {
       for (final lang in ['values', 'values-en']) {
         final strings = File('android/app/src/main/res/$lang/strings.xml').readAsStringSync();

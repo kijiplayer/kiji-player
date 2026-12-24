@@ -10,7 +10,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
 import 'package:kiji_player/features/settings/presentation/settings_screen.dart';
+import 'package:kiji_player/providers/playback_provider.dart';
 import 'package:kiji_player/providers/shell_provider.dart';
+import 'package:kiji_player/screens/player/player_screen.dart';
 
 import 'support/demo_app.dart';
 import 'support/qa_app.dart';
@@ -28,13 +30,26 @@ void main() {
         size: Size(Platform.isAndroid ? 412 : 1280, 900),
         settings: (s) => s.copyWith(style: style, batteryAsked: true),
       );
-      await tester.runAsync(app.player.togglePlayPause);
+      // Suena una sola canción, en repetición: las de prueba duran segundos, y cada cambio trae su título en movimiento.
+      app.player.toggleRepeatMode();
+      while (app.container.read(playbackProvider).repeatMode != PlaybackRepeatMode.one) {
+        app.player.toggleRepeatMode();
+      }
+      for (var i = 0; i < 20 && !app.container.read(playbackProvider).isPlaying; i++) {
+        await tester.runAsync(app.player.togglePlayPause);
+        await app.settle(10);
+      }
+      expect(app.container.read(playbackProvider).isPlaying, isTrue, reason: 'tiene que estar sonando');
       for (final (name, open) in <(String, Future<void> Function())>[
         ('inicio', app.home),
         ('biblioteca', () => app.home(ShellTab.library)),
         ('configuración', () async {
           await app.home();
           SettingsScreen.open(qaContext).ignore();
+        }),
+        ('reproductor', () async {
+          await app.home();
+          PlayerScreen.open(qaContext).ignore();
         }),
       ]) {
         await open();
@@ -52,8 +67,14 @@ void main() {
         });
         binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fadePointers;
         debugPrint('=== QUIETO $style $name: ${(frames / 3).toStringAsFixed(1)} cuadros por segundo ===');
-        // «Sonando ahora», en Inicio, tiene una onda que se mueve despacio.
-        expect(frames / 3, lessThan(name == 'inicio' ? 35 : 15), reason: '$style $name dibuja sin parar');
+        // Los adornos de Inicio y del reproductor van a 30, todos juntos (SparseTicker), más el avance de la canción. El
+        // disco de Tocadiscos gira a 60.
+        final limit = switch (name) {
+          'inicio' => 40,
+          'reproductor' => style == 'tocadiscos' ? 70 : 40,
+          _ => 15,
+        };
+        expect(frames / 3, lessThan(limit), reason: '$style $name dibuja de más');
         tester.takeException();
       }
       await app.close();

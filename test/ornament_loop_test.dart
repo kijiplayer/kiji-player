@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/widgets/nocturne/ornament_loop.dart';
 
 class _Probe extends StatefulWidget {
-  const _Probe({this.fps = 30, this.reverse = false});
+  const _Probe({super.key, this.fps = 30, this.reverse = false});
   final int fps;
   final bool reverse;
   @override
@@ -51,6 +51,21 @@ void main() {
     expect(await _oneSecondAt120(tester), inInclusiveRange(26, 32));
     expect(state.ticks, inInclusiveRange(26, 33));
     expect(state.loop.value, anyOf(greaterThan(0.93), lessThan(0.07)), reason: 'una vuelta por segundo, al mismo ritmo');
+  });
+
+  testWidgets('varios adornos a la vez llevan el mismo compás: siguen siendo unos 30 cuadros, no la suma', (tester) async {
+    Widget row(int n) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(children: [for (var i = 0; i < n; i++) _Probe(key: ValueKey(i), fps: i == 3 ? 15 : 30)]),
+    );
+    // Arrancan en momentos distintos, como en la app.
+    for (var n = 1; n <= 4; n++) {
+      await tester.pumpWidget(row(n));
+      await tester.binding.delayed(const Duration(milliseconds: 11));
+      await tester.pump();
+    }
+    await _oneSecondAt120(tester);
+    expect(await _oneSecondAt120(tester), inInclusiveRange(26, 33));
   });
 
   testWidgets('a 60 por segundo, el doble; ida y vuelta queda entre 0 y 1', (tester) async {

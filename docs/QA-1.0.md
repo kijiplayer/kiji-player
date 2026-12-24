@@ -189,6 +189,12 @@ fuera de la ventana, y se miran las capturas.
 | 36 | «Volumen parejo» en Android: una canción de YouTube no se nivelaba la primera vez que sonaba. El motor nativo recibía el volumen que informa YouTube y no lo pasaba | `extractor_engines_test`, a mano en el teléfono |
 | 37 | Android: si se negó el permiso de la música y Android ya no lo vuelve a preguntar, el botón «Conceder permiso» no hacía nada. Ahora abre los ajustes de Kiji y, al volver con el permiso dado, la música aparece sola | `library_home_test` |
 | 38 | Android 10 y anteriores: la copia de seguridad en la carpeta pública no se podía guardar nunca (también en la 0.9.0): faltaba declarar el permiso, y sin él ahora se guarda en la carpeta de Kiji | `android_manifest_test` |
+| 39 | Widget Controles: en Android 10 y 11 salía «No se pudo cargar el widget» (usaba un elemento que los widgets no admiten) | `identity_icons_widgets_test` |
+| 40 | Widget Portada: estirado si el hueco del lanzador no es cuadrado. Ahora la portada va entera sobre su fondo desenfocado | `identity_icons_widgets_test` |
+| 41 | Widgets en Android 10 y 11: esquinas dentadas, y con una portada clara el artista casi no se leía. Esquinas a tamaño real y velo según la portada (4,5:1 o más; medido 5,3:1 en el peor punto) | capturas en el emulador |
+| 42 | Widgets: recién puestos mostraban una canción vieja hasta el próximo cambio; al pasar canciones rápido podía quedar la anterior; y con Kiji cerrada ❤️ y 🍅 no hacían nada | `identity_icons_widgets_test`, `home_widgets_order_test` |
+| 43 | Widgets: textos en el idioma del teléfono y no en el de Kiji; «1 días»; en Teatro el título chocaba con la cenefa | `home_widgets_test`, capturas |
+| 44 | Batería: con varios adornos a la vista (el disco de «Sonando ahora» y la llama de la racha; la onda y el anillo del reproductor) cada uno pedía sus cuadros y se sumaban: 60 o más por segundo. Ahora llevan el mismo compás: 30 en total | `ornament_loop_test`, `quieto_test` |
 
 ## 7. Todos los elementos
 
