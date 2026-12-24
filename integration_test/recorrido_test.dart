@@ -328,8 +328,11 @@ Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container,
     await _settle(tester, 4);
     final field = find.descendant(of: find.byType(SettingsScreen), matching: find.byType(TextField));
     await tester.enterText(field.first, tx.tema);
-    await _settle(tester, 4);
-    await tester.tap(find.byKey(ValueKey('resultado-${tx.tema}')));
+    final result = find.byKey(ValueKey('resultado-${tx.tema}'));
+    for (var i = 0; i < 30 && result.evaluate().isEmpty; i++) {
+      await _settle(tester, 2); // un emulador tarda más
+    }
+    await tester.tap(result);
     await _settle(tester, 4);
     if (find.byType(SettingHighlight).evaluate().isEmpty) throw StateError('no se resaltó el ajuste buscado');
     await _shot(tester, '$tag-config-resaltado');
