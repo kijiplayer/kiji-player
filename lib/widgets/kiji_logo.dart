@@ -19,15 +19,18 @@ const kijiLogoBars = [
 /// El logo de Kiji ("Opción B · K de onda"), dibujado igual que `assets/branding/kiji_logo.svg`,
 /// la misma fuente que los íconos.
 class KijiLogo extends StatelessWidget {
-  const KijiLogo({super.key, this.size = 40});
+  const KijiLogo({super.key, this.size = 40, this.opacity = 1});
 
   final double size;
+
+  /// Translúcido sin el widget `Opacity`: con él, Impeller avisaba un error en cada cuadro.
+  final double opacity;
 
   @override
   Widget build(BuildContext context) => Semantics(
         label: tx.logoDeKiji,
         image: true,
-        child: CustomPaint(size: Size.square(size), painter: KijiLogoPainter()),
+        child: CustomPaint(size: Size.square(size), painter: KijiLogoPainter(opacity: opacity)),
       );
 }
 
@@ -49,13 +52,16 @@ Color kijiLogoTile(Color first, Color last) {
 
 /// Dibuja el logo. La bienvenida lo anima con [grow] y [breath].
 class KijiLogoPainter extends CustomPainter {
-  KijiLogoPainter({this.grow = const [1, 1, 1, 1, 1], this.breath, this.border = false});
+  KijiLogoPainter({this.grow = const [1, 1, 1, 1, 1], this.breath, this.border = false, this.opacity = 1});
 
   /// Cuánto creció cada barra (0 a 1, con un poco de rebote).
   final List<double> grow;
 
   /// La fase de la onda que respira (null: quieta).
   final double? breath;
+
+  /// 0 a 1.
+  final double opacity;
 
   /// Borde de vidrio alrededor del fondo.
   final bool border;
@@ -65,7 +71,7 @@ class KijiLogoPainter extends CustomPainter {
     final s = size.width / 200;
     canvas.scale(s);
     final bg = RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 200, 200), const Radius.circular(46));
-    canvas.drawRRect(bg, Paint()..color = kijiLogoTile(KijiColors.violet, KijiColors.cyan));
+    canvas.drawRRect(bg, Paint()..color = kijiLogoTile(KijiColors.violet, KijiColors.cyan).withValues(alpha: opacity));
     if (border) {
       canvas.drawRRect(
         bg,
@@ -75,7 +81,8 @@ class KijiLogoPainter extends CustomPainter {
           ..color = KijiColors.glassBorder,
       );
     }
-    final gradient = LinearGradient(colors: [KijiColors.violet, KijiColors.cyan]);
+    final violet = KijiColors.violet.withValues(alpha: opacity), cyan = KijiColors.cyan.withValues(alpha: opacity);
+    final gradient = LinearGradient(colors: [violet, cyan]);
     final shader = gradient.createShader(const Rect.fromLTWH(80, 0, 86, 200));
     for (var i = 0; i < kijiLogoBars.length; i++) {
       final bar = kijiLogoBars[i];
@@ -90,9 +97,9 @@ class KijiLogoPainter extends CustomPainter {
       );
       final paint = Paint();
       if (i == 0) {
-        paint.color = KijiColors.violet;
+        paint.color = violet;
       } else if (i == kijiLogoBars.length - 1) {
-        paint.color = KijiColors.cyan;
+        paint.color = cyan;
       } else {
         paint.shader = shader;
       }
@@ -102,5 +109,6 @@ class KijiLogoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(KijiLogoPainter old) =>
-      old.breath != breath || old.border != border || !listEquals(old.grow, grow);
+      old.breath != breath ||
+      old.opacity != opacity || old.border != border || !listEquals(old.grow, grow);
 }

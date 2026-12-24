@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -66,7 +67,7 @@ class AlbumCover extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: logo
-          ? Opacity(opacity: 0.85, child: KijiLogo(size: size * 0.5))
+          ? ExcludeSemantics(child: KijiLogo(size: size * 0.5, opacity: 0.85))
           : Icon(
               Icons.music_note_rounded,
               color: Colors.white70,
@@ -130,12 +131,10 @@ class TrackArtwork extends ConsumerWidget {
     // recorte de "cover" sigue nítido). En una lista, cada carátula ocupa mucha menos memoria.
     return ClipRRect(
       borderRadius: BorderRadius.circular(KijiLook.cover(radius)),
-      child: Image(
+      child: _RetryingImage(
         image: ResizeImage(image, height: pixels, policy: ResizeImagePolicy.fit),
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => offline == null
+        size: size,
+        fallback: offline == null
             ? fallback
             : Image(
                 image: ResizeImage(offline, height: pixels, policy: ResizeImagePolicy.fit),
@@ -144,10 +143,75 @@ class TrackArtwork extends ConsumerWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => fallback,
               ),
-        frameBuilder: image is NetworkImage ? (context, child, frame, _) => frame == null ? fallback : child : null,
+        loading: image is NetworkImage ? fallback : null,
       ),
     );
   }
+}
+
+/// Una carátula que, si no llegó por falta de internet, se vuelve a pedir sola: al volver la conexión
+/// aparece sin tener que cambiar de pantalla.
+class _RetryingImage extends StatefulWidget {
+  const _RetryingImage({required this.image, required this.size, required this.fallback, this.loading});
+
+  final ImageProvider image;
+  final double size;
+
+  /// Lo que se ve si no llega.
+  final Widget fallback;
+
+  /// Lo que se ve mientras llega (null: nada).
+  final Widget? loading;
+
+  @override
+  State<_RetryingImage> createState() => _RetryingImageState();
+}
+
+class _RetryingImageState extends State<_RetryingImage> {
+  /// Cada vez más espaciado; después se deja (se pide de nuevo al volver a mostrarla).
+  static const _waits = [10, 20, 40, 60, 120, 300];
+  int _tries = 0;
+  Timer? _timer;
+
+  @override
+  void didUpdateWidget(_RetryingImage old) {
+    super.didUpdateWidget(old);
+    if (old.image == widget.image) return;
+    _timer?.cancel();
+    _timer = null;
+    _tries = 0;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _retryLater(Object error) {
+    // Una portada que no existe (404) no se vuelve a pedir: solo la falta de conexión.
+    if (error is! SocketException && error is! HttpException && error is! TimeoutException) return;
+    if (_timer != null || _tries >= _waits.length) return;
+    _timer = Timer(Duration(seconds: _waits[_tries]), () async {
+      await widget.image.evict();
+      _timer = null;
+      if (mounted) setState(() => _tries++);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Image(
+    key: ValueKey(_tries),
+    image: widget.image,
+    width: widget.size,
+    height: widget.size,
+    fit: BoxFit.cover,
+    errorBuilder: (_, error, _) {
+      _retryLater(error);
+      return widget.fallback;
+    },
+    frameBuilder: widget.loading == null ? null : (_, child, frame, _) => frame == null ? widget.loading! : child,
+  );
 }
 
 /// La imagen de la carátula de [track], en este orden: la foto elegida por el

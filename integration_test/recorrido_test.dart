@@ -443,7 +443,7 @@ void main() {
         await _settle(tester);
         await _shot(tester, '$tag-bienvenida-$page');
       }
-      final start = find.textContaining(RegExp(r'^(Empezar|Start)$'));
+      final start = find.textContaining(RegExp(r'^(Empezar|Get started)$'));
       if (start.evaluate().isNotEmpty) {
         await tester.tap(start.last);
         await _settle(tester);

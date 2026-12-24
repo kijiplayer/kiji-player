@@ -372,7 +372,7 @@ class _LyricsShowcaseState extends ConsumerState<LyricsShowcase> with SingleTick
               const Positioned(
                 right: 16,
                 bottom: 12,
-                child: IgnorePointer(child: Opacity(opacity: 0.55, child: KijiLogo(size: 22))),
+                child: IgnorePointer(child: KijiLogo(size: 22, opacity: 0.55)),
               ),
           ],
         );
