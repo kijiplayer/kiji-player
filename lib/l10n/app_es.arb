@@ -569,14 +569,14 @@
   "importarYExportar": "Importar y exportar",
   "traeTusPlaylistsMeGustaE": "Trae tus playlists, me gusta e historial desde Echo Music, Metrolist, InnerTune u OuterTune (.backup), listas .m3u/.m3u8, «Descargar tus datos» de Spotify (el .zip o Playlist1.json), Apple Music (.xml o .txt de «Exportar playlist»), Google Takeout de YouTube Music (.zip o .csv) o CSV de Exportify. Antes de importar vas a ver qué se agrega; nada de lo que ya tienes se borra ni se cambia.",
   "importacionesAnteriores": "IMPORTACIONES ANTERIORES",
-  "playlistsSinEncontrar": "{p0} · {p1} playlists · {p2} sin encontrar",
+  "playlistsSinEncontrar": "{p0} · {p1, plural, =1{1 playlist} other{{p1} playlists}} · {p2} sin encontrar",
   "@playlistsSinEncontrar": {
     "placeholders": {
       "p0": {
         "type": "Object?"
       },
       "p1": {
-        "type": "Object?"
+        "type": "int"
       },
       "p2": {
         "type": "Object?"
@@ -622,17 +622,17 @@
   },
   "siYaTienesUnaPlaylistCon": "Si ya tienes una playlist con el mismo nombre, la nueva se llama \"(importada)\".",
   "importar2": "Importar",
-  "playlistsCreadasMeGustaYCanciones": "{p0} playlists creadas, {p1} me gusta y {p2} canciones nuevas en el historial.",
+  "playlistsCreadasMeGustaYCanciones": "{p0, plural, =1{1 playlist creada} other{{p0} playlists creadas}}, {p1} me gusta y {p2, plural, =1{1 canción nueva} other{{p2} canciones nuevas}} en el historial.",
   "@playlistsCreadasMeGustaYCanciones": {
     "placeholders": {
       "p0": {
-        "type": "Object?"
+        "type": "int"
       },
       "p1": {
-        "type": "Object?"
+        "type": "int"
       },
       "p2": {
-        "type": "Object?"
+        "type": "int"
       }
     }
   },
@@ -665,14 +665,14 @@
       }
     }
   },
-  "libresCanciones": "{p0} libres · {p1} canciones",
+  "libresCanciones": "{p0} libres · {p1, plural, =1{1 canción} other{{p1} canciones}}",
   "@libresCanciones": {
     "placeholders": {
       "p0": {
         "type": "Object?"
       },
       "p1": {
-        "type": "Object?"
+        "type": "int"
       }
     }
   },
@@ -872,14 +872,14 @@
   "todoLoQueGuardasteParaEscuchar": "Todo lo que guardaste para escuchar sin conexión.",
   "nuncaEscuchadas": "Nunca escuchadas",
   "deTuMusicaDelDispositivoLas": "De tu música del dispositivo, las que todavía no escuchaste en Kiji.",
-  "canciones2": "«{p0}» ({p1} canciones)\n",
+  "canciones2": "«{p0}» ({p1, plural, =1{1 canción} other{{p1} canciones}})\n",
   "@canciones2": {
     "placeholders": {
       "p0": {
         "type": "Object?"
       },
       "p1": {
-        "type": "Object?"
+        "type": "int"
       }
     }
   },
@@ -898,11 +898,11 @@
   "m3u8ParaOtrasAppsDeMusica": ".m3u8 — para otras apps de música",
   "csvParaPlanillas": ".csv — para planillas",
   "estaPlaylistNoTieneCancionesDe": "Esta playlist no tiene canciones de YouTube para descargar.",
-  "cancionesParaBajar": "{p0} canciones para bajar.",
+  "cancionesParaBajar": "{p0, plural, =1{1 canción} other{{p0} canciones}} para bajar.",
   "@cancionesParaBajar": {
     "placeholders": {
       "p0": {
-        "type": "Object?"
+        "type": "int"
       }
     }
   },
@@ -984,11 +984,11 @@
   "nueva": "Nueva",
   "todaviaNoCreasteNingunaMantenPresionada": "Todavía no creaste ninguna. Mantén presionada una canción → \"Agregar a playlist\".",
   "fijada": "Fijada",
-  "segundosGuardadosDeTusCanciones": "{p0} segundos guardados de tus canciones",
+  "segundosGuardadosDeTusCanciones": "{p0, plural, =1{1 segundo guardado} other{{p0} segundos guardados}} de tus canciones",
   "@segundosGuardadosDeTusCanciones": {
     "placeholders": {
       "p0": {
-        "type": "Object?"
+        "type": "int"
       }
     }
   },
@@ -1263,11 +1263,11 @@
   "busquedasBorradas": "Búsquedas borradas",
   "borrarElHistorialDeEscucha": "Borrar el historial de escucha",
   "vaciaEscuchadoRecientementeYParaTi": "Vacía \"Escuchado recientemente\" y \"Para ti\".",
-  "cancionesRecordadas": "{p0} canciones recordadas",
+  "cancionesRecordadas": "{p0, plural, =1{1 canción recordada} other{{p0} canciones recordadas}}",
   "@cancionesRecordadas": {
     "placeholders": {
       "p0": {
-        "type": "Object?"
+        "type": "int"
       }
     }
   },
@@ -2842,7 +2842,7 @@
   "@sincronizarConYoutubeNota": {"description": "Cuenta: qué hace la sincronización (privacidad)."},
   "todaviaNoSeLeyoLaCuenta": "Todavía no se leyó la cuenta",
   "@todaviaNoSeLeyoLaCuenta": {"description": "Cuenta: sincronización sin leer."},
-  "deTuCuentaMeGustaYPlaylists": "De tu cuenta: {liked} me gusta y {playlists} playlists",
+  "deTuCuentaMeGustaYPlaylists": "De tu cuenta: {liked} me gusta y {playlists, plural, =1{1 playlist} other{{playlists} playlists}}",
   "@deTuCuentaMeGustaYPlaylists": {"description": "Cuenta: lo que se leyó.", "placeholders": {"liked": {"type": "int"}, "playlists": {"type": "int"}}},
   "leerAhora": "Leer ahora",
   "@leerAhora": {"description": "Cuenta: volver a leer la cuenta."},
@@ -2932,7 +2932,7 @@
   "@teatroPremioNoche": {"description": "Premio gracioso: el día con más tomates"},
   "teatroPremioTelon": "Salieron de escena",
   "@teatroPremioTelon": {"description": "Premio gracioso: cuántas canciones se abuchearon (3 tomates)"},
-  "teatroFunciones": "{tomatoes} tomates · {roses} rosas",
+  "teatroFunciones": "{tomatoes, plural, =1{1 tomate} other{{tomatoes} tomates}} · {roses, plural, =1{1 rosa} other{{roses} rosas}}",
   "@teatroFunciones": {"description": "Pie del cartel: totales", "placeholders": {"tomatoes": {"type": "int"}, "roses": {"type": "int"}}},
   "teatroSinFuncion": "Todavía no hubo función: tira un 🍅 o una 🌹 desde el reproductor.",
   "@teatroSinFuncion": {"description": "Cartel vacío de Tu Teatro"},
@@ -3064,7 +3064,7 @@
   "@volverAIniciarSesion": {"description": "Botón del aviso de sesión vencida"},
   "agregadasATuBiblioteca": "Agregadas a tu biblioteca",
   "@agregadasATuBiblioteca": {"description": "Biblioteca: canciones agregadas a la biblioteca de YouTube Music (recientes primero)"},
-  "leidoDeTuCuenta": "Leído: {liked} me gusta, {recent} en tu biblioteca y {playlists} playlists",
+  "leidoDeTuCuenta": "Leído: {liked} me gusta, {recent} en tu biblioteca y {playlists, plural, =1{1 playlist} other{{playlists} playlists}}",
   "@leidoDeTuCuenta": {"description": "Resultado de Leer ahora", "placeholders": {"liked": {"type": "int"}, "recent": {"type": "int"}, "playlists": {"type": "int"}}},
   "noSePudoLeerTuCuenta": "No se pudo leer tu cuenta: revisa la conexión y vuelve a probar.",
   "@noSePudoLeerTuCuenta": {"description": "Leer ahora falló (no por la sesión)"},
@@ -3309,12 +3309,12 @@
   "@diasDeRacha": {"description":"Tu semana: debajo de los días seguidos escuchando."},
   "soloEnEsteDispositivo": "Se calcula solo en este dispositivo. Kiji no manda nada a ningún lado.",
   "@soloEnEsteDispositivo": {"description":"Estadísticas: aviso de privacidad arriba de todo."},
-  "minutosDelDia": "{p0} minutos",
-  "@minutosDelDia": {"description":"Estadísticas: lectura de una barra del día (TalkBack).","placeholders":{"p0":{"type":"Object?"}}},
-  "minutosEnSieteDias": "{p0} minutos en los últimos 7 días",
-  "@minutosEnSieteDias": {"description":"Estadísticas.","placeholders":{"p0":{"type":"Object?"}}},
-  "minutosEnTreintaDias": "{p0} minutos en los últimos 30 días",
-  "@minutosEnTreintaDias": {"description":"Estadísticas.","placeholders":{"p0":{"type":"Object?"}}},
+  "minutosDelDia": "{p0, plural, =1{1 minuto} other{{p0} minutos}}",
+  "@minutosDelDia": {"description":"Estadísticas: lectura de una barra del día (TalkBack).","placeholders":{"p0":{"type":"int"}}},
+  "minutosEnSieteDias": "{p0, plural, =1{1 minuto} other{{p0} minutos}} en los últimos 7 días",
+  "@minutosEnSieteDias": {"description":"Estadísticas.","placeholders":{"p0":{"type":"int"}}},
+  "minutosEnTreintaDias": "{p0, plural, =1{1 minuto} other{{p0} minutos}} en los últimos 30 días",
+  "@minutosEnTreintaDias": {"description":"Estadísticas.","placeholders":{"p0":{"type":"int"}}},
   "artistasDelMes": "Artistas del mes",
   "@artistasDelMes": {"description":"Estadísticas: lista de los artistas más escuchados en 30 días."},
   "todaviaNoHayDatos": "Todavía no hay datos: aparecen cuando escuchas música.",
@@ -3467,16 +3467,16 @@
   "@minutosCorto": {"description":"Minutes, short","placeholders":{"p0":{"type":"Object?"}}},
   "compartirPoster": "Compartir póster",
   "@compartirPoster": {"description":"Button to share a poster image"},
-  "resumenTexto": "Mi resumen en Kiji ({p0}): {p1} minutos de música",
-  "@resumenTexto": {"description":"Text shared with the recap poster","placeholders":{"p0":{"type":"Object?"},"p1":{"type":"Object?"}}},
+  "resumenTexto": "Mi resumen en Kiji ({p0}): {p1, plural, =1{1 minuto} other{{p1} minutos}} de música",
+  "@resumenTexto": {"description":"Text shared with the recap poster","placeholders":{"p0":{"type":"Object?"},"p1":{"type":"int"}}},
   "resumenVacio": "Todavía no hay música en este periodo. Escucha algo y vuelve.",
   "@resumenVacio": {"description":"Wrapped empty state"},
   "resumenEscuchaste": "Escuchaste",
   "@resumenEscuchaste": {"description":"Wrapped: before the minutes number"},
   "resumenMinutos": "minutos",
   "@resumenMinutos": {"description":"Wrapped: after the minutes number"},
-  "resumenDiasYArtistas": "En {p0} días con música, con {p1} artistas distintos.",
-  "@resumenDiasYArtistas": {"description":"Wrapped: active days and artist count","placeholders":{"p0":{"type":"Object?"},"p1":{"type":"Object?"}}},
+  "resumenDiasYArtistas": "En {p0, plural, =1{1 día} other{{p0} días}} con música, con {p1, plural, =1{1 artista distinto} other{{p1} artistas distintos}}.",
+  "@resumenDiasYArtistas": {"description":"Wrapped: active days and artist count","placeholders":{"p0":{"type":"int"},"p1":{"type":"int"}}},
   "resumenTuArtista": "Tu artista",
   "@resumenTuArtista": {"description":"Wrapped: top artist kicker"},
   "resumenTusCanciones": "Tus canciones",
@@ -3497,8 +3497,8 @@
   "@resumenNoche": {"description":"Wrapped: most listening after 19"},
   "resumenHoraPico": "Tu hora con más música: {p0}",
   "@resumenHoraPico": {"description":"Wrapped: peak listening hour","placeholders":{"p0":{"type":"Object?"}}},
-  "resumenMejorDia": "Tu mejor día: {p0}, {p1} minutos",
-  "@resumenMejorDia": {"description":"Wrapped: day with most listening","placeholders":{"p0":{"type":"Object?"},"p1":{"type":"Object?"}}},
+  "resumenMejorDia": "Tu mejor día: {p0}, {p1, plural, =1{1 minuto} other{{p1} minutos}}",
+  "@resumenMejorDia": {"description":"Wrapped: day with most listening","placeholders":{"p0":{"type":"Object?"},"p1":{"type":"int"}}},
   "resumenPosterTitulo": "Mi resumen · {p0}",
   "@resumenPosterTitulo": {"description":"Wrapped poster header","placeholders":{"p0":{"type":"Object?"}}},
   "nadaSonando": "Nada sonando",
@@ -3533,10 +3533,10 @@
   "@djSinMusica": {"description":"DJ Kiji: nothing to mix"},
   "logroHoras": "{p0} h de música",
   "@logroHoras": {"description":"Achievement: hours listened","placeholders":{"p0":{"type":"Object?"}}},
-  "logroArtistas": "{p0} artistas",
-  "@logroArtistas": {"description":"Achievement: distinct artists","placeholders":{"p0":{"type":"Object?"}}},
-  "logroDias": "{p0} días con música",
-  "@logroDias": {"description":"Achievement: active days","placeholders":{"p0":{"type":"Object?"}}},
+  "logroArtistas": "{p0, plural, =1{1 artista} other{{p0} artistas}}",
+  "@logroArtistas": {"description":"Achievement: distinct artists","placeholders":{"p0":{"type":"int"}}},
+  "logroDias": "{p0, plural, =1{1 día} other{{p0} días}} con música",
+  "@logroDias": {"description":"Achievement: active days","placeholders":{"p0":{"type":"int"}}},
   "logroGanado": "Ganado",
   "@logroGanado": {"description":"Achievement earned"},
   "logroAvance": "{p0} de {p1}",

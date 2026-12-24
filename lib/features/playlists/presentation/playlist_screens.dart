@@ -790,7 +790,9 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
               if (short) {
                 return CustomScrollView(
                   slivers: [
-                    SliverToBoxAdapter(child: Column(children: header)),
+                    SliverToBoxAdapter(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header),
+                    ),
                     if (reorderable)
                       SliverReorderableList(
                         itemCount: playlist.tracks.length,

@@ -252,7 +252,7 @@ class QuickTiles extends ConsumerWidget {
       ),
       (Icons.album_rounded, tx.djKiji, () => startDjKiji(context, ref)),
       (Icons.equalizer_rounded, tx.ecualizador, () => SoundScreen.open(context)),
-      (Icons.insights_rounded, tx.estadisticas, () => WrappedScreen.open(context)),
+      (Icons.insights_rounded, tx.estadisticas, () => StatsScreen.open(context)),
       (Icons.directions_car_rounded, tx.modoAuto, () => CarModeScreen.open(context)),
       (Icons.download_done_rounded, tx.descargas, () => DownloadsScreen.open(context)),
       // «Red»: cómo está la conexión con YouTube (la Salud del Extractor).

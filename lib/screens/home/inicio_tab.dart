@@ -31,6 +31,8 @@ import '../../features/streaks/streaks.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 
+import '../../features/quotes/quote_card.dart';
+import '../../features/quotes/quotes.dart';
 import '../../features/streaks/streak_widgets.dart';
 import '../../features/settings/data/settings_store.dart';
 
@@ -148,6 +150,7 @@ class InicioTab extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 32),
+                    const StreakAndQuote(wide: true),
                     TrackShelf(title: tx.escuchadoRecientemente, tracks: recent),
                     const ArtistConstellation(height: 320),
                     const SizedBox(height: 28),
@@ -168,6 +171,7 @@ class InicioTab extends ConsumerWidget {
                     const SizedBox(height: 28),
                     const QuickTiles(),
                     const SizedBox(height: 32),
+                    const StreakAndQuote(),
                     if (isNew) const StartHereSection() else const RecommendationSections(),
                     const YourWeekCard(),
                   ],
@@ -177,6 +181,42 @@ class InicioTab extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// La tarjeta de la racha y la frase del día (0.9), cada una con su interruptor en Ajustes. En la PC,
+/// lado a lado; si solo hay una, ocupa todo el ancho.
+class StreakAndQuote extends ConsumerWidget {
+  const StreakAndQuote({super.key, this.wide = false});
+
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cards = <Widget>[
+      if (ref.watch(settingsProvider.select((s) => s.streakCard))) const StreakCard(),
+      if (ref.watch(currentQuoteProvider) != null) const DailyQuoteCard(),
+    ];
+    if (cards.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 32),
+      child: wide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, card) in cards.indexed) ...[
+                  if (i > 0) const SizedBox(width: 24),
+                  Expanded(child: card),
+                ],
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, card) in cards.indexed) ...[if (i > 0) const SizedBox(height: 14), card],
+              ],
+            ),
     );
   }
 }
@@ -338,9 +378,9 @@ class _StreakBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // La tarjeta de racha va más abajo (1.0): aquí, el 🔥 siempre.
     final days = ref.watch(currentStreakProvider);
-    // Con la tarjeta de racha a la vista, el 🔥 chico sobra.
-    if (days < 2 || ref.watch(settingsProvider.select((s) => s.streakCard))) return const SizedBox.shrink();
+    if (days < 2) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(left: 10),
       child: Tooltip(

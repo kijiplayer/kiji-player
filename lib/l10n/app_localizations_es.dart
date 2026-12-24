@@ -754,8 +754,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importacionesAnteriores => 'IMPORTACIONES ANTERIORES';
 
   @override
-  String playlistsSinEncontrar(Object? p0, Object? p1, Object? p2) {
-    return '$p0 · $p1 playlists · $p2 sin encontrar';
+  String playlistsSinEncontrar(Object? p0, int p1, Object? p2) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 playlists',
+      one: '1 playlist',
+    );
+    return '$p0 · $_temp0 · $p2 sin encontrar';
   }
 
   @override
@@ -792,8 +798,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importar2 => 'Importar';
 
   @override
-  String playlistsCreadasMeGustaYCanciones(Object? p0, Object? p1, Object? p2) {
-    return '$p0 playlists creadas, $p1 me gusta y $p2 canciones nuevas en el historial.';
+  String playlistsCreadasMeGustaYCanciones(int p0, int p1, int p2) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 playlists creadas',
+      one: '1 playlist creada',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      p2,
+      locale: localeName,
+      other: '$p2 canciones nuevas',
+      one: '1 canción nueva',
+    );
+    return '$_temp0, $p1 me gusta y $_temp1 en el historial.';
   }
 
   @override
@@ -870,8 +888,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String libresCanciones(Object? p0, Object? p1) {
-    return '$p0 libres · $p1 canciones';
+  String libresCanciones(Object? p0, int p1) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 canciones',
+      one: '1 canción',
+    );
+    return '$p0 libres · $_temp0';
   }
 
   @override
@@ -1184,8 +1208,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'De tu música del dispositivo, las que todavía no escuchaste en Kiji.';
 
   @override
-  String canciones2(Object? p0, Object? p1) {
-    return '«$p0» ($p1 canciones)\n';
+  String canciones2(Object? p0, int p1) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 canciones',
+      one: '1 canción',
+    );
+    return '«$p0» ($_temp0)\n';
   }
 
   @override
@@ -1236,8 +1266,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta playlist no tiene canciones de YouTube para descargar.';
 
   @override
-  String cancionesParaBajar(Object? p0) {
-    return '$p0 canciones para bajar.';
+  String cancionesParaBajar(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 canciones',
+      one: '1 canción',
+    );
+    return '$_temp0 para bajar.';
   }
 
   @override
@@ -1318,8 +1354,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fijada => 'Fijada';
 
   @override
-  String segundosGuardadosDeTusCanciones(Object? p0) {
-    return '$p0 segundos guardados de tus canciones';
+  String segundosGuardadosDeTusCanciones(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 segundos guardados',
+      one: '1 segundo guardado',
+    );
+    return '$_temp0 de tus canciones';
   }
 
   @override
@@ -1808,8 +1850,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Vacía \"Escuchado recientemente\" y \"Para ti\".';
 
   @override
-  String cancionesRecordadas(Object? p0) {
-    return '$p0 canciones recordadas';
+  String cancionesRecordadas(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 canciones recordadas',
+      one: '1 canción recordada',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4813,7 +4861,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String deTuCuentaMeGustaYPlaylists(int liked, int playlists) {
-    return 'De tu cuenta: $liked me gusta y $playlists playlists';
+    String _temp0 = intl.Intl.pluralLogic(
+      playlists,
+      locale: localeName,
+      other: '$playlists playlists',
+      one: '1 playlist',
+    );
+    return 'De tu cuenta: $liked me gusta y $_temp0';
   }
 
   @override
@@ -4982,7 +5036,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String teatroFunciones(int tomatoes, int roses) {
-    return '$tomatoes tomates · $roses rosas';
+    String _temp0 = intl.Intl.pluralLogic(
+      tomatoes,
+      locale: localeName,
+      other: '$tomatoes tomates',
+      one: '1 tomate',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      roses,
+      locale: localeName,
+      other: '$roses rosas',
+      one: '1 rosa',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override
@@ -5224,7 +5290,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String leidoDeTuCuenta(int liked, int recent, int playlists) {
-    return 'Leído: $liked me gusta, $recent en tu biblioteca y $playlists playlists';
+    String _temp0 = intl.Intl.pluralLogic(
+      playlists,
+      locale: localeName,
+      other: '$playlists playlists',
+      one: '1 playlist',
+    );
+    return 'Leído: $liked me gusta, $recent en tu biblioteca y $_temp0';
   }
 
   @override
@@ -5773,18 +5845,36 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se calcula solo en este dispositivo. Kiji no manda nada a ningún lado.';
 
   @override
-  String minutosDelDia(Object? p0) {
-    return '$p0 minutos';
+  String minutosDelDia(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
   }
 
   @override
-  String minutosEnSieteDias(Object? p0) {
-    return '$p0 minutos en los últimos 7 días';
+  String minutosEnSieteDias(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0 en los últimos 7 días';
   }
 
   @override
-  String minutosEnTreintaDias(Object? p0) {
-    return '$p0 minutos en los últimos 30 días';
+  String minutosEnTreintaDias(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0 en los últimos 30 días';
   }
 
   @override
@@ -6049,8 +6139,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get compartirPoster => 'Compartir póster';
 
   @override
-  String resumenTexto(Object? p0, Object? p1) {
-    return 'Mi resumen en Kiji ($p0): $p1 minutos de música';
+  String resumenTexto(Object? p0, int p1) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 minutos',
+      one: '1 minuto',
+    );
+    return 'Mi resumen en Kiji ($p0): $_temp0 de música';
   }
 
   @override
@@ -6064,8 +6160,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resumenMinutos => 'minutos';
 
   @override
-  String resumenDiasYArtistas(Object? p0, Object? p1) {
-    return 'En $p0 días con música, con $p1 artistas distintos.';
+  String resumenDiasYArtistas(int p0, int p1) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 días',
+      one: '1 día',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 artistas distintos',
+      one: '1 artista distinto',
+    );
+    return 'En $_temp0 con música, con $_temp1.';
   }
 
   @override
@@ -6103,8 +6211,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String resumenMejorDia(Object? p0, Object? p1) {
-    return 'Tu mejor día: $p0, $p1 minutos';
+  String resumenMejorDia(Object? p0, int p1) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p1,
+      locale: localeName,
+      other: '$p1 minutos',
+      one: '1 minuto',
+    );
+    return 'Tu mejor día: $p0, $_temp0';
   }
 
   @override
@@ -6170,13 +6284,25 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String logroArtistas(Object? p0) {
-    return '$p0 artistas';
+  String logroArtistas(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 artistas',
+      one: '1 artista',
+    );
+    return '$_temp0';
   }
 
   @override
-  String logroDias(Object? p0) {
-    return '$p0 días con música';
+  String logroDias(int p0) {
+    String _temp0 = intl.Intl.pluralLogic(
+      p0,
+      locale: localeName,
+      other: '$p0 días',
+      one: '1 día',
+    );
+    return '$_temp0 con música';
   }
 
   @override

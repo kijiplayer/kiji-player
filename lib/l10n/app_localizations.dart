@@ -1340,8 +1340,8 @@ abstract class AppLocalizations {
   /// No description provided for @playlistsSinEncontrar.
   ///
   /// In es, this message translates to:
-  /// **'{p0} · {p1} playlists · {p2} sin encontrar'**
-  String playlistsSinEncontrar(Object? p0, Object? p1, Object? p2);
+  /// **'{p0} · {p1, plural, =1{1 playlist} other{{p1} playlists}} · {p2} sin encontrar'**
+  String playlistsSinEncontrar(Object? p0, int p1, Object? p2);
 
   /// No description provided for @deshacer.
   ///
@@ -1394,8 +1394,8 @@ abstract class AppLocalizations {
   /// No description provided for @playlistsCreadasMeGustaYCanciones.
   ///
   /// In es, this message translates to:
-  /// **'{p0} playlists creadas, {p1} me gusta y {p2} canciones nuevas en el historial.'**
-  String playlistsCreadasMeGustaYCanciones(Object? p0, Object? p1, Object? p2);
+  /// **'{p0, plural, =1{1 playlist creada} other{{p0} playlists creadas}}, {p1} me gusta y {p2, plural, =1{1 canción nueva} other{{p2} canciones nuevas}} en el historial.'**
+  String playlistsCreadasMeGustaYCanciones(int p0, int p1, int p2);
 
   /// No description provided for @deshacerLaImportacion.
   ///
@@ -1532,8 +1532,8 @@ abstract class AppLocalizations {
   /// No description provided for @libresCanciones.
   ///
   /// In es, this message translates to:
-  /// **'{p0} libres · {p1} canciones'**
-  String libresCanciones(Object? p0, Object? p1);
+  /// **'{p0} libres · {p1, plural, =1{1 canción} other{{p1} canciones}}'**
+  String libresCanciones(Object? p0, int p1);
 
   /// No description provided for @todo.
   ///
@@ -2084,8 +2084,8 @@ abstract class AppLocalizations {
   /// No description provided for @canciones2.
   ///
   /// In es, this message translates to:
-  /// **'«{p0}» ({p1} canciones)\n'**
-  String canciones2(Object? p0, Object? p1);
+  /// **'«{p0}» ({p1, plural, =1{1 canción} other{{p1} canciones}})\n'**
+  String canciones2(Object? p0, int p1);
 
   /// No description provided for @reproducir.
   ///
@@ -2180,8 +2180,8 @@ abstract class AppLocalizations {
   /// No description provided for @cancionesParaBajar.
   ///
   /// In es, this message translates to:
-  /// **'{p0} canciones para bajar.'**
-  String cancionesParaBajar(Object? p0);
+  /// **'{p0, plural, =1{1 canción} other{{p0} canciones}} para bajar.'**
+  String cancionesParaBajar(int p0);
 
   /// No description provided for @yaEstabanDescargadasSeSaltean.
   ///
@@ -2306,8 +2306,8 @@ abstract class AppLocalizations {
   /// No description provided for @segundosGuardadosDeTusCanciones.
   ///
   /// In es, this message translates to:
-  /// **'{p0} segundos guardados de tus canciones'**
-  String segundosGuardadosDeTusCanciones(Object? p0);
+  /// **'{p0, plural, =1{1 segundo guardado} other{{p0} segundos guardados}} de tus canciones'**
+  String segundosGuardadosDeTusCanciones(int p0);
 
   /// No description provided for @listasInteligentesCalculadasEnTuTelefono.
   ///
@@ -3128,8 +3128,8 @@ abstract class AppLocalizations {
   /// No description provided for @cancionesRecordadas.
   ///
   /// In es, this message translates to:
-  /// **'{p0} canciones recordadas'**
-  String cancionesRecordadas(Object? p0);
+  /// **'{p0, plural, =1{1 canción recordada} other{{p0} canciones recordadas}}'**
+  String cancionesRecordadas(int p0);
 
   /// No description provided for @borrarElHistorial.
   ///
@@ -7784,7 +7784,7 @@ abstract class AppLocalizations {
   /// Cuenta: lo que se leyó.
   ///
   /// In es, this message translates to:
-  /// **'De tu cuenta: {liked} me gusta y {playlists} playlists'**
+  /// **'De tu cuenta: {liked} me gusta y {playlists, plural, =1{1 playlist} other{{playlists} playlists}}'**
   String deTuCuentaMeGustaYPlaylists(int liked, int playlists);
 
   /// Cuenta: volver a leer la cuenta.
@@ -8054,7 +8054,7 @@ abstract class AppLocalizations {
   /// Pie del cartel: totales
   ///
   /// In es, this message translates to:
-  /// **'{tomatoes} tomates · {roses} rosas'**
+  /// **'{tomatoes, plural, =1{1 tomate} other{{tomatoes} tomates}} · {roses, plural, =1{1 rosa} other{{roses} rosas}}'**
   String teatroFunciones(int tomatoes, int roses);
 
   /// Cartel vacío de Tu Teatro
@@ -8450,7 +8450,7 @@ abstract class AppLocalizations {
   /// Resultado de Leer ahora
   ///
   /// In es, this message translates to:
-  /// **'Leído: {liked} me gusta, {recent} en tu biblioteca y {playlists} playlists'**
+  /// **'Leído: {liked} me gusta, {recent} en tu biblioteca y {playlists, plural, =1{1 playlist} other{{playlists} playlists}}'**
   String leidoDeTuCuenta(int liked, int recent, int playlists);
 
   /// Leer ahora falló (no por la sesión)
@@ -9326,20 +9326,20 @@ abstract class AppLocalizations {
   /// Estadísticas: lectura de una barra del día (TalkBack).
   ///
   /// In es, this message translates to:
-  /// **'{p0} minutos'**
-  String minutosDelDia(Object? p0);
+  /// **'{p0, plural, =1{1 minuto} other{{p0} minutos}}'**
+  String minutosDelDia(int p0);
 
   /// Estadísticas.
   ///
   /// In es, this message translates to:
-  /// **'{p0} minutos en los últimos 7 días'**
-  String minutosEnSieteDias(Object? p0);
+  /// **'{p0, plural, =1{1 minuto} other{{p0} minutos}} en los últimos 7 días'**
+  String minutosEnSieteDias(int p0);
 
   /// Estadísticas.
   ///
   /// In es, this message translates to:
-  /// **'{p0} minutos en los últimos 30 días'**
-  String minutosEnTreintaDias(Object? p0);
+  /// **'{p0, plural, =1{1 minuto} other{{p0} minutos}} en los últimos 30 días'**
+  String minutosEnTreintaDias(int p0);
 
   /// Estadísticas: lista de los artistas más escuchados en 30 días.
   ///
@@ -9800,8 +9800,8 @@ abstract class AppLocalizations {
   /// Text shared with the recap poster
   ///
   /// In es, this message translates to:
-  /// **'Mi resumen en Kiji ({p0}): {p1} minutos de música'**
-  String resumenTexto(Object? p0, Object? p1);
+  /// **'Mi resumen en Kiji ({p0}): {p1, plural, =1{1 minuto} other{{p1} minutos}} de música'**
+  String resumenTexto(Object? p0, int p1);
 
   /// Wrapped empty state
   ///
@@ -9824,8 +9824,8 @@ abstract class AppLocalizations {
   /// Wrapped: active days and artist count
   ///
   /// In es, this message translates to:
-  /// **'En {p0} días con música, con {p1} artistas distintos.'**
-  String resumenDiasYArtistas(Object? p0, Object? p1);
+  /// **'En {p0, plural, =1{1 día} other{{p0} días}} con música, con {p1, plural, =1{1 artista distinto} other{{p1} artistas distintos}}.'**
+  String resumenDiasYArtistas(int p0, int p1);
 
   /// Wrapped: top artist kicker
   ///
@@ -9890,8 +9890,8 @@ abstract class AppLocalizations {
   /// Wrapped: day with most listening
   ///
   /// In es, this message translates to:
-  /// **'Tu mejor día: {p0}, {p1} minutos'**
-  String resumenMejorDia(Object? p0, Object? p1);
+  /// **'Tu mejor día: {p0}, {p1, plural, =1{1 minuto} other{{p1} minutos}}'**
+  String resumenMejorDia(Object? p0, int p1);
 
   /// Wrapped poster header
   ///
@@ -9998,14 +9998,14 @@ abstract class AppLocalizations {
   /// Achievement: distinct artists
   ///
   /// In es, this message translates to:
-  /// **'{p0} artistas'**
-  String logroArtistas(Object? p0);
+  /// **'{p0, plural, =1{1 artista} other{{p0} artistas}}'**
+  String logroArtistas(int p0);
 
   /// Achievement: active days
   ///
   /// In es, this message translates to:
-  /// **'{p0} días con música'**
-  String logroDias(Object? p0);
+  /// **'{p0, plural, =1{1 día} other{{p0} días}} con música'**
+  String logroDias(int p0);
 
   /// Achievement earned
   ///

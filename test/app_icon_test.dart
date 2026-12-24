@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/app_icon/data/app_icon_channel.dart';
 import 'package:kiji_player/features/app_icon/domain/app_icon.dart';
+import 'package:kiji_player/features/app_icon/presentation/app_icon_picker.dart';
 import 'package:kiji_player/features/app_icon/presentation/app_icon_sync.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
@@ -120,4 +121,13 @@ void main() {
   });
 
   test('Apagado de fábrica', () => expect(const AppSettings().matchIconToStyle, isFalse));
+
+  test('Cada ícono se lee con un nombre de persona, no el interno (QA 1.0 en Android)', () {
+    final names = [
+      for (final MapEntry(key: pack, value: variants) in appIconPacks.entries)
+        for (final v in variants) iconName(pack, v),
+    ];
+    expect(names.toSet().length, appIconVariants.length, reason: 'todos distintos');
+    expect(names.where((n) => n.contains('_') || n == n.toLowerCase()), isEmpty);
+  });
 }

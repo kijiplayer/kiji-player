@@ -5,6 +5,7 @@ import '../../../l10n/l10n.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/nocturne/kiji_sheet.dart';
 import '../../settings/data/settings_store.dart';
+import '../../style/presentation/style_parts.dart' show styleName;
 import '../data/app_icon_channel.dart';
 import '../domain/app_icon.dart';
 
@@ -20,6 +21,13 @@ String packName(String pack) => switch (pack) {
   'minimal' => tx.paqueteIconosMinimal,
   _ => tx.paqueteIconosPastel,
 };
+
+/// Para el lector de pantalla: antes leía el nombre interno («neon_lima»).
+String iconName(String pack, String variant) {
+  if (KijiStyle.values.asNameMap()[variant] case final style? when pack == 'styles') return styleName(style);
+  final variants = appIconPacks[pack]!;
+  return '${packName(pack)} ${variants.indexOf(variant) + 1}/${variants.length}';
+}
 
 class _Picker extends ConsumerWidget {
   const _Picker();
@@ -98,7 +106,7 @@ class _Picker extends ConsumerWidget {
                       container: true,
                       button: true,
                       selected: chosen == variant,
-                      label: variant,
+                      label: iconName(pack, variant),
                       child: InkWell(
                         key: Key('app-icon-$variant'),
                         borderRadius: BorderRadius.circular(18),
