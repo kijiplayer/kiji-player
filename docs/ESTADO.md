@@ -1,4 +1,4 @@
-# Estado de Kiji (23/12/2026)
+# Estado de Kiji (24/12/2026)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
@@ -16,17 +16,18 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
 
-## Prueba en Android (23/12, EN PAUSA desde las 23:35)
+## Prueba en Android (24/12, EN PAUSA desde las 14:36)
 
 **La 1.0 aún no está lista para «publica».** Lista exacta para seguir, con herramientas y medidas, en `kiji-interno\qa-1.0\android\RETOMAR.md`.
 
-- **Arreglado, con prueba:** 29 problemas, en la sección 6b de `docs/QA-1.0.md`. Los dos últimos (Volumen parejo y limitador del ecualizador) están
-  escritos y probados en la PC; falta comprobarlos con música real en el emulador y en el teléfono.
-- **Bien en el teléfono:** reproducción local, YouTube, descargas y servidores, estilos, estadísticas y logros, letra al 200 %, navegación por botones,
-  corte de internet, sincronización por enlace. Prueba larga: 49 minutos sin cortes (faltan las 2 horas).
-- **Por aclarar:** bajos y 8D no actúan en la prueba `sonido_real` del emulador, y 71 % de CPU con el reproductor abierto en la prueba larga.
-- **Falta:** rondas completas en el emulador (`recorrido`, `controles`, `visual`), 0.9.0 contra 1.0, el resto del teléfono, la columna Android de
-  `QA-1.0.md`, QR y Bluetooth con David, la instalación en la Kiji normal y los instaladores finales.
+- **Arreglado, con prueba:** 55 problemas, en la sección 6b de `docs/QA-1.0.md`. El más importante: tocar play unos 2 s después de abrir Kiji
+  dejaba el reproductor trabado hasta reiniciar la app (`lib/providers/player_opener.dart`). **La 0.9.0 publicada también lo tiene**, en
+  Android y en la PC. Comprobado en el teléfono con la 1.0.
+- **Bien en el teléfono:** reproducción local, YouTube, descargas y servidores, estilos, estadísticas y logros, letra al 200 %, navegación por
+  botones, corte de internet, sincronización por enlace en los dos sentidos y casi 2 horas de música seguidas sin cortes ni crecer la memoria.
+- **Issue #54** (extractor): cerrado, falsa alarma (YouTube bloquea los servidores de GitHub). Puede repetirse en `master` hasta unir la 1.0.
+- **Falta:** una ronda completa del emulador con el código final, 0.9.0 contra 1.0, 30 min con la pantalla apagada, la columna Android de
+  `QA-1.0.md`, QR y auriculares con David, la instalación en la Kiji normal y los instaladores finales.
 
 ## Auditoría completa en Windows (22/12, segunda sesión)
 
