@@ -68,11 +68,14 @@ edad, no cuentan) y reordena las formas según los éxitos recientes. Las **prue
 ### Diagnóstico paso a paso
 
 1. **¿Falla para todos o solo en tu equipo?** Mira la [prueba diaria del
-   extractor](../.github/workflows/extractor.yml) en la pestaña Actions de GitHub. Da uno de tres
+   extractor](../.github/workflows/extractor.yml) en la pestaña Actions de GitHub. Da uno de cuatro
    resultados:
    - **ok**;
    - **bloqueo**: YouTube pide "confirmar que no eres un bot" a los servidores de GitHub. Pasa
      seguido y no dice nada de Kiji, así que no cuenta;
+   - **aviso**: anda uno de los dos caminos, o el audio sí y la búsqueda no. A los servidores de GitHub
+     YouTube también les responde "Este contenido no está disponible" en todas las canciones: es el mismo
+     bloqueo con otro texto (pasó en el #54), y por eso se prueba además el solver;
    - **falla**: cualquier otro problema. Abre un issue solo si se repite **3 días seguidos**.
 
    Puedes correrla a mano: Actions → "Prueba diaria del extractor" → *Run workflow*.
@@ -175,11 +178,14 @@ the same track and remembers it in `alternatives.json`.
 ### Step-by-step diagnosis
 
 1. **Does it fail for everyone or only for you?** Check the [daily extractor
-   test](../.github/workflows/extractor.yml) in GitHub's Actions tab. It gives one of three
+   test](../.github/workflows/extractor.yml) in GitHub's Actions tab. It gives one of four
    results:
    - **ok**;
    - **bloqueo** (blocked): YouTube asks GitHub's servers to "confirm you're not a bot". It happens
      often and says nothing about Kiji, so it doesn't count;
+   - **aviso** (warning): one of the two paths works, or the audio does and search doesn't. YouTube also
+     answers GitHub's servers with "This content isn't available" for every song: it's the same block with
+     another message (it happened in #54), which is why the solver is tested too;
    - **falla** (failure): any other problem. It opens an issue only after **3 days in a row**.
 
    You can run it by hand: Actions → "Prueba diaria del extractor" → *Run workflow*.

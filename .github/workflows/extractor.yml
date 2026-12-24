@@ -67,7 +67,7 @@ jobs:
           # Suena si anda al menos un camino; "falla" solo si no suena nada.
           case "$directo/$solver" in
             ok/ok) resultado=ok ;;
-            ok/*) resultado=aviso ;;
+            ok/*|aviso/*) resultado=aviso ;;
             */ok) resultado=aviso ;;
             # Con la IP bloqueada, el solver es la única señal: si falla, no se sabe de nada que suene.
             bloqueo/falla) resultado=falla ;;

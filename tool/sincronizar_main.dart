@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kiji_player/features/desktop/desktop_window.dart';
 import 'package:kiji_player/features/favorites/favorites.dart';
 import 'package:kiji_player/features/listening_stats/listening_stats.dart';
 import 'package:kiji_player/features/phone_sync/data/phone_sync.dart';
@@ -103,7 +104,7 @@ Future<void> main(List<String> args) async {
       case 'mezcla':
         await ref.read(settingsProvider.notifier).update((s) => s.copyWith(crossfadeSeconds: int.parse(arg)));
       case 'cerrar':
-        exit(0);
+        await DesktopWindow.instance.exit(); // Como la app (con `exit(0)` aborta el controlador de video).
     }
   }
 

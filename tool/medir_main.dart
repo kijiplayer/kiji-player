@@ -13,6 +13,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kiji_player/features/desktop/desktop_window.dart';
 import 'package:kiji_player/features/history/listening_history.dart';
 import 'package:kiji_player/features/playlists/domain/playlist.dart';
 import 'package:kiji_player/features/playlists/presentation/playlist_screens.dart';
@@ -183,5 +184,6 @@ Future<void> main(List<String> args) async {
   await _phase('sonando', () => Future<void>.delayed(const Duration(seconds: 10)));
   await tracks.pause();
   _log.writeAsStringSync('fin\n', mode: FileMode.append, flush: true);
-  exit(0);
+  // Como la app: `exit(0)` corre los destructores y el controlador de video aborta (0xC0000409 en el Visor de eventos).
+  await DesktopWindow.instance.exit();
 }
