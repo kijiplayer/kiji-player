@@ -44,6 +44,11 @@ void main() {
         final done = await channel.invokeMapMethod<String, bool>('apply', {'session': session, ...args});
         debugPrint('=== EFECTOS: $name en ${player.position.inMilliseconds} ms: $done ===');
         expect(done!.values, everyElement(isTrue), reason: '$name: $done');
+        if (name == 'todo') {
+          // Ecualizador, reverb y 8D: los bajos van en el ecualizador. Con el BassBoost del sistema además, los dos se
+          // disputaban el volumen y la música quedaba muy baja o muda.
+          expect(await channel.invokeMethod<int>('count'), 3, reason: 'sin BassBoost aparte');
+        }
         await Future<void>.delayed(Duration(seconds: seconds));
       }
       expect(player.playing, isTrue, reason: 'la música siguió todo el tiempo');

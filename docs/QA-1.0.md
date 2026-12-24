@@ -180,6 +180,10 @@ fuera de la ventana, y se miran las capturas.
 | 27 | Una portada vertical se veía borrosa al llenar el cuadro | `cover_image_test` |
 | 28 | Volumen parejo: la primera vez, una canción fuerte subía a todo volumen a los 5 s y bajaba de golpe al terminar el análisis (9 a 45 s en el teléfono) | `normalize_volume_test`; falta oírlo en el teléfono |
 | 29 | Ecualizador en Android: una canción grabada al tope se recortaba (9 veces más golpes con «Bajos»). Ahora hay un limitador | `sonido_real`, a mano; falta medirlo con el rock |
+| 30 | Sonido en Android: los bajos, la reverb y el 8D podían desaparecer (y no sonar) hasta volver a abrir Kiji: lo que informa el teléfono se pisaba con un estado viejo | `equalizer_test` |
+| 31 | La prueba diaria del extractor avisaba «YouTube no da el audio» cuando solo estaba frenada la búsqueda, o cuando YouTube bloqueaba a los servidores de GitHub (#54, falsa alarma) | `extractor_live_result_test` |
+| 32 | Reproductor abierto: la onda y otros adornos pedían 120 cuadros por segundo y cada uno redibujaba la pantalla entera (más batería que la música misma). Ahora, unos 30 | `ornament_loop_test`, `quieto` |
+| 33 | Android: con el refuerzo de bajos y el ecualizador a la vez, la música salía muy baja, o muda si se tocaban en pausa (también en la 0.9.0): los dos efectos del sistema se disputaban el volumen. Los bajos van ahora en el ecualizador, como en la PC | `efectos_android`, `sonido_real` |
 
 ## 7. Todos los elementos
 

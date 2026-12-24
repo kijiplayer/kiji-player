@@ -69,7 +69,10 @@ object SoundEffects {
         }
         return mapOf(
             "equalizer" to types.contains(AudioEffect.EFFECT_TYPE_EQUALIZER),
-            "bass" to types.contains(AudioEffect.EFFECT_TYPE_BASS_BOOST),
+            // Con el ecualizador de 10 bandas, los bajos van en él (ver [apply]).
+            "bass" to (types.contains(AudioEffect.EFFECT_TYPE_BASS_BOOST) ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                    types.contains(AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING))),
             "reverb" to types.contains(AudioEffect.EFFECT_TYPE_PRESET_REVERB),
             "spatial" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
                 types.contains(AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING)),
@@ -188,7 +191,7 @@ object SoundEffects {
         override fun maxDb() = 15.0
         override fun setGains(gains: List<Double>) {
             for (i in bands.indices) {
-                val db = gains.getOrElse(i) { 0.0 }.coerceIn(-15.0, 15.0).toFloat()
+                val db = gains.getOrElse(i) { 0.0 }.coerceIn(-15.0, 15.0 + BASS_DB).toFloat()
                 effect.setPreEqBandAllChannelsTo(i, DynamicsProcessing.EqBand(true, cutoff(i), db))
             }
         }
@@ -207,19 +210,24 @@ object SoundEffects {
         useSession(id)
         val eqOn = enabled && gains.any { it != 0.0 }
         val eightD = enabled && spatialOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-        val eqOk = if (!eqOn && !eightD && equalizer == null) true else try {
+        val wantsBass = enabled && strength > 0
+        val eqOk = if (!eqOn && !eightD && !wantsBass && equalizer == null) true else try {
             val eq = equalizerFor(id)
             if (eq == null) false else {
-                eq.setGains(if (eqOn) gains else List(gains.size) { 0.0 })
+                val wanted = if (eqOn) gains else List(gains.size) { 0.0 }
+                eq.setGains(if (wantsBass && eq is TenBandEq) withBass(eq.centers(), wanted, strength) else wanted)
                 // El 8D mueve la ganancia de entrada del de 10 bandas: tiene que estar encendido.
-                eq.setEnabled(eqOn || (eightD && eq is TenBandEq))
+                eq.setEnabled(eqOn || ((eightD || wantsBass) && eq is TenBandEq))
                 true
             }
         } catch (e: Exception) {
             warnOnce("eq-apply", "no se pudo aplicar el ecualizador: ${e.javaClass.simpleName}")
             false
         }
-        val bassOn = enabled && strength > 0
+        // Los bajos van en el ecualizador de 10 bandas, como en la PC. El BassBoost del sistema solo acompaña al
+        // ecualizador del sistema: junto al de 10 bandas se disputan el volumen de la sesión, el BassBoost se queda
+        // con uno viejo y la música salía muy baja, o muda si se tocaba en pausa.
+        val bassOn = wantsBass && equalizer !is TenBandEq
         val bassOk = if (!bassOn && bass == null) true else try {
             val effect = bass ?: BassBoost(0, id).also { bass = it }
             if (effect.strengthSupported) effect.setStrength((strength.coerceIn(0.0, 1.0) * 1000).toInt().toShort())
@@ -355,6 +363,23 @@ object SoundEffects {
             if (shared == null) effect.release()
         }
     }
+
+    /** Refuerzo de bajos al máximo, en dB: el mismo que en la PC (`maxBassDb` en Dart). */
+    private const val BASS_DB = 10.0
+
+    /** [gains] con el refuerzo de bajos sumado: una campana ancha en 62 Hz, como el filtro de la PC. */
+    @JvmStatic
+    fun withBass(centers: List<Double>, gains: List<Double>, strength: Double): List<Double> =
+        centers.mapIndexed { i, hz ->
+            val share = when {
+                hz < 50 -> 0.7
+                hz < 100 -> 1.0
+                hz < 200 -> 0.7
+                hz < 400 -> 0.25
+                else -> 0.0
+            }
+            gains.getOrElse(i) { 0.0 } + strength.coerceIn(0.0, 1.0) * BASS_DB * share
+        }
 
     private const val LIMIT_ATTACK_MS = 1f
     private const val LIMIT_RELEASE_MS = 60f

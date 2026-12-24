@@ -10,7 +10,7 @@ class EqBands {
   final double maxDb;
 }
 
-/// Refuerzo de bajos al máximo, en dB (en la PC; en Android se usa la misma cuenta para el margen).
+/// Refuerzo de bajos al máximo, en dB (igual en la PC y en Android: `BASS_DB` en SoundEffects.kt).
 const maxBassDb = 10.0;
 
 /// Cuánto pueden subir el ecualizador y los bajos sin bajar el volumen (la música ya trae algo de
