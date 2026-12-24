@@ -19,6 +19,7 @@ import '../../customize/presentation/track_text.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 
 import '../../../widgets/bar_title.dart';
+import '../../../widgets/centered_message.dart';
 
 /// "Qué suena después": reordenar arrastrando, quitar (con Deshacer) y
 /// saltar a una canción. El orden se guarda solo.
@@ -87,9 +88,7 @@ class QueueList extends ConsumerWidget {
     final pauseAfterId = timer?.mode == SleepTimerMode.untilTrack ? timer?.targetTrackId : null;
 
     return queue.isEmpty
-        ? Center(
-            child: Text(tx.eligeUnaCancionParaEmpezar, style: TextStyle(color: AppColors.onSurfaceMuted)),
-          )
+        ? CenteredMessage(tx.eligeUnaCancionParaEmpezar)
         : ReorderableListView.builder(
             // Agarradera propia: funciona igual con el dedo y con el mouse.
             // Mantener presionado en cualquier parte también.

@@ -40,6 +40,7 @@ import 'lyrics_share.dart';
 import 'lyrics_sources_sheet.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/centered_message.dart';
 
 /// Desfase que se está ajustando ahora (null = no se está ajustando).
 final _adjustingOffsetProvider = StateProvider.autoDispose<bool>((ref) => false);
@@ -72,7 +73,7 @@ class LyricsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(playbackProvider.select((p) => p.track));
     if (track == null) {
-      return Scaffold(body: Center(child: Text(tx.eligeUnaCancion)));
+      return Scaffold(body: CenteredMessage(tx.eligeUnaCancion));
     }
     final request = _requestFor(ref, track);
     final lyrics = ref.watch(lyricsProvider(request));

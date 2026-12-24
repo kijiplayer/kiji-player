@@ -5,6 +5,7 @@ import '../../../theme/kiji_tokens.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../../widgets/bar_title.dart';
+import '../../../widgets/centered_message.dart';
 
 /// Un bloque de `CREDITS.md`, ya simplificado para mostrarlo en pantalla.
 sealed class CreditsBlock {
@@ -106,7 +107,7 @@ class CreditsScreen extends StatelessWidget {
         future: (bundle ?? rootBundle).loadString(creditsAssetFor(kijiLanguage)),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text(tx.noSePudieronLeerLosCreditos));
+            return CenteredMessage(tx.noSePudieronLeerLosCreditos);
           }
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           final blocks = parseCredits(snapshot.data!);

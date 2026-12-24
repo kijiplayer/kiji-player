@@ -48,6 +48,7 @@ import '../../features/moments/presentation/moment_marks.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
+import '../../widgets/centered_message.dart';
 
 /// De dónde sale la canción, para "REPRODUCIENDO DESDE". Con [origin] (de dónde empezó a sonar),
 /// ese manda: si la canción se descarga sola a mitad, sigue diciendo "YouTube Music". Con [from]
@@ -109,7 +110,7 @@ class PlayerScreen extends ConsumerWidget {
     // Inmersivo (1.0): en una ventana angosta (teléfono); en pantalla completa, el de siempre.
     final immersive = !full && mode == 'immersive';
     if (track == null) {
-      return Scaffold(body: Center(child: Text(tx.eligeUnaCancion)));
+      return Scaffold(body: CenteredMessage(tx.eligeUnaCancion));
     }
     final downloaded =
         track.youtubeVideoId != null &&

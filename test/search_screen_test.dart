@@ -132,6 +132,35 @@ void main() {
     expect(find.text(tx.sinResultados), findsOneWidget);
   });
 
+  testWidgets('En el celular: la pestaña elegida queda a la vista y el aviso largo, centrado y con margen', (tester) async {
+    tester.view
+      ..physicalSize = const Size(360, 740)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(_Settings.new),
+          searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
+        ],
+        child: MaterialApp(home: Scaffold(body: SearchScreen(client: _Failing(403)))),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'inventada');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.ensureVisible(find.text(tx.playlists));
+    await tester.tap(find.text(tx.playlists), warnIfMissed: false);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final chip = tester.getRect(find.widgetWithText(ChoiceChip, tx.playlists));
+    expect(chip.left, greaterThanOrEqualTo(0));
+    expect(chip.right, lessThanOrEqualTo(360));
+    final message = tester.getRect(find.text(tx.busquedaFrenada));
+    expect(message.left, greaterThanOrEqualTo(32));
+    expect(tester.widget<Text>(find.text(tx.busquedaFrenada)).textAlign, TextAlign.center);
+  });
+
   test('Los géneros se piden en el idioma recién elegido, no en el anterior (QA 1.0 en Android)', () async {
     setKijiLocale(const Locale('en'));
     addTearDown(() => setKijiLocale(const Locale('es')));

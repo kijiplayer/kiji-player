@@ -31,6 +31,7 @@ import 'pill_nav_bar.dart';
 import '../../features/customize/presentation/track_text.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../widgets/centered_message.dart';
 
 /// "A continuación" visible en la PC (el botón Cola de la barra lo oculta).
 final queuePanelVisibleProvider = StateProvider<bool>((ref) => true);
@@ -354,9 +355,7 @@ class _NowPlayingTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(playbackProvider.select((p) => p.track));
     if (track == null) {
-      return Center(
-        child: Text(tx.eligeUnaCancion, style: TextStyle(color: KijiColors.muted)),
-      );
+      return CenteredMessage(tx.eligeUnaCancion);
     }
     return LayoutBuilder(
       builder: (context, box) => ListView(
@@ -390,9 +389,7 @@ class _LyricsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(playbackProvider.select((p) => p.track));
     if (track == null) {
-      return Center(
-        child: Text(tx.eligeUnaCancion, style: TextStyle(color: KijiColors.muted)),
-      );
+      return CenteredMessage(tx.eligeUnaCancion);
     }
     if (!ref.watch(settingsProvider.select((s) => s.playerLyrics))) {
       return Padding(

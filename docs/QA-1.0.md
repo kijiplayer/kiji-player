@@ -198,6 +198,8 @@ fuera de la ventana, y se miran las capturas.
 | 45 | Buscar: mientras se escribía ya decía «Sin resultados», antes de buscar nada; y si una parte de la búsqueda fallaba y el resto venía vacío, también | `search_screen_test` |
 | 46 | Géneros y estados de ánimo en el idioma anterior al cambiar el de Kiji (en la bienvenida: elegir «Español» con el teléfono en inglés los dejaba en inglés) | `search_screen_test` |
 | 47 | Política de privacidad: faltaba decir que Kiji comprueba solo si YouTube sigue respondiendo (y cómo apagarlo) y que un archivo se baja de jsDelivr | Red revisada en el emulador, `privacy_link_test` |
+| 48 | Nocturne: el resplandor del play no respiraba en Android (quedaba siempre a plena intensidad) y dejaba unos 25 errores por segundo en el registro mientras sonaba | `nocturne_test`, registro del emulador |
+| 49 | Avisos largos (sin conexión, YouTube frenando, listas vacías) pegados al borde y sin centrar; en Buscar la pestaña elegida quedaba fuera de la vista | `search_screen_test` |
 
 ## 7. Todos los elementos
 

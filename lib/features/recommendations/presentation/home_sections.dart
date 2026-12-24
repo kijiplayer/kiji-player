@@ -16,6 +16,7 @@ import '../data/home_feed_provider.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../../utils/image_decode.dart';
 import '../../../widgets/bar_title.dart';
+import '../../../widgets/centered_message.dart';
 
 void _playAll(WidgetRef ref, List<Track> tracks, {int index = 0, bool shuffle = false}) {
   if (tracks.isEmpty) return;
@@ -263,7 +264,7 @@ class MoodScreen extends ConsumerWidget {
       appBar: AppBar(title: BarTitle(mood.title)),
       body: shelves.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(tx.noSePudoCargarRevisaTu)),
+        error: (error, _) => CenteredMessage(tx.noSePudoCargarRevisaTu),
         data: (list) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
@@ -348,7 +349,7 @@ class YtPlaylistScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(card.title)),
       body: tracks.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(tx.noSePudoCargarRevisaTu)),
+        error: (error, _) => CenteredMessage(tx.noSePudoCargarRevisaTu),
         data: (list) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [

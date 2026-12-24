@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../models/track.dart';
+import '../../../providers/appearance_provider.dart';
 import '../../../providers/downloads_provider.dart';
 import '../../../providers/local_library_provider.dart';
 import '../../../providers/playback_provider.dart';
@@ -12,6 +13,7 @@ import '../../../providers/shell_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/album_cover.dart';
+import '../../../widgets/centered_message.dart';
 import '../../../widgets/nocturne/glass.dart';
 import '../../../widgets/nocturne/staggered.dart';
 import '../../downloads/presentation/download_button.dart';
@@ -178,6 +180,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), () => _search(query));
     setState(() {}); // refresca el mensaje vacío/placeholder al instante
   }
+
+  final _chips = {for (final kind in SearchKind.values) kind: GlobalKey()};
 
   /// Marca de YouTube Music para la página siguiente (null: no hay más).
   String? _continuation;
@@ -509,23 +513,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
         SizedBox(
           height: 44,
-          child: ListView(
+          child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: [
-              for (final kind in SearchKind.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(kind.label),
-                    selected: _kind == kind,
-                    showCheckmark: false,
-                    // Colores de lo elegido: los del tema (KijiSelected).
-                    shape: const StadiumBorder(),
-                    onSelected: (_) => _switchTo(kind),
+            child: Row(
+              children: [
+                for (final kind in SearchKind.values)
+                  Padding(
+                    key: _chips[kind],
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(kind.label),
+                      selected: _kind == kind,
+                      showCheckmark: false,
+                      // Colores de lo elegido: los del tema (KijiSelected).
+                      shape: const StadiumBorder(),
+                      onSelected: (_) => _switchTo(kind),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -556,19 +563,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   /// Nada para mostrar: «Sin resultados», pero solo si ya se buscó. Mientras se escribe, la búsqueda todavía no salió
   /// (antes se leía «Sin resultados» desde la primera letra).
-  Widget _nothingFound() => Center(
-    child: _debounce?.isActive ?? false
-        ? const CircularProgressIndicator()
-        : Text(tx.sinResultados, style: TextStyle(color: AppColors.onSurfaceMuted)),
-  );
+  Widget _nothingFound() => _debounce?.isActive ?? false
+      ? const Center(child: CircularProgressIndicator())
+      : CenteredMessage(tx.sinResultados);
 
   /// Artistas o álbumes de YouTube Music (anónimo).
   Widget _buildCollections() {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
-      return Center(
-        child: Text(_error!, style: TextStyle(color: AppColors.onSurfaceMuted)),
-      );
+      return CenteredMessage(_error!);
     }
     if (_controller.text.trim().isEmpty) return _buildBeforeTyping();
     if (_collections.isEmpty) {
@@ -591,14 +594,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final results = _myFiles();
 
     if (query.trim().isEmpty) {
-      return Center(
-        child: Text(tx.buscaEntreTuMusicaGuardadaY, style: TextStyle(color: AppColors.onSurfaceMuted)),
-      );
+      return CenteredMessage(tx.buscaEntreTuMusicaGuardadaY);
     }
     if (results.isEmpty) {
-      return Center(
-        child: Text(tx.noHayCoincidenciasEnTusArchivos, style: TextStyle(color: AppColors.onSurfaceMuted)),
-      );
+      return CenteredMessage(tx.noHayCoincidenciasEnTusArchivos);
     }
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 180),
@@ -653,6 +652,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   void _switchTo(SearchKind kind) {
     setState(() => _kind = kind);
+    // En el celular no entran todas: la elegida se trae a la vista.
+    if (_chips[kind]?.currentContext case final chip?) {
+      Scrollable.ensureVisible(
+        chip,
+        alignment: 0.5,
+        duration: reduceMotion(context, ref) ? Duration.zero : KijiMotion.normal,
+      );
+    }
     _search(_controller.text);
   }
 
@@ -696,9 +703,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _buildOverview() {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
-      return Center(
-        child: Text(_error!, style: TextStyle(color: AppColors.onSurfaceMuted)),
-      );
+      return CenteredMessage(_error!);
     }
     if (_controller.text.trim().isEmpty) return _buildBeforeTyping();
     final o = _overview;
@@ -740,9 +745,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(
-        child: Text(_error!, style: TextStyle(color: AppColors.onSurfaceMuted)),
-      );
+      return CenteredMessage(_error!);
     }
     if (_controller.text.trim().isEmpty) return _buildBeforeTyping();
     if (_results.isEmpty) {

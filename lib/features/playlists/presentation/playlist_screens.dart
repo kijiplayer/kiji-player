@@ -44,6 +44,7 @@ import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
 
 import '../../../store_flavor.dart';
 import '../../../widgets/bar_title.dart';
+import '../../../widgets/centered_message.dart';
 
 /// Datos de las listas inteligentes, calculados en el teléfono.
 final smartListInputsProvider = Provider<SmartListInputs>(
@@ -550,7 +551,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
     if (playlist == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text(tx.estaPlaylistYaNoExiste)),
+        body: CenteredMessage(tx.estaPlaylistYaNoExiste),
       );
     }
 
@@ -784,9 +785,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
 
               // Con búsqueda o filtro, la lista no se reordena (los lugares visibles no son los reales).
               final reorderable = filter == _TrackFilter.all && !searching;
-              final nothing = Center(
-                child: Text(tx.ningunaCancionConEsteFiltro, style: TextStyle(color: KijiColors.muted)),
-              );
+              final nothing = CenteredMessage(tx.ningunaCancionConEsteFiltro);
               if (short) {
                 return CustomScrollView(
                   slivers: [
