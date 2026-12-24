@@ -175,6 +175,9 @@ fuera de la ventana, y se miran las capturas.
 | 22 | El logo era un cuadro negro en Papel y Recorte | `selected_contrast_test` |
 | 23 | La portada que no llegó por falta de internet no volvía a pedirse | `portada_reintento_test` |
 | 24 | Fila de controles del reproductor, 0,2 px fuera en columnas angostas | `controles_angostos_test` |
+| 25 | Reproductor inmersivo: las marcas del arco pasaban por encima de las esquinas de la portada | `immersive_player_test` |
+| 26 | Portadas de las descargas borrosas y mal encuadradas: a una cuadrada con fondo liso se le recortaba el fondo (15 de 60). Las ya guardadas se recuperan solas | `cover_trim_test`, `cover_upgrade_test` |
+| 27 | Una portada vertical se veía borrosa al llenar el cuadro | `cover_image_test` |
 
 ## 7. Todos los elementos
 

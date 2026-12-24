@@ -34,6 +34,22 @@ const immersiveTicks = 41;
 const _arcStart = 150 * pi / 180;
 const _arcSweep = 240 * pi / 180;
 
+/// Dónde empiezan las marcas, desde el centro de la portada ([size]: el lado reservado para ella).
+double immersiveRing(double size) => size / 2 + 18;
+
+/// Redondeo de las esquinas de la portada, en partes de su lado (en los estilos que lo permiten).
+const _coverRounding = 0.26;
+
+/// Lado de la portada para que el arco de marcas pase por afuera, sin tapar sus esquinas: son lo que más se aleja del
+/// centro. Con esquinas rectas (Consola, Papel…) queda un poco más chica que con esquinas redondas.
+double immersiveCoverSide(double size) {
+  // La punta de una esquina de radio r queda a lado·√2/2 − r·(√2 − 1) del centro.
+  final reach = immersiveRing(size) - 8;
+  final rounded = reach / (sqrt2 / 2 - _coverRounding * (sqrt2 - 1));
+  final radius = KijiLook.cover(rounded * _coverRounding);
+  return (reach + radius * (sqrt2 - 1)) / (sqrt2 / 2);
+}
+
 /// Qué parte de la canción corresponde a tocar en [point] (relativo al centro de la portada), o
 /// null si cae en el hueco de abajo del arco.
 double? arcProgressAt(Offset point) {
@@ -178,7 +194,7 @@ class _CoverArcState extends ConsumerState<_CoverArc> {
 
   /// Sobre las marcas (con lugar para el dedo), no sobre la portada.
   bool _onArc(Offset local) =>
-      ((local - Offset(_box / 2, _box / 2)).distance - (widget.size / 2 + 18)).abs() <= 26;
+      ((local - Offset(_box / 2, _box / 2)).distance - immersiveRing(widget.size)).abs() <= 26;
 
   void _move(Offset local) {
     final value = arcProgressAt(local - Offset(_box / 2, _box / 2));
@@ -209,6 +225,7 @@ class _CoverArcState extends ConsumerState<_CoverArc> {
                 : (s.position.inMilliseconds / s.duration.inMilliseconds).clamp(0.0, 1.0).toDouble(),
           ),
         );
+    final cover = immersiveCoverSide(widget.size);
     return Semantics(
       // Un nodo propio: si no, el lector de pantalla junta el título, el artista y los tiempos en uno solo.
       container: true,
@@ -243,8 +260,8 @@ class _CoverArcState extends ConsumerState<_CoverArc> {
                 tag: 'immersive-cover-${widget.track.id}',
                 child: TrackArtwork(
                   track: widget.track,
-                  size: widget.size,
-                  radius: widget.size * 0.22,
+                  size: cover,
+                  radius: cover * _coverRounding,
                   showDownloadState: false,
                 ),
               ),
@@ -253,7 +270,7 @@ class _CoverArcState extends ConsumerState<_CoverArc> {
                   child: CustomPaint(
                     painter: ArcTicksPainter(
                       progress: progress,
-                      radius: widget.size / 2 + 18,
+                      radius: immersiveRing(widget.size),
                       done: KijiLook.museum ? Colors.white : KijiColors.cyan,
                       rest: KijiColors.text.withValues(alpha: 0.28),
                       dragging: _dragging != null,

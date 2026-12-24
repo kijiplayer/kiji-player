@@ -47,6 +47,7 @@
   Kiji, y no envía nada tuyo. Se apaga en Configuración → Privacidad.
 - En la PC, si una forma de pedir el audio falla, Kiji sigue con la siguiente.
 - «Reproduciendo desde» muestra el nombre de la playlist, el álbum o el artista.
+- Las portadas de las descargas ya no quedan borrosas ni mal encuadradas. Las que habían quedado así se arreglan solas.
 - La copia de seguridad también guarda tus estadísticas y tus servidores (sin las contraseñas).
 
 Al actualizar, tus playlists, «Me gusta», rachas, descargas y ajustes se quedan como están.
@@ -96,6 +97,7 @@ Al actualizar, tus playlists, «Me gusta», rachas, descargas y ajustes se queda
   it sends nothing of yours. Turn it off in Settings → Privacy.
 - On PC, if one way of requesting the audio fails, Kiji moves on to the next.
 - “Playing from” shows the name of the playlist, album or artist.
+- Covers of downloaded songs are no longer blurry or badly framed. The ones already affected fix themselves.
 - Backups now include your stats and your servers (without passwords).
 
 When you update, your playlists, likes, streaks, downloads and settings stay as they are.

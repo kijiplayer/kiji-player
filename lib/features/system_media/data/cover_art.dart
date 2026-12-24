@@ -81,6 +81,16 @@ Future<String?> localCoverPath(
 /// Miniatura de un video de YouTube por su id (para canciones sin miniatura guardada).
 String youtubeThumbnailUrl(String videoId) => 'https://i.ytimg.com/vi/$videoId/hqdefault.jpg';
 
+/// Las portadas para guardar con la descarga de [videoId], de la mejor a la peor. La miniatura de un video viene chica
+/// en la búsqueda: primero se prueban sus tamaños grandes (no todos los videos los tienen).
+List<String> coverCandidates(String videoId, String? url) => {
+  if (url == null || _videoThumbHost.hasMatch(url))
+    for (final size in const ['maxresdefault', 'hq720']) 'https://i.ytimg.com/vi/$videoId/$size.jpg',
+  if (url != null) fullThumbnailUrl(url) else youtubeThumbnailUrl(videoId),
+}.toList();
+
+final _videoThumbHost = RegExp(r'^https://[^/]*ytimg\.com/');
+
 /// Las portadas de YouTube Music (lh3/yt3.googleusercontent, ggpht) piden su tamaño en la URL
 /// ("=w120-h120-l90-rj", "=s120"): el servidor entrega la misma foto al lado que se pida, hasta
 /// la original (~3000 px). Las demás URL quedan como están.

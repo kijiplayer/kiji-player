@@ -219,20 +219,27 @@ class DownloadService {
   /// Si falla no pasa nada: la descarga vale igual.
   static const hqThumbnailSuffix = '.hq.jpg';
 
+  /// En alta calidad y con su encuadre entero (1.0). Las que terminan solo en [hqThumbnailSuffix] pudieron quedar
+  /// recortadas: ver [CoverUpgrade].
+  static const fullThumbnailSuffix = '.full$hqThumbnailSuffix';
+
   Future<String?> downloadThumbnail(String videoId, String? url) async {
-    if (url == null) return null;
-    try {
-      // ".hq": guardada en alta calidad (las de antes de la 0.8.0 eran las chicas de la búsqueda).
-      final fileName = '$videoId$hqThumbnailSuffix';
-      // En alta calidad: es la que se ve sin internet, también en el reproductor.
-      final path = await _repository.pathFor(fileName);
-      await _dio.download(fullThumbnailUrl(url), path);
-      // Sin las franjas negras (o lisas) de las miniaturas de video (0.9).
-      await trimCoverFile(path);
-      return fileName;
-    } catch (error) {
-      debugPrint('=== DESCARGAS: no se pudo bajar la portada de $videoId: $error ===');
-      return null;
+    // ".hq": guardada en alta calidad (las de antes de la 0.8.0 eran las chicas de la búsqueda).
+    final fileName = '$videoId$fullThumbnailSuffix';
+    Object? last;
+    // En alta calidad: es la que se ve sin internet, también en el reproductor.
+    for (final candidate in coverCandidates(videoId, url)) {
+      try {
+        final path = await _repository.pathFor(fileName);
+        await _dio.download(candidate, path);
+        // Sin las franjas negras (o lisas) de las miniaturas de video (0.9). Las cuadradas no se tocan.
+        await trimCoverFile(path);
+        return fileName;
+      } catch (error) {
+        last = error;
+      }
     }
+    debugPrint('=== DESCARGAS: no se pudo bajar la portada de $videoId: ${last.runtimeType} ===');
+    return null;
   }
 }

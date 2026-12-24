@@ -11,6 +11,7 @@ import '../features/local_library/data/group_covers.dart';
 import '../features/local_library/domain/local_groups.dart' show albumKeyOf, folderKeyOf;
 import '../features/system_media/data/cover_art.dart';
 import '../models/track.dart';
+import '../utils/cover_image.dart';
 import '../utils/file_exists_cache.dart';
 import '../providers/downloads_provider.dart';
 import '../theme/kiji_tokens.dart';
@@ -127,17 +128,17 @@ class TrackArtwork extends ConsumerWidget {
     final image = sources.first;
     // Si la de internet no llega (sin conexión), la guardada en el dispositivo, aunque sea más chica.
     final offline = sources.length > 1 ? sources[1] : null;
-    // Se decodifica al alto en pantalla, no a la resolución de la foto (cuadradas o apaisadas: el
-    // recorte de "cover" sigue nítido). En una lista, cada carátula ocupa mucha menos memoria.
+    // Se decodifica a lo justo para llenar el cuadro, no a la resolución de la foto: nítida sea cual sea su forma, y en
+    // una lista cada carátula ocupa mucha menos memoria.
     return ClipRRect(
       borderRadius: BorderRadius.circular(KijiLook.cover(radius)),
       child: _RetryingImage(
-        image: ResizeImage(image, height: pixels, policy: ResizeImagePolicy.fit),
+        image: CoverImage(image, side: pixels),
         size: size,
         fallback: offline == null
             ? fallback
             : Image(
-                image: ResizeImage(offline, height: pixels, policy: ResizeImagePolicy.fit),
+                image: CoverImage(offline, side: pixels),
                 width: size,
                 height: size,
                 fit: BoxFit.cover,

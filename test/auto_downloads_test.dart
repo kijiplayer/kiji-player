@@ -183,7 +183,14 @@ void main() {
     await eventually(() => downloads.started.length == 3);
     downloads.finish('a');
     final file = File(p.join(dir.path, 'auto.json'));
-    String saved() => file.existsSync() ? file.readAsStringSync() : '';
+    String saved() {
+      try {
+        return file.readAsStringSync();
+      } on FileSystemException {
+        return ''; // todavía no está, o se está escribiendo justo ahora (Windows no deja leerlo)
+      }
+    }
+
     await eventually(() => !saved().contains('yt-a') && saved().contains('yt-c'));
     c.dispose();
 
