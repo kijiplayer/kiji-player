@@ -69,11 +69,13 @@ class ArtistConstellation extends ConsumerWidget {
           child: LayoutBuilder(
             builder: (context, box) {
               final sizes = [for (final star in stars) lerpDouble(52, 96, star.weight)!];
-              final positions = constellationLayout(sizes, Size(box.maxWidth, height));
+              final positions = constellationLayout(sizes, Size(box.maxWidth, height), [
+                for (final (i, star) in stars.indexed) constellationLabelWidth(star.artist, sizes[i]),
+              ]);
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  for (final (i, star) in stars.indexed) _Star(star: star, center: positions[i], size: sizes[i]),
+                  for (final (i, center) in positions.indexed) _Star(star: stars[i], center: center, size: sizes[i]),
                 ],
               );
             },
@@ -89,8 +91,9 @@ const constellationLabel = 18.0;
 
 /// Centros de los círculos de [sizes] dentro de [size], sin pisarse: empiezan en una espiral con el
 /// ángulo dorado (el primero, el más escuchado, en el medio) y se apartan hasta que entran todos.
-/// Siempre los mismos lugares para los mismos tamaños.
-List<Offset> constellationLayout(List<double> sizes, Size size) {
+/// Siempre los mismos lugares para los mismos tamaños. [labels] es el ancho de cada nombre: tampoco
+/// lo tapa el círculo de al lado (si no caben todos, vuelven menos centros).
+List<Offset> constellationLayout(List<double> sizes, Size size, [List<double>? labels]) {
   const golden = 2.399963229728653; // radianes
   final count = sizes.length;
   final center = Offset(size.width / 2, (size.height - constellationLabel) / 2);
@@ -104,11 +107,38 @@ List<Offset> constellationLayout(List<double> sizes, Size size) {
   ];
   Offset clampInside(Offset p, double d) =>
       Offset(p.dx.clamp(d / 2, size.width - d / 2), p.dy.clamp(d / 2, size.height - d / 2 - constellationLabel));
-  for (var round = 0; round < 120; round++) {
+  // El nombre de [i] (debajo de su círculo) choca con el círculo o con el nombre de [j]: cuánto
+  // correr a [j] para que se lea entero.
+  Offset labelPush(int i, int j) {
+    if (labels == null) return Offset.zero;
+    Rect name(int k) => Rect.fromCenter(
+      center: points[k] + Offset(0, sizes[k] / 2 + constellationLabel / 2),
+      width: labels[k],
+      height: constellationLabel,
+    );
+    final a = name(i);
+    final near = Offset(points[j].dx.clamp(a.left, a.right), points[j].dy.clamp(a.top, a.bottom));
+    final away = points[j] - near;
+    final gap = sizes[j] / 2 + 2 - away.distance;
+    if (gap > 0) return away.distance < 0.01 ? Offset(gap, 0) : away / away.distance * gap;
+    final both = a.intersect(name(j));
+    if (both.width <= 0 || both.height <= 0) return Offset.zero;
+    return both.width < both.height * 2
+        ? Offset(points[j].dx >= points[i].dx ? both.width + 1 : -both.width - 1, 0)
+        : Offset(0, points[j].dy >= points[i].dy ? both.height + 1 : -both.height - 1);
+  }
+
+  for (var round = 0; round < 400; round++) {
     var moved = false;
     for (var i = 0; i < count; i++) {
       for (var j = i + 1; j < count; j++) {
         final need = (sizes[i] + sizes[j]) / 2 + 10 + constellationLabel / 2;
+        for (final aside in [labelPush(i, j), -labelPush(j, i)]) {
+          if (aside == Offset.zero) continue;
+          points[i] -= aside / 2;
+          points[j] += aside / 2;
+          moved = true;
+        }
         var delta = points[j] - points[i];
         var distance = delta.distance;
         if (distance >= need) continue;
@@ -125,9 +155,32 @@ List<Offset> constellationLayout(List<double> sizes, Size size) {
     for (var i = 0; i < count; i++) {
       points[i] = clampInside(points[i], sizes[i]);
     }
-    if (!moved) break;
+    if (!moved) return points;
+  }
+  // En un ancho chico pueden no caber todos: antes que tapar un nombre, sale el último (el menos
+  // escuchado).
+  if (labels != null && count > 1) {
+    for (var i = 0; i < count; i++) {
+      for (var j = 0; j < count; j++) {
+        if (i != j && labelPush(i, j).distance > 3) {
+          return constellationLayout(sizes.sublist(0, count - 1), size, labels.sublist(0, count - 1));
+        }
+      }
+    }
   }
   return points;
+}
+
+/// Lo que ocupa el nombre de un artista bajo un círculo de [size]: nunca más de `size + 24`.
+double constellationLabelWidth(String artist, double size) {
+  final text = TextPainter(
+    text: TextSpan(text: artist, style: KijiText.mono(size: 10)),
+    maxLines: 1,
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final width = min(text.width, size + 24);
+  text.dispose();
+  return width;
 }
 
 class _Star extends ConsumerWidget {
@@ -331,7 +384,7 @@ class YourWeekCard extends ConsumerWidget {
                 children: [
                   _Figure(value: '${week.minutes}', label: tx.minutosEscuchados),
                   _Figure(value: week.topArtist ?? '—', label: tx.artistaTop, small: true),
-                  _Figure(value: '$streak', label: tx.diasDeRacha),
+                  _Figure(value: '$streak', label: tx.diasDeRacha(streak)),
                   Icon(Icons.chevron_right_rounded, color: KijiColors.muted),
                 ],
               ),

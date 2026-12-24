@@ -9314,8 +9314,8 @@ abstract class AppLocalizations {
   /// Tu semana: debajo de los días seguidos escuchando.
   ///
   /// In es, this message translates to:
-  /// **'días de racha'**
-  String get diasDeRacha;
+  /// **'{count, plural, =1{día de racha} other{días de racha}}'**
+  String diasDeRacha(int count);
 
   /// Estadísticas: aviso de privacidad arriba de todo.
   ///

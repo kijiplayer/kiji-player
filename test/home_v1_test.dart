@@ -98,6 +98,35 @@ void main() {
     }
   });
 
+  test('Constelación: ningún nombre queda tapado por el círculo o el nombre de al lado', () {
+    // 40 repartos inventados por ancho (tamaños y largos de nombre distintos).
+    for (final width in [312.0, 340.0, 372.0, 600.0]) {
+      for (var seed = 0; seed < 40; seed++) {
+        final random = Random(seed);
+        final sizes = [96.0, for (var i = 0; i < 9; i++) i < 4 ? 52 + random.nextInt(40).toDouble() : 52.0];
+        final labels = [for (final s in sizes) min(s + 24, 20 + random.nextInt(90).toDouble())];
+        final p = constellationLayout(sizes, Size(width, 290), labels);
+        Rect name(int i) => Rect.fromCenter(
+          center: p[i] + Offset(0, sizes[i] / 2 + constellationLabel / 2),
+          width: labels[i],
+          height: 12,
+        );
+        expect(p.length, greaterThanOrEqualTo(6), reason: 'ancho $width, reparto $seed');
+        for (var i = 0; i < p.length; i++) {
+          for (var j = 0; j < p.length; j++) {
+            if (i == j) continue;
+            final n = name(i);
+            final near = Offset(p[j].dx.clamp(n.left, n.right), p[j].dy.clamp(n.top, n.bottom));
+            final reason = 'ancho $width, reparto $seed: $i y $j';
+            expect((p[j] - near).distance, greaterThan(sizes[j] / 2 - 4), reason: reason);
+            final both = n.intersect(name(j));
+            expect(both.width <= 4 || both.height <= 4, isTrue, reason: reason);
+          }
+        }
+      }
+    }
+  });
+
   testWidgets('La ruleta gira ~3 s, marca la ganadora y la pone a sonar; sin red, de tu biblioteca', (tester) async {
     setKijiLocale(const Locale('es'));
     final played = <Track>[];

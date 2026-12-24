@@ -5837,7 +5837,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get artistaTop => 'top artist';
 
   @override
-  String get diasDeRacha => 'day streak';
+  String diasDeRacha(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'day streak',
+      one: 'day streak',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get soloEnEsteDispositivo =>

@@ -1553,7 +1553,7 @@
   "tuSemana": "Your week",
   "minutosEscuchados": "minutes",
   "artistaTop": "top artist",
-  "diasDeRacha": "day streak",
+  "diasDeRacha": "{count, plural, =1{day streak} other{day streak}}",
   "soloEnEsteDispositivo": "Calculated only on this device. Kiji doesn't send anything anywhere.",
   "minutosDelDia": "{p0, plural, =1{1 minute} other{{p0} minutes}}",
   "minutosEnSieteDias": "{p0, plural, =1{1 minute} other{{p0} minutes}} in the last 7 days",
