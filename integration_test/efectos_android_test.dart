@@ -35,15 +35,18 @@ void main() {
       final cut = [...flat]..[4] = -12;
       for (final (name, seconds, args) in [
         ('sin efectos', 3, {'enabled': false, 'gains': flat, 'bass': 0.0, 'reverb': 0, 'spatial': false}),
-        ('8D', 17, {'enabled': true, 'gains': flat, 'bass': 0.0, 'reverb': 0, 'spatial': true}),
+        ('8D', 17, {'enabled': true, 'gains': flat, 'bass': 0.0, 'reverb': 0, 'spatial': true, 'headroomDb': 0.0}),
         ('8D y ecualizador', 9, {'enabled': true, 'gains': cut, 'bass': 0.0, 'reverb': 0, 'spatial': true}),
         ('ecualizador', 3, {'enabled': true, 'gains': cut, 'bass': 0.0, 'reverb': 0, 'spatial': false}),
-        ('todo', 3, {'enabled': true, 'gains': cut, 'bass': 0.6, 'reverb': 2, 'spatial': true}),
+        ('todo', 3, {'enabled': true, 'gains': cut, 'bass': 0.6, 'reverb': 2, 'spatial': true, 'headroomDb': -3.0}),
         ('apagado', 3, {'enabled': false, 'gains': flat, 'bass': 0.0, 'reverb': 0, 'spatial': false}),
       ]) {
         final done = await channel.invokeMapMethod<String, bool>('apply', {'session': session, ...args});
         debugPrint('=== EFECTOS: $name en ${player.position.inMilliseconds} ms: $done ===');
-        expect(done!.values, everyElement(isTrue), reason: '$name: $done');
+        // El margen va en el ecualizador de 10 bandas (no en el volumen, que Android aplica al final).
+        final headroom = done!.remove('headroom');
+        if (args['enabled'] == true) expect(headroom, isTrue, reason: '$name: sin margen en el ecualizador');
+        expect(done.values, everyElement(isTrue), reason: '$name: $done');
         if (name == 'todo') {
           // Ecualizador, reverb y 8D: los bajos van en el ecualizador. Con el BassBoost del sistema además, los dos se
           // disputaban el volumen y la música quedaba muy baja o muda.

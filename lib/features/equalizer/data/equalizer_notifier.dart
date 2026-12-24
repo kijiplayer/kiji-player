@@ -18,6 +18,7 @@ class EqualizerState {
     this.supported = true,
     this.capabilities = const SoundCapabilities(),
     this.equalizerUnavailable = false,
+    this.engineHeadroom = false,
   });
 
   final EqualizerSettings settings;
@@ -36,6 +37,9 @@ class EqualizerState {
   /// sin él, y Sonido lo avisa suave.
   final bool equalizerUnavailable;
 
+  /// El motor de sonido ya aplica el margen (ver [SoundEngine.ownsHeadroom]).
+  final bool engineHeadroom;
+
   EqProfile get activeProfile => settings.profileFor(output);
 
   /// Volumen de seguridad para lo que suena ahora (1 = sin cambios; ver [headroomGain]).
@@ -49,12 +53,16 @@ class EqualizerState {
     );
   }
 
+  /// El margen que va en el volumen del reproductor: nada si ya lo aplica el motor.
+  double get playerHeadroom => engineHeadroom ? 1 : headroom;
+
   EqualizerState copyWith({
     EqualizerSettings? settings,
     AudioOutputKind? output,
     EqBands? bands,
     SoundCapabilities? capabilities,
     bool? equalizerUnavailable,
+    bool? engineHeadroom,
   }) => EqualizerState(
     settings: settings ?? this.settings,
     output: output ?? this.output,
@@ -62,6 +70,7 @@ class EqualizerState {
     supported: supported,
     capabilities: capabilities ?? this.capabilities,
     equalizerUnavailable: equalizerUnavailable ?? this.equalizerUnavailable,
+    engineHeadroom: engineHeadroom ?? this.engineHeadroom,
   );
 }
 
@@ -100,6 +109,8 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
       onError: (Object error) => debugPrint('=== SONIDO: error al seguir el ecualizador: $error ==='),
     );
     ref.onDispose(availability.cancel);
+    final owns = _engine.ownsHeadroom.listen((owns) => state = state.copyWith(engineHeadroom: owns));
+    ref.onDispose(owns.cancel);
     unawaited(Future.microtask(() => _load(monitor)));
     unawaited(_waitForBands());
     unawaited(_readCapabilities());
@@ -185,6 +196,7 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
             bass: caps.bass ? settings.bass : 0,
             reverb: caps.reverb ? settings.reverb : ReverbMode.off,
             spatial: caps.spatial && settings.spatial,
+            headroom: state.headroom,
           ),
         );
       } while (_applyAgain);

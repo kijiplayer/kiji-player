@@ -48,7 +48,8 @@ object SoundEffects {
                     val strength = call.argument<Double>("bass") ?: 0.0
                     val mode = call.argument<Int>("reverb") ?: 0
                     val spatialOn = call.argument<Boolean>("spatial") ?: false
-                    result.success(apply(id, enabled, gains, strength, mode, spatialOn))
+                    val headroomDb = call.argument<Double>("headroomDb") ?: 0.0
+                    result.success(apply(id, enabled, gains, strength, mode, spatialOn, headroomDb))
                 }
                 "release" -> {
                     release()
@@ -195,19 +196,32 @@ object SoundEffects {
                 effect.setPreEqBandAllChannelsTo(i, DynamicsProcessing.EqBand(true, cutoff(i), db))
             }
         }
+        /** El margen, antes de las bandas. Con el 8D andando ([moving]) lo suma él (ver [Spatial8D.baseDb]). */
+        fun setInput(db: Float, moving: Boolean) {
+            if (!moving) effect.setInputGainAllChannelsTo(db)
+        }
         override fun setEnabled(on: Boolean) {
             effect.enabled = on
         }
         override fun release() = effect.release()
     }
 
-    /** Devuelve qué quedó andando ("eq", "bass", "reverb"); con la sesión 0, nada. */
-    private fun apply(id: Int, enabled: Boolean, gains: List<Double>, strength: Double, mode: Int, spatialOn: Boolean): Map<String, Boolean> {
+    /**
+     * Devuelve qué quedó andando ("eq", "bass", "reverb") y si el margen ya va aquí ("headroom"); con la sesión 0, nada.
+     *
+     * El margen ([headroomDb], 0 o menos) entra antes del ecualizador de 10 bandas. En el volumen del reproductor no
+     * servía: DynamicsProcessing se queda con el volumen de la sesión y lo aplica al final, después del limitador. La
+     * canción subida llegaba entera al limitador, que la aplastaba, y encima bajaba por el margen (hasta 23 dB menos).
+     */
+    private fun apply(
+        id: Int, enabled: Boolean, gains: List<Double>, strength: Double, mode: Int, spatialOn: Boolean, headroomDb: Double,
+    ): Map<String, Boolean> {
         if (id == 0) {
             release()
-            return mapOf("eq" to false, "bass" to false, "reverb" to false, "spatial" to false)
+            return mapOf("eq" to false, "bass" to false, "reverb" to false, "spatial" to false, "headroom" to false)
         }
         useSession(id)
+        val inputDb = headroomDb.coerceIn(-40.0, 0.0).toFloat()
         val eqOn = enabled && gains.any { it != 0.0 }
         val eightD = enabled && spatialOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
         val wantsBass = enabled && strength > 0
@@ -215,6 +229,7 @@ object SoundEffects {
             val eq = equalizerFor(id)
             if (eq == null) false else {
                 val wanted = if (eqOn) gains else List(gains.size) { 0.0 }
+                if (eq is TenBandEq) eq.setInput(inputDb, moving = eightD)
                 eq.setGains(if (wantsBass && eq is TenBandEq) withBass(eq.centers(), wanted, strength) else wanted)
                 // El 8D mueve la ganancia de entrada del de 10 bandas: tiene que estar encendido.
                 eq.setEnabled(eqOn || ((eightD || wantsBass) && eq is TenBandEq))
@@ -256,8 +271,12 @@ object SoundEffects {
             false
         }
         val spatialOk = if (!eightD && spatial == null) true else try {
+            spatial?.baseDb = if (equalizer is TenBandEq) inputDb else 0f
             if (eightD) {
-                (spatial ?: Spatial8D(id, (equalizer as? TenBandEq)?.effect).also { spatial = it }).start()
+                (spatial ?: Spatial8D(id, (equalizer as? TenBandEq)?.effect).also {
+                    it.baseDb = if (equalizer is TenBandEq) inputDb else 0f
+                    spatial = it
+                }).start()
             } else {
                 spatial?.stop()
             }
@@ -269,7 +288,10 @@ object SoundEffects {
             spatial = null
             false
         }
-        return mapOf("eq" to eqOk, "bass" to bassOk, "reverb" to reverbOk, "spatial" to spatialOk)
+        return mapOf(
+            "eq" to eqOk, "bass" to bassOk, "reverb" to reverbOk, "spatial" to spatialOk,
+            "headroom" to (eqOk && equalizer is TenBandEq),
+        )
     }
 
     /** Suelta los tres efectos (cambio de sesión, reproductor cerrado o motor destruido). */
@@ -306,6 +328,9 @@ object SoundEffects {
         private val effect: DynamicsProcessing
         private val handler = Handler(Looper.getMainLooper())
         private var running = false
+
+        /** El margen de seguridad que ya lleva la entrada: el giro va encima. */
+        var baseDb = 0f
         private val startedAt = SystemClock.elapsedRealtime()
 
         init {
@@ -328,8 +353,8 @@ object SoundEffects {
                 if (!running) return
                 val (left, right) = gainsAt(SystemClock.elapsedRealtime() - startedAt)
                 try {
-                    effect.setInputGainbyChannel(0, left)
-                    effect.setInputGainbyChannel(1, right)
+                    effect.setInputGainbyChannel(0, baseDb + left)
+                    effect.setInputGainbyChannel(1, baseDb + right)
                 } catch (e: Exception) {
                     Log.w(TAG, "=== SONIDO: 8D se detuvo: ${e.javaClass.simpleName} ===")
                     running = false
@@ -350,7 +375,7 @@ object SoundEffects {
             running = false
             handler.removeCallbacks(tick)
             try {
-                effect.setInputGainAllChannelsTo(0f)
+                effect.setInputGainAllChannelsTo(baseDb)
                 if (shared == null) effect.enabled = false
             } catch (e: Exception) {
                 Log.w(TAG, "=== SONIDO: al apagar 8D: ${e.javaClass.simpleName} ===")
@@ -384,7 +409,13 @@ object SoundEffects {
     private const val LIMIT_ATTACK_MS = 1f
     private const val LIMIT_RELEASE_MS = 60f
     private const val LIMIT_RATIO = 20f
-    private const val LIMIT_DB = -1.5f
+
+    /**
+     * El limitador de Android mira el nivel medio de cada bloque, no los picos: con -1,5 no actuaba nunca y un rock ya
+     * grabado al tope recortaba 8 veces más con «Electrónica». Con -8 (medido con canciones reales) recorta menos que
+     * el original, y las canciones con aire ni lo notan (0,2 dB).
+     */
+    private const val LIMIT_DB = -8f
 
     private const val TICK_MS = 30L
     private const val PERIOD_MS = 8000.0

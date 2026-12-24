@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -31,6 +32,8 @@ class AndroidSoundEngine extends SoundEngine {
   bool _readingBands = false;
   bool? _available;
   final _availability = StreamController<bool>.broadcast();
+  bool _owns = false;
+  final _ownsHeadroom = StreamController<bool>.broadcast();
 
   @override
   bool get isSupported => true;
@@ -42,6 +45,15 @@ class AndroidSoundEngine extends SoundEngine {
 
   @override
   Stream<bool> get availability => _availability.stream;
+
+  @override
+  Stream<bool> get ownsHeadroom => _ownsHeadroom.stream;
+
+  void _setOwns(bool owns) {
+    if (_owns == owns || _ownsHeadroom.isClosed) return;
+    _owns = owns;
+    _ownsHeadroom.add(owns);
+  }
 
   void _setAvailable(bool ok) {
     if (_available == ok) return;
@@ -109,6 +121,7 @@ class AndroidSoundEngine extends SoundEngine {
   }
 
   Future<void> _release() async {
+    _setOwns(false);
     try {
       await _channel.invokeMethod<void>('release');
     } catch (error) {
@@ -133,13 +146,16 @@ class AndroidSoundEngine extends SoundEngine {
         'bass': mix.bass,
         'reverb': mix.reverb.index,
         'spatial': mix.spatial,
+        'headroomDb': 20 * math.log(mix.headroom) / math.ln10,
       });
+      if (session == _session) _setOwns(result?['headroom'] ?? false);
       final eq = result?['eq'];
       if (eq == false) _setAvailable(false);
       if (eq == true && !_bands.isCompleted) unawaited(_readBands());
       if (eq == true && _bands.isCompleted) _setAvailable(true);
     } catch (error) {
       debugPrint('=== SONIDO: no se pudieron aplicar los efectos: $error ===');
+      _setOwns(false);
     }
   }
 
@@ -147,6 +163,7 @@ class AndroidSoundEngine extends SoundEngine {
   Future<void> dispose() async {
     await _release();
     await _availability.close();
+    await _ownsHeadroom.close();
   }
 }
 

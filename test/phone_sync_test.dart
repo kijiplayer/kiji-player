@@ -250,6 +250,26 @@ void main() {
       expect(await phone.sync.pairWith(pc.state.offer!), isTrue);
     });
 
+    test('si la PC tarda en responder (Wi-Fi dormido), insiste en vez de rendirse', () async {
+      await pc.sync.setEnabled(true);
+      final offer = pc.state.offer!;
+      // Un puerto donde todavía no escucha nadie; un segundo después, lleva a la PC.
+      final free = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final port = free.port;
+      await free.close();
+      final pairing = phone.sync.pairWith(SyncPairing(host: offer.host, port: port, secret: offer.secret));
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      final late = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
+      addTearDown(late.close);
+      late.listen((client) async {
+        final server = await Socket.connect(InternetAddress.loopbackIPv4, offer.port);
+        client.cast<List<int>>().pipe(server).ignore();
+        server.cast<List<int>>().pipe(client).ignore();
+      });
+      expect(await pairing, isTrue);
+      expect(phone.state.paired, isTrue);
+    });
+
     test('apagada en la PC, el teléfono no se conecta', () async {
       await pc.sync.setEnabled(true);
       final offer = pc.state.offer!;

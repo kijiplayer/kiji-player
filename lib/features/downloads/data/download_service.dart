@@ -2,11 +2,13 @@
 // Archivos de referencia: app/src/main/kotlin/.../playback/DownloadUtil.kt y
 // ExoDownloadService.kt (descarga a almacenamiento privado, reanudable).
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../audio_quality/data/yt_audio_info_store.dart';
 import '../../extractor/data/engines.dart';
 import '../../extractor/data/stream_resolver.dart';
 import '../../extractor/domain/resolved_stream.dart';
@@ -121,6 +123,8 @@ class DownloadService {
       }
     }
     debugPrint('=== DESCARGAS: $videoId por ${stream.path} ===');
+    // Así «Volumen parejo» ya lo sabe cuando suene sin conexión, sin analizar el archivo.
+    if (stream.loudnessDb != null) unawaited(YtAudioInfoStore.instance.rememberStream(videoId, stream));
     return EstimateOutcome.ok(DownloadEstimate(
       url: url,
       extension: stream.extension,

@@ -468,13 +468,27 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
     final address = InternetAddress.tryParse(host);
     // Nunca fuera de la red local (ni un nombre de dominio).
     if (address == null || !isLanAddress(address)) throw const SyncRejected('fuera de la red local');
-    final socket = await Socket.connect(address, port, timeout: const Duration(seconds: 5));
+    final socket = await _connect(address, port, attempts: kind == 'bye' ? 1 : 3);
     try {
       writeSyncFrame(socket, await cipher.seal(kind, state.deviceId, body));
       await socket.flush();
       return await cipher.open(await readSyncFrame(socket, timeout: const Duration(seconds: 60)));
     } finally {
       socket.destroy();
+    }
+  }
+
+  /// Después de un rato sin hablarse, el Wi‑Fi del teléfono o de la PC puede estar dormido y perder los primeros
+  /// intentos: a los pocos segundos ya responde. Se insiste antes de decir que no se pudo.
+  Future<Socket> _connect(InternetAddress address, int port, {required int attempts}) async {
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await Socket.connect(address, port, timeout: const Duration(seconds: 4));
+      } on SocketException catch (error) {
+        if (attempt >= attempts) rethrow;
+        debugPrint('=== SINCRONIZAR: la PC no respondió (intento $attempt): ${error.osError?.message ?? error.message} ===');
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
     }
   }
 

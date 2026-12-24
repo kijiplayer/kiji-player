@@ -251,10 +251,14 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     _player = _newPlayer();
     ref.read(equalizerProvider);
     // "Sonido": margen de seguridad cuando el ecualizador o los bajos suben mucho (no satura).
-    _headroom = ref.read(equalizerProvider).headroom;
-    ref.listen(equalizerProvider.select((s) => s.headroom), (_, gain) {
+    _headroom = ref.read(equalizerProvider).playerHeadroom;
+    ref.listen(equalizerProvider.select((s) => s.playerHeadroom), (_, gain) {
       _headroom = gain;
       unawaited(_applyVolume());
+    });
+    _tailHeadroom = ref.read(equalizerProvider).headroom;
+    ref.listen(equalizerProvider.select((s) => s.headroom), (_, gain) {
+      _tailHeadroom = gain;
       final tail = _tail;
       if (tail != null && _crossfading) unawaited(tail.setVolume(state.volume * _fade * gain * _level));
     });
@@ -757,13 +761,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
           if (token != _loadToken) return LoadResult.cancelled;
           _currentClient = stream.path;
           _currentStream = stream;
-          final info = AudioFormatInfo(
-            mime: stream.mime,
-            kbps: stream.kbps,
-            sampleRate: stream.sampleRate,
-            loudnessDb: stream.loudnessDb,
-          );
-          unawaited(YtAudioInfoStore.instance.remember(videoId, info));
+          unawaited(YtAudioInfoStore.instance.rememberStream(videoId, stream));
           if (stream.loudnessDb != null) _youTubeLevel(track, stream.loudnessDb!);
           _setOrigin(track, AudioOrigin.stream);
           if (sourceId != videoId && known.swap == null) {
@@ -1393,6 +1391,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// Margen de seguridad de "Sonido" (1 = nada; menos si el ecualizador o los bajos suben mucho).
   double _headroom = 1;
 
+  /// El de la cola de una mezcla: en Android no lleva los efectos, así que siempre va en su volumen.
+  double _tailHeadroom = 1;
+
   /// «Volumen parejo» (1.0): cuánto se baja la canción que suena (1 = nada). Sale de su análisis de
   /// volumen (el mismo de la onda); mientras no lo hay (por ejemplo, por streaming), 1.
   double _level = 1;
@@ -1655,13 +1656,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     if (_shownInSystem) unawaited(_showInSystem(track, duration: _audioPlayer.duration));
     final stream = next.stream;
     if (stream != null) {
-      final info = AudioFormatInfo(
-        mime: stream.mime,
-        kbps: stream.kbps,
-        sampleRate: stream.sampleRate,
-        loudnessDb: stream.loudnessDb,
-      );
-      unawaited(YtAudioInfoStore.instance.remember(track.youtubeVideoId!, info));
+      unawaited(YtAudioInfoStore.instance.rememberStream(track.youtubeVideoId!, stream));
     }
     _watchLevel(track);
     if (stream?.loudnessDb != null) _youTubeLevel(track, stream!.loudnessDb!);
@@ -1732,7 +1727,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     final tail = _tail;
     if (tail == null || _crossfading) return;
     _crossfading = true;
-    final volume = state.volume * _fade * _headroom * _level;
+    final volume = state.volume * _fade * _tailHeadroom * _level;
     try {
       await tail.seek(_audioPlayer.position);
       await tail.setVolume(volume);

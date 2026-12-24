@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../extractor/domain/resolved_stream.dart';
 import '../../yt_music/data/ytm_client.dart' show AudioFormatInfo;
 
 /// Lo que YouTube dijo del audio de cada canción (formato, kbps, frecuencia y volumen), guardado en el
@@ -61,6 +62,17 @@ class YtAudioInfoStore {
 
   /// Lo guardado, sin esperar (null si todavía no se leyó el archivo).
   AudioFormatInfo? peek(String videoId) => _cache?[videoId];
+
+  /// Lo que dijo YouTube al dar este audio.
+  Future<void> rememberStream(String videoId, ResolvedStream stream) => remember(
+    videoId,
+    AudioFormatInfo(
+      mime: stream.mime,
+      kbps: stream.kbps,
+      sampleRate: stream.sampleRate,
+      loudnessDb: stream.loudnessDb,
+    ),
+  );
 
   Future<void> remember(String videoId, AudioFormatInfo info) async {
     if (info.mime == null && info.loudnessDb == null) return;
