@@ -6,7 +6,7 @@ import 'package:just_audio_platform_interface/just_audio_platform_interface.dart
 
 /// Un motor de audio simulado (sin sonido) para las pruebas de reproducción: tarda en crearse y en cargar como el de
 /// verdad, y una carga nueva interrumpe a la anterior. Un archivo con «lenta» en el nombre tarda [slowLoad]; uno con
-/// «danada», no abre.
+/// «danada», no abre; una «corta» dura 20 segundos.
 class FakeJustAudio extends JustAudioPlatform {
   FakeJustAudio({
     this.create = const Duration(milliseconds: 40),
@@ -77,7 +77,7 @@ class FakePlayer extends AudioPlayerPlatform {
   bool playing = false;
   String? current;
   Duration position = Duration.zero;
-  static const length = Duration(minutes: 3);
+  Duration get length => current!.contains('corta') ? const Duration(seconds: 20) : const Duration(minutes: 3);
   Completer<void>? _loading;
 
   @override

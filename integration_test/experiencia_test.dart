@@ -87,7 +87,7 @@ void main() {
         const AppSettings(
           checkUpdates: false,
           autoExtractorTests: false,
-        ).copyWith(language: 'es', styleChosen: true, personalized: true, lastSeenVersion: kijiVersion).toJson(),
+        ).copyWith(language: 'es', styleChosen: true, personalized: true, batteryAsked: true, lastSeenVersion: kijiVersion).toJson(),
       ),
     );
     File('${support.path}/welcome.json').writeAsStringSync(jsonEncode({'seen': true}));
@@ -144,6 +144,14 @@ void main() {
       }
     }
 
+    /// Espera a que [key] esté en pantalla (un emulador cargado tarda más que la PC).
+    Future<void> appears(String key) async {
+      for (var i = 0; i < 60 && find.byKey(Key(key)).evaluate().isEmpty; i++) {
+        await wait(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(Key(key)), findsOneWidget);
+    }
+
     Future<void> shot(String name) async {
       if (_captures.isEmpty) return;
       await tester.runAsync(() async {
@@ -166,12 +174,12 @@ void main() {
     // 1. Isla: al pasar a la siguiente aparece; tocarla la abre con los controles.
     await tester.runAsync(playback.nextTrack);
     await wait(const Duration(milliseconds: 900));
-    expect(find.byKey(const Key('music-island')), findsOneWidget);
+    await appears('music-island');
     expect(find.text('Marea baja'), findsWidgets);
     await shot('exp-isla');
     await tester.tap(find.byKey(const Key('music-island')));
     await wait(const Duration(milliseconds: 600));
-    expect(find.byKey(const Key('music-island-play')), findsOneWidget);
+    await appears('music-island-play');
     await shot('exp-isla-abierta');
     // Y se va sola.
     await wait(const Duration(seconds: 9));
@@ -182,14 +190,14 @@ void main() {
     await wait(const Duration(seconds: 1));
     await tester.tap(find.byKey(const Key('wrapped-month')));
     await wait(const Duration(milliseconds: 500));
-    expect(find.byKey(const Key('wrapped-minutes')), findsOneWidget);
+    await appears('wrapped-minutes');
     await shot('exp-resumen-minutos');
     for (final name in ['artistas', 'canciones', 'momento', 'poster']) {
       await tester.tap(find.byKey(const Key('wrapped-next')).hitTestable().first, warnIfMissed: false);
       await wait(const Duration(milliseconds: 600));
       await shot('exp-resumen-$name');
     }
-    expect(find.byKey(const Key('wrapped-poster')), findsOneWidget);
+    await appears('wrapped-poster');
     Navigator.of(kijiNavigatorKey.currentContext!).pop();
     await wait(const Duration(milliseconds: 500));
 
@@ -204,7 +212,7 @@ void main() {
     // 4. Modo auto: botones gigantes; reproducir/pausar funciona.
     CarModeScreen.open(kijiNavigatorKey.currentContext!).ignore();
     await wait(const Duration(seconds: 1));
-    expect(find.byKey(const Key('car-mode')), findsOneWidget);
+    await appears('car-mode');
     await shot('exp-modo-auto');
     final wasPlaying = container.read(playbackProvider).isPlaying;
     await tester.tap(find.byKey(const Key('car-play')));
@@ -232,7 +240,7 @@ void main() {
     final mini = await tester.runAsync(windowManager.getSize);
     final onTop = await tester.runAsync(windowManager.isAlwaysOnTop);
     debugPrint('=== PRUEBA: modo mini ${mini!.width.round()}x${mini.height.round()}, encima: $onTop ===');
-    expect(find.byKey(const Key('mini-mode')), findsOneWidget);
+    await appears('mini-mode');
     expect(onTop, isTrue);
     expect(mini.width, lessThan(500));
     await shot('exp-modo-mini');

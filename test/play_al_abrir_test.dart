@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiji_player/features/downloads/domain/downloaded_track.dart';
 import 'package:kiji_player/features/playback_memory/data/playback_memory_store.dart';
 import 'package:kiji_player/features/playback_memory/domain/playback_snapshot.dart';
 import 'package:kiji_player/models/track.dart';
@@ -193,6 +196,66 @@ void main() {
     await until(() => engine.sounding == 'a.mp3', 'que vuelva a sonar');
     expect(now().position.inSeconds, inInclusiveRange(64, 68));
   });
+
+  test('Una canción corta avisa su avance 5 veces por segundo, no 40 (cada aviso vuelve a dibujar la pantalla)', () async {
+    await open(['a']);
+    unawaited(player().playQueue([song('corta')]));
+    await until(() => engine.sounding == 'corta.mp3', 'que suene');
+    await wait(300);
+    var steps = 0;
+    final sub = kiji.listen(playbackProvider.select((p) => p.position), (_, _) => steps++);
+    await wait(2000);
+    sub.close();
+    expect(steps, inInclusiveRange(6, 12));
+  });
+
+  test('Una descarga a medias: al acabarse lo guardado sigue por internet, y no salta a la siguiente en silencio', () async {
+    final log = <String>[];
+    final print = debugPrint;
+    debugPrint = (message, {wrapWidth}) => log.add('$message');
+    addTearDown(() => debugPrint = print);
+    final file = File(p.join(dir.path, 'downloads', 'marea000001.webm'))
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([1]);
+    File(p.join(dir.path, 'downloads', 'index.json')).writeAsStringSync(
+      jsonEncode({
+        'version': 1,
+        'tracks': [
+          DownloadedTrack(
+            videoId: 'marea000001',
+            title: 'Marea',
+            artist: 'The Velvet Tides',
+            coverColor: const Color(0xFF445566),
+            fileName: 'marea000001.webm',
+            sizeBytes: 9,
+            downloadedAt: DateTime(2026),
+            durationMs: 180000,
+          ),
+        ],
+      }),
+    );
+    await open(['a']);
+    const download = Track(
+      id: 'yt-marea000001',
+      title: 'Marea',
+      artist: 'The Velvet Tides',
+      coverColor: Color(0xFF445566),
+      durationMs: 180000,
+      source: TrackSource.youtube,
+      audioUrl: '',
+    );
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(connectivity, (call) async => ['wifi']);
+    unawaited(player().playQueue([download, song('b')]));
+    await until(() => engine.sounding == 'marea000001.webm', 'que suene la descarga');
+    await wait(400);
+    engine.players.values.first.fail();
+    await until(() => log.any((l) => l.contains('está a medias; sigue por internet')), 'que siga por internet');
+    // En esta prueba no hay YouTube: lo intentó antes de pasar a la siguiente.
+    await until(() => engine.sounding == 'b.mp3', 'la siguiente', ms: 30000);
+    expect(log.where((l) => l.contains('sin audio para marea000001')), isNotEmpty);
+    expect(engine.loads.where((l) => l == 'marea000001.webm'), hasLength(1), reason: 'el archivo a medias no se vuelve a abrir');
+    expect(file.existsSync(), isTrue, reason: 'no se borra nada');
+  }, timeout: const Timeout(Duration(minutes: 1)));
 
   test('Una cola entera que no abre, con «repetir»: se detiene en vez de dar vueltas', () async {
     await open(['danada1', 'danada2', 'danada3'], repeat: 'all');

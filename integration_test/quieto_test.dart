@@ -17,6 +17,26 @@ import 'package:kiji_player/screens/player/player_screen.dart';
 import 'support/demo_app.dart';
 import 'support/qa_app.dart';
 
+/// Quién pide los cuadros: las líneas de Kiji que más aparecen al pedirlos durante un segundo.
+Future<void> _whoAsks(WidgetTester tester, LiveTestWidgetsFlutterBinding binding) async {
+  final count = <String, int>{};
+  final print = debugPrint;
+  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  debugPrint = (message, {wrapWidth}) {
+    final lines = '$message'.split('\n').where((l) => l.contains('package:') && !l.contains('scheduler/binding.dart'));
+    final own = lines.where((l) => l.contains('package:kiji_player')).firstOrNull ?? lines.take(4).join(' < ');
+    count[own.trim()] = (count[own.trim()] ?? 0) + 1;
+  };
+  debugPrintScheduleFrameStacks = true;
+  await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+  debugPrintScheduleFrameStacks = false;
+  debugPrint = print;
+  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fadePointers;
+  for (final e in (count.entries.toList()..sort((a, b) => b.value - a.value)).take(8)) {
+    debugPrint('=== QUIETO pide ${e.value}: ${e.key} ===');
+  }
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
@@ -54,19 +74,6 @@ void main() {
       ]) {
         await open();
         await app.settle(200);
-        // Cuántos cuadros se dibujan de verdad en 3 segundos: lo que gasta batería. El avance de la canción pide unos
-        // pocos; una animación que no para, 30 o más por segundo.
-        var frames = 0;
-        void count(List<FrameTiming> timings) => frames += timings.length;
-        binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-        await tester.runAsync(() async {
-          await Future<void>.delayed(const Duration(milliseconds: 1200)); // lo que venía de antes
-          SchedulerBinding.instance.addTimingsCallback(count);
-          await Future<void>.delayed(const Duration(milliseconds: 3000));
-          SchedulerBinding.instance.removeTimingsCallback(count);
-        });
-        binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fadePointers;
-        debugPrint('=== QUIETO $style $name: ${(frames / 3).toStringAsFixed(1)} cuadros por segundo ===');
         // Los adornos de Inicio y del reproductor van a 30, todos juntos (SparseTicker), más el avance de la canción. El
         // disco de Tocadiscos gira a 60.
         final limit = switch (name) {
@@ -74,10 +81,28 @@ void main() {
           'reproductor' => style == 'tocadiscos' ? 70 : 40,
           _ => 15,
         };
+        // Cuántos cuadros se dibujan de verdad en 3 segundos: lo que gasta batería. Un título largo da tres vueltas y
+        // para, así que se mira hasta medio minuto: lo que no puede pasar es que nunca se calme.
+        var frames = 0;
+        void count(List<FrameTiming> timings) => frames += timings.length;
+        for (var i = 0; i < 9; i++) {
+          frames = 0;
+          binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+          await tester.runAsync(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 1200)); // lo que venía de antes
+            SchedulerBinding.instance.addTimingsCallback(count);
+            await Future<void>.delayed(const Duration(milliseconds: 3000));
+            SchedulerBinding.instance.removeTimingsCallback(count);
+          });
+          binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fadePointers;
+          debugPrint('=== QUIETO $style $name: ${(frames / 3).toStringAsFixed(1)} cuadros por segundo ===');
+          if (frames / 3 < limit) break;
+        }
+        if (frames / 3 >= limit) await _whoAsks(tester, binding);
         expect(frames / 3, lessThan(limit), reason: '$style $name dibuja de más');
         tester.takeException();
       }
       await app.close();
-    }, timeout: const Timeout(Duration(minutes: 3)));
+    }, timeout: const Timeout(Duration(minutes: 5)));
   }
 }
