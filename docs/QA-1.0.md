@@ -77,7 +77,7 @@ En el teléfono, a mano y en Kiji Dev (skill `kiji-telefono`): llamadas, audífo
 | Mezcla entre canciones y sin silencios | ✅ | ✅ | `crossfade`, `audio_lab`. Android: `crossfade`, `sin_silencios` |
 | Volumen parejo | ✅ | ✅ | `volumen_parejo`. Android: `efectos_android`, `sonido_real` |
 | Ecualizador, bajos, velocidad y tono | ✅ | ✅ | `sonido_pc`. Reverb, distorsión y 8D: solo Android. Android: `efectos_android`, medido en la señal |
-| Ficha y Rayos X | ✅ | | `rayos_x`: distingue un FLAC real de uno hecho desde MP3 |
+| Ficha y Rayos X | ✅ | ✅ | `rayos_x`: distingue un FLAC real de uno hecho desde MP3. Android: a mano, con los dos |
 | Letras: fuentes, karaoke, pantalla completa, desfase | ✅ | ✅ | `controles`, con letra inventada |
 | Traducción en el dispositivo | ✅ | ✅ | `translation`, `webview_largo`. En Android hace falta un WebView de 2021 o más nuevo |
 | Traducción con Gemini | ⚠️ | ⚠️ | Pantallas y avisos ✅; sin llamada real (hace falta una clave personal) |

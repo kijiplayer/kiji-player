@@ -16,9 +16,12 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
 
-## Prueba en Android (23 a 25/12)
+## Prueba en Android (23 a 25/12, EN PAUSA)
 
-Resultado de cada elemento en la columna Android de `docs/QA-1.0.md`; los problemas y la prueba que cuida cada uno, en su sección 6b (65, todos
+**La 1.0 aún no está lista para «publica», falta poco.** Lista exacta para seguir en `kiji-interno\qa-1.0\android\RETOMAR.md`: terminar la ronda visual,
+0.9.0 contra 1.0, 30 min con la pantalla apagada, QR y auriculares, la versión firmada final y la instalación en la Kiji normal. Ningún error conocido sin arreglar.
+
+Resultado de cada elemento en la columna Android de `docs/QA-1.0.md`; los problemas y la prueba que cuida cada uno, en su sección 6b (66, todos
 arreglados). Las mismas pruebas se repiten con `dart run tool/qa_android.dart compilar|controles|visual|integracion` (solo en emuladores).
 
 - **El más importante:** tocar play apenas se abre Kiji podía dejar el reproductor trabado hasta reiniciar la app (`lib/providers/player_opener.dart`).
@@ -249,7 +252,7 @@ probar todo lo de Android. No bloquea la publicación: no se anuncia en ningún 
 
 ## Pendiente en Android
 
-Lo que quedaba por probar en un teléfono se hizo del 23 al 25/12 (arriba y en `docs/QA-1.0.md`). Falta, solo después de unir `v1.0` a `master`:
+Lo hecho y lo que falta, arriba y en `docs/QA-1.0.md`. Además, solo después de unir `v1.0` a `master`:
 que la app baje el solver firmado de `master` y que la tienda de estilos muestre el catálogo.
 
 ## Versión de emergencia (si YouTube rompe VISIONOS antes de la 1.0)
