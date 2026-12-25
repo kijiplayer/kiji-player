@@ -63,11 +63,11 @@ Playlist _pl(String id, List<Track> tracks, int at, {YtLink? yt, String? name}) 
 
 /// Un equipo de mentira con sus datos en su propia carpeta.
 class _Device {
-  _Device(this.dir, SyncRole role, {List<Track> local = const []}) : secrets = _MemorySecrets() {
+  _Device(this.dir, SyncRole role, {List<Track> local = const [], _MemorySecrets? secrets}) : secrets = secrets ?? _MemorySecrets() {
     container = ProviderContainer(
       overrides: [
         phoneSyncConfigProvider.overrideWithValue(
-          PhoneSyncConfig(role: role, directory: () async => dir, secrets: secrets, port: 0, bindLoopback: true),
+          PhoneSyncConfig(role: role, directory: () async => dir, secrets: this.secrets, port: 0, bindLoopback: true),
         ),
         settingsProvider.overrideWith(() => SettingsNotifier(directory: () async => dir)),
         playlistsProvider.overrideWith(() => PlaylistsNotifier(directory: () async => dir)),
@@ -268,6 +268,38 @@ void main() {
       });
       expect(await pairing, isTrue);
       expect(phone.state.paired, isTrue);
+    });
+
+    test('si el router le dio otra dirección a la PC, «Sincronizar ahora» la encuentra y la recuerda', () async {
+      await pc.sync.setEnabled(true);
+      expect(await phone.sync.pairWith(pc.state.offer!), isTrue);
+      final file = File(p.join(phone.dir.path, 'phone_sync.json'));
+      final saved = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      (saved['peer']! as Map)['host'] = '127.0.0.77';
+      file.writeAsStringSync(jsonEncode(saved));
+      final moved = _Device(phone.dir, SyncRole.phone, secrets: phone.secrets);
+      addTearDown(moved.container.dispose);
+      await moved.sync.ready;
+      expect(moved.state.peer?.host, '127.0.0.77');
+      // Sola (al abrir Kiji) no recorre la red de nadie.
+      expect(await moved.sync.syncNow(), isNull);
+      expect(moved.state.peer?.host, '127.0.0.77');
+      expect(await moved.sync.syncNow(search: true), isNotNull);
+      expect((moved.state.status, moved.state.peer?.host), (SyncStatus.done, '127.0.0.1'));
+      expect(file.readAsStringSync(), contains('127.0.0.1'));
+      // Si la PC está apagada, se dice y no queda buscando.
+      await pc.sync.setEnabled(false);
+      expect(await moved.sync.syncNow(search: true), isNull);
+      expect(moved.state.status, SyncStatus.failed);
+    }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('las direcciones vecinas son las de la misma red, sin la propia ni repetidas', () {
+      final hosts = neighbourAddresses(['192.168.1.20', '192.168.1.21', '10.0.0.5']).toList();
+      expect(hosts.length, 252 + 253);
+      expect(hosts.toSet().length, hosts.length);
+      expect(hosts, contains('192.168.1.6'));
+      expect(hosts, isNot(contains('192.168.1.20')));
+      expect(neighbourAddresses(const []), isEmpty);
     });
 
     test('apagada en la PC, el teléfono no se conecta', () async {

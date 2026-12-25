@@ -247,6 +247,12 @@ void main() {
       expect(now(app).position, greaterThan(const Duration(seconds: 4)), reason: 'desde donde estaba');
       unawaited(app.player.nextTrack());
       await until(app, () => now(app).track!.id == tracks[2].id && now(app).isPlaying && now(app).position > const Duration(milliseconds: 300), 'play a los $ms ms: la siguiente', seconds: 8);
+      // La próxima vuelta empieza igual: la segunda canción, por el segundo 5.
+      await tester.runAsync(() => app.player.playQueue(tracks, startIndex: 1));
+      await until(app, () => now(app).track!.id == tracks[1].id && now(app).isPlaying && now(app).isInitialized, 'otra vez la segunda');
+      await tester.runAsync(() => app.player.seekTo(const Duration(seconds: 5)));
+      await wait(app, const Duration(milliseconds: 500));
+      await tester.runAsync(() => app.player.saveNow());
       expect(await app.close(), isEmpty, reason: 'play a los $ms ms');
     }
   }, timeout: const Timeout(Duration(minutes: 5)));

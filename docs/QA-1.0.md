@@ -206,6 +206,7 @@ fuera de la ventana, y se miran las capturas.
 | 53 | Tocar play en una canción de internet no mostraba nada durante unos segundos, y el aviso de «no se pudo reproducir» tapaba el play y culpaba a YouTube aunque la canción estuviera descargada. Ahora gira un anillo alrededor del play (y la notificación responde al toque), los avisos salen arriba y dicen lo que pasó | `test/cargando_test.dart` |
 | 54 | Sin conexión, una cola de un servidor propio (o una cola entera que no abre, con «repetir») daba vueltas sin parar entre las canciones, con un aviso por cada una. Y un corte mientras estaba en pausa hacía sonar la música sola. Ahora se detiene con un solo aviso, y en pausa nada suena solo | `test/play_al_abrir_test.dart` |
 | 55 | Una descarga dañada (a medias o rota) no sonaba nunca, aunque hubiera internet. Ahora suena por internet, avisa que se puede descargar otra vez y no borra nada | `_openFile` en `playback_provider.dart` |
+| 56 | Sincronizar con la PC: si el router le daba otra dirección a la PC (pasa cada tanto), el teléfono no la encontraba más hasta escanear el QR otra vez. Ahora «Sincronizar ahora» la busca en la misma red Wi‑Fi y recuerda la nueva | `phone_sync_test` |
 
 ## 7. Todos los elementos
 

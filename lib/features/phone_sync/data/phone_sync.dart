@@ -439,18 +439,28 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
     }
   }
 
-  /// Sincroniza ahora con la PC. Devuelve cuántas cosas cambiaron acá (null si no se pudo).
-  Future<int?> syncNow() async {
+  /// Sincroniza ahora con la PC. Devuelve cuántas cosas cambiaron acá (null si no se pudo). Con [search] (lo pidió la
+  /// persona), si la PC no está donde estaba se la busca en la red de la casa.
+  Future<int?> syncNow({bool search = false}) async {
     await ready;
     final peer = state.peer, cipher = _cipher;
     if (isHost || peer?.host == null || peer?.port == null || cipher == null) return null;
     state = state.copyWith(status: SyncStatus.working);
     try {
       await _dataLoaded();
-      final reply = await _exchange(peer!.host!, peer.port!, cipher, 'sync', {
-        'name': _nameOrDefault,
-        'data': _snapshot().toJson(),
-      });
+      final body = {'name': _nameOrDefault, 'data': _snapshot().toJson()};
+      SyncMessage reply;
+      try {
+        reply = await _exchange(peer!.host!, peer.port!, cipher, 'sync', body, attempts: search ? 1 : 3);
+      } on SocketException {
+        if (!search) rethrow;
+        final host = await _findPeer(peer!, cipher);
+        if (host != null && host != peer.host) {
+          state = state.copyWith(peer: () => SyncPeer(id: peer.id, name: peer.name, host: host, port: peer.port));
+          await _save();
+        }
+        reply = await _exchange(host ?? peer.host!, peer.port!, cipher, 'sync', body, attempts: 2);
+      }
       if (reply.kind != 'sync' || reply.from != peer.id) throw const SyncRejected('otra PC');
       final changes = await _apply(SyncSnapshot.fromJson(Map<String, Object?>.from(reply.body['data'] as Map? ?? const {})));
       state = state.copyWith(status: SyncStatus.done, lastSync: DateTime.now, lastChanges: changes);
@@ -464,26 +474,77 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
     }
   }
 
-  Future<SyncMessage> _exchange(String host, int port, SyncCipher cipher, String kind, Map<String, Object?> body) async {
+  Future<SyncMessage> _exchange(
+    String host,
+    int port,
+    SyncCipher cipher,
+    String kind,
+    Map<String, Object?> body, {
+    int attempts = 3,
+    Duration timeout = const Duration(seconds: 60),
+    Duration connectTimeout = const Duration(seconds: 4),
+  }) async {
     final address = InternetAddress.tryParse(host);
     // Nunca fuera de la red local (ni un nombre de dominio).
     if (address == null || !isLanAddress(address)) throw const SyncRejected('fuera de la red local');
-    final socket = await _connect(address, port, attempts: kind == 'bye' ? 1 : 3);
+    final socket = await _connect(address, port, attempts: attempts, timeout: connectTimeout);
     try {
       writeSyncFrame(socket, await cipher.seal(kind, state.deviceId, body));
       await socket.flush();
-      return await cipher.open(await readSyncFrame(socket, timeout: const Duration(seconds: 60)));
+      return await cipher.open(await readSyncFrame(socket, timeout: timeout));
     } finally {
       socket.destroy();
     }
   }
 
+  /// El router puede darle otra dirección a la PC: se la busca en la misma red Wi‑Fi y el mismo puerto. Va un saludo
+  /// cifrado, que solo puede leer y contestar la PC emparejada. Devuelve su dirección, o null.
+  Future<String?> _findPeer(SyncPeer peer, SyncCipher cipher) async {
+    final own = _config.bindLoopback ? const ['127.0.0.200'] : await _wifiAddresses();
+    final hosts = neighbourAddresses(own).iterator;
+    String? found;
+    var tried = 0;
+    Future<void> look() async {
+      while (found == null && hosts.moveNext()) {
+        final host = hosts.current;
+        tried++;
+        try {
+          final reply = await _exchange(
+            host,
+            peer.port!,
+            cipher,
+            'hello',
+            {'name': _nameOrDefault},
+            attempts: 1,
+            timeout: const Duration(seconds: 5),
+            connectTimeout: const Duration(milliseconds: 900),
+          );
+          if (reply.kind == 'hello' && reply.from == peer.id) found ??= host;
+        } catch (_) {
+          // Lo normal: en esa dirección no hay nadie, o no es la PC emparejada. El resultado se anota abajo.
+        }
+      }
+    }
+
+    await Future.wait([for (var i = 0; i < 48; i++) look()]);
+    debugPrint('=== SINCRONIZAR: la PC no estaba en su dirección; ${found == null ? 'no apareció' : 'encontrada'} ($tried probadas) ===');
+    return found;
+  }
+
+  /// Direcciones de este teléfono en redes Wi‑Fi o por cable. Nunca las de datos móviles.
+  Future<List<String>> _wifiAddresses() async => [
+    for (final interface in await NetworkInterface.list(type: InternetAddressType.IPv4))
+      if (RegExp(r'^(wlan|swlan|ap|eth|en)\d*', caseSensitive: false).hasMatch(interface.name))
+        for (final address in interface.addresses)
+          if (isLanAddress(address)) address.address,
+  ];
+
   /// Después de un rato sin hablarse, el Wi‑Fi del teléfono o de la PC puede estar dormido y perder los primeros
   /// intentos: a los pocos segundos ya responde. Se insiste antes de decir que no se pudo.
-  Future<Socket> _connect(InternetAddress address, int port, {required int attempts}) async {
+  Future<Socket> _connect(InternetAddress address, int port, {required int attempts, required Duration timeout}) async {
     for (var attempt = 1; ; attempt++) {
       try {
-        return await Socket.connect(address, port, timeout: const Duration(seconds: 4));
+        return await Socket.connect(address, port, timeout: timeout);
       } on SocketException catch (error) {
         if (attempt >= attempts) rethrow;
         debugPrint('=== SINCRONIZAR: la PC no respondió (intento $attempt): ${error.osError?.message ?? error.message} ===');
@@ -500,7 +561,7 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
     final peer = state.peer, cipher = _cipher;
     if (!isHost && peer?.host != null && peer?.port != null && cipher != null) {
       try {
-        await _exchange(peer!.host!, peer.port!, cipher, 'bye', const {});
+        await _exchange(peer!.host!, peer.port!, cipher, 'bye', const {}, attempts: 1);
       } catch (error) {
         debugPrint('=== SINCRONIZAR: la PC no se enteró del desemparejar: ${error.runtimeType} ===');
       }
@@ -602,6 +663,15 @@ String? pickLanAddress(List<(String, InternetAddress)> addresses) {
       if (!e.$2.isLoopback && e.$2.type == InternetAddressType.IPv4 && isLanAddress(e.$2)) e,
   ]..sort((a, b) => rank(a).compareTo(rank(b)));
   return lan.firstOrNull?.$2.address;
+}
+
+/// Las otras direcciones de la misma red (254 por cada una de [own]), sin las propias.
+Iterable<String> neighbourAddresses(List<String> own) sync* {
+  for (final prefix in {for (final ip in own) ip.substring(0, ip.lastIndexOf('.') + 1)}) {
+    for (var i = 1; i < 255; i++) {
+      if (!own.contains('$prefix$i')) yield '$prefix$i';
+    }
+  }
 }
 
 /// PC: escucha al abrir Kiji si estaba prendida. Teléfono: sincroniza solo al abrir Kiji y al volver a ella (si está emparejado y prendido).

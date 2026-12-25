@@ -82,7 +82,7 @@ class _PhoneSyncScreenState extends ConsumerState<PhoneSyncScreen> {
   }
 
   Future<void> _syncNow() async {
-    final changes = await ref.read(phoneSyncProvider.notifier).syncNow();
+    final changes = await ref.read(phoneSyncProvider.notifier).syncNow(search: true);
     if (!mounted) return;
     showTopNotice(context, message: changes == null ? tx.sincNoSePudo : tx.sincListo(changes));
   }
