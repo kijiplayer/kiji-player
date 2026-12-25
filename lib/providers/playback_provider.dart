@@ -262,6 +262,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   String? _currentClient;
   Duration _lastPlayedPosition = Duration.zero;
 
+  /// Cuándo se mostró el último avance.
+  DateTime _stepShownAt = DateTime(0);
+
   /// El archivo guardado por Kiji (descarga o caché) que está sonando.
   File? _savedFile;
 
@@ -489,7 +492,17 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
           // emitido durante la carga (con 0) puede llegar tarde y pisar la
           // posición restaurada.
           if (state.isInitialized) {
-            state = state.copyWith(position: player.position);
+            final position = player.position;
+            // En la PC, mpv manda la posición en cada aviso del motor (unas 40 veces por segundo): se muestra al mismo
+            // paso que en el teléfono, salvo un salto (mover la barra) o en pausa.
+            final now = DateTime.now();
+            final jump = (position - state.position).abs();
+            if (now.difference(_stepShownAt) >= positionStep * 0.75 ||
+                jump > const Duration(seconds: 1) ||
+                (!player.playing && jump > Duration.zero)) {
+              _stepShownAt = now;
+              state = state.copyWith(position: position);
+            }
             // Última posición real mientras suena: al "terminar", just_audio
             // informa la duración completa aunque el audio se haya cortado.
             if (player.processingState != ProcessingState.completed) {
@@ -1465,7 +1478,20 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     if (track == null) return;
     _outputWait?.cancel();
     _outputWait = null;
-    if (state.isInitialized) return _startPlaying();
+    if (state.isInitialized) {
+      // En pausa y con la barra llevada hasta el final: Android avisa que terminó al tocar play; mpv (PC) se queda
+      // callado en el último segundo, así que se pasa a la siguiente desde aquí.
+      final length = _audioPlayer.duration ?? state.duration;
+      if (!_audioPlayer.playing &&
+          _audioPlayer.processingState == ProcessingState.ready &&
+          length > Duration.zero &&
+          _audioPlayer.position >= length - const Duration(milliseconds: 50)) {
+        _lastPlayedPosition = _audioPlayer.position;
+        _wantsMusic = true;
+        return _handleTrackCompleted();
+      }
+      return _startPlaying();
+    }
     // Ya se está preparando (la restaurada al abrir, o un segundo toque): suena apenas esté. Empezar de nuevo la
     // demoraba más.
     final loading = _loading;

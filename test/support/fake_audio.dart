@@ -139,6 +139,12 @@ class FakePlayer extends AudioPlayerPlatform {
     return LoadResponse(duration: length);
   }
 
+  /// Un aviso suelto con la posición, como los que manda mpv en la PC decenas de veces por segundo.
+  void tick(Duration at) {
+    position = at;
+    _emit();
+  }
+
   /// Corta lo que suena con un error (se fue internet, el archivo se terminó antes).
   void fail() {
     state = ProcessingStateMessage.idle;

@@ -82,11 +82,11 @@ void main() {
         await open();
         await app.settle(200);
         // Los adornos de Inicio y del reproductor van a 30, todos juntos (SparseTicker), más el avance de la canción. El
-        // disco de Tocadiscos gira a 60.
+        // disco de Tocadiscos gira a 60. En la PC, la onda de la barra de abajo está a la vista en todas las pantallas.
         final limit = switch (name) {
           'inicio' => 40,
           'reproductor' => style == 'tocadiscos' ? 70 : 40,
-          _ => 15,
+          _ => Platform.isAndroid ? 15 : 40,
         };
         // Un título largo da tres vueltas y para, así que se mira hasta medio minuto: lo que no puede pasar es que nunca
         // se calme.

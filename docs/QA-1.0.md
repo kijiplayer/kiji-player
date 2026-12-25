@@ -223,6 +223,9 @@ fuera de la ventana, y se miran las capturas.
 | 59 | Batería: con canciones cortas, el avance se avisaba hasta 40 veces por segundo y cada aviso volvía a dibujar la pantalla; ahora 5, como en las demás | `play_al_abrir_test`, `quieto` |
 | 60 | En las hojas de vidrio, los botones de texto y el gris secundario casi no se leían donde el vidrio brilla (1,6 a 3:1; la regla es 4,5:1). El brillo de las hojas es más suave y esos botones usan el acento aclarado (u oscurecido) lo justo. | `test/hoja_contraste_test.dart` |
 | 61 | Mientras se buscaba una canción de YouTube, la notificación y la pantalla de bloqueo decían «sonando» con el tiempo de la canción anterior (con internet lento, varios segundos). Ahora dicen «cargando» desde 0:00. | `test/play_al_abrir_test.dart` |
+| 62 | Rayos X y la onda se quedaban minutos en «Analizando…» con algunos FLAC (los de bloques muy chicos, que suelen ser MP3 convertidos). Si Android ya entrega el audio sin comprimir, se lee directo: 30 s en 2 a 5 segundos. | `efectos_android` (FLAC de bloques muy chicos) |
+| 63 | En la PC, el avance se redibujaba unas 40 veces por segundo (el motor avisa así) y gastaba de más. Ahora va al mismo paso que en el teléfono: 5 por segundo; mover la barra se ve al instante. | `play_al_abrir_test`, `quieto` en Windows |
+| 64 | En la PC, en pausa y con la barra llevada hasta el final, tocar play no hacía nada (mpv no avisa que terminó). Ahora sigue con la siguiente, como en Android. | `play_al_abrir_test`, `casos_dificiles` en Windows |
 
 ## 7. Todos los elementos
 

@@ -244,6 +244,42 @@ void main() {
     expect(steps, inInclusiveRange(6, 12));
   });
 
+  test('En la PC el motor avisa la posición 40 veces por segundo: en pantalla avanza igual, unas 5', () async {
+    await open(['a']);
+    unawaited(player().play());
+    await until(() => engine.sounding == 'a.mp3', 'que suene');
+    await wait(300);
+    var steps = 0;
+    final sub = kiji.listen(playbackProvider.select((p) => p.position), (_, _) => steps++);
+    final start = now().position;
+    final clock = Stopwatch()..start();
+    while (clock.elapsedMilliseconds < 2000) {
+      engine.players.values.single.tick(start + clock.elapsed);
+      await wait(20);
+    }
+    sub.close();
+    expect(steps, inInclusiveRange(6, 14));
+    expect((now().position - start).inMilliseconds, inInclusiveRange(1700, 2300));
+    // Mover la barra se ve al instante.
+    await player().seekTo(const Duration(seconds: 120));
+    await wait(30);
+    expect(now().position.inSeconds, 120);
+  });
+
+  test('En pausa, con la barra llevada hasta el final (en la PC mpv no avisa que terminó): play pasa a la siguiente', () async {
+    await open(['a', 'b', 'c']);
+    unawaited(player().play());
+    await until(() => engine.sounding == 'a.mp3', 'que suene');
+    await player().pause();
+    await player().seekTo(const Duration(minutes: 3));
+    await wait(300);
+    expect(engine.loads, ['a.mp3'], reason: 'en pausa no arranca nada solo');
+    await player().play();
+    await until(() => engine.sounding == 'b.mp3', 'que siga con la siguiente');
+    await wait(300);
+    expect(engine.loads, ['a.mp3', 'b.mp3'], reason: 'pasa una sola');
+  });
+
   test('Una descarga a medias: al acabarse lo guardado sigue por internet, y no salta a la siguiente en silencio', () async {
     final log = <String>[];
     final print = debugPrint;
