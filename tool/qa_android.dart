@@ -53,12 +53,21 @@ Future<String> _run(String serial, String name, Map<String, String> env, String 
   await _adb(serial, ['push', file.path, '/data/local/tmp/qa_env.json']);
   await _adb(serial, ['shell', 'run-as $_package sh -c "mkdir -p code_cache; cat > code_cache/qa_env.json" < /data/local/tmp/qa_env.json']);
   await _adb(serial, ['logcat', '-c']);
+  // `logcat -c` no siempre borra (Android 10): sin esta marca, el «All tests passed!» de la prueba anterior contaba
+  // como el de esta.
+  final mark = 'QA_INICIO_${DateTime.now().microsecondsSinceEpoch}';
+  await _adb(serial, ['shell', 'log', '-t', 'flutter', mark]);
   final log = File('$out/registros/$name.log')..parent.createSync(recursive: true);
   final sink = log.openWrite();
   final watch = Stopwatch()..start();
   final logcat = await Process.start('adb', ['-s', serial, 'logcat', '-v', 'raw', '-s', 'flutter:V', 'AndroidRuntime:E']);
   final end = Completer<String>();
+  var started = false;
   logcat.stdout.transform(const Utf8Decoder(allowMalformed: true)).transform(const LineSplitter()).listen((line) {
+    if (!started) {
+      started = line.contains(mark);
+      return;
+    }
     sink.writeln(line);
     if (end.isCompleted) return;
     if (line.contains('All tests passed!') || line.contains('All tests skipped')) end.complete('bien');

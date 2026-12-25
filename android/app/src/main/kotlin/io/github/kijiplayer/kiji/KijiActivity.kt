@@ -2,6 +2,7 @@ package io.github.kijiplayer.kiji
 
 import android.content.Intent
 import android.os.Build
+import android.view.View
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -25,6 +26,13 @@ class KijiActivity : AudioServiceActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         takeLink(intent)?.let { links?.invokeMethod("link", it) }
+    }
+
+    /** Al salir de Kiji, Flutter esconde su vista y pierde el foco; al volver no lo recupera, y el teclado físico (tabletas,
+     *  Chromebook) no hacía nada: ni espacio, ni flechas, ni Ctrl+K. */
+    override fun onResume() {
+        super.onResume()
+        findViewById<View>(FLUTTER_VIEW_ID)?.let { if (!it.hasFocus()) it.requestFocus() }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

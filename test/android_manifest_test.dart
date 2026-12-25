@@ -31,4 +31,10 @@ void main() {
       expect(strict, contains('<domain includeSubdomains="true">$domain</domain>'));
     }
   });
+
+  // QA 1.0 (Android): Flutter esconde su vista al salir y no le devuelve el foco al volver.
+  test('al volver a Kiji, la pantalla recupera el foco del teclado físico', () {
+    final activity = File('android/app/src/main/kotlin/io/github/kijiplayer/kiji/KijiActivity.kt').readAsStringSync();
+    expect(activity, matches(RegExp(r'override fun onResume\(\) \{\s+super\.onResume\(\)\s+findViewById<View>\(FLUTTER_VIEW_ID\)[^\n]*requestFocus\(\)')));
+  });
 }
