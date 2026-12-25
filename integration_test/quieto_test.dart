@@ -4,7 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:flutter/scheduler.dart' show debugPrintScheduleFrameStacks;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
@@ -17,24 +17,31 @@ import 'package:kiji_player/screens/player/player_screen.dart';
 import 'support/demo_app.dart';
 import 'support/qa_app.dart';
 
-/// Quién pide los cuadros: las líneas de Kiji que más aparecen al pedirlos durante un segundo.
-Future<void> _whoAsks(WidgetTester tester, LiveTestWidgetsFlutterBinding binding) async {
-  final count = <String, int>{};
+/// Cuántos cuadros por segundo pide Kiji en [time], y desde qué líneas. No sirve contar los dibujados: el entorno de
+/// pruebas pide uno tras otro por su cuenta (`LiveTestWidgetsFlutterBinding.handleDrawFrame`) y siempre daba 60.
+Future<(double, Map<String, int>)> _asked(WidgetTester tester, LiveTestWidgetsFlutterBinding binding, Duration time) async {
+  final who = <String, int>{};
+  var asked = 0;
   final print = debugPrint;
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1200))); // lo que venía de antes
   debugPrint = (message, {wrapWidth}) {
+    // Cada pedido escribe dos mensajes: el aviso y la pila.
+    if ('$message'.startsWith('scheduleFrame() called')) {
+      asked++;
+      return;
+    }
     final lines = '$message'.split('\n').where((l) => l.contains('package:') && !l.contains('scheduler/binding.dart'));
+    if (lines.isEmpty) return;
     final own = lines.where((l) => l.contains('package:kiji_player')).firstOrNull ?? lines.take(4).join(' < ');
-    count[own.trim()] = (count[own.trim()] ?? 0) + 1;
+    who[own.trim()] = (who[own.trim()] ?? 0) + 1;
   };
   debugPrintScheduleFrameStacks = true;
-  await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+  await tester.runAsync(() => Future<void>.delayed(time));
   debugPrintScheduleFrameStacks = false;
   debugPrint = print;
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fadePointers;
-  for (final e in (count.entries.toList()..sort((a, b) => b.value - a.value)).take(8)) {
-    debugPrint('=== QUIETO pide ${e.value}: ${e.key} ===');
-  }
+  return (asked * 1000 / time.inMilliseconds, who);
 }
 
 void main() {
@@ -81,25 +88,20 @@ void main() {
           'reproductor' => style == 'tocadiscos' ? 70 : 40,
           _ => 15,
         };
-        // Cuántos cuadros se dibujan de verdad en 3 segundos: lo que gasta batería. Un título largo da tres vueltas y
-        // para, así que se mira hasta medio minuto: lo que no puede pasar es que nunca se calme.
-        var frames = 0;
-        void count(List<FrameTiming> timings) => frames += timings.length;
+        // Un título largo da tres vueltas y para, así que se mira hasta medio minuto: lo que no puede pasar es que nunca
+        // se calme.
+        var (rate, who) = (0.0, const <String, int>{});
         for (var i = 0; i < 9; i++) {
-          frames = 0;
-          binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-          await tester.runAsync(() async {
-            await Future<void>.delayed(const Duration(milliseconds: 1200)); // lo que venía de antes
-            SchedulerBinding.instance.addTimingsCallback(count);
-            await Future<void>.delayed(const Duration(milliseconds: 3000));
-            SchedulerBinding.instance.removeTimingsCallback(count);
-          });
-          binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fadePointers;
-          debugPrint('=== QUIETO $style $name: ${(frames / 3).toStringAsFixed(1)} cuadros por segundo ===');
-          if (frames / 3 < limit) break;
+          (rate, who) = await _asked(tester, binding, const Duration(seconds: 3));
+          debugPrint('=== QUIETO $style $name: ${rate.toStringAsFixed(1)} cuadros por segundo ===');
+          if (rate < limit) break;
         }
-        if (frames / 3 >= limit) await _whoAsks(tester, binding);
-        expect(frames / 3, lessThan(limit), reason: '$style $name dibuja de más');
+        // Si no pidiera ninguno con la música sonando (avanza el tiempo), la medida estaría rota.
+        if (name == 'inicio') expect(rate, greaterThan(0), reason: 'no se midió nada');
+        for (final e in (who.entries.toList()..sort((a, b) => b.value - a.value)).take(6)) {
+          debugPrint('=== QUIETO   ${(e.value / 3).toStringAsFixed(1)}: ${e.key} ===');
+        }
+        expect(rate, lessThan(limit), reason: '$style $name pide cuadros de más: $who');
         tester.takeException();
       }
       await app.close();

@@ -97,9 +97,13 @@ enum GlassKind {
   /// Tarjeta sobre el fondo: deja ver el fondo (ya desenfocado).
   card,
 
-  /// Encima de contenido que se mueve (barra, mini-reproductor, hojas): con una base más opaca,
+  /// Encima de contenido que se mueve (barra, mini-reproductor): con una base más opaca,
   /// para que lo de abajo nunca se cruce con lo de arriba.
   floating,
+
+  /// Una hoja: como la flotante, pero con el brillo suave. Es grande y va llena de texto: con el brillo entero, el
+  /// gris secundario y los botones quedaban con un contraste de 2 o 3:1 (`test/hoja_contraste_test.dart`).
+  sheet,
 }
 
 /// La superficie del vidrio líquido. [child] va encima. Al apretarlo "se hunde" (y vuelve con un
@@ -412,7 +416,8 @@ class RenderLiquidGlass extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     final canvas = context.canvas;
     final look = _look;
-    final floating = _kind == GlassKind.floating;
+    final floating = _kind != GlassKind.card;
+    final glare = look.spec.a * (_kind == GlassKind.sheet ? 0.25 : 1);
     final paper = _style.base == KijiStyle.paper;
     final global = localToGlobal(Offset.zero) & size;
     // Dónde está en la pantalla (0 arriba, 1 abajo): mueve el reflejo y el borde de luz al deslizar.
@@ -499,7 +504,7 @@ class RenderLiquidGlass extends RenderProxyBox {
       rect,
       Paint()
         ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-          Color.alphaBlend(Color.fromRGBO(255, 255, 255, paper ? 0.18 : 0.06), look.tint.first),
+          Color.alphaBlend(Color.fromRGBO(255, 255, 255, paper ? 0.18 : (_kind == GlassKind.sheet ? 0 : 0.06)), look.tint.first),
           Color.lerp(look.tint.first, look.tint.last, 0.5)!,
           Color.alphaBlend(shade, look.tint.last),
         ], const [0, 0.42, 1]),
@@ -513,7 +518,7 @@ class RenderLiquidGlass extends RenderProxyBox {
       Rect.fromCircle(center: spot, radius: spotRadius).intersect(rect),
       Paint()
         ..shader = ui.Gradient.radial(spot, spotRadius, [
-          look.spec.withValues(alpha: look.spec.a * (1 - 0.5 * press)),
+          look.spec.withValues(alpha: glare * (1 - 0.5 * press)),
           look.spec.withValues(alpha: 0),
         ]),
     );
@@ -527,7 +532,7 @@ class RenderLiquidGlass extends RenderProxyBox {
         Paint()
           ..shader = ui.Gradient.linear(Offset(startX, rect.top), Offset(startX + band, rect.top + band * 0.55), [
             look.spec.withValues(alpha: 0),
-            look.spec.withValues(alpha: look.spec.a * 0.55),
+            look.spec.withValues(alpha: glare * 0.55),
             look.spec.withValues(alpha: 0),
           ], const [0, 0.5, 1]),
       );

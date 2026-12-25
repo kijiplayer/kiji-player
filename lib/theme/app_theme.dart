@@ -191,6 +191,10 @@ extension KijiSelectionTheme on ThemeData {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(backgroundColor: c.fill, foregroundColor: c.onFill),
       ),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: KijiColors.palette.accentText())),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(foregroundColor: KijiColors.palette.accentText()),
+      ),
       tabBarTheme: TabBarThemeData(labelColor: c.fill, unselectedLabelColor: c.muted, indicatorColor: c.fill),
     );
   }
@@ -218,6 +222,12 @@ class AlwaysDark extends StatelessWidget {
         textTheme: Theme.of(context).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white),
         iconTheme: const IconThemeData(color: Colors.white),
         dividerColor: Colors.white12,
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: KijiColors.palette.accentText(light: false)),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(foregroundColor: KijiColors.palette.accentText(light: false)),
+        ),
       ),
       child: DefaultTextStyle.merge(
         style: const TextStyle(color: Colors.white),

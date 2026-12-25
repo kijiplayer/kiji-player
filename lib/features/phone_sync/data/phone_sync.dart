@@ -504,6 +504,7 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
     final hosts = neighbourAddresses(own).iterator;
     String? found;
     var tried = 0;
+    final misses = <String, int>{};
     Future<void> look() async {
       while (found == null && hosts.moveNext()) {
         final host = hosts.current;
@@ -520,14 +521,15 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
             connectTimeout: const Duration(milliseconds: 900),
           );
           if (reply.kind == 'hello' && reply.from == peer.id) found ??= host;
-        } catch (_) {
-          // Lo normal: en esa dirección no hay nadie, o no es la PC emparejada. El resultado se anota abajo.
+        } catch (e) {
+          // Lo normal: en esa dirección no hay nadie, o no es la PC emparejada. Se cuenta por tipo y se anota abajo.
+          misses.update('${e.runtimeType}', (n) => n + 1, ifAbsent: () => 1);
         }
       }
     }
 
     await Future.wait([for (var i = 0; i < 48; i++) look()]);
-    debugPrint('=== SINCRONIZAR: la PC no estaba en su dirección; ${found == null ? 'no apareció' : 'encontrada'} ($tried probadas) ===');
+    debugPrint('=== SINCRONIZAR: la PC no estaba en su dirección; ${found == null ? 'no apareció' : 'encontrada'} ($tried probadas; $misses) ===');
     return found;
   }
 

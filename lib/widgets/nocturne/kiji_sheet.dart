@@ -162,7 +162,7 @@ class FrostedSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = LiquidGlass(
       borderRadius: _radius,
-      kind: GlassKind.floating,
+      kind: GlassKind.sheet,
       // Material propio: los ListTile de adentro pintan aquí su fondo y su efecto al tocar (si no,
       // quedan detrás del vidrio).
       child: Material(

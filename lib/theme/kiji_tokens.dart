@@ -340,6 +340,19 @@ class KijiPalette {
     return c;
   }
 
+  /// El acento para un texto suelto (los botones sin relleno): aclarado (u oscurecido, en los estilos claros) hasta
+  /// leerse tan bien como el gris secundario, también sobre el brillo del vidrio. El violeta de fábrica sobre una hoja
+  /// quedaba en 1,6:1.
+  Color accentText({bool? light}) {
+    final onLight = light ?? isLight;
+    final target = (onLight == isLight ? muted : (onLight ? KijiPalette.paper : KijiPalette.nocturne).muted).computeLuminance();
+    var c = violet.withValues(alpha: 1);
+    for (var i = 0; i < 60 && (onLight ? c.computeLuminance() > target : c.computeLuminance() < target); i++) {
+      c = Color.lerp(c, onLight ? Colors.black : Colors.white, 0.06)!;
+    }
+    return c;
+  }
+
   /// Esta paleta con el acento [first]→[second] (ajustados para que se lean sobre el fondo y las
   /// superficies) y el texto de encima que mejor se lee (claro u oscuro, también a 4,5:1).
   KijiPalette withAccent(Color first, Color second) {
