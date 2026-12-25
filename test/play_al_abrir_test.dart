@@ -9,8 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/downloads/domain/downloaded_track.dart';
 import 'package:kiji_player/features/playback_memory/data/playback_memory_store.dart';
 import 'package:kiji_player/features/playback_memory/domain/playback_snapshot.dart';
+import 'package:kiji_player/features/system_media/data/system_media_controls_factory.dart';
+import 'package:kiji_player/features/system_media/domain/system_media_controls.dart';
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
+import 'package:kiji_player/providers/system_media_provider.dart';
 import 'package:kiji_player/utils/app_visible.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -28,6 +31,30 @@ class _Paths extends PathProviderPlatform {
   Future<String?> getApplicationCachePath() async => p.join(path, 'cache');
   @override
   Future<String?> getTemporaryPath() async => p.join(path, 'tmp');
+}
+
+/// Una red que no contesta nunca.
+class _NoAnswer extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _NoAnswerClient();
+}
+
+class _NoAnswerClient implements HttpClient {
+  @override
+  dynamic noSuchMethod(Invocation call) => call.isMethod && call.memberName != #close ? Completer<HttpClientRequest>().future : null;
+}
+
+/// Lo que Kiji le va diciendo a la notificación.
+class _Controls extends NoSystemMediaControls {
+  final sent = <(bool, MediaProcessing, Duration)>[];
+  @override
+  void updatePlayback({
+    required bool playing,
+    required MediaProcessing processing,
+    required Duration position,
+    required Duration bufferedPosition,
+    double speed = 1,
+  }) => sent.add((playing, processing, position));
 }
 
 /// El reproductor de Kiji de punta a punta, con un motor simulado: abrir con una canción restaurada y tocar play en
@@ -90,7 +117,13 @@ void main() {
   }
 
   /// Abre Kiji con [names] en la cola, la primera a los 65 s, y espera a que la restaure.
-  Future<void> open(List<String> names, {Duration? create, Duration? slowLoad, String repeat = 'off'}) async {
+  Future<void> open(
+    List<String> names, {
+    Duration? create,
+    Duration? slowLoad,
+    String repeat = 'off',
+    SystemMediaControls? controls,
+  }) async {
     engine = FakeJustAudio.install(create: create, slowLoad: slowLoad);
     await PlaybackMemoryStore(directory: () async => dir).save(
       PlaybackSnapshot(
@@ -101,7 +134,9 @@ void main() {
         shuffleEnabled: false,
       ),
     );
-    kiji = ProviderContainer()..listen(playbackProvider, (_, _) {});
+    kiji = ProviderContainer(
+      overrides: [if (controls != null) systemMediaControlsProvider.overrideWithValue(controls)],
+    )..listen(playbackProvider, (_, _) {});
     await until(() => now().track != null, 'la cola restaurada');
     expect(now().position, const Duration(seconds: 65));
     expect(now().isPlaying, isFalse);
@@ -256,6 +291,36 @@ void main() {
     expect(engine.loads.where((l) => l == 'marea000001.webm'), hasLength(1), reason: 'el archivo a medias no se vuelve a abrir');
     expect(file.existsSync(), isTrue, reason: 'no se borra nada');
   }, timeout: const Timeout(Duration(minutes: 1)));
+
+  test('En la notificación, la que está cargando dice «cargando» desde el principio, no el avance de la anterior', () async {
+    final before = HttpOverrides.current;
+    HttpOverrides.global = _NoAnswer();
+    addTearDown(() => HttpOverrides.global = before);
+    final controls = _Controls();
+    await open(['a'], controls: controls);
+    unawaited(player().play());
+    await until(() => engine.sounding == 'a.mp3', 'que suene');
+    await player().pause();
+    await wait(100);
+    controls.sent.clear();
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(connectivity, (call) async => ['wifi']);
+    const online = Track(
+      id: 'yt-marea000002',
+      title: 'Otra marea',
+      artist: 'The Velvet Tides',
+      coverColor: Color(0xFF445566),
+      durationMs: 180000,
+      source: TrackSource.youtube,
+      audioUrl: '',
+    );
+    unawaited(player().playQueue([online]));
+    await until(() => now().isLoading, 'que se vea cargando');
+    await wait(50);
+    final (playing, processing, position) = controls.sent.last;
+    expect(playing, isTrue, reason: 'el botón responde al toque');
+    expect(processing, MediaProcessing.loading);
+    expect(position, lessThan(const Duration(seconds: 1)), reason: 'la anterior iba por 1:05');
+  });
 
   test('Una cola entera que no abre, con «repetir»: se detiene en vez de dar vueltas', () async {
     await open(['danada1', 'danada2', 'danada3'], repeat: 'all');

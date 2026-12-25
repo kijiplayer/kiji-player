@@ -539,12 +539,16 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       unawaited(_showInSystem(track, duration: player.duration));
     }
     final waiting = _outputWait != null;
+    // Mientras se busca la canción, el reproductor todavía tiene la anterior: su avance no es el de esta.
+    final opening = state.isLoading;
     _controls.updatePlayback(
       // Cargando cuenta como sonando: la notificación responde al toque, y Android no congela a Kiji en segundo plano
       // antes de que la canción esté lista.
-      playing: player.playing || waiting || state.isLoading,
+      playing: player.playing || waiting || opening,
       processing: waiting
           ? MediaProcessing.buffering
+          : opening
+          ? MediaProcessing.loading
           : switch (player.processingState) {
               // Mientras se crea (o se suelta para crearlo de nuevo) no está detenido: con «idle» Android cierra la
               // notificación.
@@ -554,8 +558,8 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
               ProcessingState.ready => MediaProcessing.ready,
               ProcessingState.completed => MediaProcessing.completed,
             },
-      position: player.position,
-      bufferedPosition: player.bufferedPosition,
+      position: opening ? state.position : player.position,
+      bufferedPosition: opening ? state.position : player.bufferedPosition,
       speed: player.speed,
     );
   }

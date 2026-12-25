@@ -211,6 +211,7 @@ fuera de la ventana, y se miran las capturas.
 | 58 | Traducción en el dispositivo: en teléfonos con un Android System WebView anterior a 2023 el motor no cargaba nunca («La traducción no está disponible ahora»). Ahora carga de la forma que aceptan todos. (Con uno anterior a 2021 sigue sin poder: hay que actualizarlo desde Play Store) | `translation`, en el emulador con WebView 113 |
 | 59 | Batería: con canciones cortas, el avance se avisaba hasta 40 veces por segundo y cada aviso volvía a dibujar la pantalla; ahora 5, como en las demás | `play_al_abrir_test`, `quieto` |
 | 60 | En las hojas de vidrio, los botones de texto y el gris secundario casi no se leían donde el vidrio brilla (1,6 a 3:1; la regla es 4,5:1). El brillo de las hojas es más suave y esos botones usan el acento aclarado (u oscurecido) lo justo. | `test/hoja_contraste_test.dart` |
+| 61 | Mientras se buscaba una canción de YouTube, la notificación y la pantalla de bloqueo decían «sonando» con el tiempo de la canción anterior (con internet lento, varios segundos). Ahora dicen «cargando» desde 0:00. | `test/play_al_abrir_test.dart` |
 
 ## 7. Todos los elementos
 
