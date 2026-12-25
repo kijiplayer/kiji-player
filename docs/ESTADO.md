@@ -1,4 +1,4 @@
-# Estado de Kiji (24/12/2026)
+# Estado de Kiji (25/12/2026)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
@@ -16,23 +16,23 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
 
-## Prueba en Android (24/12, EN PAUSA desde las 14:36)
+## Prueba en Android (23 a 25/12)
 
-**La 1.0 aún no está lista para «publica».** Lista exacta para seguir, con herramientas y medidas, en `kiji-interno\qa-1.0\android\RETOMAR.md`.
+Resultado de cada elemento en la columna Android de `docs/QA-1.0.md`; los problemas y la prueba que cuida cada uno, en su sección 6b (65, todos
+arreglados). Las mismas pruebas se repiten con `dart run tool/qa_android.dart compilar|controles|visual|integracion` (solo en emuladores).
 
-- **Arreglado, con prueba:** 55 problemas, en la sección 6b de `docs/QA-1.0.md`. El más importante: tocar play unos 2 s después de abrir Kiji
-  dejaba el reproductor trabado hasta reiniciar la app (`lib/providers/player_opener.dart`). **La 0.9.0 publicada también lo tiene**, en
-  Android y en la PC. Comprobado en el teléfono con la 1.0.
-- **Bien en el teléfono:** reproducción local, YouTube, descargas y servidores, estilos, estadísticas y logros, letra al 200 %, navegación por
-  botones, corte de internet, sincronización por enlace en los dos sentidos y casi 2 horas de música seguidas sin cortes ni crecer la memoria.
+- **El más importante:** tocar play apenas se abre Kiji podía dejar el reproductor trabado hasta reiniciar la app (`lib/providers/player_opener.dart`).
+  **La 0.9.0 publicada también lo tiene**, en Android y en la PC. Comprobado en un teléfono con la 1.0: 11 de 11.
+- **Emuladores (Android 10, 12 y 14):** cada control de cada pantalla (77 pantallas y hojas, sin errores), ventanas, estilos, idiomas y tamaños de texto,
+  casos difíciles, sonido medido en la señal, YouTube, descargas, descifrador firmado, permisos negados, llamadas y widgets.
+- **Teléfono:** reproducción, YouTube, descargas, servidores, estilos, estadísticas, sincronización por enlace y casi 2 horas de música sin cortes.
 - **Issue #54** (extractor): cerrado, falsa alarma (YouTube bloquea los servidores de GitHub). Puede repetirse en `master` hasta unir la 1.0.
-- **Falta:** una ronda completa del emulador con el código final, 0.9.0 contra 1.0, 30 min con la pantalla apagada, la columna Android de
-  `QA-1.0.md`, QR y auriculares con David, la instalación en la Kiji normal y los instaladores finales.
+- **Sin probar:** SMB contra un servidor real, Last.fm, ListenBrainz y Gemini con cuentas reales, Android Auto en un auto y bit-perfect por DAC USB
+  (no se anuncia).
 
 ## Auditoría completa en Windows (22/12, segunda sesión)
 
-Inventario y resultado de cada elemento en **`docs/QA-1.0.md`**. La columna **Android** está vacía: se llena en la próxima
-sesión con las mismas pruebas, en Kiji Dev.
+Inventario y resultado de cada elemento en **`docs/QA-1.0.md`**.
 
 - Se tocó cada botón, interruptor, deslizador y campo de cada pantalla en la app real (`tool/qa_windows.dart controles`), se
   probaron las funciones de punta a punta y los casos difíciles (`integracion`) y se revisaron 35 combinaciones de ventana,
@@ -244,40 +244,13 @@ probar todo lo de Android. No bloquea la publicación: no se anuncia en ningún 
 - **SMB (experimental):** sin probar con un servidor de verdad (ni en la PC ni en el teléfono).
 
 - **Linux** compila, pero nadie lo abrió todavía en una Linux de verdad.
-- Nada probado en el teléfono el 16/12 (no estaba conectado). En Windows sí: 1029 pruebas, Audio Lab, Rayos X, la
-  etapa 4 y la 0.9.1 con YouTube real.
 - Rayos X con MP3 muy saturados: el recorte llena los agudos y el corte sale alto (un FLAC hecho desde uno así podría
   pasar por genuino). Es un límite del método.
 
-## Pendiente en Android (cuando se conecte el teléfono)
+## Pendiente en Android
 
-- Arreglos de la 0.9.1 (en la 1.0): varias canciones de YouTube seguidas, «Reproduciendo desde», el interruptor del
-  descifrador y que baje el solver firmado (serie 2; solo después de unir `v1.0` a `master`).
-- 1.0: Inicio (ruleta, constelación, Tu semana), reproductor inmersivo, Almacenamiento, Volumen parejo con música del
-  teléfono (que el análisis de `kiji/loudness` no trabe la reproducción) y que la lista del teléfono siga sin columnas.
-- 1.0, tercera sesión: sin silencios entre canciones con ExoPlayer (local → local, YouTube → YouTube, descarga →
-  YouTube); Volumen parejo con YouTube; reproductor inmersivo de fábrica en una instalación nueva (en emulador: nunca
-  `pm clear` en el teléfono) y que una instalación existente conserve su modo; selector «Tipo de reproductor»;
-  etiqueta de calidad y ficha de la pista con música del teléfono; Rayos X con el `pcm` de MediaCodec (que no trabe
-  ni tarde más de unos segundos) con un FLAC y un MP3; que «Ver Rayos X» no aparezca con YouTube.
-- 1.0, cuarta sesión: **8D con auriculares** (que gire suave, sin clics ni saltos de volumen, que se apague bien y no
-  choque con el ecualizador de 10 bandas ni con la reverb elegida; consumo de batería con la pantalla apagada); isla
-  de música (arriba, sin tapar la barra de estado ni el recorte de la cámara); modo auto (pantalla completa
-  `immersiveSticky`, que al salir vuelvan las barras, en horizontal); avisos de DJ Kiji; «Tu resumen» y compartir
-  póster (panel de Android); logros y su póster.
-
-- 1.0, servidores y Música libre (17/12): agregar un Navidrome/WebDAV por la red de la casa (no `127.0.0.1`) y que
-  suene con ExoPlayer (WebDAV lleva la cabecera de contraseña: comprobar que ExoPlayer la manda); contraseña cifrada
-  con el Keystore (`secrets/server_*.bin`) y que siga después de cerrar Kiji; sin silencios y mezcla con canciones
-  del servidor; pantalla apagada (que no se corte); Música libre: buscar, sonar por streaming, bajar un disco
-  (avance, cancelar) y sonar en modo avión; portadas de Subsonic en la notificación; SMB contra un NAS o una PC
-  con una carpeta compartida (experimental). **Cabeceras sin el proxy de just_audio** (`useProxyForRequestHeaders:
-  false`): comprobar en Android el WebDAV y el modo de YouTube «con encabezados» (respaldo de la fuente por pedazos).
-
-- 1.0, identidad (22/12): **sincronizar** con la PC (QR con la cámara del teléfono, código escrito, enlace `kiji://sync` con
-  Kiji cerrada y abierta, que vuelva a sincronizar al abrir, y que diga algo claro sin Wi‑Fi); los siete estilos;
-  widgets Portada, Controles y Racha; paquetes de íconos; tienda de estilos e instalar un `.kijitheme`; bienvenida de 6
-  pantallas; actualizar desde la 0.9.0 instalada sin perder nada; reproductor inmersivo en una pantalla de 360 × 800.
+Lo que quedaba por probar en un teléfono se hizo del 23 al 25/12 (arriba y en `docs/QA-1.0.md`). Falta, solo después de unir `v1.0` a `master`:
+que la app baje el solver firmado de `master` y que la tienda de estilos muestre el catálogo.
 
 ## Versión de emergencia (si YouTube rompe VISIONOS antes de la 1.0)
 

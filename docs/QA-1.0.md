@@ -227,6 +227,7 @@ fuera de la ventana, y se miran las capturas.
 | 63 | En la PC, el avance se redibujaba unas 40 veces por segundo (el motor avisa así) y gastaba de más. Ahora va al mismo paso que en el teléfono: 5 por segundo; mover la barra se ve al instante. | `play_al_abrir_test`, `quieto` en Windows |
 | 64 | En la PC, en pausa y con la barra llevada hasta el final, tocar play no hacía nada (mpv no avisa que terminó). Ahora sigue con la siguiente, como en Android. | `play_al_abrir_test`, `casos_dificiles` en Windows |
 | 65 | En Android con teclado, ↑ y ↓ cambiaban un volumen propio de Kiji que en el teléfono no se ve: con unas teclas quedaba en silencio sin explicación. Ahora solo pasa en la PC, donde el volumen está en la barra. | `desktop_test` |
+| 66 | Al abrir, Kiji aparecía con el estilo de fábrica antes de pasar al elegido: un instante, pero un segundo entero la primera vez después de actualizar. Ahora la primera imagen espera a los ajustes. | `first_frame_test`, y una grabación en un teléfono |
 
 ## 7. Todos los elementos
 
