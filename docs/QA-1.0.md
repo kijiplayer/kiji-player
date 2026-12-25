@@ -1,7 +1,7 @@
 # QA de Kiji 1.0
 
-Todo lo que se puede tocar o ver en Kiji 1.0, pantalla por pantalla. Primera pasada: **Windows, 22/12/2026**, con la app real.
-La columna **Android** está vacía: se llena en la próxima sesión repitiendo las mismas pruebas.
+Todo lo que se puede tocar o ver en Kiji 1.0, pantalla por pantalla, con la app real. Primera pasada: **Windows, 22/12/2026**.
+Segunda: **Android, 23 al 25/12/2026**, en un teléfono con Android 16 y en emuladores con Android 10, 12 y 14.
 
 - **1434 elementos** tocables en **76 pantallas, hojas y secciones** (más los de adentro de cada una).
 - ✅ funciona · ⚠️ revisar · ❌ falla · — no aplica en esa plataforma.
@@ -19,23 +19,34 @@ dart run tool/qa_windows.dart integracion   # funciones de punta a punta
 
 `--solo inicio,cola` limita a unas pantallas; los resultados y las capturas quedan en la carpeta `QA_SALIDA`.
 
-En Android, a mano y en Kiji Dev (skill `kiji-telefono`): recorrer las tablas en orden, usar cada elemento como dice «Notas» y
-anotar ✅ o ❌. «Notas» dice qué cambió en Windows: `cambia de pantalla`, `guarda datos`, `reproducción`, `ajuste`,
+En Android es igual, pero **solo en emuladores** (en un teléfono, estas pruebas borran los datos de la app). Reparte el trabajo
+entre los que estén abiertos:
+
+```
+dart run tool/qa_android.dart compilar                      # el APK de pruebas, una vez
+dart run tool/qa_android.dart controles
+dart run tool/qa_android.dart visual
+dart run tool/qa_android.dart integracion --solo casos_dificiles,quieto,translation
+```
+
+En el teléfono, a mano y en Kiji Dev (skill `kiji-telefono`): llamadas, audífonos, Bluetooth, widgets y pantalla apagada.
+
+«Notas» dice qué cambió en Windows: `cambia de pantalla`, `guarda datos`, `reproducción`, `ajuste`,
 `abre una hoja o un diálogo`, `cambia lo que se ve`.
 
 ## 1. Atajos de teclado
 
 | Atajo | Qué hace | Windows | Android | Notas |
 |---|---|---|---|---|
-| Espacio | Reproducir o pausar | ✅ | | No actúa mientras se escribe |
-| ← / → | Retroceder o adelantar 5 s | ✅ | | |
-| ↑ / ↓ | Volumen ±10 % | ✅ | | |
-| Teclas multimedia | Reproducir/pausar, siguiente, anterior | ✅ | | En Android, también las del auricular |
-| Ctrl+K (⌘K) | Ir al buscador desde cualquier pantalla | ✅ | | No salta la bienvenida; nada en modo mini |
-| Esc | Salir de la selección, de la letra o del reproductor a pantalla completa | ✅ | | |
-| Ctrl+A | Elegir todas, con la selección abierta | ✅ | | |
+| Espacio | Reproducir o pausar | ✅ | ✅ | No actúa mientras se escribe. Android: teclado conectado al teléfono |
+| ← / → | Retroceder o adelantar 5 s | ✅ | ✅ | |
+| ↑ / ↓ | Volumen ±10 % | ✅ | ✅ | |
+| Teclas multimedia | Reproducir/pausar, siguiente, anterior | ✅ | ✅ | En Android, también las del auricular |
+| Ctrl+K (⌘K) | Ir al buscador desde cualquier pantalla | ✅ | ✅ | No salta la bienvenida; nada en modo mini |
+| Esc | Salir de la selección, de la letra o del reproductor a pantalla completa | ✅ | ✅ | |
+| Ctrl+A | Elegir todas, con la selección abierta | ✅ | ✅ | |
 | Ctrl+clic / Shift+clic | Elegir una o un tramo | ✅ | — | |
-| ← / → en «Tu resumen» | Pasar de tarjeta | ✅ | | |
+| ← / → en «Tu resumen» | Pasar de tarjeta | ✅ | ✅ | |
 | Atajos globales (Ctrl+Alt+…) | Controlar con Kiji en segundo plano | ✅ | — | Apagados de fábrica. El registro en Windows se simuló para no quitarle teclas a otros programas |
 
 ## 2. Gestos
@@ -43,46 +54,46 @@ anotar ✅ o ❌. «Notas» dice qué cambió en Windows: `cambia de pantalla`, 
 | Gesto | Dónde | Windows | Android | Notas |
 |---|---|---|---|---|
 | Clic derecho | Canciones, álbumes, artistas, resultados, presets | ✅ | — | Abre el mismo menú que mantener |
-| Mantener presionado | Canciones, playlists, letra, momentos, teatro, tarjetas de Inicio | ✅ | | |
-| Arrastrar la manija | Cola, playlist, fuentes de letras | ✅ | | |
-| Deslizar a la izquierda | Cola: quitar | ✅ | | |
-| Arrastrar | Onda, arco del reproductor inmersivo, deslizadores | ✅ | | |
-| Deslizar hacia arriba | Reproductor: abre la letra | ✅ | | No debe chocar con el gesto de inicio de Android |
-| Deslizar hacia abajo | Cerrar el reproductor y las hojas | ✅ | | |
-| Tirar para actualizar | Inicio, Biblioteca | ✅ | | En la PC hay botón para lo mismo |
-| Sacudir | Reacciones de teatro | — | | Solo teléfono |
+| Mantener presionado | Canciones, playlists, letra, momentos, teatro, tarjetas de Inicio | ✅ | ✅ | |
+| Arrastrar la manija | Cola, playlist, fuentes de letras | ✅ | ✅ | |
+| Deslizar a la izquierda | Cola: quitar | ✅ | ✅ | |
+| Arrastrar | Onda, arco del reproductor inmersivo, deslizadores | ✅ | ✅ | |
+| Deslizar hacia arriba | Reproductor: abre la letra | ✅ | ✅ | No debe chocar con el gesto de inicio de Android. Comprobado: Android solo actúa en el borde de abajo |
+| Deslizar hacia abajo | Cerrar el reproductor y las hojas | ✅ | ✅ | |
+| Tirar para actualizar | Inicio, Biblioteca | ✅ | ✅ | En la PC hay botón para lo mismo |
+| Sacudir | Reacciones de teatro | — | ✅ | Solo teléfono |
 
 ## 3. Funciones de punta a punta
 
 | Función | Windows | Android | Prueba y notas |
 |---|---|---|---|
-| Música local (MP3, M4A, FLAC, WAV) | ✅ | | `musica_real`: 7 archivos reales copiados; suenan, saltan y mezclan |
-| YouTube Music sin cuenta | ✅ | | `app_0_9_1`, `extractor_playback`, `extractor_forms`, con internet |
-| Descargas y letra junto a la canción | ✅ | | `download_engines`, `descarga_con_letra` |
-| Internet Archive (FLAC libre) | ✅ | | `servidores`: busca, muestra licencia y suena |
-| Servidores: Navidrome/Subsonic y WebDAV | ✅ | | `servidores`, contra servidores locales |
-| Servidores: SMB | ⚠️ | | Sin probar con un servidor SMB de verdad (experimental) |
-| Cola, aleatorio, repetir, vaciar | ✅ | | `casos_dificiles`, `gestos` |
-| Mezcla entre canciones y sin silencios | ✅ | | `crossfade`, `audio_lab` |
-| Volumen parejo | ✅ | | `volumen_parejo` |
-| Ecualizador, bajos, velocidad y tono | ✅ | | `sonido_pc`. Reverb, distorsión y 8D: solo Android |
+| Música local (MP3, M4A, FLAC, WAV) | ✅ | ✅ | `musica_real`: 7 archivos reales copiados; suenan, saltan y mezclan. Android: `sonido_real`, con música libre de verdad |
+| YouTube Music sin cuenta | ✅ | ✅ | `app_0_9_1`, `extractor_playback`, `extractor_forms`, con internet. Android: `extractor_playback` y a mano |
+| Descargas y letra junto a la canción | ✅ | ✅ | `download_engines`, `descarga_con_letra`. También una descarga dañada y una cortada a la mitad |
+| Internet Archive (FLAC libre) | ✅ | ✅ | `servidores`: busca, muestra licencia y suena |
+| Servidores: Navidrome/Subsonic y WebDAV | ✅ | ✅ | `servidores`, contra servidores locales |
+| Servidores: SMB | ⚠️ | ⚠️ | Sin probar con un servidor SMB de verdad (experimental) |
+| Cola, aleatorio, repetir, vaciar | ✅ | ✅ | `casos_dificiles`, `gestos` |
+| Mezcla entre canciones y sin silencios | ✅ | ✅ | `crossfade`, `audio_lab`. Android: `crossfade`, `sin_silencios` |
+| Volumen parejo | ✅ | ✅ | `volumen_parejo`. Android: `efectos_android`, `sonido_real` |
+| Ecualizador, bajos, velocidad y tono | ✅ | ✅ | `sonido_pc`. Reverb, distorsión y 8D: solo Android. Android: `efectos_android`, medido en la señal |
 | Ficha y Rayos X | ✅ | | `rayos_x`: distingue un FLAC real de uno hecho desde MP3 |
-| Letras: fuentes, karaoke, pantalla completa, desfase | ✅ | | `controles`, con letra inventada |
-| Traducción en el dispositivo | ✅ | | `translation`, `webview_largo` |
-| Traducción con Gemini | ⚠️ | | Pantallas y avisos ✅; sin llamada real (hace falta una clave personal) |
-| Ruleta, DJ Kiji, Tu resumen, logros, pósters | ✅ | | `experiencia`, `controles` |
-| Siete estilos, tema en vivo, tienda de estilos | ✅ | | `identidad` |
-| Fondos: imagen y video | ✅ | | `fondo_video_pc` |
-| Ícono a juego | ✅ | | `app_icon` |
+| Letras: fuentes, karaoke, pantalla completa, desfase | ✅ | ✅ | `controles`, con letra inventada |
+| Traducción en el dispositivo | ✅ | ✅ | `translation`, `webview_largo`. En Android hace falta un WebView de 2021 o más nuevo |
+| Traducción con Gemini | ⚠️ | ⚠️ | Pantallas y avisos ✅; sin llamada real (hace falta una clave personal) |
+| Ruleta, DJ Kiji, Tu resumen, logros, pósters | ✅ | ✅ | `experiencia`, `controles` |
+| Siete estilos, tema en vivo, tienda de estilos | ✅ | ✅ | `identidad`. Android: `visual` |
+| Fondos: imagen y video | ✅ | ✅ | `fondo_video_pc`. Android: a mano |
+| Ícono a juego | ✅ | ✅ | `app_icon`. Android: a mano |
 | Modo mini | ✅ | — | `experiencia` |
-| Isla de música, modo auto | ✅ | | `experiencia` |
+| Isla de música, modo auto | ✅ | ✅ | `experiencia` |
 | Sincronizar con el teléfono | ⚠️ | | Pantallas y servidor en la PC ✅ (pruebas automáticas); falta con un teléfono de verdad |
-| Importar playlists (archivo y enlace) | ✅ | | `controles` y pruebas automáticas |
-| Copia de seguridad: hacer, restaurar, carpeta | ✅ | | `backup_folder` |
-| Buscador y Ctrl+K | ✅ | | `casos_dificiles` |
-| Bienvenida, Personaliza Kiji, Qué hay de nuevo | ✅ | | `controles`, `recorrido` |
-| Descifrador firmado y su reserva | ✅ | | `solver_firmado`: rechaza uno manipulado |
-| Sesión de YouTube, Last.fm y ListenBrainz | ⚠️ | | Pantallas ✅; sin cuentas reales |
+| Importar playlists (archivo y enlace) | ✅ | ✅ | `controles` y pruebas automáticas. Una de 200 canciones por enlace y una .m3u8 |
+| Copia de seguridad: hacer, restaurar, carpeta | ✅ | ✅ | `backup_folder` |
+| Buscador y Ctrl+K | ✅ | ✅ | `casos_dificiles` |
+| Bienvenida, Personaliza Kiji, Qué hay de nuevo | ✅ | ✅ | `controles`, `recorrido`. Android: también en una instalación nueva |
+| Descifrador firmado y su reserva | ✅ | ✅ | `solver_firmado`: rechaza uno manipulado |
+| Sesión de YouTube, Last.fm y ListenBrainz | ⚠️ | ⚠️ | Pantallas ✅; sin cuentas reales. Android: sincronizar con YouTube Music sí, con una cuenta real |
 | Inicio con Windows, navegador, selector de archivos, compartir | ✅ | — | Simulados: se comprobó qué se pide, sin tocar la PC |
 | Widgets, notificación, audífonos, batería, Android Auto | — | | Solo Android |
 | Pausar al silenciar, retomar con Bluetooth, vibrar | — | | Solo Android (en la PC ya no se muestran) |
@@ -91,13 +102,13 @@ anotar ✅ o ❌. «Notas» dice qué cambió en Windows: `cambia de pantalla`, 
 
 | Caso | Windows | Android | Notas |
 |---|---|---|---|
-| Sin internet | ✅ | | `recorrido` y `controles` |
-| Biblioteca vacía | ✅ | | Todas las pantallas |
-| 5.000 canciones | ✅ | | Se desplaza sin trabarse |
-| Títulos larguísimos, emojis, árabe, combinados, en blanco | ✅ | | |
-| Cambiar de canción muy rápido | ✅ | | Suena la última elegida |
-| Cerrar y abrir a mitad de una canción | ✅ | | Vuelve al mismo segundo, en pausa |
-| Archivo dañado, vacío o borrado en la cola | ✅ | | Avisa y sigue con la siguiente |
+| Sin internet | ✅ | ✅ | `recorrido` y `controles` |
+| Biblioteca vacía | ✅ | ✅ | Todas las pantallas |
+| 5.000 canciones | ✅ | ✅ | Se desplaza sin trabarse |
+| Títulos larguísimos, emojis, árabe, combinados, en blanco | ✅ | ✅ | |
+| Cambiar de canción muy rápido | ✅ | ✅ | Suena la última elegida |
+| Cerrar y abrir a mitad de una canción | ✅ | ✅ | Vuelve al mismo segundo, en pausa |
+| Archivo dañado, vacío o borrado en la cola | ✅ | ✅ | Avisa y sigue con la siguiente |
 
 ## 5. Visual
 
@@ -107,9 +118,9 @@ fuera de la ventana, y se miran las capturas.
 
 | Revisión | Windows | Android | Notas |
 |---|---|---|---|
-| Nada cortado, encimado ni fuera de la ventana | ✅ | | |
-| Estilos, tema claro y acentos legibles | ✅ | | Contraste 4,5:1 (`style_test`, `selected_contrast_test`) |
-| Texto al 130 % | ✅ | | |
+| Nada cortado, encimado ni fuera de la ventana | ✅ | ✅ | |
+| Estilos, tema claro y acentos legibles | ✅ | ✅ | Contraste 4,5:1 (`style_test`, `selected_contrast_test`). En las hojas de vidrio, `hoja_contraste_test` |
+| Texto al 130 % | ✅ | ✅ | |
 
 ## 6. Problemas encontrados y arreglados (Windows)
 

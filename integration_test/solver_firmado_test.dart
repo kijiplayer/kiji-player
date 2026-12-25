@@ -1,5 +1,6 @@
-// Solver firmado en la app real de Windows (solo en la PC):
+// Solver firmado en la app real, en Windows y en un emulador:
 //   flutter test integration_test/solver_firmado_test.dart -d windows
+//   dart run tool/qa_android.dart integracion --solo solver_firmado
 // Un servidor local hace de GitHub con `solver/solver.json` y su firma. Kiji tiene que bajarlo, comprobar la
 // firma con la llave pública incluida, usarlo para descifrar (WEB_REMIX, TVHTML5_SIMPLY) y rechazar uno
 // manipulado (sigue con el incluido). Sin cuenta, sin cookies.
@@ -18,6 +19,8 @@ import 'package:kiji_player/features/yt_music/data/ytm_client.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
+import 'support/qa_env.dart';
 
 /// Sirve [files] (nombre → bytes) en 127.0.0.1 y cuenta los pedidos.
 Future<(HttpServer, List<String>)> _serve(Map<String, List<int>> files) async {
@@ -69,7 +72,7 @@ void main() {
 
   testWidgets('Kiji baja el solver firmado, lo usa y rechaza uno manipulado', (tester) async {
     expect(solverPublicKeys, isNotEmpty, reason: 'la llave pública tiene que estar en la app');
-    final repo = Directory.current.path;
+    final repo = qaEnv['QA_REPO'] ?? Directory.current.path;
     final json = File(p.join(repo, 'solver', 'solver.json')).readAsBytesSync();
     final sig = File(p.join(repo, 'solver', 'solver.json.sig')).readAsBytesSync();
 

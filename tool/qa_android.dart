@@ -49,9 +49,16 @@ Future<String> _run(String serial, String name, Map<String, String> env, String 
   await _adb(serial, ['shell', 'run-as $_package sh -c "rm -rf code_cache/kiji_* code_cache/qa_salida"']);
   const temp = '/data/user/0/$_package/code_cache';
   final file = File('${Directory.systemTemp.path}/qa_env_$serial.json')
-    ..writeAsStringSync(jsonEncode({'QA_SALIDA': '$temp/qa_salida', ...env}));
+    ..writeAsStringSync(jsonEncode({'QA_SALIDA': '$temp/qa_salida', 'QA_REPO': temp, ...env}));
   await _adb(serial, ['push', file.path, '/data/local/tmp/qa_env.json']);
   await _adb(serial, ['shell', 'run-as $_package sh -c "mkdir -p code_cache; cat > code_cache/qa_env.json" < /data/local/tmp/qa_env.json']);
+  if (env['QA_PRUEBA'] == 'solver_firmado') {
+    // El solver firmado del repositorio: la prueba lo sirve como si fuera GitHub.
+    for (final name in ['solver.json', 'solver.json.sig']) {
+      await _adb(serial, ['push', 'solver/$name', '/data/local/tmp/$name']);
+      await _adb(serial, ['shell', 'run-as $_package sh -c "mkdir -p code_cache/solver; cat > code_cache/solver/$name" < /data/local/tmp/$name']);
+    }
+  }
   await _adb(serial, ['logcat', '-c']);
   // `logcat -c` no siempre borra (Android 10): sin esta marca, el «All tests passed!» de la prueba anterior contaba
   // como el de esta.
@@ -107,9 +114,11 @@ Future<void> main(List<String> args) async {
       if (line.startsWith('emulator-') && line.endsWith('device')) line.split('\t').first,
   ];
   // Apartado para probar algo a mano a la vez: adb shell setprop debug.kiji.qa no
+  // Uno solo, aunque esté apartado: --en emulator-5558
+  final one = option('en');
   final devices = [
     for (final d in open)
-      if ((await _adb(d, ['shell', 'getprop', 'debug.kiji.qa'])).trim() != 'no') d,
+      if (one != null ? d == one : (await _adb(d, ['shell', 'getprop', 'debug.kiji.qa'])).trim() != 'no') d,
   ];
   if (devices.isEmpty) {
     stderr.writeln('No hay ningún emulador abierto.');
