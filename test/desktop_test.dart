@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,14 +114,16 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-      expect(calls, ['toggle', 'seek 5', 'volume 0.1']);
+      // En el teléfono el volumen propio de Kiji no se ve: ↑ y ↓ no lo tocan.
+      final expected = ['toggle', 'seek 5', if (defaultTargetPlatform == TargetPlatform.windows) 'volume 0.1'];
+      expect(calls, expected);
 
       await tester.tap(find.byType(TextField));
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      expect(calls, ['toggle', 'seek 5', 'volume 0.1'], reason: 'escribiendo no se toca la música');
-    });
+      expect(calls, expected, reason: 'escribiendo no se toca la música');
+    }, variant: const TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.android}));
   });
 
   testWidgets('Ctrl K abre el buscador desde otra pantalla, pero no salta la bienvenida', (tester) async {

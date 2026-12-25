@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,8 @@ import 'global_mini_player.dart';
 /// con teclado:
 /// - Espacio: reproducir / pausar.
 /// - ← / →: retroceder / adelantar 5 segundos.
-/// - ↑ / ↓: subir / bajar el volumen.
+/// - ↑ / ↓: subir / bajar el volumen (solo en la PC, donde se ve en la barra). En el teléfono el volumen es el de
+///   Android: el de Kiji no se muestra, y con unas teclas quedaba en silencio sin que se supiera por qué.
 /// - Teclas multimedia del teclado: reproducir/pausar, siguiente, anterior.
 /// - Ctrl K (o ⌘K): ir al buscador, desde cualquier pantalla (cierra las que estén encima).
 ///
@@ -43,6 +45,7 @@ class PlaybackShortcuts extends ConsumerWidget {
         final playback = ref.read(playbackProvider.notifier);
         final key = event.logicalKey;
         final repeat = event is KeyRepeatEvent;
+        final phone = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
 
         if (!repeat &&
             (key == LogicalKeyboardKey.space || key == LogicalKeyboardKey.mediaPlayPause)) {
@@ -55,9 +58,9 @@ class PlaybackShortcuts extends ConsumerWidget {
           playback.seekBy(seekStep);
         } else if (key == LogicalKeyboardKey.arrowLeft) {
           playback.seekBy(-seekStep);
-        } else if (key == LogicalKeyboardKey.arrowUp) {
+        } else if (!phone && key == LogicalKeyboardKey.arrowUp) {
           playback.changeVolume(volumeStep);
-        } else if (key == LogicalKeyboardKey.arrowDown) {
+        } else if (!phone && key == LogicalKeyboardKey.arrowDown) {
           playback.changeVolume(-volumeStep);
         } else {
           return KeyEventResult.ignored;
