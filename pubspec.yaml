@@ -71,7 +71,6 @@ dependencies:
   media_kit_libs_windows_video: ^1.0.11
   media_kit_video: ^2.0.1
   cryptography: ^2.9.0
-  smb_connect: ^0.0.9
   xml: ^7.1.0
   qr_flutter: ^4.1.0
 

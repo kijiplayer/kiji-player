@@ -15,6 +15,7 @@ import '../../../widgets/nocturne/glass.dart';
 import '../data/remote_audio.dart';
 import '../data/remote_browser.dart';
 import '../data/server_store.dart';
+import '../data/smb2/smb2.dart';
 import '../data/subsonic_client.dart';
 import '../domain/media_server.dart';
 
@@ -43,6 +44,8 @@ String connectionProblem(Object error) {
     if (status == 404) return tx.carpetaNoEncontrada;
     return tx.noSePudoConectarAlServidor;
   }
+  if (error is Smb2Exception && error.badCredentials) return tx.usuarioOContrasenaIncorrectos;
+  if (error is Smb2Exception && error.notFound) return tx.carpetaNoEncontrada;
   if (error is FormatException) return tx.direccionNoValida;
   if (error is SocketException || error is TimeoutException) return tx.noSePudoConectarAlServidor;
   return tx.noSePudoConectarAlServidor;
