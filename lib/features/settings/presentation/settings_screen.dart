@@ -70,6 +70,7 @@ import '../../scrobble/lastfm_tile.dart';
 import '../../scrobble/listenbrainz_tile.dart';
 import '../../storage/storage_screen.dart';
 import '../../../store_flavor.dart';
+import '../../../utils/webview_host.dart' show hasWebView;
 import '../../../widgets/bar_title.dart';
 
 /// Secciones de Configuración, en el orden en que se muestran, cada una con su ícono y una
@@ -292,7 +293,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// En el sabor «play» (Google Play) no aparecen la cuenta de YouTube, el actualizador propio ni lo
   /// que lleva a la Kiji completa (la página, sus novedades).
   List<SettingOption> _options() {
-    final all = _allOptions();
+    var all = _allOptions();
+    // Linux no lleva WebView: lo que depende de ella no se ofrece.
+    if (!hasWebView) {
+      final hidden = {tx.sincronizarConYoutube, tx.actualizarElDescifrador};
+      all = [for (final o in all) if (!hidden.contains(o.title)) o];
+    }
     if (!isPlayStore) return all;
     final hidden = {tx.buscarActualizaciones, tx.paginaOficial, tx.queHayDeNuevo};
     return [

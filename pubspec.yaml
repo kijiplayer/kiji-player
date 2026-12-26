@@ -75,6 +75,11 @@ dependencies:
   xml: ^7.1.0
   qr_flutter: ^4.1.0
 
+dependency_overrides:
+  # Linux sin WebView (ver packages/flutter_inappwebview_linux): así Kiji abre en cualquier distribución.
+  flutter_inappwebview_linux:
+    path: packages/flutter_inappwebview_linux
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

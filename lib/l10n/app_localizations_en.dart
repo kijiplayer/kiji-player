@@ -6142,6 +6142,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is an estimate: a heavily clipped recording or a filtered master can fool it.';
 
   @override
+  String get iniciarSesionNoEnLinux =>
+      'Signing in isn\'t available in the Linux beta yet. Music, lyrics and downloads work without an account.';
+
+  @override
+  String get traduccionNoEnLinux =>
+      'On-device translation isn\'t available in the Linux beta yet.';
+
+  @override
   String get sonido8d => '8D sound';
 
   @override

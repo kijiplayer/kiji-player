@@ -1,42 +1,63 @@
 #!/bin/sh
-# AppImage DE PRUEBA de Kiji para Linux (no se publica). Se corre después de `flutter build linux --release`:
-#   sh tool/appimage.sh dist/Kiji_Player-x86_64.AppImage
-# Mete la carpeta `bundle` de Flutter en un AppDir con su .desktop y su ícono, y la empaqueta con appimagetool.
-# Límite conocido: usa GTK, mpv y WPE WebKit del sistema (no los lleva adentro), como el .tar.gz.
+# AppImage de Kiji para Linux (beta). Se corre después de `flutter build linux` y lleva adentro lo que Kiji necesita (GTK, mpv,
+# bandeja y atajos): abre en cualquier distribución con glibc igual o más nueva que la de donde se compiló (Ubuntu 22.04).
+#   sh tool/appimage.sh dist/Kiji-Player-x86_64.AppImage [build/linux/x64/release/bundle]
+# Necesita: curl, file, patchelf, libmpv, librsvg2-dev (lo pide el complemento de GTK) y desktop-file-utils.
 set -eu
 
-out="${1:-dist/Kiji_Player-x86_64.AppImage}"
-bundle="build/linux/x64/release/bundle"
-appdir="build/linux/AppDir"
+out="$(realpath -m "${1:-dist/Kiji-Player-x86_64.AppImage}")"
+bundle="${2:-build/linux/x64/release/bundle}"
+work="build/linux/appimage"
+appdir="$work/AppDir"
+id="io.github.kijiplayer.kiji"
 
 [ -x "$bundle/kiji_player" ] || { echo "Falta $bundle/kiji_player: compila antes con flutter build linux --release"; exit 1; }
 
 rm -rf "$appdir"
-mkdir -p "$appdir" "$(dirname "$out")"
-cp -r "$bundle"/. "$appdir"/
-cp assets/branding/kiji_logo_1024.png "$appdir/kiji-player.png"
-cat > "$appdir/kiji-player.desktop" <<'EOF'
+mkdir -p "$appdir/usr/bin" "$appdir/usr/lib" "$(dirname "$out")"
+# El ejecutable busca lib/ y data/ a su lado.
+cp -r "$bundle"/. "$appdir/usr/bin/"
+
+cat > "$work/$id.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Kiji Player
 Comment=Music player: local music and YouTube Music, no ads, no tracking
+Comment[es]=Reproductor de música: tu música y YouTube Music, sin anuncios ni rastreo
 Exec=kiji_player
-Icon=kiji-player
+Icon=$id
 Categories=AudioVideo;Audio;Player;
+StartupWMClass=$id
 Terminal=false
 EOF
-cat > "$appdir/AppRun" <<'EOF'
-#!/bin/sh
-here="$(dirname "$(readlink -f "$0")")"
-exec "$here/kiji_player" "$@"
-EOF
-chmod +x "$appdir/AppRun"
 
-tool="build/linux/appimagetool"
-if [ ! -x "$tool" ]; then
-  curl -fsSL -o "$tool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-  chmod +x "$tool"
+# linuxdeploy no acepta íconos de más de 512.
+if command -v convert > /dev/null; then
+  convert assets/branding/kiji_logo_1024.png -resize 512x512 "$work/$id.png"
+else
+  echo "Falta ImageMagick (convert)"; exit 1
 fi
-# Sin FUSE en contenedores: que appimagetool se descomprima y corra.
-ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$tool" --no-appstream "$appdir" "$out"
-echo "AppImage de prueba: $out"
+
+get() {
+  [ -x "$work/$1" ] || { curl -fsSL --retry 5 --retry-all-errors -o "$work/$1" "$2"; chmod +x "$work/$1"; }
+}
+get linuxdeploy-x86_64.AppImage https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+get linuxdeploy-plugin-gtk.sh https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh
+
+# media_kit abre libmpv al arrancar (no está enlazada): se agrega a mano, con sus dependencias.
+mpv="$(ldconfig -p | sed -n 's/.*libmpv\.so\.[12] .*=> //p' | head -n 1)"
+[ -n "$mpv" ] || { echo "Falta libmpv"; exit 1; }
+
+# En contenedores no hay FUSE: las herramientas se descomprimen y corren.
+export APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 DEPLOY_GTK_VERSION=3 NO_STRIP=1
+set -- --appdir "$appdir" --executable "$appdir/usr/bin/kiji_player" --library "$mpv" \
+  --desktop-file "$work/$id.desktop" --icon-file "$work/$id.png" --plugin gtk
+for so in "$bundle"/lib/*.so; do
+  case "$so" in */libapp.so) ;; *) set -- "$@" --deploy-deps-only "$appdir/usr/bin/lib/$(basename "$so")" ;; esac
+done
+PATH="$(realpath "$work"):$PATH" "$work/linuxdeploy-x86_64.AppImage" "$@"
+# media_kit prueba primero «libmpv.so»: que encuentre siempre la de adentro y no una del sistema.
+ln -sf "$(basename "$mpv")" "$appdir/usr/lib/libmpv.so"
+
+OUTPUT="$out" LDAI_OUTPUT="$out" "$work/linuxdeploy-x86_64.AppImage" --appdir "$appdir" --output appimage
+ls -l "$out"

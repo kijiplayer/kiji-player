@@ -9,6 +9,7 @@ import '../../account/presentation/account_screens.dart';
 import '../../extractor/domain/extraction_failure.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import 'package:kiji_player/utils/webview_host.dart' show hasWebView;
 import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
 
 /// Color del aviso de una descarga con error.
@@ -179,7 +180,7 @@ List<Widget> _failureActions(
           },
         ),
       // Restricción de edad: solo una cuenta lo resuelve (opcional, sin insistir).
-      if (failure?.problem == ContentProblem.ageRestricted && !YtSessionHolder.signedIn) ...[
+      if (failure?.problem == ContentProblem.ageRestricted && !YtSessionHolder.signedIn && hasWebView) ...[
         const SizedBox(height: 8),
         OutlinedButton.icon(
           icon: const Icon(Icons.login_rounded),

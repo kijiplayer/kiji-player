@@ -21,6 +21,7 @@ import 'package:kiji_player/l10n/l10n.dart';
 import '../../../store_flavor.dart';
 import '../../../widgets/top_notice.dart';
 import '../../playlists/playlists_provider.dart';
+import '../../../utils/webview_host.dart';
 import '../../../widgets/bar_title.dart';
 
 /// Advertencia que se muestra siempre antes de iniciar sesión.
@@ -85,7 +86,9 @@ class AccountScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           _Notice(icon: Icons.lock_outline_rounded, color: KijiColors.cyan, text: accountPrivacy),
           const SizedBox(height: 20),
-          if (session == null)
+          if (!hasWebView)
+            _Notice(icon: Icons.info_outline_rounded, color: KijiColors.muted, text: tx.iniciarSesionNoEnLinux)
+          else if (session == null)
             FilledButton.icon(
               icon: const Icon(Icons.login_rounded),
               label: Text(tx.iniciarSesionConGoogle),
@@ -182,7 +185,8 @@ class LoginScreen extends ConsumerStatefulWidget {
 
   /// Devuelve true si se inició sesión.
   static Future<bool> open(BuildContext context) async =>
-      await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const LoginScreen())) ?? false;
+      hasWebView &&
+      (await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const LoginScreen())) ?? false);
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -380,6 +384,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 /// "Esta canción necesita una cuenta": explica y ofrece iniciar sesión, sin insistir.
 /// Devuelve true si se inició sesión.
 Future<bool> showAccountOfferDialog(BuildContext context, WidgetRef ref, AccountOffer offer) async {
+  if (!hasWebView) return false; // sin WebView no hay cómo iniciar sesión (Linux)
   final choice = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
@@ -493,7 +498,7 @@ class YtConnectCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Google Play: sin inicio de sesión de YouTube.
-    if (isPlayStore || ref.watch(accountProvider) != null || ref.watch(settingsProvider.select((s) => s.ytConnectCardHidden))) {
+    if (isPlayStore || !hasWebView || ref.watch(accountProvider) != null || ref.watch(settingsProvider.select((s) => s.ytConnectCardHidden))) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -553,6 +558,14 @@ class AccountStatusTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!hasWebView) {
+      return ListTile(
+        key: const Key('account-status'),
+        leading: const Icon(Icons.person_outline_rounded),
+        title: Text(tx.cuentaYoutubeMusic),
+        subtitle: Text(tx.iniciarSesionNoEnLinux),
+      );
+    }
     final session = ref.watch(accountProvider);
     // Se redibuja si YouTube rechaza la sesión (o vuelve a aceptarla).
     final rejected = session != null && ref.watch(ytSessionRejectedProvider);

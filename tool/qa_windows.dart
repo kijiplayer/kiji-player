@@ -17,7 +17,8 @@ List<String> _tests() => [
     if (f.path.endsWith('_test.dart')) f.uri.pathSegments.last.replaceAll('_test.dart', ''),
 ]..sort();
 
-Future<void> _build(List<String> defines) async {
+/// Un solo punto de entrada con todas las pruebas (`entrada`: solo esto, para el AppImage de pruebas de Linux).
+void _writeEntry() {
   final tests = _tests();
   // Un solo punto de entrada: elige la prueba con QA_PRUEBA. No se sube (está en .gitignore).
   File(_entry).writeAsStringSync([
@@ -28,6 +29,10 @@ Future<void> _build(List<String> defines) async {
     for (final t in tests) "  '$t': $t.main,",
     "}[Platform.environment['QA_PRUEBA'] ?? 'qa']!();",
   ].join('\n'));
+}
+
+Future<void> _build(List<String> defines) async {
+  _writeEntry();
   final result = await Process.start(
     'flutter',
     ['build', 'windows', '--debug', '--no-pub', '-t', _entry, for (final d in defines) '--dart-define=$d'],
@@ -78,6 +83,7 @@ Future<void> main(List<String> args) async {
 
   final mode = args.firstOrNull ?? 'controles';
   final out = (Platform.environment['QA_SALIDA'] ?? '${Directory.systemTemp.path}/kiji_qa').replaceAll('\\', '/');
+  if (mode == 'entrada') return _writeEntry();
   if (mode == 'compilar') return _build(args.skip(1).toList());
   final processes = int.parse(option('procesos') ?? '4');
   final only = option('solo');

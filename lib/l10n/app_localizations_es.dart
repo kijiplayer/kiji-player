@@ -6142,6 +6142,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.';
 
   @override
+  String get iniciarSesionNoEnLinux =>
+      'Iniciar sesión todavía no está en la beta de Linux. La música, las letras y las descargas funcionan sin cuenta.';
+
+  @override
+  String get traduccionNoEnLinux =>
+      'La traducción en el dispositivo todavía no está en la beta de Linux.';
+
+  @override
   String get sonido8d => 'Sonido 8D';
 
   @override

@@ -9767,6 +9767,18 @@ abstract class AppLocalizations {
   /// **'Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.'**
   String get rayosXEstimacion;
 
+  /// Account screen on Linux, instead of the sign-in button
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión todavía no está en la beta de Linux. La música, las letras y las descargas funcionan sin cuenta.'**
+  String get iniciarSesionNoEnLinux;
+
+  /// Lyrics translation on Linux
+  ///
+  /// In es, this message translates to:
+  /// **'La traducción en el dispositivo todavía no está en la beta de Linux.'**
+  String get traduccionNoEnLinux;
+
   /// Sound: switch for the rotating 8D effect
   ///
   /// In es, this message translates to:

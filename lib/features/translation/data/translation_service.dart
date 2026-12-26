@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:kiji_player/utils/webview_host.dart' show hasWebView;
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,6 +95,7 @@ class TranslationService {
   /// Qué hace falta para traducir [lines] en el teléfono. [source] = idioma
   /// de la letra (si es null, se detecta).
   Future<LocalPlan> planLocal(List<String> lines, String target, {String? source}) async {
+    if (!hasWebView) throw TranslationException(tx.traduccionNoEnLinux);
     final from = source ?? detectLanguage(lines);
     if (from == null) throw TranslationException(tx.noSePudoSaberEnQue);
     if (from == target) {

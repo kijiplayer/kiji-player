@@ -7,6 +7,7 @@ import '../../../providers/local_library_provider.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/nocturne/glass.dart';
 import '../../account/data/account_store.dart';
+import '../../../utils/webview_host.dart' show hasWebView;
 import '../../account/presentation/account_screens.dart' show signInToYouTubeMusic;
 import '../../playlists/playlists_provider.dart';
 import '../../settings/data/settings_store.dart';
@@ -267,7 +268,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           ),
           // La otra forma: con la cuenta, sin pegar enlaces (opcional).
           const SizedBox(height: 12),
-          if (ref.watch(accountProvider) == null)
+          if (!hasWebView)
+            const SizedBox.shrink()
+          else if (ref.watch(accountProvider) == null)
             ListTile(
               key: const Key('import-sign-in'),
               contentPadding: EdgeInsets.zero,
