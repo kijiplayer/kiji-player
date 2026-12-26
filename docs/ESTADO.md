@@ -51,8 +51,7 @@ arreglados). Las mismas pruebas se repiten con `dart run tool/qa_android.dart co
   casos difíciles, sonido medido en la señal, YouTube, descargas, descifrador firmado, permisos negados, llamadas y widgets.
 - **Teléfono:** reproducción, YouTube, descargas, servidores, estilos, estadísticas, sincronización por enlace y casi 2 horas de música sin cortes.
 - **Issue #54** (extractor): cerrado, falsa alarma (YouTube bloquea los servidores de GitHub). Puede repetirse en `master` hasta unir la 1.0.
-- **Sin probar:** SMB contra un servidor real, Last.fm, ListenBrainz y Gemini con cuentas reales, Android Auto en un auto y bit-perfect por DAC USB
-  (no se anuncia).
+- **Sin probar:** Last.fm, ListenBrainz y Gemini con cuentas reales, Android Auto en un auto y bit-perfect por DAC USB (oculto, no se anuncia).
 
 ## Auditoría completa en Windows (22/12, segunda sesión)
 
@@ -119,7 +118,8 @@ pero al terminar vuelve a generar la página de descarga desde `master`.
    `dart run tool/solver_sign.dart verify`. Lo mismo con `master/themes/catalog.json` (catálogo de estilos).
 5. **Etiqueta:** `git switch master; git pull; git tag v1.0.0; git push origin v1.0.0`. `release.yml` tarda unos 30 minutos.
 6. **Comprobar la release:** 4 APK + `Kiji-Player.apk` + `Kiji-Player-arm64.apk`, 2 instaladores y `SHA256SUMS.txt`; que sea
-   *Latest*; firma `CN=Kiji Player`, huella `4734c315…`. Linux no va (`PUBLICAR_LINUX: 'false'` en `release.yml`).
+   *Latest*; firma `CN=Kiji Player`, huella `4734c315…`. Linux va como beta: `Kiji_Player_1.0.0_Linux_x86_64.AppImage` y su copia
+   `Kiji-Player-Linux-x86_64.AppImage` (el nombre fijo que usa la página).
 7. **Notas:** pegar arriba el texto de `docs/lanzamiento-1.0.md` §1.
 8. **Página:** se actualiza sola al terminar Release (si no: Actions → Pages → *Run workflow*). Mirar también `/privacy/`.
 9. **Obtainium:** nada que subir; comprobar que ve la 1.0.0.
@@ -164,11 +164,11 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   pestañas Sonando / Letra / Cola, densidad Cómoda/Compacta (Apariencia).
 - **Almacenamiento** (Descargas y almacenamiento → Almacenamiento): descargas, caché de audio, portadas y temporales;
   limpia solo caché de audio y temporales, con confirmación. Las descargas nunca se borran desde ahí.
-- **Linux compila en verde** en el CI de `v1.0` (16/12, corrida 49830714923): `tool/patch_linux_plugins.dart` (WPE 2.54 y
-  punteros sin iniciar de `hotkey_manager_linux`) y `linux/CMakeLists.txt` sin `-Werror`. Sigue con
-  `continue-on-error` hasta probar el paquete en una Linux de verdad.
-- **AppImage de prueba** (no se publica): `tool/appimage.sh` lo arma tras `flutter build linux`; el CI lo abre 20 s en
-  una pantalla virtual (xvfb) y lo deja como artefacto `appimage-de-prueba` (7 días). Primera corrida (49853365489, 16/12): ✅ armado (57 MB) y abierto 20 s. Usa GTK, mpv y WebKit del sistema.
+- **Linux (beta), 26/12:** un solo archivo AppImage con GTK, mpv y la bandeja adentro. Se compila en Ubuntu 22.04
+  (`.github/actions/linux`, `tool/appimage.sh`) para que abra en distribuciones de 2022 en adelante, y se prueba en contenedores de
+  Ubuntu 22.04 y 24.04, Debian 12 y Fedora con pantalla y sonido virtuales (`tool/qa_linux.sh`, `qa-pc.yml`). Sin WebView
+  (`hasWebView`): por eso no hay inicio de sesión, traducción, sincronización con el teléfono ni descifrador en esa forma. Las contraseñas de los
+  servidores no se recuerdan (no hay almacén cifrado). Falta que alguien lo use en un escritorio de verdad.
 - **PC, listas en columnas** (`lib/widgets/track_columns.dart`): título y artista, álbum y duración con encabezado, en
   playlists y en Canciones de la biblioteca, solo con ventana ancha (≥ 1000 px). El teléfono queda igual.
 - **PC, reproductor tipo isla:** la barra de abajo flota como cápsula con tinte de la portada, sombra y la forma de onda.
@@ -180,12 +180,12 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   - **Sin silencios entre canciones** (ajuste `gapless`, encendido de fábrica; se apaga solo con mezcla entre
     canciones, temporizador o repetir una): ~12 s antes del final, la siguiente se agrega a la lista del mismo
     reproductor y pasa sin recargar. Locales, descargas, caché y YouTube ya resuelto. En la PC, `prefetch-playlist`.
-  - **Sonido 8D (solo Android, apagado de fábrica, sin probar):** en Sonido, con los efectos encendidos. Un
+  - **Sonido 8D (Android y Windows, apagado de fábrica):** en Sonido, con los efectos encendidos. Un
     `DynamicsProcessing` propio (`SoundEffects.kt`, `Spatial8D`) mueve la ganancia de cada oído cada 30 ms: una
     vuelta cada 8 s, solo baja (oído lejano hasta −14 dB, −2 dB «detrás») y suma una sala chica si no hay reverb.
-    Compila (APK dev debug). **En la PC no hay forma estable:** la libavfilter de mpv solo trae `equalizer`
-    (`apulsator`, `pan`, `stereotools`, `volume`, `biquad` y otros fallan, y un filtro que falla detiene el
-    audio); `equalizer` por canal funciona fijo, pero cambiarlo en marcha (`af-command`) no tiene efecto.
+    **En Windows** (26/12) no pasa por mpv, que no tiene cómo: `windows/runner/spatial_audio.cpp` mueve el volumen de cada
+    oído de la propia Kiji en el mezclador de Windows cada 20 ms. Medido en la nube grabando la salida: gira, sin chasquidos ni
+    cortes, y al apagarlo o cerrar los dos oídos quedan iguales (`tool/qa_ocho_d.py`). En Linux no aparece.
 - **Reproductor inmersivo de fábrica en el teléfono** solo en instalaciones nuevas (sin `settings.json`); quien ya
   eligió conserva su modo. Selector «Tipo de reproductor» (Clásico / Compacto / Inmersivo) en Ajustes → Reproductor.
   Si en el teléfono no convence, se revierte (`firstRunSettings` en `settings_store.dart`).
@@ -235,12 +235,13 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
     licencia de cada canción; bajada, suena sin red. Algunos nodos del archivo no responden desde algunas redes:
     la carga se corta a los 30 s (`remoteLoadTimeout`) y se salta.
   - **Servidores y carpetas en red** (Biblioteca → Servidores y carpetas en red): Subsonic/Navidrome (token y sal,
-    audio original con `format=raw`), WebDAV (credenciales en la cabecera) y **SMB (experimental)**. Antes de guardar
+    audio original con `format=raw`), WebDAV (credenciales en la cabecera) y **SMB** (Windows, NAS, Samba). Antes de guardar
     prueba la conexión; la lista va en `remote/servers.json` **sin contraseñas** y cada contraseña cifrada con
     DPAPI/Keystore (`SecretStore`, `server_<id>`). Las canciones se guardan sin credenciales (se agregan al sonar).
   - Suenan en el reproductor como las demás: también **sin silencios** y con **mezcla entre canciones**.
-  - **SMB: experimental.** El código está (`smb_connect`, lectura por partes), pero falta probarlo con un NAS o con
-    otra PC de verdad; en esta PC no se pudo armar un servidor SMB de prueba. La app lo marca «(experimental)».
+  - **SMB (26/12):** cliente propio en `lib/features/remote/data/smb2/` (SMB 2, NTLMv2, con firma). El anterior (`smb_connect`)
+    entregaba bytes dañados y no servía con Windows. Probado en la nube con servidores de verdad (`qa-pc.yml`): Samba de fábrica, con firma
+    obligatoria y con SMB 2.0.2; 3000 archivos, clave mala, saltos, y el servidor reiniciado a mitad de la canción.
   - Probado en la app real de Windows (`integration_test/servidores_test.dart`, pasos en su encabezado) con un
     Navidrome y un WebDAV (WsgiDAV) locales en `%TEMP%\kiji_servidores` (ya borrados) y música real copiada (4
     canciones pasadas a FLAC, borradas): contraseña mala no se guarda, contraseñas cifradas, WebDAV y Navidrome suenan,
@@ -259,15 +260,13 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   la pantalla explica los pasos para crearla. Probado contra un Last.fm de mentira (`test/lastfm_test.dart`); falta
   probar con Last.fm de verdad (con una clave propia).
 
-Falta de la 1.0: salida bit-perfect por DAC USB en Android (**sin empezar**: sin teléfono ni DAC no hay cómo comprobar que
-sea estable; la idea es `AudioManager.setPreferredMixerAttributes` con `MIXER_BEHAVIOR_BIT_PERFECT`, solo Android 14+) y
-probar todo lo de Android. No bloquea la publicación: no se anuncia en ningún lado.
+- **Salida bit-perfect por DAC USB (26/12), oculta:** hecha (`BitPerfect.kt`, `lib/features/bit_perfect/`; Android 14 o más nuevo, 16 bits
+  estéreo), apagada de fábrica y con su aviso. Solo aparece en Kiji Dev con un DAC conectado, porque nadie la probó todavía con uno. Al
+  comprobarla: quitar `isDevBuild` de `dacOutputProvider` y pasar `MODIFY_AUDIO_SETTINGS` al manifiesto principal. No se anuncia.
 
 ## Qué falla hoy
 
-- **SMB (experimental):** sin probar con un servidor de verdad (ni en la PC ni en el teléfono).
-
-- **Linux** compila, pero nadie lo abrió todavía en una Linux de verdad.
+- **Linux (beta):** probado solo en contenedores con pantalla virtual, no en un escritorio de verdad.
 - Rayos X con MP3 muy saturados: el recorte llena los agudos y el corte sale alto (un FLAC hecho desde uno así podría
   pasar por genuino). Es un límite del método.
 

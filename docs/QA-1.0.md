@@ -76,7 +76,7 @@ En el teléfono, a mano y en Kiji Dev (skill `kiji-telefono`): llamadas, audífo
 | Cola, aleatorio, repetir, vaciar | ✅ | ✅ | `casos_dificiles`, `gestos` |
 | Mezcla entre canciones y sin silencios | ✅ | ✅ | `crossfade`, `audio_lab`. Android: `crossfade`, `sin_silencios` |
 | Volumen parejo | ✅ | ✅ | `volumen_parejo`. Android: `efectos_android`, `sonido_real` |
-| Ecualizador, bajos, velocidad y tono | ✅ | ✅ | `sonido_pc`. Reverb, distorsión y 8D: solo Android. Android: `efectos_android`, medido en la señal |
+| Ecualizador, bajos, velocidad y tono | ✅ | ✅ | `sonido_pc`. 8D en Windows: `ocho_d`, medido en la salida. Reverb y distorsión: solo Android. Android: `efectos_android`, medido en la señal |
 | Ficha y Rayos X | ✅ | ✅ | `rayos_x`: distingue un FLAC real de uno hecho desde MP3. Android: a mano, con los dos |
 | Letras: fuentes, karaoke, pantalla completa, desfase | ✅ | ✅ | `controles`, con letra inventada |
 | Traducción en el dispositivo | ✅ | ✅ | `translation`, `webview_largo`. En Android hace falta un WebView de 2021 o más nuevo |
@@ -228,6 +228,7 @@ fuera de la ventana, y se miran las capturas.
 | 64 | En la PC, en pausa y con la barra llevada hasta el final, tocar play no hacía nada (mpv no avisa que terminó). Ahora sigue con la siguiente, como en Android. | `play_al_abrir_test`, `casos_dificiles` en Windows |
 | 65 | En Android con teclado, ↑ y ↓ cambiaban un volumen propio de Kiji que en el teléfono no se ve: con unas teclas quedaba en silencio sin explicación. Ahora solo pasa en la PC, donde el volumen está en la barra. | `desktop_test` |
 | 66 | Al abrir, Kiji aparecía con el estilo de fábrica antes de pasar al elegido: un instante, pero un segundo entero la primera vez después de actualizar. Ahora la primera imagen espera a los ajustes. | `first_frame_test`, y una grabación en un teléfono |
+| 67 | Las carpetas compartidas (SMB) no servían de verdad: contra Samba el audio llegaba dañado y contra Windows la conexión se cortaba. La biblioteca que se usaba reutilizaba la memoria de una lectura en la siguiente y no firmaba. Ahora Kiji trae su propio cliente, con firma, y si el servidor se reinicia sigue desde donde iba. | `smb2_test` contra Samba y Windows de verdad (`qa-pc.yml`) |
 
 ## 7. Todos los elementos
 
@@ -1418,7 +1419,7 @@ corresponde usarlos.
 | — | Apagado | botón | — | ✅ | Tocar: ya está elegido |
 | — | Sala | botón | — | ✅ | Tocar: guarda datos + cambia lo que se ve |
 | — | Estadio | botón | — | ✅ | Tocar: guarda datos + cambia lo que se ve |
-| — | Sonido 8D La música gira despacio alrededor de tu cabeza. Mejor con auriculares. | interruptor | — | ✅ | Tocar: guarda datos + cambia lo que se ve |
+| — | Sonido 8D La música gira despacio alrededor de tu cabeza. Mejor con auriculares. | interruptor | ✅ | ✅ | Tocar: guarda datos + cambia lo que se ve |
 | — | Mezcla entre canciones: No | deslizador | — | ✅ | Mover: cambia un ajuste + guarda datos + cambia lo que se ve |
 
 ### modo-auto
@@ -1543,7 +1544,7 @@ corresponde usarlos.
 | — | Tipo Subsonic / Navidrome | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
 | Tipo Subsonic / Navidrome | Subsonic / Navidrome | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
 | Tipo Subsonic / Navidrome | WebDAV | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
-| Tipo Subsonic / Navidrome | Carpeta SMB (experimental) | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Tipo Subsonic / Navidrome | Carpeta compartida (SMB) | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
 | — | Nombre (opcional) | campo | ✅ | ✅ | Escribir: cambia lo que se ve |
 | — | Dirección | campo | ✅ | ✅ | Escribir: cambia lo que se ve |
 | — | Usuario | campo | ✅ | ✅ | Escribir: cambia lo que se ve |
@@ -1562,7 +1563,7 @@ corresponde usarlos.
 | Agregar servidor | Tipo Subsonic / Navidrome | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
 | Agregar servidor › Tipo Subsonic / Navidrome | Subsonic / Navidrome | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
 | Agregar servidor › Tipo Subsonic / Navidrome | WebDAV | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
-| Agregar servidor › Tipo Subsonic / Navidrome | Carpeta SMB (experimental) | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
+| Agregar servidor › Tipo Subsonic / Navidrome | Carpeta compartida (SMB) | botón | ✅ | ✅ | Tocar: abre una hoja o un diálogo + cambia lo que se ve |
 | Agregar servidor | Nombre (opcional) | campo | ✅ | ✅ | Escribir: cambia lo que se ve |
 | Agregar servidor | Dirección | campo | ✅ | ✅ | Escribir: cambia lo que se ve |
 | Agregar servidor | Usuario | campo | ✅ | ✅ | Escribir: cambia lo que se ve |
