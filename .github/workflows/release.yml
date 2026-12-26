@@ -37,9 +37,6 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.47.0'
-  # Linux compila, pero nadie lo abrió todavía en una Linux de verdad: no va a la release. Cuando esté
-  # probado: 'true', y quitar el «próximamente» de docs/site y de los README.
-  PUBLICAR_LINUX: 'false'
   # La etiqueta que se publica: la del push o la que llega por workflow_call (vacía = prueba a mano).
   RELEASE_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
 
@@ -162,52 +159,37 @@ jobs:
           retention-days: 7
 
   linux:
-    name: Linux (.tar.gz)
-    # flutter_inappwebview_linux (beta) necesita WebKit WPE 2.50–2.52: ninguna Ubuntu la trae, Debian 13 trae
-    # la 2.48 y Debian forky la 2.54 (cambió una constante). Hasta que el plugin se ponga al día, este
-    # trabajo puede fallar sin frenar el resto (ver REPORTE_SESION, Pendiente).
+    name: Linux (AppImage, beta)
+    # Es una beta: si falla, no frena la release de Android y Windows (ver el trabajo publicar).
     runs-on: ubuntu-latest
-    container: debian:forky
-    continue-on-error: true
+    container: ubuntu:22.04
     timeout-minutes: 45
     steps:
-      - name: Librerías del sistema (GTK, mpv, WebKit WPE 2.0, bandeja y atajos)
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils zip jq file build-essential             clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev libepoxy-dev             libayatana-appindicator3-dev libkeybinder-3.0-dev libsecret-1-dev libwayland-dev             libwpewebkit-2.0-dev libwpebackend-fdo-1.0-dev
-          git config --global --add safe.directory '*'
+      - run: apt-get update -qq && apt-get install -y -qq git ca-certificates
       - uses: actions/checkout@v5
         with:
           ref: ${{ env.RELEASE_TAG || github.ref }}
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - name: Parches de plugins de Linux (WPE 2.54, hotkey_manager)
-        run: dart run tool/patch_linux_plugins.dart
-      - name: Linux release
-        # flutter_inappwebview_linux pide opciones de un clang más nuevo: que no frenen la compilación.
-        env:
-          CXXFLAGS: -Wno-unknown-warning-option
-        run: flutter build linux --release
-      - name: Empaquetar (.tar.gz con la carpeta lista para abrir)
+      - name: Nombre del archivo
         run: |
           version=$(grep -oP '^version: \K[^+\s]+' pubspec.yaml)
-          mkdir -p dist
-          tar -czf "dist/Kiji_Player_${version}_Linux_x86_64.tar.gz" -C build/linux/x64/release bundle
+          echo "ARCHIVO=dist/Kiji_Player_${version}_Linux_x86_64.AppImage" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/linux
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          salida: ${{ env.ARCHIVO }}
+      - name: Tiene que abrir
+        run: bash tool/qa_linux.sh "$ARCHIVO" - salida
       - uses: actions/upload-artifact@v6
         with:
           name: linux
-          path: dist/*.tar.gz
+          path: dist/*.AppImage
           if-no-files-found: error
           retention-days: 7
 
   publicar:
     name: Release de GitHub
     needs: [android, windows, linux]
-    # Linux todavía puede fallar (ver el trabajo linux): no frena la release de Android y Windows.
+    # Linux es una beta (ver el trabajo linux): no frena la release de Android y Windows.
     if: ${{ !cancelled() && needs.android.result == 'success' && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -235,16 +217,15 @@ jobs:
           cp "dist/Kiji-Player-${version}.apk" dist/Kiji-Player.apk
           cp "dist/Kiji-Player-${version}-arm64-v8a.apk" dist/Kiji-Player-arm64.apk
           cp "dist/Kiji_Player_${version}_Windows_Setup.exe" dist/Kiji-Player-Windows-Setup.exe
-          linux="dist/Kiji_Player_${version}_Linux_x86_64.tar.gz"
-          if [ "$PUBLICAR_LINUX" != true ]; then rm -f "$linux"; echo "::notice::Linux queda fuera de la release (PUBLICAR_LINUX)."; fi
-          if [ -f "$linux" ]; then cp "$linux" dist/Kiji-Player-Linux-x86_64.tar.gz; fi
+          linux="dist/Kiji_Player_${version}_Linux_x86_64.AppImage"
+          if [ -f "$linux" ]; then cp "$linux" dist/Kiji-Player-Linux-x86_64.AppImage; else echo "::warning::La release sale sin Linux: su trabajo falló."; fi
       # Solo estos archivos van a la release (nada repetido ni suelto):
       #   APK: el universal con versión, los 3 por arquitectura, Kiji-Player.apk (el universal con
       #        nombre fijo, para la página; en Obtainium elegir ese o el de la arquitectura) y
       #        Kiji-Player-arm64.apk (el de arm64 con nombre fijo: la página lo baja en teléfonos ARM
       #        de 64 bits).
       #   Windows: el instalador con versión y su copia con nombre fijo (la página).
-      #   Linux: lo mismo, cuando compile.
+      #   Linux (beta): lo mismo, con el AppImage.
       - name: Solo los archivos de la release
         run: |
           version=$(grep -oP '^version: \K[^+\s]+' pubspec.yaml)
@@ -252,7 +233,7 @@ jobs:
             "Kiji-Player-${version}.apk" "Kiji-Player-${version}-arm64-v8a.apk"
             "Kiji-Player-${version}-armeabi-v7a.apk" "Kiji-Player-${version}-x86_64.apk" "Kiji-Player.apk" "Kiji-Player-arm64.apk"
             "Kiji_Player_${version}_Windows_Setup.exe" "Kiji-Player-Windows-Setup.exe"
-            "Kiji_Player_${version}_Linux_x86_64.tar.gz" "Kiji-Player-Linux-x86_64.tar.gz"
+            "Kiji_Player_${version}_Linux_x86_64.AppImage" "Kiji-Player-Linux-x86_64.AppImage"
           )
           for f in dist/*; do
             name=$(basename "$f")

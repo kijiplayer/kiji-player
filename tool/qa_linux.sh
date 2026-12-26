@@ -1,9 +1,9 @@
 #!/bin/bash
 # Prueba Kiji para Linux dentro de una distribución (contenedor con pantalla y sonido virtuales). Datos inventados.
-#   bash tool/qa_linux.sh <AppImage de Kiji> <AppImage con las pruebas> <carpeta de salida> [pruebas…]
+#   bash tool/qa_linux.sh <AppImage de Kiji> <AppImage con las pruebas, o «-»> <carpeta de salida> [pruebas…]
 # Los paquetes que instala son los que cualquier escritorio ya trae (OpenGL, X, sonido) y los de medir.
 set -u
-kiji="$(realpath "$1")"; pruebas="$(realpath "$2")"; mkdir -p "$3"; out="$(realpath "$3")"; shift 3
+kiji="$(realpath "$1")"; pruebas="$([ "$2" = - ] || realpath "$2")"; mkdir -p "$3"; out="$(realpath "$3")"; shift 3
 fallas=0
 . /etc/os-release
 echo "== $PRETTY_NAME =="
@@ -57,6 +57,7 @@ pkill -f '/usr/bin/kiji_player'; sleep 3; pkill -9 -f '/usr/bin/kiji_player'
 ls "$HOME/.local/share" 2> /dev/null
 
 # 2. Las pruebas de la app, una por una, grabando la salida de sonido en la primera.
+[ -n "$pruebas" ] || exit $((fallas > 0))
 export KIJI_PRUEBAS=1
 for prueba in "${@:-linux}"; do
   export TMPDIR="$(mktemp -d)" QA_PRUEBA="${prueba%%:*}" QA_PARTE=""
