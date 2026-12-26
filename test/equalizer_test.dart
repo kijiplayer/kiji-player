@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/equalizer/data/equalizer_engine.dart';
@@ -242,6 +243,29 @@ void main() {
       expect(caps.reverb, isFalse);
       await engine.apply(const SoundMix(enabled: true, gains: [1]));
       expect(applied, 'equalizer=f=31:t=o:w=1:g=1.0');
+    });
+
+    test('8D en la PC: sin tocar los filtros de mpv, solo cuando cambia, y al cerrar queda apagado', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      const channel = MethodChannel('kiji/spatial');
+      final calls = <Object?>[];
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method == 'set' ? call.arguments : call.method);
+        return call.method == 'available' ? true : null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      String? filters = 'sin llamar';
+      final engine = MpvSoundEngine(setEffects: (effects) async => filters = effects, spatialChannel: channel);
+      expect((await engine.capabilities()).spatial, isTrue);
+      await engine.apply(const SoundMix(enabled: true, gains: []));
+      await engine.apply(const SoundMix(enabled: true, gains: [], spatial: true));
+      await engine.apply(const SoundMix(enabled: true, gains: [], spatial: true, bass: 0));
+      expect(filters, isNull);
+      await engine.apply(const SoundMix(enabled: false, gains: [], spatial: true)); // «Efectos» apagado
+      await engine.apply(const SoundMix(enabled: true, gains: [], spatial: true));
+      await engine.dispose();
+      expect(calls, ['available', true, false, true, false]);
     });
   });
 

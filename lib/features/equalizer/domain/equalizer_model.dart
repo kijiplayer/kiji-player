@@ -217,7 +217,7 @@ class EqualizerSettings {
   final double bass;
   final ReverbMode reverb;
 
-  /// Sonido 8D (1.0, solo Android): la música gira alrededor de la cabeza. Apagado de fábrica.
+  /// Sonido 8D (1.0, Android y Windows): la música gira alrededor de la cabeza. Apagado de fábrica.
   final bool spatial;
 
   /// Si es false, la velocidad y el tono vuelven a lo normal con cada canción (y no se guardan).

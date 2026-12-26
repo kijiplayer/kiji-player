@@ -1,0 +1,82 @@
+# Pruebas de la PC en la nube, con pantalla y placa de sonido virtuales. Con datos inventados; no firma ni publica nada.
+# Se corre subiendo un commit a una rama «nube-pc/…» (git push origin v1.0:nube-pc/qa) o a mano desde Actions cuando el
+# archivo ya esté en master.
+name: QA PC
+
+on:
+  push:
+    branches: ['nube-pc/**']
+  workflow_dispatch:
+
+concurrency:
+  group: qa-pc-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.47.0'
+
+jobs:
+  # Sonido de Windows: el 8D medido en la salida del sistema (cada oído por separado) y el ecualizador.
+  sonido-windows:
+    name: Sonido en Windows (8D y ecualizador)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      KIJI_PRUEBAS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: LABSN/sound-ci-helpers@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install soundcard numpy
+      - run: flutter pub get
+      - name: 8D, grabando la salida
+        shell: pwsh
+        run: |
+          $env:QA_FASES = "$PWD\fases.json"
+          $grabadora = Start-Process python -ArgumentList 'tool/qa_ocho_d.py','grabar','grabacion.npz','alto.txt' -NoNewWindow -PassThru
+          flutter test --no-pub integration_test/ocho_d_test.dart -d windows
+          $salida = $LASTEXITCODE
+          New-Item alto.txt | Out-Null
+          if (-not $grabadora.WaitForExit(60000)) { throw 'La grabadora no terminó' }
+          if ($salida -ne 0) { exit $salida }
+          python tool/qa_ocho_d.py medir grabacion.npz fases.json
+          exit $LASTEXITCODE
+      - name: Ecualizador, bajos, velocidad y tono
+        if: ${{ !cancelled() }}
+        run: flutter test --no-pub integration_test/sonido_pc_test.dart -d windows
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: ocho-d
+          path: |
+            grabacion.npz
+            fases.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # «quieto»: sin tocar nada, Kiji casi no dibuja (en Windows no se había repetido tras el último arreglo).
+  quieto-windows:
+    name: Kiji quieta en Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      KIJI_PRUEBAS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: LABSN/sound-ci-helpers@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --no-pub integration_test/quieto_test.dart -d windows

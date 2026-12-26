@@ -140,7 +140,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
               onSelectionChanged: (selection) => _notifier.setReverb(selection.first),
             ),
           ],
-          // Sonido 8D (1.0, solo Android: la PC no tiene cómo mover el sonido en marcha). Apagado de fábrica.
+          // Sonido 8D (1.0, Android y Windows). Apagado de fábrica.
           if (eq.capabilities.spatial)
             _card(
               SwitchListTile(

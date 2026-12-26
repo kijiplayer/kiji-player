@@ -303,7 +303,7 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
 
   Future<void> setReverb(ReverbMode mode) => _edit(state.settings.copyWith(reverb: mode));
 
-  /// Sonido 8D (solo Android).
+  /// Sonido 8D (Android y Windows).
   Future<void> setSpatial(bool on) => _edit(state.settings.copyWith(spatial: on));
 
   Future<void> setSpeed(double speed, {bool persist = true}) => _edit(

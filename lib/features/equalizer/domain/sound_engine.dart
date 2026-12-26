@@ -51,7 +51,7 @@ class SoundCapabilities {
   final bool bass;
   final bool reverb;
 
-  /// Sonido 8D (Android 9+, con DynamicsProcessing).
+  /// Sonido 8D (Android 9+, con DynamicsProcessing; Windows, con el volumen de cada oído).
   final bool spatial;
 }
 

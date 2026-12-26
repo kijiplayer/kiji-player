@@ -183,12 +183,16 @@ String? mpvEffects(SoundMix mix, List<double> centers) {
 
 
 /// PC (Windows y Linux): filtros de mpv por el plugin local just_audio_media_kit, en todos los
-/// reproductores (también el de la mezcla). 10 bandas y bajos; sin reverb.
+/// reproductores (también el de la mezcla). 10 bandas y bajos; sin reverb. El sonido 8D (solo Windows) no pasa por mpv:
+/// lo hace el sistema con el volumen de cada oído de Kiji (`windows/runner/spatial_audio.cpp`).
 class MpvSoundEngine extends SoundEngine {
-  MpvSoundEngine({Future<void> Function(String? effects)? setEffects})
-    : _setEffects = setEffects ?? JustAudioMediaKit.setAudioEffects;
+  MpvSoundEngine({Future<void> Function(String? effects)? setEffects, MethodChannel? spatialChannel})
+    : _setEffects = setEffects ?? JustAudioMediaKit.setAudioEffects,
+      _spatial = spatialChannel ?? (!kIsWeb && Platform.isWindows ? const MethodChannel('kiji/spatial') : null);
 
   final Future<void> Function(String? effects) _setEffects;
+  final MethodChannel? _spatial;
+  bool _spatialOn = false;
 
   static const _bands = EqBands(centers: tenBands, minDb: -12, maxDb: 12);
 
@@ -199,10 +203,35 @@ class MpvSoundEngine extends SoundEngine {
   Future<EqBands?> bands() async => _bands;
 
   @override
-  Future<SoundCapabilities> capabilities() async => const SoundCapabilities(bass: true);
+  Future<SoundCapabilities> capabilities() async {
+    var spatial = false;
+    try {
+      spatial = await _spatial?.invokeMethod<bool>('available') ?? false;
+    } catch (error) {
+      debugPrint('=== SONIDO: 8D no está disponible en esta PC: $error ===');
+    }
+    return SoundCapabilities(bass: true, spatial: spatial);
+  }
 
   @override
-  Future<void> apply(SoundMix mix) => _setEffects(mpvEffects(mix, _bands.centers));
+  Future<void> apply(SoundMix mix) async {
+    await _setEffects(mpvEffects(mix, _bands.centers));
+    await _setSpatial(mix.enabled && mix.spatial);
+  }
+
+  Future<void> _setSpatial(bool on) async {
+    if (on == _spatialOn) return;
+    try {
+      await _spatial?.invokeMethod<void>('set', on);
+      _spatialOn = on;
+    } catch (error) {
+      debugPrint('=== SONIDO: no se pudo cambiar el 8D: $error ===');
+    }
+  }
+
+  /// Windows recuerda el volumen de cada oído: al cerrar Kiji tienen que quedar parejos.
+  @override
+  Future<void> dispose() => _setSpatial(false);
 }
 
 class UnsupportedSoundEngine extends SoundEngine {
@@ -223,7 +252,11 @@ final equalizerEngineProvider = Provider<SoundEngine>((ref) {
     ref.onDispose(engine.dispose);
     return engine;
   }
-  if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) return MpvSoundEngine();
+  if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
+    final engine = MpvSoundEngine();
+    ref.onDispose(engine.dispose);
+    return engine;
+  }
   return UnsupportedSoundEngine();
 });
 

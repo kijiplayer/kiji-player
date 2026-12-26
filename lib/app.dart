@@ -20,6 +20,7 @@ import 'features/desktop/desktop_window.dart';
 import 'features/desktop/mini_mode.dart';
 import 'widgets/music_island.dart';
 import 'features/downloads/data/auto_downloads.dart';
+import 'features/equalizer/data/equalizer_engine.dart';
 import 'features/playback_extras/data/playback_automation.dart';
 import 'features/extractor/data/auto_tests.dart';
 import 'features/performance/device_performance.dart';
@@ -75,6 +76,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
       await ref.read(playbackProvider.notifier).saveNow();
       await ref.read(listeningStatsProvider.notifier).flush();
       await YtAudioInfoStore.instance.flush();
+      // Sonido 8D: los dos oídos quedan parejos (Windows recuerda el volumen de cada uno).
+      await ref.read(equalizerEngineProvider).dispose();
     };
     // PC: bandeja del sistema y atajos globales.
     watchDesktop(ref);
