@@ -330,6 +330,13 @@ final visualCombos = [
         // En Android la letra del sistema llega al 200 %.
         scale: (i * 2 + j) % 3 == 0 ? (Platform.isAndroid ? 2.0 : 1.3) : 1.0,
       ),
+  // En el teléfono, además, todos los cruces: vertical y acostado, cada estilo, claro y oscuro, letra normal y grande.
+  if (Platform.isAndroid)
+    for (final size in ['412x915', '915x412'])
+      for (final (j, style) in AppSettings.styles.indexed)
+        for (final theme in ['dark', 'light'])
+          for (final scale in [1.0, 2.0])
+            (size: size, style: style, theme: theme, language: j.isEven == (theme == 'dark') ? 'es' : 'en', scale: scale),
 ];
 
 Future<void> _visual(WidgetTester tester, int index) async {

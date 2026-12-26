@@ -18,8 +18,29 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
 ## Prueba en Android (23 a 25/12, EN PAUSA)
 
-**La 1.0 aún no está lista para «publica», falta poco.** Lista exacta para seguir en `kiji-interno\qa-1.0\android\RETOMAR.md`: terminar la ronda visual,
-0.9.0 contra 1.0, 30 min con la pantalla apagada, QR y auriculares, la versión firmada final y la instalación en la Kiji normal. Ningún error conocido sin arreglar.
+**La 1.0 aún no está lista para «publica».** Lo que falta, según dónde se puede hacer:
+
+**(a) En un emulador o en la nube** (`.github/workflows/qa-android.yml`)
+- [ ] Revisión visual completa con el código final: vertical y horizontal, los siete estilos, claro y oscuro, letra grande.
+- [ ] Casos difíciles, efectos de sonido, gestos, mezcla, sin silencios, descargas, traducción, recorrido y «quieto», en Android 10, 12 y 14.
+- [ ] SMB contra un servidor Samba de verdad: navegar, sonar y saltar.
+- [ ] 0.9.0 contra 1.0: arranque, memoria, CPU y fluidez.
+- [ ] Que al abrir no aparezca el estilo de fábrica.
+- [ ] Que con el reproductor sonando no salga «Impeller validation» en el registro.
+- [ ] Instaladores finales de `release.yml` (sin publicar).
+
+**(b) Con el celular de verdad**
+- [ ] Instalar la Kiji Dev final (`adb install -r`, respaldo antes) y mirar Inicio, reproductor y hojas.
+- [ ] Al abrir, que no aparezca el estilo de fábrica (grabar una apertura).
+- [ ] 30 minutos con la pantalla apagada, sin cortes.
+- [ ] Notificación, pantalla de bloqueo y widgets con la versión final.
+- [ ] Actualizar la Kiji normal de la 0.9.0 a la 1.0 firmada y ver que conserva todo (solo si lo demás está limpio).
+
+**(c) Con David presente** (15 a 20 minutos)
+- [ ] Escanear el QR de la sincronización.
+- [ ] Auriculares Bluetooth: se pausa al desconectar y sigue al volver.
+- [ ] Escuchar: 8D y tres canciones (bajos, muy fuerte, dos de volumen distinto).
+- [ ] Salida bit-perfect con un DAC USB, si tiene uno. Sin esa prueba queda oculta.
 
 Resultado de cada elemento en la columna Android de `docs/QA-1.0.md`; los problemas y la prueba que cuida cada uno, en su sección 6b (66, todos
 arreglados). Las mismas pruebas se repiten con `dart run tool/qa_android.dart compilar|controles|visual|integracion` (solo en emuladores).

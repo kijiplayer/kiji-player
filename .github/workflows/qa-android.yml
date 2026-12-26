@@ -1,0 +1,234 @@
+# Pruebas de Kiji en emuladores de Android en la nube (las mismas de tool/qa_android.dart) y SMB contra servidores de verdad.
+# Todo con datos inventados: nunca música, portadas ni letras reales. No firma ni publica nada.
+#
+# Se corre subiendo un commit a una rama «nube/…» (git push origin v1.0:nube/qa) o a mano desde Actions cuando el archivo ya
+# esté en master. Las capturas quedan como artefactos: «capturas-…» (todas) y «laminas-…» (una hoja por combinación).
+name: QA Android
+
+on:
+  push:
+    branches: ['nube/**']
+  workflow_dispatch:
+
+concurrency:
+  group: qa-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.47.0'
+
+jobs:
+  compilar:
+    name: Compilar las pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart run tool/qa_android.dart compilar
+      - run: mkdir -p nube && cp build/qa_android.apk nube/ && dart compile exe tool/qa_android.dart -o nube/qa_android
+      - uses: actions/upload-artifact@v6
+        with:
+          name: qa-compilado
+          path: nube/
+          retention-days: 3
+
+  musica:
+    name: Música inventada para SMB
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: sh tool/qa_smb_musica.sh Musica && tar --format=pax -cf musica.tar Musica Musica.sha256
+      - uses: actions/upload-artifact@v6
+        with:
+          name: musica-inventada
+          path: musica.tar
+          retention-days: 3
+
+  visual:
+    name: Visual ${{ matrix.tramo }}
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        tramo: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: qa-compilado, path: build }
+      - name: Permitir la aceleración del emulador (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QA_SALIDA: ${{ github.workspace }}/salida
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          disable-animations: false
+          script: chmod +x build/qa_android && build/qa_android visual --partes 50 --tramo ${{ matrix.tramo }}/10
+      - name: Láminas y resumen
+        if: always()
+        run: bash tool/qa_laminas.sh salida
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: capturas-${{ matrix.tramo }}
+          path: salida/visual/
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: laminas-${{ matrix.tramo }}
+          path: |
+            salida/laminas/
+            salida/registros/
+            salida/visual/*.json
+          retention-days: 14
+
+  integracion:
+    name: ${{ matrix.grupo }} (API ${{ matrix.api }})
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 31, 34]
+        grupo: [casos, recorrido, sonido, funciones, quieto]
+        include:
+          - { grupo: casos, pruebas: 'casos_dificiles,gestos' }
+          - { grupo: recorrido, pruebas: recorrido }
+          - { grupo: sonido, pruebas: 'efectos_android,crossfade,sin_silencios' }
+          - { grupo: funciones, pruebas: 'experiencia,descarga_con_letra,translation' }
+          - { grupo: quieto, pruebas: quieto }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: qa-compilado, path: build }
+      - name: Permitir la aceleración del emulador (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QA_SALIDA: ${{ github.workspace }}/salida
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          disable-animations: false
+          script: chmod +x build/qa_android && build/qa_android integracion --solo ${{ matrix.pruebas }}
+      - name: Resumen
+        if: always()
+        run: bash tool/qa_laminas.sh salida
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: registros-${{ matrix.grupo }}-${{ matrix.api }}
+          path: salida/
+          retention-days: 14
+
+  smb-android:
+    name: SMB con Samba (Android)
+    needs: [compilar, musica]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: qa-compilado, path: build }
+      - uses: actions/download-artifact@v7
+        with: { name: musica-inventada, path: . }
+      - name: Servidor Samba con una carpeta y un usuario
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends samba
+          sudo mkdir -p /srv && sudo tar -xf musica.tar -C /srv && sudo chmod -R a+rX /srv
+          sudo useradd -M -s /usr/sbin/nologin kijiprueba
+          clave=$(openssl rand -hex 8)
+          printf '%s\n%s\n' "$clave" "$clave" | sudo smbpasswd -s -a kijiprueba
+          printf '[global]\n  server role = standalone server\n  map to guest = never\n[Musica]\n  path = /srv/Musica\n  read only = yes\n  valid users = kijiprueba\n' | sudo tee /etc/samba/smb.conf
+          sudo systemctl restart smbd && smbd --version
+          { echo "QA_SMB=smb://10.0.2.2/Musica"; echo "QA_SMB_USER=kijiprueba"; echo "QA_SMB_PASS=$clave"; echo "QA_SMB_SHA=$(cat /srv/Musica.sha256)"; } >> "$GITHUB_ENV"
+      - name: Permitir la aceleración del emulador (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QA_SALIDA: ${{ github.workspace }}/salida
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          disable-animations: false
+          script: chmod +x build/qa_android && build/qa_android integracion --solo smb
+      - run: bash tool/qa_laminas.sh salida
+        if: always()
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: registros-smb-android
+          path: salida/
+          retention-days: 14
+
+  smb-windows:
+    name: SMB con una carpeta compartida de Windows (PC)
+    needs: musica
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: musica-inventada, path: . }
+      - uses: LABSN/sound-ci-helpers@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Carpeta compartida con un usuario
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\srv | Out-Null
+          tar -xf musica.tar -C C:\srv
+          Get-ChildItem -Recurse C:\srv | Select-Object -ExpandProperty FullName
+          $clave = 'Kj1-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
+          New-LocalUser -Name kijiprueba -Password (ConvertTo-SecureString $clave -AsPlainText -Force) | Out-Null
+          icacls C:\srv /grant 'kijiprueba:(OI)(CI)RX' /T | Out-Null
+          New-SmbShare -Name Musica -Path C:\srv\Musica -ReadAccess kijiprueba | Out-Null
+          Get-SmbServerConfiguration | Select-Object RequireSecuritySignature, EncryptData, Smb2DialectMin, Smb2DialectMax
+          $sha = (Get-Content C:\srv\Musica.sha256).Trim()
+          "QA_SMB=smb://127.0.0.1/Musica","QA_SMB_USER=kijiprueba","QA_SMB_PASS=$clave","QA_SMB_SHA=$sha","KIJI_PRUEBAS=1" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - run: flutter pub get
+      - run: flutter test --no-pub integration_test/smb_test.dart -d windows

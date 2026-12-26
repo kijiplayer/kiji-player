@@ -3,6 +3,7 @@
 //   dart run tool/qa_android.dart compilar
 //   dart run tool/qa_android.dart controles|visual [--solo inicio,cola] [--partes 12]
 //   dart run tool/qa_android.dart integracion --solo casos_dificiles,gestos
+//   … --tramo 0/9: solo una de cada 9 partes (la nube las reparte entre máquinas: .github/workflows/qa-android.yml)
 // Los registros y las capturas quedan en la carpeta QA_SALIDA (o <temp>/kiji_qa_android).
 import 'dart:async';
 import 'dart:convert';
@@ -17,7 +18,7 @@ const _activity = '$_package/io.github.kijiplayer.kiji.KijiActivity';
 const _tests = [
   'qa', 'casos_dificiles', 'gestos', 'crossfade', 'recorrido', 'extractor_playback', 'solver_firmado', //
   'download_engines', 'quieto', 'sin_silencios', 'efectos_android', 'sonido_real', 'translation', //
-  'descarga_con_letra', 'experiencia',
+  'descarga_con_letra', 'experiencia', 'smb',
 ];
 
 Future<String> _adb(String serial, List<String> args) async {
@@ -49,7 +50,14 @@ Future<String> _run(String serial, String name, Map<String, String> env, String 
   await _adb(serial, ['shell', 'run-as $_package sh -c "rm -rf code_cache/kiji_* code_cache/qa_salida"']);
   const temp = '/data/user/0/$_package/code_cache';
   final file = File('${Directory.systemTemp.path}/qa_env_$serial.json')
-    ..writeAsStringSync(jsonEncode({'QA_SALIDA': '$temp/qa_salida', 'QA_REPO': temp, ...env}));
+    ..writeAsStringSync(jsonEncode({
+      'QA_SALIDA': '$temp/qa_salida',
+      'QA_REPO': temp,
+      // El servidor de la prueba de SMB.
+      for (final e in Platform.environment.entries)
+        if (e.key.startsWith('QA_SMB')) e.key: e.value,
+      ...env,
+    }));
   await _adb(serial, ['push', file.path, '/data/local/tmp/qa_env.json']);
   await _adb(serial, ['shell', 'run-as $_package sh -c "mkdir -p code_cache; cat > code_cache/qa_env.json" < /data/local/tmp/qa_env.json']);
   if (env['QA_PRUEBA'] == 'solver_firmado') {
@@ -129,7 +137,7 @@ Future<void> main(List<String> args) async {
   }
   final queue = <(String, Map<String, String>)>[
     if (mode == 'integracion')
-      for (final t in only?.split(',') ?? _tests.where((t) => t != 'qa'))
+      for (final t in only?.split(',') ?? _tests.where((t) => t != 'qa' && t != 'smb'))
         if (t == 'recorrido')
           for (var i = 0; i < 5; i++) ('$t-$i', {'QA_PRUEBA': t, 'QA_PARTE': '$i/5'})
         else
@@ -137,6 +145,10 @@ Future<void> main(List<String> args) async {
     else
       for (var i = 0; i < parts; i++) ('$mode-$i', {'QA_MODO': mode, 'QA_PARTE': '$i/$parts', 'QA_SOLO': ?only}),
   ];
+  if (option('tramo')?.split('/') case [final mine, final total]) {
+    var i = 0;
+    queue.removeWhere((_) => i++ % int.parse(total) != int.parse(mine));
+  }
   final results = <String>[];
   await Future.wait([
     for (final d in devices)
