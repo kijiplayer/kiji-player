@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/playback_extras/car_mode.dart';
+
+import '../../features/audio_quality/presentation/track_info_screen.dart';
 import '../../features/equalizer/presentation/sound_screen.dart';
 import '../../features/equalizer/data/equalizer_notifier.dart';
 import '../../features/sleep_timer/presentation/timer_waveform.dart';
@@ -25,17 +28,20 @@ import '../../models/track.dart';
 import '../../providers/appearance_provider.dart';
 import '../../providers/downloads_provider.dart';
 import '../../providers/playback_provider.dart';
+import '../../features/style/presentation/vinyl_cover.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../utils/duration_formatter.dart';
 import '../../widgets/album_cover.dart';
 import '../../widgets/global_mini_player.dart';
 import '../../widgets/mini_player.dart' show coverHeroTag;
+import 'immersive_player.dart';
 import 'lyrics_swipe.dart';
 import 'player_motion.dart';
 import 'museum.dart';
 import '../../widgets/nocturne/breathing_play_button.dart';
 import '../../widgets/nocturne/micro_motion.dart';
 import '../../widgets/nocturne/glass.dart';
+import '../../widgets/nocturne/loading_ring.dart';
 import '../../widgets/nocturne/waveform_progress.dart' show waveformBars;
 import '../../features/customize/presentation/track_text.dart';
 import '../../features/playlists/presentation/playlist_screens.dart';
@@ -43,15 +49,26 @@ import '../../features/moments/presentation/moment_marks.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
+import '../../widgets/centered_message.dart';
 
 /// De dónde sale la canción, para "REPRODUCIENDO DESDE". Con [origin] (de dónde empezó a sonar),
-/// ese manda: si la canción se descarga sola a mitad, sigue diciendo "YouTube Music".
-String playingFromLabel(Track track, {required bool downloaded, AudioOrigin? origin}) {
+/// ese manda: si la canción se descarga sola a mitad, sigue diciendo "YouTube Music". Con [from]
+/// (la playlist, álbum o artista de donde salió la cola), se muestra su nombre.
+String playingFromLabel(Track track, {required bool downloaded, AudioOrigin? origin, String? from}) {
+  if (from != null && from.trim().isNotEmpty) return from.trim().toUpperCase();
   if (track.source == TrackSource.local || origin == AudioOrigin.local) return tx.tuBiblioteca;
+  if (track.source == TrackSource.remote) {
+    return (track.id.startsWith('ia-') ? tx.musicaLibreFlac : tx.servidoresYCarpetasEnRed).toUpperCase(); // l10n-ignore
+  }
   if (origin != null) return origin == AudioOrigin.download ? tx.descargadas2 : 'YOUTUBE MUSIC'; // l10n-ignore
   if (downloaded) return tx.descargadas2;
   return 'YOUTUBE MUSIC'; // l10n-ignore
 }
+
+/// El menú «Más opciones» del reproductor (también desde el reproductor inmersivo).
+/// [tools]: con Sonido, temporizador, momento, playlist y ficha (el inmersivo no los tiene a la vista).
+void showPlayerMenu(BuildContext context, WidgetRef ref, Track track, {bool tools = false}) =>
+    _TopBar.showMenu(context, ref, track, tools: tools);
 
 /// Reproductor a pantalla completa (Kiji Nocturne).
 class PlayerScreen extends ConsumerWidget {
@@ -89,9 +106,12 @@ class PlayerScreen extends ConsumerWidget {
     final track = playback.track;
     // Modos: pantalla completa (mientras está abierto) o compacto (se recuerda).
     final full = ref.watch(playerFullscreenProvider);
-    final compact = !full && ref.watch(settingsProvider.select((s) => s.playerMode)) == 'compact';
+    final mode = ref.watch(settingsProvider.select((s) => s.playerMode));
+    final choseCompact = !full && mode == 'compact';
+    // Inmersivo (1.0): en una ventana angosta (teléfono); en pantalla completa, el de siempre.
+    final immersive = !full && mode == 'immersive';
     if (track == null) {
-      return Scaffold(body: Center(child: Text(tx.eligeUnaCancion)));
+      return Scaffold(body: CenteredMessage(tx.eligeUnaCancion));
     }
     final downloaded =
         track.youtubeVideoId != null &&
@@ -110,6 +130,8 @@ class PlayerScreen extends ConsumerWidget {
                 // Un fondo propio (el de esta canción o el general) reemplaza al del estilo.
                 if (ref.watch(playerHasCustomBackgroundProvider))
                   const CustomBackground(player: true)
+                else if (immersive)
+                  ImmersiveBackground(track: track)
                 else
                   PlayerHalo(track: track, playing: playback.isPlaying),
                 // Deslizar hacia arriba abre la letra, salvo que el gesto empiece en la zona de gestos
@@ -121,6 +143,30 @@ class PlayerScreen extends ConsumerWidget {
                   child: SafeArea(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
+                        if (immersive && constraints.maxHeight >= 660) {
+                          return Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: KijiSizes.playerMaxWidth),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20),
+                                child: ImmersivePlayer(
+                                  track: track,
+                                  topBar: HideWhenIdle(
+                                    child: _TopBar(track: track, downloaded: downloaded, menu: false),
+                                  ),
+                                  controls: const PlaybackControlsRow(playSize: KijiSizes.playButton),
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                        // Pantalla baja (teléfono en horizontal, ventana chica): compacto, sea cual sea el modo
+                        // elegido. Si no, el play quedaba debajo del borde.
+                        final compact = choseCompact || (!full && constraints.maxHeight < 680);
+                        // Lo que ocupa todo menos la portada: así los botones de abajo quedan a la vista (a 1280×720 se
+                        // cortaban).
+                        final rest =
+                            (KijiLook.museum ? 558.0 : 530.0) + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1);
                         // Pantalla completa: la portada grande. Compacto: chica, al lado del título.
                         // Ventana ancha: todo en una columna centrada (la onda, el título y los controles no
                         // quedan de punta a punta).
@@ -132,7 +178,15 @@ class PlayerScreen extends ConsumerWidget {
                             ? min(640.0, min(width - 48, constraints.maxHeight * 0.58))
                             : compact
                             ? min(132.0, constraints.maxHeight * 0.24)
-                            : min(KijiSizes.playerCover, min(width - 48, constraints.maxHeight * 0.38));
+                            : max(
+                                140.0,
+                                [
+                                  KijiSizes.playerCover,
+                                  width - 48,
+                                  constraints.maxHeight * 0.38,
+                                  constraints.maxHeight - rest,
+                                ].reduce(min),
+                              );
                         final cover = RepaintBoundary(
                           child: _Cover(track: track, size: coverSize, playing: playback.isPlaying),
                         );
@@ -199,10 +253,13 @@ class PlayerScreen extends ConsumerWidget {
 }
 
 class _TopBar extends ConsumerWidget {
-  const _TopBar({required this.track, required this.downloaded});
+  const _TopBar({required this.track, required this.downloaded, this.menu = true});
 
   final Track track;
   final bool downloaded;
+
+  /// Con el botón «Más opciones» (el inmersivo lo tiene en su columna de la derecha).
+  final bool menu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -225,6 +282,7 @@ class _TopBar extends ConsumerWidget {
                     track,
                     downloaded: downloaded,
                     origin: ref.watch(audioOriginProvider.select((o) => o?.trackId == track.id ? o!.origin : null)),
+                    from: ref.watch(playingFromProvider),
                   ),
                   style: KijiText.title(size: 13, weight: FontWeight.w600),
                 ),
@@ -234,26 +292,43 @@ class _TopBar extends ConsumerWidget {
           // Pantalla completa: salir (en la PC también con Esc).
           Consumer(
             builder: (context, ref, _) => ref.watch(playerFullscreenProvider)
-                ? GlassIconButton(
-                    key: const Key('player-fullscreen-exit'),
-                    icon: Icons.fullscreen_exit_rounded,
-                    tooltip: tx.salirDePantallaCompleta,
-                    onPressed: () => ref.read(playerFullscreenProvider.notifier).state = false,
+                ? Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GlassIconButton(
+                      key: const Key('player-fullscreen-exit'),
+                      icon: Icons.fullscreen_exit_rounded,
+                      tooltip: tx.salirDePantallaCompleta,
+                      onPressed: () => ref.read(playerFullscreenProvider.notifier).state = false,
+                    ),
                   )
                 : const SizedBox.shrink(),
           ),
-          GlassIconButton(
-            icon: Icons.more_horiz_rounded,
-            tooltip: tx.masOpciones,
-            onPressed: () => _showMenu(context, track),
-          ),
+          if (menu)
+            GlassIconButton(
+              icon: Icons.more_horiz_rounded,
+              tooltip: tx.masOpciones,
+              onPressed: () => showMenu(context, ref, track),
+            )
+          else
+            const SizedBox(width: 44),
         ],
       ),
     );
   }
 
-  void _showMenu(BuildContext context, Track track) {
+  static void showMenu(BuildContext context, WidgetRef ref, Track track, {bool tools = false}) {
     final navigator = Navigator.of(context);
+    // Cierra el menú y abre lo elegido sobre el reproductor, con el [ref] del reproductor: el de la hoja deja de
+    // servir al cerrarse.
+    Widget tool(String key, IconData icon, String title, void Function(BuildContext context) open) => ListTile(
+      key: Key('player-menu-$key'),
+      leading: Icon(icon),
+      title: Text(title),
+      onTap: () {
+        navigator.pop();
+        open(navigator.context);
+      },
+    );
     showKijiSheet<void>(
       context: context,
       // Con el teléfono en horizontal la hoja tiene poco alto: se desplaza (antes se desbordaba).
@@ -269,21 +344,63 @@ class _TopBar extends ConsumerWidget {
                   subtitle: Text(tx.descargarDentroDeKiji),
                   trailing: DownloadButton(track: track),
                 )
-              else
+              else if (track.source == TrackSource.local)
                 ListTile(
                   leading: const Icon(Icons.phone_android_rounded),
                   title: Text(tx.cancionGuardadaEnElDispositivo),
                   subtitle: Text(tx.yaSuenaSinConexion),
                 ),
+              if (tools) ...[
+                tool('sound', Icons.graphic_eq_rounded, tx.sonido, SoundScreen.open),
+                tool('timer', Icons.bedtime_outlined, tx.temporizador, showSleepTimerSheet),
+                tool(
+                  'moment',
+                  Icons.bookmark_add_outlined,
+                  tx.guardarEsteMomento,
+                  (context) => showNewMomentSheet(context, ref),
+                ),
+                tool(
+                  'playlist', // l10n-ignore
+                  Icons.playlist_add_rounded,
+                  tx.agregarAPlaylist,
+                  (context) => showAddToPlaylistSheet(context, ref, [track]),
+                ),
+                tool(
+                  'info',
+                  Icons.info_outline_rounded,
+                  tx.fichaDeLaPista,
+                  (context) => TrackInfoScreen.open(context, track),
+                ),
+              ],
+              ListTile(
+                leading: const Icon(Icons.palette_outlined),
+                title: Text(tx.estiloDeEstaCancion),
+                subtitle: Text(tx.estiloDeEstaCancionNota),
+                onTap: () {
+                  Navigator.pop(context);
+                  showTrackStyleSheet(navigator.context, ref, track);
+                },
+              ),
+              ListTile(
+                key: const Key('player-car-mode'),
+                leading: const Icon(Icons.directions_car_rounded),
+                title: Text(tx.modoAuto),
+                subtitle: Text(tx.modoAutoNota),
+                onTap: () {
+                  Navigator.pop(context);
+                  CarModeScreen.open(navigator.context);
+                },
+              ),
               Consumer(
-                builder: (context, ref, _) => ListTile(
-                  leading: const Icon(Icons.palette_outlined),
-                  title: Text(tx.estiloDeEstaCancion),
-                  subtitle: Text(tx.estiloDeEstaCancionNota),
-                  onTap: () {
-                    Navigator.pop(context);
-                    showTrackStyleSheet(navigator.context, ref, track);
-                  },
+                builder: (context, ref, _) => SwitchListTile(
+                  key: const Key('player-immersive'),
+                  secondary: const Icon(Icons.blur_circular_rounded),
+                  title: Text(tx.reproductorInmersivo),
+                  subtitle: Text(tx.reproductorInmersivoNota),
+                  value: ref.watch(settingsProvider.select((s) => s.playerMode)) == 'immersive',
+                  onChanged: (on) => ref
+                      .read(settingsProvider.notifier)
+                      .update((s) => s.copyWith(playerMode: on ? 'immersive' : 'normal')),
                 ),
               ),
               Consumer(
@@ -341,6 +458,22 @@ class _Cover extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final radius = KijiLook.cover(KijiRadii.cover);
+    // Tocadiscos (1.0): la portada es la etiqueta de un vinilo que gira.
+    if (KijiLook.vinyl) {
+      final disc = CoverMotion(
+        trackId: track.id,
+        child: Hero(
+          tag: coverHeroTag(track),
+          child: VinylCover(
+            size: size,
+            playing: playing,
+            still: reduceMotion(context, ref),
+            child: TrackArtwork(track: track, size: size * VinylCover.labelRatio, radius: 0),
+          ),
+        ),
+      );
+      return TheaterOverlay(trackId: track.id, child: disc);
+    }
     final cover = CoverMotion(
       trackId: track.id,
       child: DecoratedBox(
@@ -465,6 +598,11 @@ class _TitleRow extends ConsumerWidget {
             ...actions,
           ],
         ),
+        // Calidad (1.0): «24-bit / 44,1 kHz», «Opus 133 kbps»; abre la ficha de la pista.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: QualityBadge(track: track),
+        ),
       ],
     );
   }
@@ -542,7 +680,7 @@ class PlaybackControlsRow extends ConsumerWidget {
               ),
             ),
             iconSize: iconSize * 0.85,
-            visualDensity: VisualDensity.compact,
+            visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
           ),
         ),
         PressScale(
@@ -551,24 +689,34 @@ class PlaybackControlsRow extends ConsumerWidget {
             onPressed: notifier.previousTrack,
             icon: const Icon(Icons.skip_previous_rounded),
             iconSize: iconSize * 1.2,
+            padding: const EdgeInsets.all(6),
             color: KijiColors.text,
           ),
         ),
-        if (compact)
-          BreathingPlayButton(
-            isPlaying: playback.isPlaying,
-            onPressed: notifier.togglePlayPause,
-            reduceMotion: reduceMotion(context, ref),
-            size: 52,
-          )
-        else
-          ProgressPlayButton(isPlaying: playback.isPlaying, onPressed: notifier.togglePlayPause, size: playSize),
+        // En una columna muy angosta se achica un poco el play, en vez de salirse la fila.
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: compact
+                ? LoadingRing(
+                    size: 60,
+                    child: BreathingPlayButton(
+                      isPlaying: playback.isPlaying,
+                      onPressed: notifier.togglePlayPause,
+                      reduceMotion: reduceMotion(context, ref),
+                      size: 52,
+                    ),
+                  )
+                : ProgressPlayButton(isPlaying: playback.isPlaying, onPressed: notifier.togglePlayPause, size: playSize),
+          ),
+        ),
         PressScale(
           child: IconButton(
             tooltip: tx.siguiente,
             onPressed: notifier.nextTrack,
             icon: const Icon(Icons.skip_next_rounded),
             iconSize: iconSize * 1.2,
+            padding: const EdgeInsets.all(6),
             color: KijiColors.text,
           ),
         ),
@@ -586,7 +734,7 @@ class PlaybackControlsRow extends ConsumerWidget {
               ),
             ),
             iconSize: iconSize * 0.85,
-            visualDensity: VisualDensity.compact,
+            visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
           ),
         ),
       ],
@@ -672,8 +820,8 @@ class _BottomActions extends ConsumerWidget {
         // Cada botón, del ancho de su nombre (como mínimo 60 px); si la fila no entra, se achica
         // entera (FittedBox de abajo), nunca se corta un nombre.
         content = Container(
-          constraints: const BoxConstraints(minWidth: 60),
-          height: 56,
+          // Con la letra del sistema muy grande crece un poco; la fila entera se achica si no entra.
+          constraints: const BoxConstraints(minWidth: 60, minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -712,8 +860,10 @@ class _BottomActions extends ConsumerWidget {
       }
       final button = InkResponse(onTap: onTap, radius: labels ? 34 : 26, child: content);
       return Semantics(
+        container: true,
         button: true,
         label: name,
+        onTap: onTap,
         excludeSemantics: true,
         // Con los nombres a la vista el tooltip sobra; sin ellos, aparece al pasar el mouse o al
         // mantener presionado.
@@ -745,17 +895,17 @@ class _BottomActions extends ConsumerWidget {
         ),
       ],
     );
-    final decoration = switch (KijiLook.style) {
+    final decoration = switch (KijiLook.base) {
       KijiStyle.nocturne => BoxDecoration(
         color: KijiColors.glassFill,
         borderRadius: BorderRadius.circular(KijiRadii.pill),
         border: Border.all(color: KijiColors.glassBorder),
       ),
-      KijiStyle.graphite => null,
       KijiStyle.paper => BoxDecoration(
         borderRadius: BorderRadius.circular(KijiRadii.pill),
         border: Border.all(color: KijiColors.glassBorder),
       ),
+      _ => null,
     };
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -810,28 +960,33 @@ class ProgressPlayButton extends ConsumerWidget {
                 bars: waveformBars(seed, ticks),
                 progress: progress,
                 rest: KijiColors.waveRest,
-                colors: switch (KijiLook.style) {
+                colors: switch (KijiLook.base) {
                   KijiStyle.nocturne => [KijiColors.violet, KijiColors.cyan, KijiColors.violet],
-                  KijiStyle.graphite => [KijiColors.text, KijiColors.text],
                   KijiStyle.paper => [KijiColors.like, KijiColors.like],
+                  // Grafito: blanco; Consola: su verde.
+                  _ => [KijiColors.violet, KijiColors.violet],
                 },
                 // Grafito: marcas más finas y cortas (más serio); Nocturne: las más marcadas.
-                width: switch (KijiLook.style) {
+                width: switch (KijiLook.base) {
                   KijiStyle.nocturne => 2.6,
-                  KijiStyle.graphite => 1.6,
                   KijiStyle.paper => 2.0,
+                  _ => 1.6,
                 },
                 depth: KijiLook.museum ? 0.7 : 1,
                 playSize: size,
               ),
             ),
           ),
-          BreathingPlayButton(
-            isPlaying: isPlaying,
-            onPressed: onPressed,
-            reduceMotion: reduceMotion(context, ref),
-            size: size,
-            breathingRing: false,
+          // El anillo de carga va justo entre el play y las marcas.
+          LoadingRing(
+            size: size * 1.1,
+            child: BreathingPlayButton(
+              isPlaying: isPlaying,
+              onPressed: onPressed,
+              reduceMotion: reduceMotion(context, ref),
+              size: size,
+              breathingRing: false,
+            ),
           ),
         ],
       ),

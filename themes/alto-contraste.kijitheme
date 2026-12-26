@@ -1,0 +1,15 @@
+{
+  "kiji_theme": 2,
+  "name": "Alto contraste",
+  "author": "Kiji",
+  "style": "graphite",
+  "font": "inter",
+  "colors": {
+    "background": "#000000",
+    "surface": "#0a0a0a",
+    "text": "#ffffff",
+    "muted": "#d0d0d0",
+    "accent": "#ffe600",
+    "like": "#ffe600"
+  }
+}

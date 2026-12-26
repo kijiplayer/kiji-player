@@ -11,6 +11,10 @@ void main() {
     expect(liveCheckResult(searchOk: true, songsOk: 2, songs: 3, failures: const ['403']), 'ok');
   });
 
+  test('El audio anda y solo falla la búsqueda: aviso, no "YouTube no da el audio" (issue #54)', () {
+    expect(liveCheckResult(searchOk: false, songsOk: 3, songs: 3, failures: const []), 'aviso');
+  });
+
   test('Bloqueo de la IP: la búsqueda anda y todo falla solo por "no eres un bot"', () {
     expect(liveCheckResult(searchOk: true, songsOk: 0, songs: 3, failures: const [bot, botEn, bot]), 'bloqueo');
   });

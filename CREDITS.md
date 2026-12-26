@@ -65,7 +65,7 @@ personas que los construyen y mantienen.
 
 | Componente | Licencia | Uso |
 |---|---|---|
-| [yt-dlp/ejs](https://github.com/yt-dlp/ejs) 0.8.0 (`yt.solver.core.js`, `yt.solver.lib.js`) | Unlicense | Solver de firma y del parámetro `n` del reproductor de YouTube (en `assets/solver/`, con `LICENSES.md`). |
+| [yt-dlp/ejs](https://github.com/yt-dlp/ejs) 0.9.0 (`yt.solver.core.js`, `yt.solver.lib.js`) | Unlicense | Solver de firma y del parámetro `n` del reproductor de YouTube (en `assets/solver/`, con `LICENSES.md`). |
 | [meriyah](https://github.com/meriyah/meriyah) 6.1.4 (dentro de `yt.solver.lib.js`) | ISC | Parser de JavaScript que usa el solver. |
 | [astring](https://github.com/davidbonnet/astring) 1.9.0 (dentro de `yt.solver.lib.js`) | MIT | Generador de código JavaScript que usa el solver. |
 | `player_configs.json` de Echo Music | GPL-3.0 | Tabla de reproductores verificados por hash (Kiji usa el `sts`). |
@@ -99,9 +99,9 @@ personas que los construyen y mantienen.
 ## Cómo mantener este archivo
 
 Cada vez que se porte o adapte código de otro proyecto:
-1. Agregá o actualizá la fila correspondiente en este archivo y en su versión en inglés,
+1. Agrega o actualiza la fila correspondiente en este archivo y en su versión en inglés,
    `CREDITS.en.md` (la que muestra la app en inglés).
-2. Poné un encabezado en el archivo de Kiji que indique el proyecto, la licencia y el archivo original.
+2. Pon un encabezado en el archivo de Kiji que indique el proyecto, la licencia y el archivo original.
 
 ## Aviso
 

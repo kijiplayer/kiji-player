@@ -11,6 +11,7 @@ import '../data/yt_clients.dart';
 import 'collection_screens.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// "Hace 5 min", "hace 3 h", "hace 2 días".
 String agoShort(DateTime? when, DateTime now) {
@@ -72,7 +73,7 @@ class _ExtractorHealthScreenState extends ConsumerState<ExtractorHealthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tx.saludDelExtractor)),
+      appBar: AppBar(title: BarTitle(tx.saludDelExtractor)),
       body: ListenableBuilder(
         listenable: _health,
         builder: (context, _) {

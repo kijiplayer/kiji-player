@@ -36,6 +36,8 @@ class _ListSearchFieldState extends State<ListSearchField> {
     key: const Key('list-search'),
     controller: _controller,
     textInputAction: TextInputAction.search,
+    // Sin esto, el texto quedaba más arriba que la lupa.
+    textAlignVertical: TextAlignVertical.center,
     decoration: InputDecoration(
       isDense: true,
       prefixIcon: const Icon(Icons.search_rounded),

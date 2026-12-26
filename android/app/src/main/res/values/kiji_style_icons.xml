@@ -8,6 +8,16 @@
     <color name="ic_kiji_bg_ocean">#0B0B14</color>
     <color name="ic_kiji_bg_graphite">#0F0F10</color>
     <color name="ic_kiji_bg_paper">#F3F1EC</color>
+    <color name="ic_kiji_bg_marea">#041218</color>
+    <color name="ic_kiji_bg_recorte">#F6EFE2</color>
+    <color name="ic_kiji_bg_consola">#050805</color>
+    <color name="ic_kiji_bg_tocadiscos">#140D08</color>
+    <color name="ic_kiji_bg_neon">#0A0014</color>
+    <color name="ic_kiji_bg_neon_lima">#0A0F00</color>
+    <color name="ic_kiji_bg_minimal">#FFFFFF</color>
+    <color name="ic_kiji_bg_minimal_dark">#000000</color>
+    <color name="ic_kiji_bg_pastel">#FFF4E8</color>
+    <color name="ic_kiji_bg_pastel_lila">#FBF7FF</color>
     <item name="ic_launcher_nocturne" type="mipmap">@mipmap/ic_launcher</item>
     <item name="ic_launcher_aurora" type="mipmap">@mipmap/ic_launcher</item>
     <item name="ic_launcher_ember" type="mipmap">@mipmap/ic_launcher</item>
@@ -15,4 +25,14 @@
     <item name="ic_launcher_ocean" type="mipmap">@mipmap/ic_launcher</item>
     <item name="ic_launcher_graphite" type="mipmap">@mipmap/ic_launcher</item>
     <item name="ic_launcher_paper" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_marea" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_recorte" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_consola" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_tocadiscos" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_neon" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_neon_lima" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_minimal" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_minimal_dark" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_pastel" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_pastel_lila" type="mipmap">@mipmap/ic_launcher</item>
 </resources>

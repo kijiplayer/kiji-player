@@ -6,11 +6,14 @@
 // "Probar todas las formas ahora" de la Salud del Extractor.
 // Escribe la tabla en el log con el prefijo "=== DIAG".
 
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kiji_player/features/yt_music/data/yt_clients.dart';
 import 'package:kiji_player/features/yt_music/data/ytm_client.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 const _queries = [
   'daft punk get lucky', 'bad bunny tití me preguntó', 'soda stereo de música ligera',
@@ -21,8 +24,23 @@ const _queries = [
   'arctic monkeys do i wanna know', 'mana rayando el sol',
 ];
 
+/// Carpetas temporales: ninguna prueba toca los datos de la Kiji instalada en esta PC.
+class _TempPaths extends PathProviderPlatform {
+  final Directory dir = Directory.systemTemp.createTempSync('kiji_prueba_');
+  String _sub(String name) => (Directory('${dir.path}/$name')..createSync(recursive: true)).path;
+  @override
+  Future<String?> getApplicationSupportPath() async => _sub('support');
+  @override
+  Future<String?> getApplicationDocumentsPath() async => _sub('documents');
+  @override
+  Future<String?> getApplicationCachePath() async => _sub('cache');
+  @override
+  Future<String?> getTemporaryPath() async => _sub('tmp');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  PathProviderPlatform.instance = _TempPaths();
 
   testWidgets('cada forma por separado con 20 canciones', (tester) async {
     final songs = int.tryParse(const String.fromEnvironment('KIJI_SONGS')) ?? _queries.length;

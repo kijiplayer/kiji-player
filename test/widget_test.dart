@@ -157,7 +157,10 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Para la ruta'), findsWidgets);
+    // Inicio 1.0: las playlists ya no van en Inicio (están en la Biblioteca); sus canciones entran
+    // en la ruleta «Aleatorio».
+    expect(find.byKey(const Key('shuffle-wheel')), findsOneWidget);
+    expect(find.byKey(const Key('shuffle-wheel-spin')), findsOneWidget);
   });
 
   testWidgets('Sin nada guardado arranca vacío y sin mini-player', (WidgetTester tester) async {

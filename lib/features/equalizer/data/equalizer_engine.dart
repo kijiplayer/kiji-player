@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -31,6 +32,8 @@ class AndroidSoundEngine extends SoundEngine {
   bool _readingBands = false;
   bool? _available;
   final _availability = StreamController<bool>.broadcast();
+  bool _owns = false;
+  final _ownsHeadroom = StreamController<bool>.broadcast();
 
   @override
   bool get isSupported => true;
@@ -43,6 +46,15 @@ class AndroidSoundEngine extends SoundEngine {
   @override
   Stream<bool> get availability => _availability.stream;
 
+  @override
+  Stream<bool> get ownsHeadroom => _ownsHeadroom.stream;
+
+  void _setOwns(bool owns) {
+    if (_owns == owns || _ownsHeadroom.isClosed) return;
+    _owns = owns;
+    _ownsHeadroom.add(owns);
+  }
+
   void _setAvailable(bool ok) {
     if (_available == ok) return;
     _available = ok;
@@ -54,7 +66,12 @@ class AndroidSoundEngine extends SoundEngine {
   Future<SoundCapabilities> capabilities() async {
     try {
       final found = await _channel.invokeMapMethod<String, bool>('capabilities') ?? const {};
-      return SoundCapabilities(bass: found['bass'] ?? false, reverb: found['reverb'] ?? false);
+      debugPrint('=== SONIDO: el teléfono tiene $found ===');
+      return SoundCapabilities(
+        bass: found['bass'] ?? false,
+        reverb: found['reverb'] ?? false,
+        spatial: found['spatial'] ?? false,
+      );
     } catch (error) {
       debugPrint('=== SONIDO: no se pudo saber qué efectos tiene el teléfono: $error ===');
       return const SoundCapabilities();
@@ -104,6 +121,7 @@ class AndroidSoundEngine extends SoundEngine {
   }
 
   Future<void> _release() async {
+    _setOwns(false);
     try {
       await _channel.invokeMethod<void>('release');
     } catch (error) {
@@ -127,13 +145,17 @@ class AndroidSoundEngine extends SoundEngine {
         'gains': mix.gains,
         'bass': mix.bass,
         'reverb': mix.reverb.index,
+        'spatial': mix.spatial,
+        'headroomDb': 20 * math.log(mix.headroom) / math.ln10,
       });
+      if (session == _session) _setOwns(result?['headroom'] ?? false);
       final eq = result?['eq'];
       if (eq == false) _setAvailable(false);
       if (eq == true && !_bands.isCompleted) unawaited(_readBands());
       if (eq == true && _bands.isCompleted) _setAvailable(true);
     } catch (error) {
       debugPrint('=== SONIDO: no se pudieron aplicar los efectos: $error ===');
+      _setOwns(false);
     }
   }
 
@@ -141,6 +163,7 @@ class AndroidSoundEngine extends SoundEngine {
   Future<void> dispose() async {
     await _release();
     await _availability.close();
+    await _ownsHeadroom.close();
   }
 }
 
@@ -160,12 +183,16 @@ String? mpvEffects(SoundMix mix, List<double> centers) {
 
 
 /// PC (Windows y Linux): filtros de mpv por el plugin local just_audio_media_kit, en todos los
-/// reproductores (también el de la mezcla). 10 bandas y bajos; sin reverb.
+/// reproductores (también el de la mezcla). 10 bandas y bajos; sin reverb. El sonido 8D (solo Windows) no pasa por mpv:
+/// lo hace el sistema con el volumen de cada oído de Kiji (`windows/runner/spatial_audio.cpp`).
 class MpvSoundEngine extends SoundEngine {
-  MpvSoundEngine({Future<void> Function(String? effects)? setEffects})
-    : _setEffects = setEffects ?? JustAudioMediaKit.setAudioEffects;
+  MpvSoundEngine({Future<void> Function(String? effects)? setEffects, MethodChannel? spatialChannel})
+    : _setEffects = setEffects ?? JustAudioMediaKit.setAudioEffects,
+      _spatial = spatialChannel ?? (!kIsWeb && Platform.isWindows ? const MethodChannel('kiji/spatial') : null);
 
   final Future<void> Function(String? effects) _setEffects;
+  final MethodChannel? _spatial;
+  bool _spatialOn = false;
 
   static const _bands = EqBands(centers: tenBands, minDb: -12, maxDb: 12);
 
@@ -176,10 +203,35 @@ class MpvSoundEngine extends SoundEngine {
   Future<EqBands?> bands() async => _bands;
 
   @override
-  Future<SoundCapabilities> capabilities() async => const SoundCapabilities(bass: true);
+  Future<SoundCapabilities> capabilities() async {
+    var spatial = false;
+    try {
+      spatial = await _spatial?.invokeMethod<bool>('available') ?? false;
+    } catch (error) {
+      debugPrint('=== SONIDO: 8D no está disponible en esta PC: $error ===');
+    }
+    return SoundCapabilities(bass: true, spatial: spatial);
+  }
 
   @override
-  Future<void> apply(SoundMix mix) => _setEffects(mpvEffects(mix, _bands.centers));
+  Future<void> apply(SoundMix mix) async {
+    await _setEffects(mpvEffects(mix, _bands.centers));
+    await _setSpatial(mix.enabled && mix.spatial);
+  }
+
+  Future<void> _setSpatial(bool on) async {
+    if (on == _spatialOn) return;
+    try {
+      await _spatial?.invokeMethod<void>('set', on);
+      _spatialOn = on;
+    } catch (error) {
+      debugPrint('=== SONIDO: no se pudo cambiar el 8D: $error ===');
+    }
+  }
+
+  /// Windows recuerda el volumen de cada oído: al cerrar Kiji tienen que quedar parejos.
+  @override
+  Future<void> dispose() => _setSpatial(false);
 }
 
 class UnsupportedSoundEngine extends SoundEngine {
@@ -200,7 +252,11 @@ final equalizerEngineProvider = Provider<SoundEngine>((ref) {
     ref.onDispose(engine.dispose);
     return engine;
   }
-  if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) return MpvSoundEngine();
+  if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
+    final engine = MpvSoundEngine();
+    ref.onDispose(engine.dispose);
+    return engine;
+  }
   return UnsupportedSoundEngine();
 });
 

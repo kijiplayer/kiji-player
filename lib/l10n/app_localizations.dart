@@ -1019,6 +1019,24 @@ abstract class AppLocalizations {
   /// **'El motor A falló ({p0})'**
   String elMotorAFallo(Object? p0);
 
+  /// Ajuste de Privacidad: bajar del repo oficial un solver nuevo y firmado.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar el descifrador de YouTube'**
+  String get actualizarElDescifrador;
+
+  /// Explicación del ajuste, en una línea.
+  ///
+  /// In es, this message translates to:
+  /// **'Si YouTube cambia, Kiji baja un descifrador nuevo del repositorio oficial y solo lo usa si su firma es válida. No envía nada tuyo.'**
+  String get actualizarElDescifradorNota;
+
+  /// Salud del Extractor: una forma dio un error inesperado; la cadena sigue con la siguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'La forma falló ({p0})'**
+  String laFormaFallo(Object? p0);
+
   /// No description provided for @elMotorANoRespondio.
   ///
   /// In es, this message translates to:
@@ -1310,7 +1328,7 @@ abstract class AppLocalizations {
   /// No description provided for @traeTusPlaylistsMeGustaE.
   ///
   /// In es, this message translates to:
-  /// **'Trae tus playlists, me gusta e historial desde Echo Music, Metrolist, InnerTune u OuterTune (.backup), listas .m3u/.m3u8, o CSV de Exportify (Spotify) y de Google Takeout (YouTube Music). Antes de importar vas a ver qué se agrega; nada de lo que ya tienes se borra ni se cambia.'**
+  /// **'Trae tus playlists, me gusta e historial desde Echo Music, Metrolist, InnerTune u OuterTune (.backup), listas .m3u/.m3u8, «Descargar tus datos» de Spotify (el .zip o Playlist1.json), Apple Music (.xml o .txt de «Exportar playlist»), Google Takeout de YouTube Music (.zip o .csv) o CSV de Exportify. Antes de importar vas a ver qué se agrega; nada de lo que ya tienes se borra ni se cambia.'**
   String get traeTusPlaylistsMeGustaE;
 
   /// No description provided for @importacionesAnteriores.
@@ -1322,8 +1340,8 @@ abstract class AppLocalizations {
   /// No description provided for @playlistsSinEncontrar.
   ///
   /// In es, this message translates to:
-  /// **'{p0} · {p1} playlists · {p2} sin encontrar'**
-  String playlistsSinEncontrar(Object? p0, Object? p1, Object? p2);
+  /// **'{p0} · {p1, plural, =1{1 playlist} other{{p1} playlists}} · {p2} sin encontrar'**
+  String playlistsSinEncontrar(Object? p0, int p1, Object? p2);
 
   /// No description provided for @deshacer.
   ///
@@ -1376,8 +1394,8 @@ abstract class AppLocalizations {
   /// No description provided for @playlistsCreadasMeGustaYCanciones.
   ///
   /// In es, this message translates to:
-  /// **'{p0} playlists creadas, {p1} me gusta y {p2} canciones nuevas en el historial.'**
-  String playlistsCreadasMeGustaYCanciones(Object? p0, Object? p1, Object? p2);
+  /// **'{p0, plural, =1{1 playlist creada} other{{p0} playlists creadas}}, {p1} me gusta y {p2, plural, =1{1 canción nueva} other{{p2} canciones nuevas}} en el historial.'**
+  String playlistsCreadasMeGustaYCanciones(int p0, int p1, int p2);
 
   /// No description provided for @deshacerLaImportacion.
   ///
@@ -1514,8 +1532,8 @@ abstract class AppLocalizations {
   /// No description provided for @libresCanciones.
   ///
   /// In es, this message translates to:
-  /// **'{p0} libres · {p1} canciones'**
-  String libresCanciones(Object? p0, Object? p1);
+  /// **'{p0} libres · {p1, plural, =1{1 canción} other{{p1} canciones}}'**
+  String libresCanciones(Object? p0, int p1);
 
   /// No description provided for @todo.
   ///
@@ -2066,8 +2084,8 @@ abstract class AppLocalizations {
   /// No description provided for @canciones2.
   ///
   /// In es, this message translates to:
-  /// **'«{p0}» ({p1} canciones)\n'**
-  String canciones2(Object? p0, Object? p1);
+  /// **'«{p0}» ({p1, plural, =1{1 canción} other{{p1} canciones}})\n'**
+  String canciones2(Object? p0, int p1);
 
   /// No description provided for @reproducir.
   ///
@@ -2162,8 +2180,8 @@ abstract class AppLocalizations {
   /// No description provided for @cancionesParaBajar.
   ///
   /// In es, this message translates to:
-  /// **'{p0} canciones para bajar.'**
-  String cancionesParaBajar(Object? p0);
+  /// **'{p0, plural, =1{1 canción} other{{p0} canciones}} para bajar.'**
+  String cancionesParaBajar(int p0);
 
   /// No description provided for @yaEstabanDescargadasSeSaltean.
   ///
@@ -2288,13 +2306,13 @@ abstract class AppLocalizations {
   /// No description provided for @segundosGuardadosDeTusCanciones.
   ///
   /// In es, this message translates to:
-  /// **'{p0} segundos guardados de tus canciones'**
-  String segundosGuardadosDeTusCanciones(Object? p0);
+  /// **'{p0, plural, =1{1 segundo guardado} other{{p0} segundos guardados}} de tus canciones'**
+  String segundosGuardadosDeTusCanciones(int p0);
 
   /// No description provided for @listasInteligentesCalculadasEnTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'LISTAS INTELIGENTES · CALCULADAS EN TU TELÉFONO'**
+  /// **'LISTAS INTELIGENTES · CALCULADAS EN TU DISPOSITIVO'**
   String get listasInteligentesCalculadasEnTuTelefono;
 
   /// No description provided for @masOpciones.
@@ -2870,13 +2888,13 @@ abstract class AppLocalizations {
   /// No description provided for @enTuTelefonoAnonimaOCon.
   ///
   /// In es, this message translates to:
-  /// **'En tu teléfono (privada) o con IA (Beta).'**
+  /// **'En tu dispositivo (privada) o con IA (Beta).'**
   String get enTuTelefonoAnonimaOCon;
 
   /// No description provided for @enTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'en tu teléfono'**
+  /// **'en tu dispositivo'**
   String get enTuTelefono;
 
   /// No description provided for @al.
@@ -3038,7 +3056,7 @@ abstract class AppLocalizations {
   /// No description provided for @alAbrirUnaLetraCadaFuente.
   ///
   /// In es, this message translates to:
-  /// **'Al abrir una letra, cada fuente recibe solo título, artista, álbum, duración o el id del video. La traducción en el teléfono no envía nada (solo se baja el modelo del idioma, una vez). Gemini es opcional y está apagado: si lo activas, las líneas de la letra van a Google con tu clave, que queda cifrada solo en este dispositivo.'**
+  /// **'Al abrir una letra, cada fuente recibe solo título, artista, álbum, duración o el id del video. La traducción en el dispositivo no envía nada (solo se baja el modelo del idioma, una vez). Gemini es opcional y está apagado: si lo activas, las líneas de la letra van a Google con tu clave, que queda cifrada solo en este dispositivo.'**
   String get alAbrirUnaLetraCadaFuente;
 
   /// No description provided for @actualizacionesYGithub.
@@ -3068,7 +3086,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuGustoSeCalculaEnEste.
   ///
   /// In es, this message translates to:
-  /// **'Tu gusto se calcula en este teléfono. A YouTube Music solo se le piden, sin cuenta, las canciones relacionadas con hasta 5 que escuchaste (solo su id). Tu historial no sale de aquí.'**
+  /// **'Tu gusto se calcula en este dispositivo. A YouTube Music solo se le piden, sin cuenta, las canciones relacionadas con hasta 5 que escuchaste (solo su id). Tu historial no sale de aquí.'**
   String get tuGustoSeCalculaEnEste;
 
   /// No description provided for @borrarLasBusquedasRecientes.
@@ -3110,8 +3128,8 @@ abstract class AppLocalizations {
   /// No description provided for @cancionesRecordadas.
   ///
   /// In es, this message translates to:
-  /// **'{p0} canciones recordadas'**
-  String cancionesRecordadas(Object? p0);
+  /// **'{p0, plural, =1{1 canción recordada} other{{p0} canciones recordadas}}'**
+  String cancionesRecordadas(int p0);
 
   /// No description provided for @borrarElHistorial.
   ///
@@ -3308,13 +3326,13 @@ abstract class AppLocalizations {
   /// No description provided for @echoMetrolistInnertuneOutertuneM3uExport.
   ///
   /// In es, this message translates to:
-  /// **'Echo, Metrolist, InnerTune, OuterTune, .m3u, Exportify y Google Takeout.'**
+  /// **'Echo, Metrolist, InnerTune, OuterTune, .m3u, Spotify, Apple Music, Google Takeout y Exportify.'**
   String get echoMetrolistInnertuneOutertuneM3uExport;
 
   /// No description provided for @playlistsMeGustaEHistorialDe.
   ///
   /// In es, this message translates to:
-  /// **'Playlists, me gusta e historial de Echo, Metrolist, InnerTune u OuterTune (.backup), .m3u, y CSV de Exportify o Google Takeout. También exportar tus playlists.'**
+  /// **'Playlists, me gusta e historial de Echo, Metrolist, InnerTune u OuterTune (.backup), .m3u, y los archivos que exportan Spotify, Apple Music, Google Takeout o Exportify. También exportar tus playlists.'**
   String get playlistsMeGustaEHistorialDe;
 
   /// No description provided for @copiaDeSeguridadDeKiji.
@@ -3842,7 +3860,7 @@ abstract class AppLocalizations {
   /// No description provided for @laLetraSeTraduceDentroDe.
   ///
   /// In es, this message translates to:
-  /// **'La letra se traduce dentro de tu teléfono. No se envía a nadie y no pierdes anonimato. Solo una vez por idioma se descarga el modelo de traducción (el servidor solo sabe que alguien bajó ese idioma, no qué canción). Es buena para entender la letra, aunque a veces suena literal.'**
+  /// **'La letra se traduce dentro de tu dispositivo. No se envía a nadie y no pierdes anonimato. Solo una vez por idioma se descarga el modelo de traducción (el servidor solo sabe que alguien bajó ese idioma, no qué canción). Es buena para entender la letra, aunque a veces suena literal.'**
   String get laLetraSeTraduceDentroDe;
 
   /// No description provided for @tituloArtistaAlbumYDuracion.
@@ -3920,7 +3938,7 @@ abstract class AppLocalizations {
   /// No description provided for @n1EnTuTelefonoAnonimo.
   ///
   /// In es, this message translates to:
-  /// **'1 · En tu teléfono (anónimo)'**
+  /// **'1 · En tu dispositivo (anónimo)'**
   String get n1EnTuTelefonoAnonimo;
 
   /// No description provided for @idiomasBajados.
@@ -3962,7 +3980,7 @@ abstract class AppLocalizations {
   /// No description provided for @siLoApagasSeTraduceEn.
   ///
   /// In es, this message translates to:
-  /// **'Si lo apagas, se traduce en el teléfono.'**
+  /// **'Si lo apagas, se traduce en el dispositivo.'**
   String get siLoApagasSeTraduceEn;
 
   /// No description provided for @pierdesParteDelAnonimatoLasLineas.
@@ -4004,7 +4022,7 @@ abstract class AppLocalizations {
   /// No description provided for @siNoQuieresNadaDeEsto.
   ///
   /// In es, this message translates to:
-  /// **'Si no quieres nada de esto, la traducción en tu teléfono sigue disponible y es anónima.'**
+  /// **'Si no quieres nada de esto, la traducción en tu dispositivo sigue disponible y es anónima.'**
   String get siNoQuieresNadaDeEsto;
 
   /// No description provided for @entiendoActivar.
@@ -4040,7 +4058,7 @@ abstract class AppLocalizations {
   /// No description provided for @mientrasTantoPuedesTraducirEnEl.
   ///
   /// In es, this message translates to:
-  /// **'{p0} Mientras tanto puedes traducir en el teléfono.'**
+  /// **'{p0} Mientras tanto puedes traducir en el dispositivo.'**
   String mientrasTantoPuedesTraducirEnEl(Object? p0);
 
   /// No description provided for @comoConseguirTuClave.
@@ -4136,7 +4154,7 @@ abstract class AppLocalizations {
   /// No description provided for @paraTraducirDelEnTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'Para traducir del {p0} en tu teléfono hace falta bajar {p1} (una sola vez). El servidor solo sabe que alguien bajó ese idioma, no qué canción.'**
+  /// **'Para traducir del {p0} en tu dispositivo hace falta bajar {p1} (una sola vez). El servidor solo sabe que alguien bajó ese idioma, no qué canción.'**
   String paraTraducirDelEnTuTelefono(Object? p0, Object? p1);
 
   /// No description provided for @bajar.
@@ -4148,7 +4166,7 @@ abstract class AppLocalizations {
   /// No description provided for @traducirEnElTelefono.
   ///
   /// In es, this message translates to:
-  /// **'Traducir en el teléfono'**
+  /// **'Traducir en el dispositivo'**
   String get traducirEnElTelefono;
 
   /// No description provided for @nunca.
@@ -4577,6 +4595,24 @@ abstract class AppLocalizations {
   /// **'Mis archivos'**
   String get misArchivos;
 
+  /// No description provided for @idiomasDeTraduccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas para traducir'**
+  String get idiomasDeTraduccion;
+
+  /// No description provided for @idiomasDeTraduccionNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Los que bajaste para traducir letras sin internet.'**
+  String get idiomasDeTraduccionNota;
+
+  /// No description provided for @busquedaFrenada.
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube no está respondiendo a las búsquedas ahora. Prueba de nuevo en un rato.'**
+  String get busquedaFrenada;
+
   /// No description provided for @noSePudoBuscarRevisaTu.
   ///
   /// In es, this message translates to:
@@ -4706,7 +4742,7 @@ abstract class AppLocalizations {
   /// No description provided for @sinConexionSeguimosConQueEsta.
   ///
   /// In es, this message translates to:
-  /// **'Sin conexión. Seguimos con «{p0}», que está guardada en el teléfono.'**
+  /// **'Sin conexión. Seguimos con «{p0}», que está guardada en el dispositivo.'**
   String sinConexionSeguimosConQueEsta(Object? p0);
 
   /// No description provided for @sinConexionLaMusicaQuedoEn.
@@ -4726,6 +4762,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'YouTube no está dejando reproducir ahora. Prueba en un rato o escucha tu música guardada.'**
   String get youtubeNoEstaDejandoReproducirAhora;
+
+  /// No description provided for @cargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando'**
+  String get cargando;
+
+  /// No description provided for @noSePudoReproducirTocaPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo reproducir. Toca play para probar otra vez.'**
+  String get noSePudoReproducirTocaPlay;
+
+  /// No description provided for @descargaDanadaSuenaPorInternet.
+  ///
+  /// In es, this message translates to:
+  /// **'La descarga de «{p0}» está dañada: suena por internet. Puedes descargarla otra vez.'**
+  String descargaDanadaSuenaPorInternet(Object? p0);
 
   /// No description provided for @noSePudoReproducirPasamosA.
   ///
@@ -4802,7 +4856,7 @@ abstract class AppLocalizations {
   /// No description provided for @calculadoEnTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'calculado en tu teléfono'**
+  /// **'calculado en tu dispositivo'**
   String get calculadoEnTuTelefono;
 
   /// No description provided for @sinInternet.
@@ -4820,7 +4874,7 @@ abstract class AppLocalizations {
   /// No description provided for @loQueEscuchesApareceAquiTodo.
   ///
   /// In es, this message translates to:
-  /// **'Lo que escuches aparece aquí. Todo se calcula en tu teléfono; nada sale de él.'**
+  /// **'Lo que escuches aparece aquí. Todo se calcula en tu dispositivo; nada sale de él.'**
   String get loQueEscuchesApareceAquiTodo;
 
   /// No description provided for @buscarMusica.
@@ -5930,13 +5984,13 @@ abstract class AppLocalizations {
   /// No description provided for @traduccionEnElTelefono.
   ///
   /// In es, this message translates to:
-  /// **'Traducción en el teléfono'**
+  /// **'Traducción en el dispositivo'**
   String get traduccionEnElTelefono;
 
   /// No description provided for @traduccionEnElTelefonoTexto.
   ///
   /// In es, this message translates to:
-  /// **'Privada: se hace en tu teléfono y, después de bajar el idioma, sin internet.'**
+  /// **'Privada: se hace en tu dispositivo y, después de bajar el idioma, sin internet.'**
   String get traduccionEnElTelefonoTexto;
 
   /// No description provided for @traduccionConIa.
@@ -5948,7 +6002,7 @@ abstract class AppLocalizations {
   /// No description provided for @traduccionConIaTexto.
   ///
   /// In es, this message translates to:
-  /// **'Usa Gemini de Google y tu clave. Las líneas de la letra salen del teléfono.'**
+  /// **'Usa Gemini de Google y tu clave. Las líneas de la letra salen del dispositivo.'**
   String get traduccionConIaTexto;
 
   /// No description provided for @traduccionConIaPreparar.
@@ -6683,6 +6737,54 @@ abstract class AppLocalizations {
   /// **'Claro y tranquilo, como leer un libro.'**
   String get estiloPapelFrase;
 
+  /// No description provided for @estiloMarea.
+  ///
+  /// In es, this message translates to:
+  /// **'Marea'**
+  String get estiloMarea;
+
+  /// No description provided for @estiloMareaFrase.
+  ///
+  /// In es, this message translates to:
+  /// **'Mar de noche: azul profundo, turquesa y vidrio.'**
+  String get estiloMareaFrase;
+
+  /// No description provided for @estiloRecorte.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorte'**
+  String get estiloRecorte;
+
+  /// No description provided for @estiloRecorteFrase.
+  ///
+  /// In es, this message translates to:
+  /// **'Collage de papel: crema, tinta negra y un rojo vivo.'**
+  String get estiloRecorteFrase;
+
+  /// No description provided for @estiloConsola.
+  ///
+  /// In es, this message translates to:
+  /// **'Consola'**
+  String get estiloConsola;
+
+  /// No description provided for @estiloConsolaFrase.
+  ///
+  /// In es, this message translates to:
+  /// **'Una terminal: negro, verde fósforo y letra de máquina.'**
+  String get estiloConsolaFrase;
+
+  /// No description provided for @estiloTocadiscos.
+  ///
+  /// In es, this message translates to:
+  /// **'Tocadiscos'**
+  String get estiloTocadiscos;
+
+  /// No description provided for @estiloTocadiscosFrase.
+  ///
+  /// In es, this message translates to:
+  /// **'Madera, ámbar y la portada girando como un vinilo.'**
+  String get estiloTocadiscosFrase;
+
   /// Botón para confirmar el estilo elegido.
   ///
   /// In es, this message translates to:
@@ -7259,6 +7361,12 @@ abstract class AppLocalizations {
   /// **'El del estilo'**
   String get acentoDelEstilo;
 
+  /// No description provided for @colorNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Color {n}'**
+  String colorNumero(int n);
+
   /// Selector de color: el tono (la rueda de colores).
   ///
   /// In es, this message translates to:
@@ -7625,6 +7733,12 @@ abstract class AppLocalizations {
   /// **'IMPORTAR DESDE UN ENLACE'**
   String get importarDesdeUnEnlace;
 
+  /// Importar por enlace: la página del servicio corta las listas largas.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede que falten canciones: la página pública de {source} solo deja leer las primeras {count}. Para traer la lista entera, usa el archivo que exporta {source}.'**
+  String importarPuedeFaltar(String source, int count);
+
   /// Importar: qué hace el enlace (privacidad).
   ///
   /// In es, this message translates to:
@@ -7694,7 +7808,7 @@ abstract class AppLocalizations {
   /// Cuenta: lo que se leyó.
   ///
   /// In es, this message translates to:
-  /// **'De tu cuenta: {liked} me gusta y {playlists} playlists'**
+  /// **'De tu cuenta: {liked} me gusta y {playlists, plural, =1{1 playlist} other{{playlists} playlists}}'**
   String deTuCuentaMeGustaYPlaylists(int liked, int playlists);
 
   /// Cuenta: volver a leer la cuenta.
@@ -7964,7 +8078,7 @@ abstract class AppLocalizations {
   /// Pie del cartel: totales
   ///
   /// In es, this message translates to:
-  /// **'{tomatoes} tomates · {roses} rosas'**
+  /// **'{tomatoes, plural, =1{1 tomate} other{{tomatoes} tomates}} · {roses, plural, =1{1 rosa} other{{roses} rosas}}'**
   String teatroFunciones(int tomatoes, int roses);
 
   /// Cartel vacío de Tu Teatro
@@ -8096,7 +8210,7 @@ abstract class AppLocalizations {
   /// Explicación de la pregunta de sincronizar
   ///
   /// In es, this message translates to:
-  /// **'Kiji puede leer tus Me gusta y las playlists de tu biblioteca para mostrarlos acá, como mucho cada 12 horas, guardados solo en este dispositivo. Tu cuenta solo cambia cuando tocas «Sincronizar». Lo puedes cambiar cuando quieras en Configuración → Cuenta.'**
+  /// **'Kiji puede leer tus Me gusta y las playlists de tu biblioteca para mostrarlos aquí, como mucho cada 12 horas, guardados solo en este dispositivo. Tu cuenta solo cambia cuando tocas «Sincronizar». Lo puedes cambiar cuando quieras en Configuración → Cuenta.'**
   String get activarSincronizacionNota;
 
   /// Botón: activar la sincronización
@@ -8110,138 +8224,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya tienes la sesión: activa «Sincronizar» en Configuración → Cuenta.'**
   String get conSesionActivaSincronizar;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'YouTube Music de ida y vuelta'**
-  String get novedades09YoutubeTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Tus playlists de YouTube Music en Kiji, con todas las opciones. Lo que cambies se manda a tu cuenta al tocar «Sincronizar», en todas o en cada una. Es opcional.'**
-  String get novedades09YoutubeTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Más rápida'**
-  String get novedades09RapidaTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'La búsqueda ya no se traba y el vidrio tiene refracción de verdad, sin gastar más.'**
-  String get novedades09RapidaTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Abre en menos de un segundo, se desliza sin saltos y usa la mitad de memoria.'**
-  String get novedades09RapidaPcTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Rachas con logros'**
-  String get novedades09RachasTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Tus días seguidos escuchando, tu mejor racha y logros de 3 a 365 días, arriba de Inicio.'**
-  String get novedades09RachasTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Liquid Glass real'**
-  String get novedades09LiquidTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Pruébalo: la barra y el mini-reproductor de vidrio líquido, transparentes y con animaciones tipo agua. Se prende en Configuración → Apariencia.'**
-  String get novedades09LiquidTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Kiji 0.9: más simple y con más para escuchar. Esto es lo mejor:'**
-  String get novedades09Subtitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Biblioteca más simple'**
-  String get novedades09BibliotecaTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Una sola lista: arriba tus playlists, abajo tu música. Tú eliges qué se ve, y la música del teléfono es opcional.'**
-  String get novedades09BibliotecaTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Ecualizador de 10 bandas'**
-  String get novedades09EcualizadorTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Ahora también en Android (Android 9 o más nuevo). Tus ajustes se adaptan solos.'**
-  String get novedades09EcualizadorTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Solo la música'**
-  String get novedades09SponsorTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Salta intros, finales y diálogos de los videos con SponsorBlock. Apagado de fábrica.'**
-  String get novedades09SponsorTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Una playlist entera, sin conexión'**
-  String get novedades09PlaylistTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Descárgala con un toque, con pausa y cancelar.'**
-  String get novedades09PlaylistTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Tarjetas y frase del día'**
-  String get novedades09TarjetasTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Comparte la canción que suena (Sonando ahora, Vinilo o Póster) y lee una frase de escritores, músicos y poetas cada día.'**
-  String get novedades09TarjetasTexto;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'En la PC'**
-  String get novedades09PcTitulo;
-
-  /// Qué hay de nuevo (0.9.0)
-  ///
-  /// In es, this message translates to:
-  /// **'Kiji puede abrirse al encender la computadora, en la bandeja y sin sonar. Y puedes editar el título, el artista, el álbum y la portada de tu música.'**
-  String get novedades09PcTexto;
 
   /// Sonido: Android no pudo crear el ecualizador (aviso suave)
   ///
@@ -8324,7 +8306,7 @@ abstract class AppLocalizations {
   /// Traducción: Gemini en pausa tras un rechazo; se ofrece traducir en el teléfono
   ///
   /// In es, this message translates to:
-  /// **'Gemini no está respondiendo ahora. Puedes traducir en el teléfono mientras tanto.'**
+  /// **'Gemini no está respondiendo ahora. Puedes traducir en el dispositivo mientras tanto.'**
   String get geminiEnPausa;
 
   /// Botón que baja e instala la versión nueva
@@ -8492,7 +8474,7 @@ abstract class AppLocalizations {
   /// Resultado de Leer ahora
   ///
   /// In es, this message translates to:
-  /// **'Leído: {liked} me gusta, {recent} en tu biblioteca y {playlists} playlists'**
+  /// **'Leído: {liked} me gusta, {recent} en tu biblioteca y {playlists, plural, =1{1 playlist} other{{playlists} playlists}}'**
   String leidoDeTuCuenta(int liked, int recent, int playlists);
 
   /// Leer ahora falló (no por la sesión)
@@ -8738,7 +8720,7 @@ abstract class AppLocalizations {
   /// No description provided for @calculadasEnTuTelefono.
   ///
   /// In es, this message translates to:
-  /// **'Calculadas en tu teléfono'**
+  /// **'Calculadas en tu dispositivo'**
   String get calculadasEnTuTelefono;
 
   /// No description provided for @skipSinMusica.
@@ -9268,6 +9250,1794 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Frases de escritores, músicos y poetas de dominio público, elegidas según la hora y lo que escuchas. Todo en el dispositivo.'**
   String get frasesDelDiaNota;
+
+  /// Ruleta Aleatorio de Inicio: no hay ninguna canción posible.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega música o conéctate a internet para girar la ruleta.'**
+  String get ruletaSinCanciones;
+
+  /// Ruleta: la canción ganadora es de la biblioteca («<Canción> · de tu biblioteca»).
+  ///
+  /// In es, this message translates to:
+  /// **'de tu biblioteca'**
+  String get deTuBiblioteca;
+
+  /// Ruleta: la canción ganadora viene de YouTube («<Canción> · nueva en YouTube»).
+  ///
+  /// In es, this message translates to:
+  /// **'nueva en YouTube'**
+  String get nuevaEnYoutube;
+
+  /// Botón redondo de la ruleta Aleatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Girar la ruleta'**
+  String get girarLaRuleta;
+
+  /// Inicio 1.0: título de la constelación de artistas.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus artistas'**
+  String get constelacionDeArtistas;
+
+  /// Constelación: artista parecido que todavía no escuchaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo para ti'**
+  String get nuevoParaTi;
+
+  /// Acceso rápido de Inicio: toda tu biblioteca en orden aleatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Mezclar'**
+  String get mezclar;
+
+  /// Acceso rápido de Inicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Ecualizador'**
+  String get ecualizador;
+
+  /// Acceso rápido y pantalla de estadísticas de escucha.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get estadisticas;
+
+  /// Acceso rápido de Inicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas'**
+  String get descargas;
+
+  /// Acceso rápido de Inicio: cómo está la conexión con YouTube (Salud del Extractor).
+  ///
+  /// In es, this message translates to:
+  /// **'Red'**
+  String get red;
+
+  /// Inicio 1.0: resumen corto de la semana.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu semana'**
+  String get tuSemana;
+
+  /// Tu semana: debajo del número de minutos escuchados.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{minuto} other{minutos}}'**
+  String minutosEscuchados(int count);
+
+  /// Tu semana: debajo del artista que más escuchaste.
+  ///
+  /// In es, this message translates to:
+  /// **'artista top'**
+  String get artistaTop;
+
+  /// Tu semana: debajo de los días seguidos escuchando.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{día de racha} other{días de racha}}'**
+  String diasDeRacha(int count);
+
+  /// Estadísticas: aviso de privacidad arriba de todo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se calcula solo en este dispositivo. Kiji no manda nada a ningún lado.'**
+  String get soloEnEsteDispositivo;
+
+  /// Estadísticas: lectura de una barra del día (TalkBack).
+  ///
+  /// In es, this message translates to:
+  /// **'{p0, plural, =1{1 minuto} other{{p0} minutos}}'**
+  String minutosDelDia(int p0);
+
+  /// Estadísticas.
+  ///
+  /// In es, this message translates to:
+  /// **'{p0, plural, =1{1 minuto} other{{p0} minutos}} en los últimos 7 días'**
+  String minutosEnSieteDias(int p0);
+
+  /// Estadísticas.
+  ///
+  /// In es, this message translates to:
+  /// **'{p0, plural, =1{1 minuto} other{{p0} minutos}} en los últimos 30 días'**
+  String minutosEnTreintaDias(int p0);
+
+  /// Estadísticas: lista de los artistas más escuchados en 30 días.
+  ///
+  /// In es, this message translates to:
+  /// **'Artistas del mes'**
+  String get artistasDelMes;
+
+  /// Estadísticas sin nada registrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay datos: aparecen cuando escuchas música.'**
+  String get todaviaNoHayDatos;
+
+  /// Estadísticas: minutos de un artista.
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} min'**
+  String nMinutos(Object? p0);
+
+  /// Reproductor inmersivo: el arco de progreso (lector de pantalla)
+  ///
+  /// In es, this message translates to:
+  /// **'Posición de la canción'**
+  String get posicionDeLaCancion;
+
+  /// Botón de me gusta del reproductor inmersivo
+  ///
+  /// In es, this message translates to:
+  /// **'Me gusta'**
+  String get meGustaBoton;
+
+  /// Modo del reproductor 1.0
+  ///
+  /// In es, this message translates to:
+  /// **'Reproductor inmersivo'**
+  String get reproductorInmersivo;
+
+  /// Nota del modo inmersivo
+  ///
+  /// In es, this message translates to:
+  /// **'La portada con un arco de progreso, la letra grande y los botones al costado.'**
+  String get reproductorInmersivoNota;
+
+  /// Almacenamiento: error al medir
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo medir el espacio.'**
+  String get noSePudoMedirElEspacio;
+
+  /// Almacenamiento: total
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji ocupa {p0}'**
+  String kijiOcupa(Object? p0);
+
+  /// Almacenamiento: nota de descargas
+  ///
+  /// In es, this message translates to:
+  /// **'Tu música para escuchar sin conexión. Solo se borra desde Descargas, y siempre te pregunta.'**
+  String get descargasNotaAlmacenamiento;
+
+  /// Almacenamiento: caché de audio
+  ///
+  /// In es, this message translates to:
+  /// **'Caché de audio'**
+  String get cacheDeAudio;
+
+  /// Almacenamiento: nota de la caché de audio
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que sonó de YouTube hace poco, para no bajarlo otra vez. Se rehace solo.'**
+  String get cacheDeAudioNota;
+
+  /// Almacenamiento: portadas
+  ///
+  /// In es, this message translates to:
+  /// **'Portadas guardadas'**
+  String get portadasGuardadas;
+
+  /// Almacenamiento: nota de portadas
+  ///
+  /// In es, this message translates to:
+  /// **'Las portadas de lo importado y de tu música. No se limpian: tu música local se quedaría sin portada.'**
+  String get portadasGuardadasNota;
+
+  /// Almacenamiento: temporales
+  ///
+  /// In es, this message translates to:
+  /// **'Archivos temporales'**
+  String get archivosTemporales;
+
+  /// Almacenamiento: nota de temporales
+  ///
+  /// In es, this message translates to:
+  /// **'Restos de descargas a medias y archivos de paso.'**
+  String get archivosTemporalesNota;
+
+  /// Botón limpiar
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get limpiar;
+
+  /// Almacenamiento: confirmación
+  ///
+  /// In es, this message translates to:
+  /// **'¿Limpiar esto?'**
+  String get limpiarEstoPregunta;
+
+  /// Almacenamiento: confirmación, nota
+  ///
+  /// In es, this message translates to:
+  /// **'No se borra tu música ni tus descargas. Lo que se limpie se vuelve a crear cuando haga falta.'**
+  String get limpiarEstoNota;
+
+  /// Almacenamiento: aviso tras limpiar
+  ///
+  /// In es, this message translates to:
+  /// **'Se liberó {p0}.'**
+  String seLibero(Object? p0);
+
+  /// Configuración: entrada de Almacenamiento
+  ///
+  /// In es, this message translates to:
+  /// **'Cuánto ocupa Kiji y qué se puede limpiar.'**
+  String get almacenamientoNota;
+
+  /// PC: tarjeta y pestaña de lo que suena
+  ///
+  /// In es, this message translates to:
+  /// **'Sonando'**
+  String get sonando;
+
+  /// Ajuste de densidad de la interfaz
+  ///
+  /// In es, this message translates to:
+  /// **'Densidad'**
+  String get densidad;
+
+  /// Densidad cómoda
+  ///
+  /// In es, this message translates to:
+  /// **'Cómoda'**
+  String get densidadComoda;
+
+  /// Densidad compacta
+  ///
+  /// In es, this message translates to:
+  /// **'Compacta'**
+  String get densidadCompacta;
+
+  /// Nota del ajuste de densidad
+  ///
+  /// In es, this message translates to:
+  /// **'Cuánto aire hay entre filas y botones.'**
+  String get densidadNota;
+
+  /// PC: panel derecho, pestaña Letra
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar la letra aquí'**
+  String get mostrarLaLetraAqui;
+
+  /// PC: nota de la pestaña Letra
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji la busca solo cuando la pides.'**
+  String get mostrarLaLetraAquiNota;
+
+  /// PC: pestaña Letra sin letra
+  ///
+  /// In es, this message translates to:
+  /// **'No hay letra sincronizada para esta canción.'**
+  String get sinLetraParaEsta;
+
+  /// Sound screen: switch that lowers louder songs
+  ///
+  /// In es, this message translates to:
+  /// **'Volumen parejo'**
+  String get volumenParejo;
+
+  /// Sound screen: explanation of Even volume
+  ///
+  /// In es, this message translates to:
+  /// **'Baja las canciones más fuertes para que todas suenen parecido, también las de YouTube (con el dato de volumen que ya manda YouTube).'**
+  String get volumenParejoNota;
+
+  /// Sound screen: gapless playback switch
+  ///
+  /// In es, this message translates to:
+  /// **'Sin silencios entre canciones'**
+  String get sinSilenciosEntreCanciones;
+
+  /// Sound screen: gapless explanation
+  ///
+  /// In es, this message translates to:
+  /// **'La siguiente entra sin corte, como en un disco en vivo. Solo con la mezcla entre canciones apagada.'**
+  String get sinSilenciosEntreCancionesNota;
+
+  /// Settings: which full-screen player to use
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de reproductor'**
+  String get tipoDeReproductor;
+
+  /// Settings: player style explanation
+  ///
+  /// In es, this message translates to:
+  /// **'Clásico, compacto o inmersivo. Puedes volver al clásico cuando quieras.'**
+  String get tipoDeReproductorNota;
+
+  /// Settings: classic player style
+  ///
+  /// In es, this message translates to:
+  /// **'Clásico'**
+  String get reproductorClasico;
+
+  /// Settings: compact player style
+  ///
+  /// In es, this message translates to:
+  /// **'Compacto'**
+  String get reproductorCompacto;
+
+  /// Settings: immersive player style
+  ///
+  /// In es, this message translates to:
+  /// **'Inmersivo'**
+  String get reproductorInmersivoCorto;
+
+  /// Track info screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha de la pista'**
+  String get fichaDeLaPista;
+
+  /// Track info: quality row
+  ///
+  /// In es, this message translates to:
+  /// **'Calidad'**
+  String get fichaCalidad;
+
+  /// Track info: where the audio comes from
+  ///
+  /// In es, this message translates to:
+  /// **'Fuente'**
+  String get fichaFuente;
+
+  /// Track info: local file source
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo del dispositivo'**
+  String get fichaFuenteLocal;
+
+  /// Track info: downloaded YouTube source
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube Music (descargada)'**
+  String get fichaFuenteDescarga;
+
+  /// Track info: streaming YouTube source
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube Music'**
+  String get fichaFuenteYoutube;
+
+  /// Track info: bitrate row
+  ///
+  /// In es, this message translates to:
+  /// **'Bitrate'**
+  String get fichaBitrate;
+
+  /// Track info: sample rate row
+  ///
+  /// In es, this message translates to:
+  /// **'Frecuencia de muestreo'**
+  String get fichaFrecuencia;
+
+  /// Track info: bit depth row
+  ///
+  /// In es, this message translates to:
+  /// **'Profundidad'**
+  String get fichaBits;
+
+  /// Track info: channels row
+  ///
+  /// In es, this message translates to:
+  /// **'Canales'**
+  String get fichaCanales;
+
+  /// Track info: file size row
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño'**
+  String get fichaTamano;
+
+  /// Track info: file path row
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación'**
+  String get fichaUbicacion;
+
+  /// Track info: quality unknown
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no se sabe: suena una vez y aparece.'**
+  String get fichaSinDatos;
+
+  /// Track info: privacy note
+  ///
+  /// In es, this message translates to:
+  /// **'Todo se calcula en este dispositivo.'**
+  String get fichaCalculadoAqui;
+
+  /// Spectrogram tool name
+  ///
+  /// In es, this message translates to:
+  /// **'Rayos X'**
+  String get rayosX;
+
+  /// X-ray explanation
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra hasta dónde llegan los agudos. Un FLAC hecho desde un MP3 corta antes.'**
+  String get rayosXNota;
+
+  /// Button that computes the spectrogram
+  ///
+  /// In es, this message translates to:
+  /// **'Ver Rayos X'**
+  String get verRayosX;
+
+  /// X-ray in progress
+  ///
+  /// In es, this message translates to:
+  /// **'Analizando 30 segundos de la canción…'**
+  String get rayosXAnalizando;
+
+  /// X-ray unavailable for streaming
+  ///
+  /// In es, this message translates to:
+  /// **'Rayos X necesita el archivo: descárgala o escúchala entera una vez.'**
+  String get rayosXSinArchivo;
+
+  /// X-ray failed
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer el audio de este archivo.'**
+  String get rayosXNoSePudo;
+
+  /// X-ray: cutoff frequency
+  ///
+  /// In es, this message translates to:
+  /// **'Llega hasta {p0}'**
+  String rayosXLlegaHasta(Object? p0);
+
+  /// X-ray verdict genuine
+  ///
+  /// In es, this message translates to:
+  /// **'Probablemente sin pérdida de verdad: tiene agudos hasta arriba.'**
+  String get rayosXGenuino;
+
+  /// X-ray verdict fake lossless
+  ///
+  /// In es, this message translates to:
+  /// **'Probablemente viene de un MP3 o AAC: corta los agudos en {p0}.'**
+  String rayosXFalso(Object? p0);
+
+  /// X-ray verdict lossy file
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo con pérdida: es normal que corte en {p0}.'**
+  String rayosXConPerdida(Object? p0);
+
+  /// X-ray verdict unsure
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede asegurar: corta en {p0}, puede ser la grabación.'**
+  String rayosXDudoso(Object? p0);
+
+  /// Track info: one channel
+  ///
+  /// In es, this message translates to:
+  /// **'Mono'**
+  String get canalMono;
+
+  /// Track info: two channels
+  ///
+  /// In es, this message translates to:
+  /// **'Estéreo'**
+  String get canalEstereo;
+
+  /// Track info: more than two channels
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} canales'**
+  String nCanales(Object? p0);
+
+  /// X-ray: one-line note that the verdict is only an estimate
+  ///
+  /// In es, this message translates to:
+  /// **'Es una estimación: una grabación muy saturada o un máster con filtro puede engañarla.'**
+  String get rayosXEstimacion;
+
+  /// Account screen on Linux, instead of the sign-in button
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión todavía no está en la beta de Linux. La música, las letras y las descargas funcionan sin cuenta.'**
+  String get iniciarSesionNoEnLinux;
+
+  /// Lyrics translation on Linux
+  ///
+  /// In es, this message translates to:
+  /// **'La traducción en el dispositivo todavía no está en la beta de Linux.'**
+  String get traduccionNoEnLinux;
+
+  /// Sound: title of the bit-perfect section
+  ///
+  /// In es, this message translates to:
+  /// **'DAC USB (experimental)'**
+  String get bitPerfectTitulo;
+
+  /// Sound: switch for bit-perfect USB output
+  ///
+  /// In es, this message translates to:
+  /// **'Salida bit-perfect'**
+  String get bitPerfectInterruptor;
+
+  /// Sound: explanation and warning of bit-perfect output
+  ///
+  /// In es, this message translates to:
+  /// **'La música va al DAC sin que Android la mezcle ni la convierta. Mientras está activa no actúan el ecualizador, el 8D, Volumen parejo, la mezcla ni la velocidad. Atención: empieza con el volumen del DAC bajo; el del teléfono puede no tener efecto. Las canciones de 24 bits salen en 16.'**
+  String get bitPerfectNota;
+
+  /// Sound: bit-perfect on, no DAC
+  ///
+  /// In es, this message translates to:
+  /// **'No hay un DAC USB compatible conectado.'**
+  String get bitPerfectSinDac;
+
+  /// Sound: bit-perfect active
+  ///
+  /// In es, this message translates to:
+  /// **'Activa: {khz} en {dac}.'**
+  String bitPerfectActiva(String khz, String dac);
+
+  /// Sound: the DAC does not support the song's rate
+  ///
+  /// In es, this message translates to:
+  /// **'El DAC no acepta {khz} sin cambios: esta canción suena como siempre.'**
+  String bitPerfectNoAcepta(String khz);
+
+  /// Sound: switch for the rotating 8D effect
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido 8D'**
+  String get sonido8d;
+
+  /// Sound: explanation of 8D sound
+  ///
+  /// In es, this message translates to:
+  /// **'La música gira despacio alrededor de tu cabeza. Mejor con auriculares.'**
+  String get sonido8dNota;
+
+  /// Wrapped-style stats screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Tu resumen'**
+  String get tuResumen;
+
+  /// Wrapped: list of past months and years
+  ///
+  /// In es, this message translates to:
+  /// **'Resúmenes anteriores'**
+  String get resumenHistorial;
+
+  /// Wrapped period chip
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get resumenSemana;
+
+  /// Wrapped period chip
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get resumenMes;
+
+  /// Wrapped period chip
+  ///
+  /// In es, this message translates to:
+  /// **'Este año'**
+  String get resumenAno;
+
+  /// Minutes, short
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} min'**
+  String minutosCorto(Object? p0);
+
+  /// Button to share a poster image
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir póster'**
+  String get compartirPoster;
+
+  /// Text shared with the recap poster
+  ///
+  /// In es, this message translates to:
+  /// **'Mi resumen en Kiji ({p0}): {p1, plural, =1{1 minuto} other{{p1} minutos}} de música'**
+  String resumenTexto(Object? p0, int p1);
+
+  /// Wrapped empty state
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay música en este periodo. Escucha algo y vuelve.'**
+  String get resumenVacio;
+
+  /// Wrapped: before the minutes number
+  ///
+  /// In es, this message translates to:
+  /// **'Escuchaste'**
+  String get resumenEscuchaste;
+
+  /// Wrapped: after the minutes number
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{minuto} other{minutos}}'**
+  String resumenMinutos(int count);
+
+  /// Wrapped: active days and artist count
+  ///
+  /// In es, this message translates to:
+  /// **'En {p0, plural, =1{1 día} other{{p0} días}} con música, con {p1, plural, =1{1 artista distinto} other{{p1} artistas distintos}}.'**
+  String resumenDiasYArtistas(int p0, int p1);
+
+  /// Wrapped: top artist kicker
+  ///
+  /// In es, this message translates to:
+  /// **'Tu artista'**
+  String get resumenTuArtista;
+
+  /// Wrapped: top songs kicker
+  ///
+  /// In es, this message translates to:
+  /// **'Tus canciones'**
+  String get resumenTusCanciones;
+
+  /// Queue origin when playing the top songs of a period
+  ///
+  /// In es, this message translates to:
+  /// **'Tu top: {p0}'**
+  String resumenTopDe(Object? p0);
+
+  /// Wrapped: play top songs button
+  ///
+  /// In es, this message translates to:
+  /// **'Escuchar tu top'**
+  String get resumenEscucharTop;
+
+  /// Wrapped: time of day kicker
+  ///
+  /// In es, this message translates to:
+  /// **'Tu momento'**
+  String get resumenTuMomento;
+
+  /// Wrapped: most listening before 6 am
+  ///
+  /// In es, this message translates to:
+  /// **'De madrugada'**
+  String get resumenMadrugada;
+
+  /// Wrapped: most listening 6-12
+  ///
+  /// In es, this message translates to:
+  /// **'Por la mañana'**
+  String get resumenManana;
+
+  /// Wrapped: most listening 12-19
+  ///
+  /// In es, this message translates to:
+  /// **'Por la tarde'**
+  String get resumenTarde;
+
+  /// Wrapped: most listening after 19
+  ///
+  /// In es, this message translates to:
+  /// **'De noche'**
+  String get resumenNoche;
+
+  /// Wrapped: peak listening hour
+  ///
+  /// In es, this message translates to:
+  /// **'Tu hora con más música: {p0}'**
+  String resumenHoraPico(Object? p0);
+
+  /// Wrapped: day with most listening
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mejor día: {p0}, {p1, plural, =1{1 minuto} other{{p1} minutos}}'**
+  String resumenMejorDia(Object? p0, int p1);
+
+  /// Wrapped poster header
+  ///
+  /// In es, this message translates to:
+  /// **'Mi resumen · {p0}'**
+  String resumenPosterTitulo(Object? p0);
+
+  /// Mini mode: no track
+  ///
+  /// In es, this message translates to:
+  /// **'Nada sonando'**
+  String get nadaSonando;
+
+  /// Mini mode: back to the full window
+  ///
+  /// In es, this message translates to:
+  /// **'Ampliar'**
+  String get ampliar;
+
+  /// PC: small always-on-top window
+  ///
+  /// In es, this message translates to:
+  /// **'Modo mini'**
+  String get modoMini;
+
+  /// Setting: pill at the top that shows the new song
+  ///
+  /// In es, this message translates to:
+  /// **'Isla de música'**
+  String get islaDeMusica;
+
+  /// Setting: music island explanation
+  ///
+  /// In es, this message translates to:
+  /// **'Al cambiar de canción, una cápsula arriba muestra cuál suena. Tócala para ver los controles.'**
+  String get islaDeMusicaNota;
+
+  /// Music island screen reader label
+  ///
+  /// In es, this message translates to:
+  /// **'Sonando: {p0}, de {p1}'**
+  String islaSonando(Object? p0, Object? p1);
+
+  /// Car mode: leave
+  ///
+  /// In es, this message translates to:
+  /// **'Salir'**
+  String get salir;
+
+  /// Big-button screen for driving
+  ///
+  /// In es, this message translates to:
+  /// **'Modo auto'**
+  String get modoAuto;
+
+  /// Car mode explanation
+  ///
+  /// In es, this message translates to:
+  /// **'Botones gigantes y el título grande, para usar de un vistazo.'**
+  String get modoAutoNota;
+
+  /// Automatic local mix (brand-like name)
+  ///
+  /// In es, this message translates to:
+  /// **'DJ Kiji'**
+  String get djKiji;
+
+  /// DJ segment announcement
+  ///
+  /// In es, this message translates to:
+  /// **'tus favoritas de estos días'**
+  String get djTusFavoritas;
+
+  /// DJ segment announcement
+  ///
+  /// In es, this message translates to:
+  /// **'algo para redescubrir'**
+  String get djParaRedescubrir;
+
+  /// DJ segment announcement with artist
+  ///
+  /// In es, this message translates to:
+  /// **'más de {p0}'**
+  String djMasDe(Object? p0);
+
+  /// DJ segment announcement
+  ///
+  /// In es, this message translates to:
+  /// **'algo distinto de tu biblioteca'**
+  String get djAlgoDistinto;
+
+  /// DJ Kiji: nothing to mix
+  ///
+  /// In es, this message translates to:
+  /// **'DJ Kiji necesita algo de música: escucha unas canciones o agrega tu biblioteca.'**
+  String get djSinMusica;
+
+  /// Achievement: hours listened
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} h de música'**
+  String logroHoras(Object? p0);
+
+  /// Achievement: distinct artists
+  ///
+  /// In es, this message translates to:
+  /// **'{p0, plural, =1{1 artista} other{{p0} artistas}}'**
+  String logroArtistas(int p0);
+
+  /// Achievement: active days
+  ///
+  /// In es, this message translates to:
+  /// **'{p0, plural, =1{1 día} other{{p0} días}} con música'**
+  String logroDias(int p0);
+
+  /// Achievement earned
+  ///
+  /// In es, this message translates to:
+  /// **'Ganado'**
+  String get logroGanado;
+
+  /// Achievement progress
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} de {p1}'**
+  String logroAvance(Object? p0, Object? p1);
+
+  /// Text shared with an achievement poster
+  ///
+  /// In es, this message translates to:
+  /// **'Logro en Kiji: {p0}'**
+  String logroCompartirTexto(Object? p0);
+
+  /// Achievement poster kicker
+  ///
+  /// In es, this message translates to:
+  /// **'Logro en Kiji'**
+  String get logroNuevo;
+
+  /// Achievement poster: under the number
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{hora de música} other{horas de música}}'**
+  String logroHorasDeMusica(int count);
+
+  /// Achievement poster: under the number
+  ///
+  /// In es, this message translates to:
+  /// **'artistas distintos'**
+  String get logroArtistasDistintos;
+
+  /// Achievement poster: under the number
+  ///
+  /// In es, this message translates to:
+  /// **'días con música'**
+  String get logroDiasConMusica;
+
+  /// Stats section title
+  ///
+  /// In es, this message translates to:
+  /// **'Logros de escucha'**
+  String get logrosDeEscucha;
+
+  /// Subsonic browse: newest albums
+  ///
+  /// In es, this message translates to:
+  /// **'Agregados hace poco'**
+  String get agregadosHacePoco;
+
+  /// Servers screen button
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar servidor'**
+  String get agregarServidor;
+
+  /// Free music search hint
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar discos libres'**
+  String get buscarDiscosLibres;
+
+  /// Subsonic search hint
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en el servidor'**
+  String get buscarEnElServidor;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró esa carpeta en el servidor.'**
+  String get carpetaNoEncontrada;
+
+  /// Empty remote folder
+  ///
+  /// In es, this message translates to:
+  /// **'No hay música aquí.'**
+  String get carpetaSinMusica;
+
+  /// Server kind
+  ///
+  /// In es, this message translates to:
+  /// **'Carpeta compartida (SMB)'**
+  String get carpetaSmb;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get contrasena;
+
+  /// Password helper
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda cifrada, solo en este dispositivo.'**
+  String get contrasenaCifradaNota;
+
+  /// Snackbar
+  ///
+  /// In es, this message translates to:
+  /// **'Servidor guardado. La contraseña no se pudo guardar cifrada: vale hasta cerrar Kiji.'**
+  String get contrasenaSinCifrar;
+
+  /// Password helper when editing
+  ///
+  /// In es, this message translates to:
+  /// **'Déjala vacía para conservar la guardada.'**
+  String get contrasenaVaciaSeConserva;
+
+  /// Free album button
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar FLAC'**
+  String get descargarFlac;
+
+  /// Free album button
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar las que faltan'**
+  String get descargarLasQueFaltan;
+
+  /// Server URL field
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get direccion;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'Esa dirección no es válida.'**
+  String get direccionNoValida;
+
+  /// Free album empty
+  ///
+  /// In es, this message translates to:
+  /// **'Este disco ya no tiene FLAC con una licencia libre.'**
+  String get discoSinFlacLibre;
+
+  /// License label
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio público'**
+  String get dominioPublico;
+
+  /// Dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'Editar servidor'**
+  String get editarServidor;
+
+  /// Snackbar
+  ///
+  /// In es, this message translates to:
+  /// **'La descarga se cortó. Lo que ya bajó queda guardado.'**
+  String get laDescargaSeCorto;
+
+  /// Free music section label
+  ///
+  /// In es, this message translates to:
+  /// **'LOS MÁS ESCUCHADOS'**
+  String get losMasEscuchados;
+
+  /// Library entry and screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Música libre en FLAC'**
+  String get musicaLibreFlac;
+
+  /// Free music intro
+  ///
+  /// In es, this message translates to:
+  /// **'Discos del Internet Archive con licencia Creative Commons o de dominio público, en FLAC. Kiji solo consulta el Internet Archive cuando abres esta sección, sin cuenta ni datos tuyos. Cada disco muestra su licencia: respétala.'**
+  String get musicaLibreNota;
+
+  /// Library entry subtitle
+  ///
+  /// In es, this message translates to:
+  /// **'Internet Archive · licencias libres'**
+  String get musicaLibreSubtitulo;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor respondió, pero no como Subsonic o Navidrome.'**
+  String get noEsUnServidorSubsonic;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (opcional)'**
+  String get nombreOpcional;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar con el servidor. Revisa la dirección y la red.'**
+  String get noSePudoConectarAlServidor;
+
+  /// Free music error
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo consultar el Internet Archive. Revisa la conexión.'**
+  String get noSePudoConsultarElArchivo;
+
+  /// Dialog button
+  ///
+  /// In es, this message translates to:
+  /// **'Probar y guardar'**
+  String get probarYGuardar;
+
+  /// Section label
+  ///
+  /// In es, this message translates to:
+  /// **'RESULTADOS'**
+  String get resultados;
+
+  /// Servers intro
+  ///
+  /// In es, this message translates to:
+  /// **'Tu propia música en tu servidor: Navidrome u otro compatible con Subsonic, una carpeta WebDAV (Nextcloud, un NAS) o una carpeta compartida SMB. Kiji solo se conecta con los que agregas aquí.'**
+  String get servidoresNota;
+
+  /// Library entry subtitle
+  ///
+  /// In es, this message translates to:
+  /// **'Navidrome, Subsonic, WebDAV, SMB'**
+  String get servidoresSubtitulo;
+
+  /// Library entry and screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Servidores y carpetas en red'**
+  String get servidoresYCarpetasEnRed;
+
+  /// Snackbar
+  ///
+  /// In es, this message translates to:
+  /// **'Servidor guardado.'**
+  String get servidorGuardado;
+
+  /// Server kind
+  ///
+  /// In es, this message translates to:
+  /// **'Subsonic / Navidrome'**
+  String get servidorSubsonic;
+
+  /// Free music empty
+  ///
+  /// In es, this message translates to:
+  /// **'No hay discos libres con esa búsqueda.'**
+  String get sinDiscosLibres;
+
+  /// Servers empty
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no agregaste ninguno.'**
+  String get sinServidores;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get tipo;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario'**
+  String get usuario;
+
+  /// Server error
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario o contraseña incorrectos.'**
+  String get usuarioOContrasenaIncorrectos;
+
+  /// Link button
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en el Internet Archive'**
+  String get verEnInternetArchive;
+
+  /// Link button
+  ///
+  /// In es, this message translates to:
+  /// **'Ver licencia'**
+  String get verLicencia;
+
+  /// Snackbar
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 canción descargada} other{{count} canciones descargadas}}'**
+  String discoDescargado(num count);
+
+  /// Free album license row
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia: {license}'**
+  String licenciaDelDisco(String license);
+
+  /// Button: opens Last.fm auth page
+  ///
+  /// In es, this message translates to:
+  /// **'Autorizar en Last.fm'**
+  String get autorizarEnLastFm;
+
+  /// Button
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar mi clave de API'**
+  String get cambiarMiClaveDeApi;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Clave de API (API key)'**
+  String get claveDeApi;
+
+  /// Link to Last.fm API account page
+  ///
+  /// In es, this message translates to:
+  /// **'Crear una clave'**
+  String get crearUnaClave;
+
+  /// Error
+  ///
+  /// In es, this message translates to:
+  /// **'Last.fm todavía no recibió tu autorización. Autoriza en la página y vuelve a tocar.'**
+  String get lastFmAunSinAutorizar;
+
+  /// Own API key note
+  ///
+  /// In es, this message translates to:
+  /// **'Tu clave se guarda cifrada, solo en este dispositivo, y solo se usa para hablar con Last.fm.'**
+  String get lastFmClavePropiaNota;
+
+  /// Last.fm notice
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado de fábrica. Si lo conectas, cada canción que escuches hasta la mitad (o 4 minutos) se manda a tu cuenta de Last.fm: artista, título, álbum, duración y hora. Nada más. Va directo de tu dispositivo a Last.fm, un servicio externo con su propia política de privacidad; Kiji no guarda nada fuera de tu dispositivo. Puedes desconectarlo cuando quieras.'**
+  String get lastFmExplicacion;
+
+  /// Error
+  ///
+  /// In es, this message translates to:
+  /// **'Last.fm no respondió. Revisa la conexión y prueba otra vez.'**
+  String get lastFmNoRespondio;
+
+  /// No built-in key
+  ///
+  /// In es, this message translates to:
+  /// **'Last.fm se conecta con tu propia clave de API (Kiji no trae una). Es gratis: 1) toca «Crear una clave» e inicia sesión en Last.fm; 2) completa el formulario (nombre de la aplicación: Kiji; lo demás puede quedar vacío); 3) copia aquí la «API key» y el «Shared secret»; 4) toca «Autorizar en Last.fm».'**
+  String get lastFmSinClave;
+
+  /// Auth step 2
+  ///
+  /// In es, this message translates to:
+  /// **'Se abrió Last.fm en el navegador. Autoriza a Kiji allí y después vuelve y toca el botón.'**
+  String get lastFmVuelveCuandoAutorices;
+
+  /// Settings tile title
+  ///
+  /// In es, this message translates to:
+  /// **'Scrobbling a Last.fm'**
+  String get scrobblingLastFm;
+
+  /// Settings tile subtitle
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado. Opcional: lo que escuchas, en tu cuenta de Last.fm'**
+  String get scrobblingLastFmNota;
+
+  /// Field label
+  ///
+  /// In es, this message translates to:
+  /// **'Secreto compartido (shared secret)'**
+  String get secretoCompartido;
+
+  /// Button
+  ///
+  /// In es, this message translates to:
+  /// **'Clave de API'**
+  String get usarMiPropiaClaveDeApi;
+
+  /// Button
+  ///
+  /// In es, this message translates to:
+  /// **'Ya autoricé a Kiji'**
+  String get yaAutoriceEnLastFm;
+
+  /// No description provided for @temaEnVivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema en vivo'**
+  String get temaEnVivo;
+
+  /// No description provided for @temaEnVivoNota.
+  ///
+  /// In es, this message translates to:
+  /// **'El fondo late con la música que suena. Con canciones en el dispositivo sigue su volumen real; con las de internet, respira a un ritmo tranquilo. Gasta un poco más de batería.'**
+  String get temaEnVivoNota;
+
+  /// No description provided for @temaEnVivoSoloAurora.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo en los estilos con aurora: Nocturne, Marea y Tocadiscos.'**
+  String get temaEnVivoSoloAurora;
+
+  /// Botón: aplicar un tema.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get aplicar;
+
+  /// Título de la tienda de temas de la comunidad (gratis).
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda de estilos'**
+  String get tiendaDeEstilos;
+
+  /// No description provided for @tiendaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Temas de la comunidad, gratis. Solo traen colores, una de las fuentes incluidas y, si quieren, un fondo: nunca código. Kiji revisa cada uno (también que el texto se lea) antes de aplicarlo, y siempre puedes deshacerlo.'**
+  String get tiendaNota;
+
+  /// No description provided for @tiendaCatalogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo'**
+  String get tiendaCatalogo;
+
+  /// No description provided for @tiendaDesdeArchivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Instalar desde un archivo (.kijitheme)'**
+  String get tiendaDesdeArchivo;
+
+  /// No description provided for @tiendaNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'El catálogo no está disponible ahora (sin conexión o todavía sin temas). Puedes instalar uno desde un archivo.'**
+  String get tiendaNoDisponible;
+
+  /// No description provided for @tiendaVacia.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay temas en el catálogo.'**
+  String get tiendaVacia;
+
+  /// No description provided for @tiendaNoSePudoInstalar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo instalar ese tema. Prueba más tarde.'**
+  String get tiendaNoSePudoInstalar;
+
+  /// No description provided for @tiendaConFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'Con imagen de fondo'**
+  String get tiendaConFondo;
+
+  /// No description provided for @tiendaEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'En uso'**
+  String get tiendaEnUso;
+
+  /// No description provided for @tiendaCompartir.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Hiciste uno? Exporta tu estilo como .kijitheme y proponlo en la carpeta themes del repositorio de Kiji: se revisa antes de entrar al catálogo.'**
+  String get tiendaCompartir;
+
+  /// No description provided for @temaNoSeLee.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese tema no se aplicó: con sus colores el texto no se leería bien.'**
+  String get temaNoSeLee;
+
+  /// No description provided for @tiendaTemaActivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema de la comunidad: {name}'**
+  String tiendaTemaActivo(String name);
+
+  /// No description provided for @tiendaPor.
+  ///
+  /// In es, this message translates to:
+  /// **'por {author}'**
+  String tiendaPor(String author);
+
+  /// No description provided for @iconoDeLaApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ícono de la app'**
+  String get iconoDeLaApp;
+
+  /// No description provided for @iconoDeLaAppDescripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'El de siempre, a juego con el estilo o uno de los paquetes'**
+  String get iconoDeLaAppDescripcion;
+
+  /// No description provided for @iconoDeLaAppNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia el ícono de la ventana y de la barra de tareas al momento.'**
+  String get iconoDeLaAppNota;
+
+  /// No description provided for @iconoDeLaAppNotaAndroid.
+  ///
+  /// In es, this message translates to:
+  /// **'El ícono cambia cuando sales de Kiji y no suena música (en algunos teléfonos el lanzador tarda un poco).'**
+  String get iconoDeLaAppNotaAndroid;
+
+  /// No description provided for @iconoDeSiempre.
+  ///
+  /// In es, this message translates to:
+  /// **'El de siempre'**
+  String get iconoDeSiempre;
+
+  /// No description provided for @paqueteIconosKiji.
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji'**
+  String get paqueteIconosKiji;
+
+  /// No description provided for @paqueteIconosEstilos.
+  ///
+  /// In es, this message translates to:
+  /// **'Estilos'**
+  String get paqueteIconosEstilos;
+
+  /// No description provided for @paqueteIconosNeon.
+  ///
+  /// In es, this message translates to:
+  /// **'Neón'**
+  String get paqueteIconosNeon;
+
+  /// No description provided for @paqueteIconosMinimal.
+  ///
+  /// In es, this message translates to:
+  /// **'Minimal'**
+  String get paqueteIconosMinimal;
+
+  /// No description provided for @paqueteIconosPastel.
+  ///
+  /// In es, this message translates to:
+  /// **'Pastel'**
+  String get paqueteIconosPastel;
+
+  /// No description provided for @telefonoSincronizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono sincronizado'**
+  String get telefonoSincronizado;
+
+  /// No description provided for @sincTituloPc.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar con el teléfono'**
+  String get sincTituloPc;
+
+  /// No description provided for @sincTituloTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar con la PC'**
+  String get sincTituloTelefono;
+
+  /// No description provided for @sincResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Playlists, «Me gusta», rachas y estadísticas por tu Wi‑Fi, sin nube'**
+  String get sincResumen;
+
+  /// No description provided for @sincNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji del teléfono y Kiji de la PC se hablan directo por la red de tu casa, con la conexión cifrada. Sin servidores ni cuentas: nada sale de tu red.'**
+  String get sincNota;
+
+  /// No description provided for @sincPrenderPc.
+  ///
+  /// In es, this message translates to:
+  /// **'Permitir que el teléfono se conecte'**
+  String get sincPrenderPc;
+
+  /// No description provided for @sincPrenderPcNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo mientras Kiji está abierto. Si Windows pregunta, permite las redes privadas.'**
+  String get sincPrenderPcNota;
+
+  /// No description provided for @sincAutomatica.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar al abrir Kiji'**
+  String get sincAutomatica;
+
+  /// No description provided for @sincAutomaticaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Si la PC está encendida y en la misma red.'**
+  String get sincAutomaticaNota;
+
+  /// No description provided for @sincEmparejar.
+  ///
+  /// In es, this message translates to:
+  /// **'Emparejar'**
+  String get sincEmparejar;
+
+  /// No description provided for @sincEmparejarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Emparejar con esta PC?'**
+  String get sincEmparejarTitulo;
+
+  /// No description provided for @sincEmparejarCon.
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji va a sincronizar tus playlists, «Me gusta», rachas y estadísticas con «{name}». Acepta solo si acabas de leer el código en tu propia PC.'**
+  String sincEmparejarCon(String name);
+
+  /// No description provided for @sincEmparejado.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo: el teléfono y la PC están emparejados.'**
+  String get sincEmparejado;
+
+  /// No description provided for @sincNoSePudoEmparejar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar con la PC. Revisa que los dos estén en la misma red y que Kiji esté abierto en la PC.'**
+  String get sincNoSePudoEmparejar;
+
+  /// No description provided for @sincCodeInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese código no es de Kiji. Revísalo en la PC.'**
+  String get sincCodeInvalido;
+
+  /// No description provided for @sincNoSePudo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo sincronizar. Revisa que la PC esté encendida, con Kiji abierto y en la misma red.'**
+  String get sincNoSePudo;
+
+  /// No description provided for @sincListo.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Todo estaba al día} =1{Sincronizado: 1 novedad} other{Sincronizado: {count} novedades}}'**
+  String sincListo(int count);
+
+  /// No description provided for @sincDesemparejar.
+  ///
+  /// In es, this message translates to:
+  /// **'Desemparejar'**
+  String get sincDesemparejar;
+
+  /// No description provided for @sincDesemparejarNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejan de sincronizarse y se borra la clave. Lo que ya se sincronizó se queda en los dos. Para volver a emparejar hace falta un código nuevo.'**
+  String get sincDesemparejarNota;
+
+  /// No description provided for @sincEmparejadoCon.
+  ///
+  /// In es, this message translates to:
+  /// **'Emparejado con {name}'**
+  String sincEmparejadoCon(String name);
+
+  /// No description provided for @sincTodaviaNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no se sincronizó'**
+  String get sincTodaviaNo;
+
+  /// No description provided for @sincUltima.
+  ///
+  /// In es, this message translates to:
+  /// **'{ago} · {count, plural, =0{sin novedades} =1{1 novedad} other{{count} novedades}}'**
+  String sincUltima(String ago, int count);
+
+  /// No description provided for @sincAhora.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar ahora'**
+  String get sincAhora;
+
+  /// No description provided for @sincVerCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el código'**
+  String get sincVerCodigo;
+
+  /// No description provided for @sincOcultarCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar el código'**
+  String get sincOcultarCodigo;
+
+  /// No description provided for @sincSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta PC no está conectada a una red. Conéctala al Wi‑Fi o por cable y vuelve a abrir esta pantalla.'**
+  String get sincSinRed;
+
+  /// No description provided for @sincComoEmparejarTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'En la PC, abre Kiji → Configuración → Sincronizar con el teléfono. Lee el código QR con la cámara de tu teléfono, o escribe aquí el código que aparece debajo.'**
+  String get sincComoEmparejarTelefono;
+
+  /// No description provided for @sincCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de la PC'**
+  String get sincCodigo;
+
+  /// No description provided for @sincComoEmparejarPc.
+  ///
+  /// In es, this message translates to:
+  /// **'Lee este código con la cámara del teléfono, conectado a la misma red. No lo compartas: con él, cualquiera en tu red podría emparejarse.'**
+  String get sincComoEmparejarPc;
+
+  /// No description provided for @sincOCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'O escríbelo en Kiji del teléfono (Configuración → Sincronizar con la PC):'**
+  String get sincOCodigo;
+
+  /// No description provided for @sincQueSeSincroniza.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se sincroniza'**
+  String get sincQueSeSincroniza;
+
+  /// No description provided for @sincSiempre.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre: playlists, «Me gusta», rachas y estadísticas. Los ajustes, solo si los eliges; se activan en los dos equipos.'**
+  String get sincSiempre;
+
+  /// No description provided for @sincGrupoApariencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get sincGrupoApariencia;
+
+  /// No description provided for @sincGrupoAparienciaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Estilo, tema, colores y tipografía'**
+  String get sincGrupoAparienciaNota;
+
+  /// No description provided for @sincGrupoReproduccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Reproducción'**
+  String get sincGrupoReproduccion;
+
+  /// No description provided for @sincGrupoReproduccionNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Mezcla entre canciones, sin silencios y Volumen parejo'**
+  String get sincGrupoReproduccionNota;
+
+  /// No description provided for @sincNuncaBorra.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar suma, no borra. Si cambiaste la misma playlist en los dos equipos, queda la versión más reciente. Las canciones guardadas como archivo suenan si el otro equipo también las tiene.'**
+  String get sincNuncaBorra;
+
+  /// No description provided for @bienvenidaPrueba.
+  ///
+  /// In es, this message translates to:
+  /// **'Para empezar'**
+  String get bienvenidaPrueba;
+
+  /// No description provided for @bienvenidaPruebaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Tres cosas que vale la pena probar primero.'**
+  String get bienvenidaPruebaNota;
+
+  /// No description provided for @bienvenidaPrueba1Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Gira la ruleta'**
+  String get bienvenidaPrueba1Titulo;
+
+  /// No description provided for @bienvenidaPrueba1Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No sabes qué poner? «Aleatorio», en Inicio, elige por ti. Y DJ Kiji arma una mezcla con lo que escuchas.'**
+  String get bienvenidaPrueba1Texto;
+
+  /// No description provided for @bienvenidaPrueba2Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu resumen, cuando quieras'**
+  String get bienvenidaPrueba2Titulo;
+
+  /// No description provided for @bienvenidaPrueba2Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus artistas, tus canciones y tus horas de la semana, el mes o el año. Se calcula aquí y no sale de tu dispositivo.'**
+  String get bienvenidaPrueba2Texto;
+
+  /// No description provided for @bienvenidaPrueba3Titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hazlo tuyo'**
+  String get bienvenidaPrueba3Titulo;
+
+  /// No description provided for @bienvenidaPrueba3Texto.
+  ///
+  /// In es, this message translates to:
+  /// **'Siete estilos y temas de la comunidad. En el siguiente paso eliges el tuyo.'**
+  String get bienvenidaPrueba3Texto;
+
+  /// No description provided for @novedades10Subtitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji 1.0 ya está aquí. Esto es lo mejor:'**
+  String get novedades10Subtitulo;
+
+  /// No description provided for @novedades10RuletaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Gira la ruleta'**
+  String get novedades10RuletaTitulo;
+
+  /// No description provided for @novedades10RuletaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El Inicio nuevo empieza con «Aleatorio»: gíralo y Kiji elige por ti. Debajo, tus artistas y tu semana.'**
+  String get novedades10RuletaTexto;
+
+  /// No description provided for @novedades10InmersivoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reproductor inmersivo'**
+  String get novedades10InmersivoTitulo;
+
+  /// No description provided for @novedades10InmersivoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'La pantalla toma los colores de la portada. Actívalo en Configuración → Reproductor; mientras tanto, sigue el tuyo.'**
+  String get novedades10InmersivoTexto;
+
+  /// No description provided for @novedades10ResumenTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu resumen y DJ Kiji'**
+  String get novedades10ResumenTitulo;
+
+  /// No description provided for @novedades10ResumenTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus artistas, canciones y horas por semana, mes o año, y una mezcla hecha con lo que escuchas. Todo se calcula aquí.'**
+  String get novedades10ResumenTexto;
+
+  /// No description provided for @novedades10SincTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono y PC, en sincronía'**
+  String get novedades10SincTitulo;
+
+  /// No description provided for @novedades10SincTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Playlists, «Me gusta» y rachas por tu Wi‑Fi, cifradas y sin nube. Se empareja con un código, en Configuración.'**
+  String get novedades10SincTexto;
+
+  /// No description provided for @novedades10EstilosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Siete estilos'**
+  String get novedades10EstilosTitulo;
+
+  /// No description provided for @novedades10EstilosTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegan Marea, Recorte, Consola y Tocadiscos, y temas de la comunidad para instalar.'**
+  String get novedades10EstilosTexto;
+
+  /// No description provided for @novedades10SonidoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor sonido'**
+  String get novedades10SonidoTitulo;
+
+  /// No description provided for @novedades10SonidoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin silencios entre canciones, Volumen parejo, y Rayos X para ver la calidad real de un archivo.'**
+  String get novedades10SonidoTexto;
+
+  /// No description provided for @novedades10FuentesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de dónde escuchar'**
+  String get novedades10FuentesTitulo;
+
+  /// No description provided for @novedades10FuentesTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Música libre en FLAC del Internet Archive, y tu propio servidor Navidrome o WebDAV. En la Biblioteca.'**
+  String get novedades10FuentesTexto;
+
+  /// No description provided for @novedades10AndroidTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Isla, modo auto y widgets'**
+  String get novedades10AndroidTitulo;
+
+  /// No description provided for @novedades10AndroidTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Un aviso con controles al cambiar de canción, botones gigantes para el auto, y widgets e íconos nuevos.'**
+  String get novedades10AndroidTexto;
+
+  /// No description provided for @novedades10PcTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'En la PC'**
+  String get novedades10PcTitulo;
+
+  /// No description provided for @novedades10PcTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo mini siempre encima, isla de música, panel con la letra y la cola, y listas en columnas.'**
+  String get novedades10PcTexto;
+
+  /// Tarjeta para compartir: formato vertical 9:16, para historias.
+  ///
+  /// In es, this message translates to:
+  /// **'Historia'**
+  String get formatoHistoria;
+
+  /// No description provided for @formatoPublicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación'**
+  String get formatoPublicacion;
+
+  /// No description provided for @formatoCuadrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadrado'**
+  String get formatoCuadrado;
 }
 
 class _AppLocalizationsDelegate

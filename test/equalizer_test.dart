@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/equalizer/data/equalizer_engine.dart';
@@ -50,6 +51,24 @@ class _FakeMonitor extends AudioOutputMonitor {
   Future<AudioOutputKind> current() async => output;
   @override
   Stream<AudioOutputKind> get changes => controller.stream;
+}
+
+/// Las capacidades del teléfono llegan justo mientras se lee la salida de audio.
+class _LateCapsEngine extends FakeSoundEngine {
+  final ready = Completer<void>();
+  @override
+  Future<SoundCapabilities> capabilities() => ready.future.then((_) => caps);
+}
+
+class _SlowMonitor extends _FakeMonitor {
+  _SlowMonitor(super.output, this.engine);
+  final _LateCapsEngine engine;
+  @override
+  Future<AudioOutputKind> current() async {
+    engine.ready.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    return output;
+  }
 }
 
 // Deja correr los microtasks y futures pendientes (carga y aplicación).
@@ -225,6 +244,29 @@ void main() {
       await engine.apply(const SoundMix(enabled: true, gains: [1]));
       expect(applied, 'equalizer=f=31:t=o:w=1:g=1.0');
     });
+
+    test('8D en la PC: sin tocar los filtros de mpv, solo cuando cambia, y al cerrar queda apagado', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      const channel = MethodChannel('kiji/spatial');
+      final calls = <Object?>[];
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method == 'set' ? call.arguments : call.method);
+        return call.method == 'available' ? true : null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      String? filters = 'sin llamar';
+      final engine = MpvSoundEngine(setEffects: (effects) async => filters = effects, spatialChannel: channel);
+      expect((await engine.capabilities()).spatial, isTrue);
+      await engine.apply(const SoundMix(enabled: true, gains: []));
+      await engine.apply(const SoundMix(enabled: true, gains: [], spatial: true));
+      await engine.apply(const SoundMix(enabled: true, gains: [], spatial: true, bass: 0));
+      expect(filters, isNull);
+      await engine.apply(const SoundMix(enabled: false, gains: [], spatial: true)); // «Efectos» apagado
+      await engine.apply(const SoundMix(enabled: true, gains: [], spatial: true));
+      await engine.dispose();
+      expect(calls, ['available', true, false, true, false]);
+    });
   });
 
   group('EqualizerNotifier', () {
@@ -257,6 +299,29 @@ void main() {
       expect(c.read(equalizerProvider).settings.enabled, isFalse);
       expect(c.read(equalizerProvider).settings.profileFor(AudioOutputKind.speaker).presetId, 'bass');
       expect(engine.enabled, isFalse);
+    });
+
+    test('Sonido 8D: apagado de fábrica, solo con efectos encendidos y solo donde hay cómo hacerlo', () async {
+      final engine = FakeSoundEngine(caps: const SoundCapabilities(bass: true, reverb: true, spatial: true));
+      final c = container(engine, _FakeMonitor(AudioOutputKind.speaker));
+      final eq = c.read(equalizerProvider.notifier);
+      c.read(equalizerProvider);
+      await _settle();
+      expect(c.read(equalizerProvider).settings.spatial, isFalse);
+      expect(engine.last?.spatial ?? false, isFalse);
+      await eq.setEnabled(true);
+      await eq.setSpatial(true);
+      expect(engine.last!.spatial, isTrue);
+      expect(EqualizerSettings.fromJson(c.read(equalizerProvider).settings.toJson()).spatial, isTrue);
+
+      // La PC (sin 8D): aunque quede guardado, no se pide.
+      final pc = FakeSoundEngine();
+      final c2 = container(pc, _FakeMonitor(AudioOutputKind.speaker));
+      c2.read(equalizerProvider);
+      await _until(() => pc.last != null);
+      await _settle();
+      expect(c2.read(equalizerProvider).settings.spatial, isTrue);
+      expect(pc.last!.spatial, isFalse);
     });
 
     test('apagado de fábrica: no cambia el sonido', () async {
@@ -362,6 +427,22 @@ void main() {
       expect(c.read(equalizerProvider).settings.reverb, ReverbMode.stadium, reason: 'queda elegida igual');
       eq.audioSessionChanged(42);
       expect(engine.session, 42);
+    });
+
+    test('lo que tiene el teléfono no se pierde si la salida de audio tarda en leerse', () async {
+      // Pasaba en Android: las capacidades llegaban mientras se leía la salida, y se pisaban con el estado viejo.
+      // Las secciones de bajos, reverb y 8D desaparecían hasta volver a abrir Kiji.
+      final engine = _LateCapsEngine();
+      final c = container(engine, _SlowMonitor(AudioOutputKind.speaker, engine));
+      final eq = c.read(equalizerProvider.notifier);
+      c.read(equalizerProvider);
+      await eq.loaded;
+      await eq.setBass(1);
+      final state = c.read(equalizerProvider);
+      expect(state.capabilities.bass, isTrue);
+      expect(state.bands, isNotNull);
+      expect(state.headroom, lessThan(1), reason: 'con los bajos al máximo hace falta margen');
+      expect(engine.last?.bass, 1);
     });
 
     test('velocidad y tono vuelven a lo normal con otra canción, salvo que se mantengan', () async {

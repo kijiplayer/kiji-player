@@ -4,12 +4,14 @@
 // de filtros de mpv (`af`), para que media_kit no la pise al cambiar el tono, y la lista de
 // reproductores vivos para aplicarles los efectos a todos (también al de la mezcla), y mpv sin cargar
 // archivos junto al audio (la letra <id>.lrc lo hacía fallar). Sin nombre de
-// biblioteca (`library;`), que el análisis de Kiji marca como innecesario.
+// biblioteca (`library;`), que el análisis de Kiji marca como innecesario. Un archivo que no abre
+// termina la carga con error (antes quedaba esperando para siempre).
 
 library;
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 import 'package:logging/logging.dart';
@@ -19,6 +21,14 @@ import 'src/set_property.dart';
 /// An [AudioPlayerPlatform] which wraps `package:media_kit`'s [Player]
 class MediaKitPlayer extends AudioPlayerPlatform {
   static const kErrorCode = 1;
+
+  /// Kiji: los errores de mpv con los que un archivo no llega a abrir.
+  static bool stopsLoading(String error) =>
+      error.startsWith('Failed to open') ||
+      error.startsWith('Failed to recognize') ||
+      error.startsWith('No video or audio streams') ||
+      error.startsWith('Cannot open') ||
+      error.startsWith('tcp:');
 
   /// `package:media_kit`'s [Player]
   late final Player _player;
@@ -99,12 +109,19 @@ class MediaKitPlayer extends AudioPlayerPlatform {
   /// Kiji: que mpv no busque archivos junto al audio (ver el constructor).
   static const mpvNoSiblingFiles = {'sub-auto': 'no', 'audio-file-auto': 'no', 'cover-art-auto': 'no'};
 
+  /// Kiji: la caché de mpv, solo en memoria (en disco fallaba en Windows, «Failed to create file cache», y Kiji ya
+  /// tiene la suya).
+  static const mpvCache = {'cache-on-disk': 'no'};
+
   MediaKitPlayer(super.id) {
     live.add(this);
     _player = Player(
         configuration: PlayerConfiguration(
       // Kiji: el tono lo maneja [applyAudio] (con `pitch: true`, media_kit reescribe `af`).
       pitch: false,
+      // Kiji: con `false`, media_kit pide la opción `osc`, que esta libmpv no trae (un error en el registro por canción).
+      // libmpv no dibuja controles por su cuenta.
+      osc: true,
       protocolWhitelist: JustAudioMediaKit.protocolWhitelist,
       title: JustAudioMediaKit.title,
       bufferSize: JustAudioMediaKit.bufferSize,
@@ -123,7 +140,7 @@ class MediaKitPlayer extends AudioPlayerPlatform {
     // mismo nombre). Desde la 0.8.2 cada descarga tiene su letra al lado (<id>.lrc): mpv la abría
     // como subtítulo externo, fallaba ("Can not open external file") y la canción no sonaba.
     // Kiji muestra las letras por su cuenta: mpv solo tiene que abrir el audio.
-    for (final option in mpvNoSiblingFiles.entries) {
+    for (final option in {...mpvNoSiblingFiles, ...mpvCache}.entries) {
       unawaited(setProperty(_player, option.key, option.value));
     }
 
@@ -205,7 +222,19 @@ class MediaKitPlayer extends AudioPlayerPlatform {
       }),
       _player.stream.error.listen((error) {
         final errorUri = RegExp(r'Failed to open (.*)\.').firstMatch(error)?[1];
-        if (errorUri == null || errorUri == _currentMedia?.uri) {
+        if (_processingState == ProcessingStateMessage.loading) {
+          // Kiji (1.0): un archivo que no abre termina la carga con error. Antes la carga quedaba esperando para
+          // siempre y la cola se detenía. Lo demás (una portada incluida dañada) no impide que suene.
+          if (stopsLoading(error) && (errorUri == null || errorUri == _currentMedia?.uri)) {
+            _processingState = ProcessingStateMessage.idle;
+            _errorCode = kErrorCode;
+            _errorMessage = error;
+            _updatePlaybackEvent();
+            if (_loadCompleter?.isCompleted == false) {
+              _loadCompleter?.completeError(PlatformException(code: '$kErrorCode', message: error));
+            }
+          }
+        } else if (errorUri == null || errorUri == _currentMedia?.uri) {
           _processingState = ProcessingStateMessage.idle;
           _errorCode = kErrorCode;
           _errorMessage = error;
@@ -286,11 +315,23 @@ class MediaKitPlayer extends AudioPlayerPlatform {
     ));
   }
 
+  /// Kiji (1.0): la carga en curso ya no importa (empezó otra, o se cierra el reproductor) y termina «abortada», como
+  /// en Android. Antes quedaba esperando para siempre.
+  void _abortLoad() {
+    final pending = _loadCompleter;
+    _loadCompleter = null;
+    if (pending != null && !pending.isCompleted) pending.completeError(_aborted);
+  }
+
+  static final _aborted = PlatformException(code: 'abort', message: 'Loading aborted');
+
   @override
   Future<LoadResponse> load(LoadRequest request) async {
     _logger.finest('load(${request.toMap()})');
+    _abortLoad();
     _mediaOpened = false;
-    _loadCompleter = Completer();
+    // Kiji: el error puede llegar antes de que load() espere el resultado.
+    final completer = _loadCompleter = Completer<Duration?>()..future.ignore();
     _currentIndex = request.initialIndex ?? 0;
     _bufferedPosition = Duration.zero;
     _position = Duration.zero;
@@ -314,6 +355,8 @@ class MediaKitPlayer extends AudioPlayerPlatform {
       _logger.finest('playable is ${playable.toString()}');
       await _player.open(playable, play: _playing);
     }
+    // Kiji: empezó otra carga mientras abría; esta ya no toca nada (le ponía su posición a la otra).
+    if (!identical(completer, _loadCompleter)) throw _aborted;
     _mediaOpened = true;
 
     if (request.initialPosition != null) {
@@ -321,8 +364,7 @@ class MediaKitPlayer extends AudioPlayerPlatform {
     }
 
     _updatePlaybackEvent();
-    final duration = await _loadCompleter?.future;
-    return LoadResponse(duration: duration);
+    return LoadResponse(duration: await completer.future);
   }
 
   @override
@@ -460,6 +502,7 @@ class MediaKitPlayer extends AudioPlayerPlatform {
   Future<void> release() async {
     _logger.info('releasing player resources');
     live.remove(this); // Kiji
+    _abortLoad();
     _mediaOpened = false;
     await _player.dispose();
     // cancel all stream subscriptions

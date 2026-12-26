@@ -20,6 +20,7 @@ import 'download_status.dart';
 import '../../../widgets/list_search_field.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Sección "Descargadas" de la Biblioteca: lo que se puede escuchar sin
 /// conexión, cuánto ocupa, y las opciones de descarga.
@@ -34,7 +35,7 @@ class DownloadsScreen extends ConsumerWidget {
     final count = ref.watch(downloadsProvider.select((d) => d.completed.length));
     return Scaffold(
       appBar: AppBar(
-        title: Text(tx.descargadas),
+        title: BarTitle(tx.descargadas),
         actions: [
           if (count > 0)
             IconButton(

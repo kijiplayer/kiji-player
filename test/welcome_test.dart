@@ -78,17 +78,17 @@ void main() {
     }
   }
 
-  testWidgets('Cinco pantallas, "Saltar" en todas y "Empezar" al final (y queda anotado)', (tester) async {
+  testWidgets('Seis pantallas, "Saltar" en todas y "Empezar" al final (y queda anotado)', (tester) async {
     await tester.pumpWidget(app());
     await tester.tap(find.text('abrir'));
     await settle(tester);
 
-    final pages = ['Hola', 'Qué es Kiji', 'La historia', 'A tu gusto', 'Kiji no recopila nada'];
+    final pages = ['Hola', 'Qué es Kiji', 'Para empezar', 'La historia', 'A tu gusto', 'Kiji no recopila nada'];
     for (var i = 0; i < pages.length; i++) {
       expect(find.text('Saltar'), findsOneWidget, reason: 'pantalla ${i + 1}');
       if (i > 0) expect(find.text(pages[i]), findsOneWidget);
       // La historia va sin etiqueta de borrador.
-      if (i == 2) expect(find.textContaining('BORRADOR'), findsNothing);
+      if (i == 3) expect(find.textContaining('BORRADOR'), findsNothing);
       if (i < pages.length - 1) {
         await tester.tap(find.text('Siguiente'));
         await settle(tester);
@@ -122,7 +122,7 @@ void main() {
       await tester.pumpWidget(app());
       await tester.tap(find.text('abrir'));
       await settle(tester);
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 5; i++) {
         await tester.tap(find.text(tx.bienvenidaSiguiente));
         await settle(tester);
       }

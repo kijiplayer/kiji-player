@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/track.dart';
 import '../../providers/appearance_provider.dart';
 import '../../theme/kiji_tokens.dart';
+import '../../widgets/nocturne/ornament_loop.dart';
 import '../../widgets/album_cover.dart';
 
 /// "Vidrio de museo" de Grafito: el fondo del reproductor, el grano, el brillo al abrir, la
@@ -115,7 +116,8 @@ class MuseumBackdrop extends ConsumerStatefulWidget {
 
 class _MuseumBackdropState extends ConsumerState<MuseumBackdrop> with SingleTickerProviderStateMixin {
   /// Un recorrido completo de la deriva: un minuto y medio, apenas (Grafito 0.8: casi quieto).
-  late final AnimationController _drift = AnimationController(vsync: this, duration: const Duration(seconds: 90));
+  /// Se mueve un píxel por segundo: con 15 cuadros por segundo sobra.
+  late final OrnamentLoop _drift = OrnamentLoop(vsync: this, period: const Duration(seconds: 90), fps: 15);
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
     onStateChange: (_) => mounted ? setState(() {}) : null,
   );

@@ -15,6 +15,8 @@ import '../data/home_feed_provider.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../../utils/image_decode.dart';
+import '../../../widgets/bar_title.dart';
+import '../../../widgets/centered_message.dart';
 
 void _playAll(WidgetRef ref, List<Track> tracks, {int index = 0, bool shuffle = false}) {
   if (tracks.isEmpty) return;
@@ -45,7 +47,13 @@ class SectionTitle extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(KijiText.sectionText(title), style: KijiText.section(size: 18), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  KijiText.sectionText(title),
+                  style: KijiText.section(size: 18),
+                  // Con la letra del sistema muy grande, dos renglones en vez de cortarse.
+                  maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 if (note != null) Text(note!, style: KijiText.mono(size: 11), overflow: TextOverflow.ellipsis),
               ],
             ),
@@ -91,7 +99,8 @@ class TrackShelf extends ConsumerWidget {
         children: [
           SectionTitle(title, note: note, onPlayAll: playAll ? () => _playAll(ref, tracks) : null),
           SizedBox(
-            height: 196,
+            // La portada y dos renglones, que crecen con la letra del sistema.
+            height: 148 + 48 * MediaQuery.textScalerOf(context).scale(14) / 14,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: tracks.length,
@@ -252,10 +261,10 @@ class MoodScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final shelves = ref.watch(moodCategoryProvider(mood.params));
     return Scaffold(
-      appBar: AppBar(title: Text(mood.title)),
+      appBar: AppBar(title: BarTitle(mood.title)),
       body: shelves.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(tx.noSePudoCargarRevisaTu)),
+        error: (error, _) => CenteredMessage(tx.noSePudoCargarRevisaTu),
         data: (list) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
@@ -340,7 +349,7 @@ class YtPlaylistScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(card.title)),
       body: tracks.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(tx.noSePudoCargarRevisaTu)),
+        error: (error, _) => CenteredMessage(tx.noSePudoCargarRevisaTu),
         data: (list) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [

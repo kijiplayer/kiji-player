@@ -6,7 +6,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/customize/data/artwork_cache.dart';
 import '../features/downloads/data/cover_upgrade.dart';
+import '../features/favorites/favorites.dart';
 import '../features/lyrics/domain/lyrics.dart';
 import '../features/lyrics/lyrics_provider.dart';
 import '../features/settings/data/settings_store.dart';
@@ -20,6 +22,7 @@ import '../features/extractor/data/alternatives.dart';
 import '../features/extractor/data/engines.dart';
 import '../features/extractor/data/stream_resolver.dart';
 import '../features/extractor/data/ytdlp_engine.dart';
+import '../features/playlists/playlists_provider.dart';
 import '../features/yt_music/data/ytm_client.dart';
 import '../features/downloads/domain/storage_info.dart';
 import '../models/track.dart';
@@ -311,6 +314,7 @@ class DownloadsNotifier extends Notifier<DownloadsState> {
     await CoverUpgrade(
       coverUrlFor: (videoId) async => (await client.videoDetails(videoId))?.thumbnailUrl,
       download: _service.downloadThumbnail,
+      sizeOf: (fileName) async => coverFileSize(await _repository.pathFor(fileName)),
       replace: (videoId, fileName) async {
         final updated = await _repository.replaceThumbnail(videoId, fileName);
         if (updated != null && state.completed.containsKey(videoId)) {
@@ -318,6 +322,13 @@ class DownloadsNotifier extends Notifier<DownloadsState> {
         }
       },
     ).run(state.completed.values.toList());
+    await ref.read(artworkCacheProvider).restoreTrimmed([
+      for (final track in [
+        ...ref.read(favoritesProvider).values,
+        for (final playlist in ref.read(playlistsProvider)) ...playlist.tracks,
+      ])
+        if (track.thumbnailUrl case final url? when url.startsWith('http')) url,
+    ]);
     await _lyricsForOldDownloads();
   }
 
@@ -329,7 +340,7 @@ class DownloadsNotifier extends Notifier<DownloadsState> {
       final done = await marks.exists() ? (await marks.readAsLines()).toSet() : <String>{};
       final pending = [
         for (final t in state.completed.values)
-          if (t.thumbnailFileName case final name? when !done.contains(name)) name,
+          if (t.thumbnailFileName case final name? when !done.contains(name) && !name.endsWith(DownloadService.fullThumbnailSuffix)) name,
       ];
       if (pending.isEmpty) return;
       var trimmed = 0;

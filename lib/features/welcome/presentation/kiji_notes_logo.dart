@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../theme/kiji_tokens.dart';
+import '../../../widgets/nocturne/ornament_loop.dart';
 import '../../../widgets/kiji_logo.dart';
 
 /// Entre una barra y la siguiente (igual que entre las notas de assets/sounds/kiji_notes.wav).
@@ -28,7 +29,7 @@ class _KijiNotesLogoState extends State<KijiNotesLogo> with TickerProviderStateM
     vsync: this,
     duration: _gap * (kijiLogoBars.length - 1) + _grow,
   );
-  late final AnimationController _breath = AnimationController(vsync: this, duration: KijiMotion.breath * 1.5);
+  late final OrnamentLoop _breath = OrnamentLoop(vsync: this, period: KijiMotion.breath * 1.5);
   AudioPlayer? _player;
 
   @override

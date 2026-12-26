@@ -59,6 +59,61 @@ void main() {
       expect(r.hideShortAudios, isTrue);
     });
 
+    // Cada ajuste, sin excepción: uno nuevo que se guarde pero no se lea (o al revés) falla acá.
+    test('Todos los ajustes sobreviven a cerrar y abrir', () {
+      const special = <String, Object>{
+        'version': 1,
+        'streamCacheLimitBytes': 1024 * 1024 * 1024,
+        'style': 'graphite',
+        'playerMode': 'compact',
+        'librarySort': 'title',
+        'libraryView': 'grid',
+        'libraryTab': 'albums',
+        'libraryFilter': 'downloaded',
+        'phoneMusic': 'on',
+        'density': 'compact',
+        'language': 'en',
+        'timeFormat': '24',
+        'accent': 'mint',
+        'theme': 'light',
+        'font': 'inter',
+        'lyricsSize': 'large',
+        'lyricsAlign': 'center',
+        'lyricsLayout': 'double',
+        'lyricsPanel': 'simple',
+        'closeAction': 'exit',
+        'appIcon': 'paper',
+        'translationTarget': 'en',
+        'backgroundKind': 'video',
+        'backgroundBlur': 7.0,
+        'backgroundOpacity': 0.5,
+        'crossfadeSeconds': 5,
+      };
+      final defaults = const AppSettings().toJson();
+      final lost = <String>[];
+      for (final MapEntry(:key, :value) in defaults.entries) {
+        // Los atajos se prueban en desktop_tray_hotkeys_test.
+        if (key == 'version' || key == 'hotkeys') continue;
+        final Object changed;
+        if (value is bool) {
+          changed = !value;
+        } else if (value is List) {
+          if (value.isEmpty) continue;
+          changed = value.reversed.toList();
+        } else if (special[key] case final other?) {
+          changed = other;
+        } else {
+          lost.add('$key: falta un valor de prueba (de fábrica: $value)');
+          continue;
+        }
+        if ('$changed' == '$value') lost.add('$key: el valor de prueba es el de fábrica');
+        final json = jsonDecode(jsonEncode({...defaults, key: changed})) as Map<String, dynamic>;
+        final back = AppSettings.fromJson(json).toJson()[key];
+        if ('$back' != '$changed') lost.add('$key: se guardó $changed y volvió $back');
+      }
+      expect(lost, isEmpty);
+    });
+
     test('Datos raros o de otra versión vuelven a los de fábrica', () {
       final r = AppSettings.fromJson({
         'rememberQueue': 'sí',

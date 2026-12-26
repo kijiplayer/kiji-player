@@ -113,7 +113,8 @@ class BackupNotifier extends Notifier<BackupState> {
 
   Future<void> _locate() async {
     final folder = await _folder();
-    state = state.copyWith(folder: folder, copies: await _list(folder));
+    final copies = await _list(folder);
+    state = state.copyWith(folder: folder, copies: copies);
   }
 
   Future<List<BackupEntry>> _list(Directory folder) async {
@@ -153,7 +154,8 @@ class BackupNotifier extends Notifier<BackupState> {
     state = state.copyWith(busy: true, clearError: true);
     try {
       await _service.create(folder, reason: reason, now: _clock());
-      state = state.copyWith(folder: folder, copies: await _list(folder), busy: false);
+      final copies = await _list(folder);
+      state = state.copyWith(folder: folder, copies: copies, busy: false);
       return true;
     } catch (error) {
       debugPrint('=== COPIA: no se pudo hacer ($reason): $error ===');

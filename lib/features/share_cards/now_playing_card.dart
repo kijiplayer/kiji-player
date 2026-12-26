@@ -13,6 +13,7 @@ import '../lyrics/presentation/lyrics_share.dart' show renderToPng;
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../utils/share_image.dart';
+import '../../widgets/bar_title.dart';
 
 /// Estilos de la tarjeta de la canción que suena (0.9). **Nunca lleva letras** (tienen derechos).
 enum ShareCardStyle {
@@ -38,9 +39,9 @@ enum ShareCardFormat {
   final double height;
 
   String get label => switch (this) {
-    ShareCardFormat.story => 'Story', // l10n-ignore
-    ShareCardFormat.post => 'Post', // l10n-ignore
-    ShareCardFormat.square => 'Square', // l10n-ignore
+    ShareCardFormat.story => tx.formatoHistoria,
+    ShareCardFormat.post => tx.formatoPublicacion,
+    ShareCardFormat.square => tx.formatoCuadrado,
   };
 }
 
@@ -299,24 +300,22 @@ class _ShareCardScreenState extends State<_ShareCardScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tx.compartirTarjeta)),
+    appBar: AppBar(title: BarTitle(tx.compartirTarjeta)),
     body: SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: FittedBox(
-                  child: RepaintBoundary(
-                    key: _key,
-                    child: NowPlayingCard(track: widget.track, style: _style, format: _format),
-                  ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final preview = Padding(
+            padding: const EdgeInsets.all(16),
+            child: Center(
+              child: FittedBox(
+                child: RepaintBoundary(
+                  key: _key,
+                  child: NowPlayingCard(track: widget.track, style: _style, format: _format),
                 ),
               ),
             ),
-          ),
-          Padding(
+          );
+          final options = Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -331,8 +330,17 @@ class _ShareCardScreenState extends State<_ShareCardScreen> {
                 ),
               ],
             ),
-          ),
-        ],
+          );
+          // Teléfono en horizontal: la tarjeta a un lado y las opciones al otro (abajo no entraban).
+          return box.maxHeight < 480
+              ? Row(
+                  children: [
+                    Expanded(child: preview),
+                    Expanded(child: SingleChildScrollView(child: options)),
+                  ],
+                )
+              : Column(children: [Expanded(child: preview), options]);
+        },
       ),
     ),
   );

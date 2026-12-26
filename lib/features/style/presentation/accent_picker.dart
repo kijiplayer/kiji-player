@@ -19,14 +19,22 @@ String accentName(String accent) => switch (accent) {
 
 /// Muestras para elegir rápido (después se ajustan para que se lean en cada estilo).
 const accentSwatches = <Color>[
-  Color(0xFF7C5CFF), Color(0xFF3D7BFF), Color(0xFF3DF5FF), Color(0xFF2EE6A6),
-  Color(0xFF8BC34A), Color(0xFFFFD54F), Color(0xFFFF9800), Color(0xFFFF7A45),
-  Color(0xFFE53935), Color(0xFFFF3D8B), Color(0xFFB388FF), Color(0xFF9E9E9E),
+  Color(0xFF7C5CFF),
+  Color(0xFF3D7BFF),
+  Color(0xFF3DF5FF),
+  Color(0xFF2EE6A6),
+  Color(0xFF8BC34A),
+  Color(0xFFFFD54F),
+  Color(0xFFFF9800),
+  Color(0xFFFF7A45),
+  Color(0xFFE53935),
+  Color(0xFFFF3D8B),
+  Color(0xFFB388FF),
+  Color(0xFF9E9E9E),
 ];
 
 /// "#RRGGBB" de [color].
-String colorHex(Color color) =>
-    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+String colorHex(Color color) => '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
 /// Lee "#RRGGBB" o "RRGGBB" (también "#RGB"); null si no es un color.
 Color? parseHex(String text) {
@@ -87,20 +95,26 @@ class _AccentPickerState extends ConsumerState<AccentPicker> {
     final base = custom ?? KijiColors.violet;
     final hsl = HSLColor.fromColor(base);
 
-    Widget dot({required Widget child, required bool selected, required VoidCallback onTap, String? label}) => Tooltip(
-      message: label ?? '',
-      child: InkResponse(
-        onTap: onTap,
-        radius: 24,
-        child: Container(
-          width: 40,
-          height: 40,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: selected ? KijiColors.text : Colors.transparent, width: 2),
+    Widget dot({required Widget child, required bool selected, required VoidCallback onTap, String? label}) => Semantics(
+      // Por fuera del Tooltip: así su texto (el nombre del color) es el del botón para el lector de pantalla.
+      container: true,
+      button: true,
+      selected: selected,
+      child: Tooltip(
+        message: label ?? '',
+        child: InkResponse(
+          onTap: onTap,
+          radius: 24,
+          child: Container(
+            width: 40,
+            height: 40,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: selected ? KijiColors.text : Colors.transparent, width: 2),
+            ),
+            child: ClipOval(child: child),
           ),
-          child: ClipOval(child: child),
         ),
       ),
     );
@@ -178,11 +192,19 @@ class _AccentPickerState extends ConsumerState<AccentPicker> {
                 width: 120,
                 height: 40,
                 alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   gradient: KijiColors.accentGradient,
                   borderRadius: BorderRadius.circular(KijiRadii.pill),
                 ),
-                child: Text(tx.asiSeVera, style: TextStyle(color: KijiColors.onAccent, fontWeight: FontWeight.w600)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    tx.asiSeVera,
+                    maxLines: 1,
+                    style: TextStyle(color: KijiColors.onAccent, fontWeight: FontWeight.w600),
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -220,10 +242,8 @@ class _HueSlider extends StatelessWidget {
         ),
       ),
       SliderTheme(
-        data: SliderTheme.of(context).copyWith(
-          activeTrackColor: Colors.transparent,
-          inactiveTrackColor: Colors.transparent,
-        ),
+        data: SliderTheme.of(context)
+            .copyWith(activeTrackColor: Colors.transparent, inactiveTrackColor: Colors.transparent),
         child: Slider(value: hue.clamp(0, 359.9), max: 359.9, onChanged: onChanged),
       ),
     ],

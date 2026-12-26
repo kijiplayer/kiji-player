@@ -1,5 +1,111 @@
 # Novedades de Kiji Player
 
+## 1.0.0 — la primera Kiji completa
+
+[In English](#100--in-english)
+
+**Lo más importante**
+- **Inicio nuevo, con la ruleta «Aleatorio».** ¿No sabes qué poner? Gírala y Kiji elige entre tu música y YouTube
+  Music. Debajo: seguir escuchando, tus artistas y tu semana.
+- **Reproductor inmersivo.** La pantalla toma los colores de la portada, con un arco para avanzar y la letra grande,
+  palabra por palabra, cuando la pides. En las instalaciones nuevas del teléfono viene puesto; si ya usas Kiji, sigue el
+  tuyo y lo cambias en Configuración → Reproductor.
+- **Tu resumen.** Tus minutos, artistas, canciones y tu momento del día, por semana, mes o año, con pósters para
+  compartir. Se calcula en tu dispositivo y se queda ahí.
+- **DJ Kiji.** Una mezcla hecha con lo que escuchas: favoritas, canciones para redescubrir y algo distinto. Sin servidores.
+- **El teléfono y la PC, sincronizados por tu Wi‑Fi.** Playlists, «Me gusta», rachas y estadísticas pasan de uno a otro,
+  directo y cifrado, sin nube ni cuentas. Se empareja con un código QR y viene apagado.
+- **Cuatro estilos más:** Marea, Recorte, Consola y Tocadiscos, con su vinilo que gira. Y temas de la comunidad, que se
+  instalan desde un catálogo o un archivo `.kijitheme`.
+
+**Sonido**
+- **Sin silencios entre canciones** en discos en vivo y mezclas (se puede apagar).
+- **Volumen parejo** (apagado de fábrica): baja las canciones más fuertes para que ninguna te sorprenda.
+- **Calidad a la vista** y **Rayos X:** el formato real de cada canción y un espectrograma que estima si un FLAC viene de
+  un MP3.
+- **Sonido 8D** en Android y Windows, para auriculares (apagado de fábrica).
+
+**Tu música, venga de donde venga**
+- **Música libre en FLAC** del Internet Archive: solo discos con licencia Creative Commons o de dominio público, con su
+  licencia siempre a la vista.
+- **Tus servidores:** Navidrome y otros compatibles con Subsonic, WebDAV y carpetas compartidas de Windows o de un
+  NAS (SMB). Las contraseñas se guardan cifradas.
+- **Importar** desde los archivos que te entregan Spotify, Apple Music y Google Takeout.
+- **Last.fm** (opcional y apagado), con tu propia clave.
+
+**Más cómoda**
+- **Isla de música:** al cambiar de canción, un aviso chico arriba, con controles al tocarlo.
+- **Modo auto,** con botones gigantes.
+- **En la PC:** modo mini siempre encima, Inicio en dos columnas, panel con la letra y la cola, listas en columnas y
+  densidad compacta.
+- **Android:** widgets de portada, controles y racha, y paquetes de íconos.
+- **Almacenamiento:** qué ocupa cada cosa, y limpiar lo temporal sin tocar tus descargas.
+- **Linux (beta):** Kiji en un solo archivo AppImage, sin instalar nada. Todavía sin inicio de sesión, traducción de letras
+  ni sincronización con el teléfono, y no recuerda las contraseñas de los servidores.
+
+**Arreglos**
+- YouTube cambió su reproductor y Kiji sonaba solo por una forma de respaldo: ahora funcionan otra vez todas.
+- El descifrador de YouTube se puede actualizar sin esperar otra versión de Kiji. Solo se acepta si su firma es la de
+  Kiji, y no envía nada tuyo. Se apaga en Configuración → Privacidad.
+- En la PC, si una forma de pedir el audio falla, Kiji sigue con la siguiente.
+- «Reproduciendo desde» muestra el nombre de la playlist, el álbum o el artista.
+- Las portadas de las descargas ya no quedan borrosas ni mal encuadradas. Las que habían quedado así se arreglan solas.
+- La copia de seguridad también guarda tus estadísticas y tus servidores (sin las contraseñas).
+
+Al actualizar, tus playlists, «Me gusta», rachas, descargas y ajustes se quedan como están.
+
+### 1.0.0 — in English
+
+**Highlights**
+- **A new Home, with the “Shuffle” wheel.** Not sure what to play? Spin it and Kiji picks from your music and YouTube
+  Music. Below: keep listening, your artists and your week.
+- **Immersive player.** The screen takes on the cover’s colors, with an arc to seek and big word-by-word lyrics when you ask
+  for them. It’s the default on new phone installs; if you already use Kiji, yours stays, and you can switch in Settings →
+  Player.
+- **Your recap.** Your minutes, artists, songs and time of day, by week, month or year, with posters to share. It’s worked
+  out on your device and stays there.
+- **DJ Kiji.** A mix built from what you listen to: favorites, songs to rediscover and something different. No servers.
+- **Phone and PC, in sync over your Wi‑Fi.** Playlists, likes, streaks and stats go from one to the other, directly and
+  encrypted, with no cloud or accounts. You pair them with a QR code, and it’s off by default.
+- **Four more styles:** Tide, Cutout, Console and Turntable, with its spinning vinyl. Plus community themes, installed from
+  a catalog or a `.kijitheme` file.
+
+**Sound**
+- **Gapless playback** for live albums and mixes (you can turn it off).
+- **Even volume** (off by default): turns down louder songs so none of them startles you.
+- **Quality at a glance** and **X‑ray:** each song’s real format, and a spectrogram that estimates whether a FLAC came from
+  an MP3.
+- **8D sound** on Android and Windows, for headphones (off by default).
+
+**Your music, wherever it is**
+- **Free music in FLAC** from the Internet Archive: only Creative Commons or public-domain albums, always showing their
+  license.
+- **Your servers:** Navidrome and other Subsonic-compatible ones, WebDAV, and shared folders on Windows or a NAS (SMB).
+  Passwords are stored encrypted.
+- **Import** from the files Spotify, Apple Music and Google Takeout give you.
+- **Last.fm** (optional and off), with your own key.
+
+**More comfortable**
+- **Music island:** when the song changes, a small notice at the top, with controls when you tap it.
+- **Car mode,** with giant buttons.
+- **On PC:** an always-on-top mini mode, a two-column Home, a panel with lyrics and queue, lists in columns and a compact
+  density.
+- **Android:** cover, controls and streak widgets, and icon packs.
+- **Storage:** what takes up space, and clearing temporary files without touching your downloads.
+- **Linux (beta):** Kiji in a single AppImage file, nothing to install. No signing in, lyrics translation or phone sync yet,
+  and it doesn’t remember server passwords.
+
+**Fixes**
+- YouTube changed its player and Kiji could only play through a fallback: every path works again.
+- The YouTube decoder can be updated without waiting for a new Kiji. It’s only accepted if it carries Kiji’s signature, and
+  it sends nothing of yours. Turn it off in Settings → Privacy.
+- On PC, if one way of requesting the audio fails, Kiji moves on to the next.
+- “Playing from” shows the name of the playlist, album or artist.
+- Covers of downloaded songs are no longer blurry or badly framed. The ones already affected fix themselves.
+- Backups now include your stats and your servers (without passwords).
+
+When you update, your playlists, likes, streaks, downloads and settings stay as they are.
+
 ## 0.9.0 — la actualización grande
 
 **Lo más importante**

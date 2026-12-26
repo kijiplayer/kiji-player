@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/kiji_tokens.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Elegir una imagen (galería o archivo) y recortarla cuadrada.
 /// Devuelve los bytes recortados, o null si el usuario cancela.
@@ -45,7 +46,7 @@ class _CropScreenState extends State<CropScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(tx.recortar),
+        title: BarTitle(tx.recortar),
         actions: [
           TextButton(
             onPressed: _cropping

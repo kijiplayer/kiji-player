@@ -1,0 +1,19 @@
+name: flutter_inappwebview_linux
+description: "Kiji: Linux sin WebView (reemplaza al paquete beta de pub.dev, que necesita un WPE WebKit que casi ninguna distribución trae)."
+version: 0.1.0-beta.1
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    implements: flutter_inappwebview
+    platforms:
+      linux:
+        dartPluginClass: NoLinuxWebView

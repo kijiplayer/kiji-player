@@ -198,6 +198,7 @@ class EqualizerSettings {
     this.userPresets = const [],
     this.bass = 0,
     this.reverb = ReverbMode.off,
+    this.spatial = false,
     this.keepSpeedPitch = false,
     this.speed = 1,
     this.semitones = 0,
@@ -215,6 +216,9 @@ class EqualizerSettings {
   /// Refuerzo de bajos, de 0 (nada) a 1 (todo).
   final double bass;
   final ReverbMode reverb;
+
+  /// Sonido 8D (1.0, Android y Windows): la música gira alrededor de la cabeza. Apagado de fábrica.
+  final bool spatial;
 
   /// Si es false, la velocidad y el tono vuelven a lo normal con cada canción (y no se guardan).
   final bool keepSpeedPitch;
@@ -251,6 +255,7 @@ class EqualizerSettings {
     List<EqUserPreset>? userPresets,
     double? bass,
     ReverbMode? reverb,
+    bool? spatial,
     bool? keepSpeedPitch,
     double? speed,
     int? semitones,
@@ -262,6 +267,7 @@ class EqualizerSettings {
     userPresets: userPresets ?? this.userPresets,
     bass: bass ?? this.bass,
     reverb: reverb ?? this.reverb,
+    spatial: spatial ?? this.spatial,
     keepSpeedPitch: keepSpeedPitch ?? this.keepSpeedPitch,
     speed: speed ?? this.speed,
     semitones: semitones ?? this.semitones,
@@ -276,6 +282,7 @@ class EqualizerSettings {
     'userPresets': [for (final preset in userPresets) preset.toJson()],
     'bass': bass,
     'reverb': reverb.name,
+    'spatial': spatial,
     'keepSpeedPitch': keepSpeedPitch,
     // Solo si se eligió mantenerlos entre canciones.
     if (keepSpeedPitch) 'speed': speed,
@@ -305,6 +312,7 @@ class EqualizerSettings {
       ],
       bass: bass is num ? bass.toDouble().clamp(0, 1) : 0,
       reverb: ReverbMode.values.where((m) => m.name == json['reverb']).firstOrNull ?? ReverbMode.off,
+      spatial: json['spatial'] == true,
       keepSpeedPitch: keep,
       speed: keep && speed is num ? speed.toDouble().clamp(minSpeed, maxSpeed) : 1,
       semitones: keep && semitones is num ? semitones.round().clamp(-maxSemitones, maxSemitones) : 0,

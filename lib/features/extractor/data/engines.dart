@@ -139,6 +139,8 @@ EngineResult innerTubeXResult(String videoId, Map<String, Object?>? map) {
       headers: {for (final e in ((map['headers'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'},
       mime: map['mime'] as String?,
       kbps: map['kbps'] as int?,
+      sampleRate: map['sampleRate'] as int?,
+      loudnessDb: (map['loudnessDb'] as num?)?.toDouble(),
       expiresAt: expires == null ? null : DateTime.fromMillisecondsSinceEpoch(expires),
       contentLength: (map['contentLength'] as num?)?.toInt(),
       chunkSize: (map['chunkSize'] as num?)?.toInt(),
@@ -185,6 +187,10 @@ class KijiEngine extends ExtractionEngine {
           headers: {'User-Agent': stream.userAgent},
           contentLength: stream.contentLength,
           isHls: stream.isHls,
+          mime: stream.quality.mime,
+          kbps: stream.quality.kbps,
+          sampleRate: stream.quality.sampleRate,
+          loudnessDb: stream.quality.loudnessDb,
         ),
       );
     }

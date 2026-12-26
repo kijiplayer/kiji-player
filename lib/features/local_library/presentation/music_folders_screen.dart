@@ -7,6 +7,8 @@ import '../../../theme/kiji_tokens.dart';
 import '../../settings/data/settings_store.dart';
 import '../data/android_media_store_source.dart';
 import '../domain/music_filter.dart';
+import '../../../widgets/bar_title.dart';
+import '../../../widgets/centered_message.dart';
 
 /// Las carpetas del teléfono con audios (las que pasan las reglas fijas), y si se muestran.
 final musicFoldersProvider = FutureProvider<List<MusicFolder>>((ref) async {
@@ -34,10 +36,10 @@ class MusicFoldersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final folders = ref.watch(musicFoldersProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.carpetasDeMusica)),
+      appBar: AppBar(title: BarTitle(tx.carpetasDeMusica)),
       body: folders.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(tx.carpetasDeMusicaVacio)),
+        error: (_, _) => CenteredMessage(tx.carpetasDeMusicaVacio),
         data: (list) => ListView(
           padding: const EdgeInsets.only(bottom: 120),
           children: [

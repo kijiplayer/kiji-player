@@ -65,7 +65,7 @@ maintains them.
 
 | Component | License | Use |
 |---|---|---|
-| [yt-dlp/ejs](https://github.com/yt-dlp/ejs) 0.8.0 (`yt.solver.core.js`, `yt.solver.lib.js`) | Unlicense | Signature and `n` parameter solver for the YouTube player (in `assets/solver/`, with `LICENSES.md`). |
+| [yt-dlp/ejs](https://github.com/yt-dlp/ejs) 0.9.0 (`yt.solver.core.js`, `yt.solver.lib.js`) | Unlicense | Signature and `n` parameter solver for the YouTube player (in `assets/solver/`, with `LICENSES.md`). |
 | [meriyah](https://github.com/meriyah/meriyah) 6.1.4 (inside `yt.solver.lib.js`) | ISC | JavaScript parser used by the solver. |
 | [astring](https://github.com/davidbonnet/astring) 1.9.0 (inside `yt.solver.lib.js`) | MIT | JavaScript code generator used by the solver. |
 | Echo Music's `player_configs.json` | GPL-3.0 | Table of players verified by hash (Kiji uses the `sts`). |

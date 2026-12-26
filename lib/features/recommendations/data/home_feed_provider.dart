@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/track.dart';
 import '../../downloads/data/auto_downloads.dart' show connectivityChangesProvider;
 import '../../favorites/favorites.dart';
@@ -119,17 +120,24 @@ void refreshHomeFeed(WidgetRef ref) {
 /// "Para empezar": géneros y estados de ánimo de YouTube Music (anónimo).
 /// Vienen de YouTube en el idioma de la app: al cambiar de idioma se vuelven a pedir (si no, con
 /// Kiji en inglés quedaban los de antes, en español).
-final moodsProvider = FutureProvider<List<YtMood>>((ref) {
-  ref.watch(settingsProvider.select((s) => s.language));
-  return ref.read(ytMusicClientProvider).moods();
-});
+final moodsProvider = FutureProvider<List<YtMood>>(
+  (ref) => ref.read(ytMusicClientProvider).moods(language: ref.watch(_chosenLanguageProvider)),
+);
 
-final moodCategoryProvider = FutureProvider.family<List<YtShelf>, String>((ref, params) {
-  ref.watch(settingsProvider.select((s) => s.language));
-  return ref.read(ytMusicClientProvider).moodCategory(params);
-});
+final moodCategoryProvider = FutureProvider.family<List<YtShelf>, String>(
+  (ref, params) => ref.read(ytMusicClientProvider).moodCategory(params, language: ref.watch(_chosenLanguageProvider)),
+);
+
+/// El idioma elegido, sacado del ajuste: estos pedidos salen apenas cambia, antes de que la app lo aplique
+/// ([kijiLanguage] todavía es el anterior; al elegir «Español» en la bienvenida, los géneros quedaban en inglés).
+final _chosenLanguageProvider = Provider<String>(
+  (ref) => resolveKijiLocale(
+    ref.watch(settingsProvider.select((s) => s.language)),
+    PlatformDispatcher.instance.locale,
+  ).languageCode,
+);
 
 final ytPlaylistTracksProvider = FutureProvider.family<List<Track>, String>((ref, playlistId) async {
-  final results = await ref.read(ytMusicClientProvider).playlistTracks(playlistId);
-  return [for (final r in results) ytTrackFromResult(r, audioUrl: '')];
+  final playlist = await ref.read(ytMusicClientProvider).playlist(playlistId);
+  return [for (final r in playlist.tracks) ytTrackFromResult(r, audioUrl: '')];
 });

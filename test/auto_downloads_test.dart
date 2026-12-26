@@ -53,7 +53,20 @@ class _FakeDownloads extends DownloadsNotifier {
   }
 
   @override
-  void start(Track track, DownloadEstimate estimate) => started.add(track.youtubeVideoId!);
+  void start(Track track, DownloadEstimate estimate) {
+    started.add(track.youtubeVideoId!);
+    if (!slow) return;
+    state = state.copyWith(
+      active: {
+        ...state.active,
+        track.youtubeVideoId!: ActiveDownload(track: track, status: ActiveDownloadStatus.downloading),
+      },
+    );
+  }
+
+  /// Con [slow], las descargas quedan «bajando» hasta [finish].
+  bool slow = false;
+  void finish(String id) => state = state.copyWith(active: Map.of(state.active)..remove(id));
 
   @override
   void recordFailure(Track track, DownloadFailure failure) => failed.add(track.youtubeVideoId!);
@@ -161,6 +174,33 @@ void main() {
     c2.read(autoDownloadsProvider);
     await eventually(() => downloads.started.isNotEmpty);
     expect(downloads.started, ['a']);
+  });
+
+  test('Android cierra Kiji a mitad de una tanda: al reabrir siguen las que faltaban (QA 1.0 en Android)', () async {
+    downloads.slow = true;
+    final c = container();
+    c.read(autoDownloadsProvider.notifier).enqueue([_t('a'), _t('b'), _t('c')]);
+    await eventually(() => downloads.started.length == 3);
+    downloads.finish('a');
+    final file = File(p.join(dir.path, 'auto.json'));
+    String saved() {
+      try {
+        return file.readAsStringSync();
+      } on FileSystemException {
+        return ''; // todavía no está, o se está escribiendo justo ahora (Windows no deja leerlo)
+      }
+    }
+
+    await eventually(() {
+      final now = saved(); // una sola lectura: entre dos, el archivo puede cambiar
+      return now.contains('yt-c') && !now.contains('yt-a');
+    });
+    c.dispose();
+
+    downloads = _FakeDownloads();
+    container().read(autoDownloadsProvider);
+    await eventually(() => downloads.started.length == 2);
+    expect(downloads.started, ['b', 'c']);
   });
 
   test('Si YouTube no da el audio, queda como fallida y la cola sigue', () async {

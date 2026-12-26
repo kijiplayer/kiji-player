@@ -80,6 +80,22 @@ void main() {
       });
       expect(YouTubeSubtitlesFetcher.captionsToLrc(json3), '[00:27.000]We walk along the river');
     });
+
+    test('«[Música]» no es letra: una pieza instrumental queda sin letra (QA 1.0 en Android)', () {
+      String captions(List<String> texts) => jsonEncode({
+        'events': [
+          for (final (i, text) in texts.indexed)
+            {
+              'tStartMs': i * 1000,
+              'segs': [
+                {'utf8': text},
+              ],
+            },
+        ],
+      });
+      expect(YouTubeSubtitlesFetcher.captionsToLrc(captions(['[музыка]', '[Música]', '[Aplausos]'])), isEmpty);
+      expect(YouTubeSubtitlesFetcher.captionsToLrc(captions(['[Música] Slow Comet'])), '[00:00.000]Slow Comet');
+    });
   });
 
   group('varias fuentes, en orden', () {

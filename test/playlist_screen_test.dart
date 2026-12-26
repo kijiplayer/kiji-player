@@ -143,4 +143,49 @@ void main() {
       expect(box.right, lessThanOrEqualTo(390), reason: '$label se sale de la pantalla');
     }
   });
+
+  testWidgets('Teléfono en horizontal: la cabecera se desplaza y la lista se ve y se reordena (QA 1.0 en Android)', (
+    tester,
+  ) async {
+    Future<Directory> noDisk() async => throw const FileSystemException('sin disco en el test');
+    tester.view.physicalSize = const Size(915, 412);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(
+      overrides: [
+        playlistsProvider.overrideWith(() => PlaylistsNotifier(directory: noDisk)),
+        playbackProvider.overrideWith(_EmptyPlayback.new),
+        downloadsProvider.overrideWith(_SomeDownloads.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    final playlist = container
+        .read(playlistsProvider.notifier)
+        .create('Mía', tracks: [for (final id in ['a', 'b', 'c', 'd', 'e']) _t(id)]);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(home: PlaylistScreen(playlistId: playlist.id)),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull, reason: 'antes se desbordaba');
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -260));
+    await tester.pump();
+    expect(find.text('Canción b').hitTestable(), findsOneWidget);
+
+    final handle = find.byIcon(Icons.drag_handle_rounded).hitTestable().first;
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 8; i++) {
+      await gesture.moveBy(const Offset(0, 12));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await gesture.up();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
+    expect(container.read(playlistsProvider).single.tracks.map((t) => t.id), isNot(playlist.tracks.map((t) => t.id)));
+  });
 }

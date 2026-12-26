@@ -35,6 +35,14 @@ class ArtistPage {
   final String? thumbnailUrl;
 }
 
+/// Una playlist pública entera. [name]: null si YouTube no lo dice.
+class YtPlaylist {
+  const YtPlaylist(this.name, this.tracks);
+
+  final String? name;
+  final List<YtMusicSearchResult> tracks;
+}
+
 class AlbumPage {
   const AlbumPage({
     required this.title,
@@ -523,6 +531,37 @@ List<YtShelf> parseMoodCategory(Map<String, dynamic> json) {
 
 /// Las canciones de una página (playlist, "Me gusta" de la cuenta).
 List<YtMusicSearchResult> parseSongRows(Map<String, dynamic> json) => _songRows(json);
+
+/// El nombre de una playlist (la cabecera de su página).
+String? parsePlaylistName(Map<String, dynamic> json) {
+  final header = _firstOf(json, 'musicResponsiveHeaderRenderer') ?? _firstOf(json, 'musicDetailHeaderRenderer');
+  final name = header is Map ? _runsText(header['title']).trim() : '';
+  return name.isEmpty ? null : name;
+}
+
+/// Las canciones de una página de playlist y la marca de la siguiente. Solo del estante de la playlist: al pie
+/// puede haber otras listas (relacionadas) con su propia marca.
+YtSearchPage<YtMusicSearchResult> parsePlaylistPage(Map<String, dynamic> json) {
+  final shelf = _firstOf(json, 'musicPlaylistShelfRenderer') ?? json['onResponseReceivedActions'] ?? json['continuationContents'];
+  return shelf == null
+      ? const YtSearchPage([], null)
+      : YtSearchPage(_songRows(shelf), parseBrowseContinuation({'': shelf}));
+}
+
+/// Lo primero que haya en [root] con la clave [key].
+Object? _firstOf(Object? root, String key) {
+  if (root is Map) {
+    if (root[key] case final found?) return found;
+    for (final v in root.values) {
+      if (_firstOf(v, key) case final found?) return found;
+    }
+  } else if (root is List) {
+    for (final v in root) {
+      if (_firstOf(v, key) case final found?) return found;
+    }
+  }
+  return null;
+}
 
 /// La marca de la página siguiente de una lista larga (playlist, "Me gusta", biblioteca), en
 /// cualquiera de las dos formas que usa YouTube: `continuationItemRenderer` (la nueva) o

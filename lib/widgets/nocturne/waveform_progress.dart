@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/loudness/domain/loudness.dart';
 import '../../theme/kiji_tokens.dart';
+import 'ornament_loop.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -80,7 +81,7 @@ class _WaveformProgressState extends State<WaveformProgress> with TickerProvider
     duration: KijiMotion.waveReveal,
     value: widget.animateIn ? 0 : 1,
   );
-  late final AnimationController _live = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+  late final OrnamentLoop _live = OrnamentLoop(vsync: this, period: const Duration(milliseconds: 1800));
 
   // En segundo plano (o minimizada en la PC) la onda no se mueve.
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(onStateChange: (_) => _syncLive());
@@ -147,9 +148,14 @@ class _WaveformProgressState extends State<WaveformProgress> with TickerProvider
           final progress = (_drag ?? widget.progress).clamp(0.0, 1.0);
 
           return Semantics(
+            container: true,
             slider: true,
             label: tx.progresoDeLaCancion,
             value: '${(progress * 100).round()} %',
+            increasedValue: '${min(100, (progress * 100).round() + 5)} %',
+            decreasedValue: '${max(0, (progress * 100).round() - 5)} %',
+            onIncrease: () => widget.onSeek(min(1.0, progress + 0.05)),
+            onDecrease: () => widget.onSeek(max(0.0, progress - 0.05)),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapUp: (details) => widget.onSeek(_fraction(details.localPosition, width)),

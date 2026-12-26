@@ -94,6 +94,7 @@ Future<void> showCustomizeTrackSheet(BuildContext context, WidgetRef ref, Track 
                         try {
                           await notifier.setCover(track, bytes);
                         } catch (error) {
+                          debugPrint('=== PERSONALIZAR: no se pudo usar la imagen: $error ===');
                           messenger.showSnackBar(SnackBar(content: Text(tx.noSePudoUsarEsaImagen)));
                         }
                       },
@@ -229,19 +230,26 @@ Future<void> showCustomizePlaylistSheet(BuildContext context, WidgetRef ref, Pla
                     spacing: 10,
                     runSpacing: 10,
                     children: [
-                      for (final c in playlistColors)
-                        GestureDetector(
-                          onTap: () => setState(() => color = c.toARGB32()),
-                          child: Container(
-                            key: Key('color-${c.toARGB32()}'),
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: c,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: color == c.toARGB32() ? Colors.white : Colors.transparent,
-                                width: 3,
+                      for (final (i, c) in playlistColors.indexed)
+                        Semantics(
+                          container: true,
+                          button: true,
+                          selected: color == c.toARGB32(),
+                          label: tx.colorNumero(i + 1),
+                          child: GestureDetector(
+                            onTap: () => setState(() => color = c.toARGB32()),
+                            child: Container(
+                              key: Key('color-${c.toARGB32()}'),
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: c,
+                                shape: BoxShape.circle,
+                                // Del color del texto: en el tema claro, un borde blanco no se veía.
+                                border: Border.all(
+                                  color: color == c.toARGB32() ? KijiColors.text : Colors.transparent,
+                                  width: 3,
+                                ),
                               ),
                             ),
                           ),

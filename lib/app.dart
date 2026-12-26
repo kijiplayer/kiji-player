@@ -2,11 +2,15 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:kiji_player/features/phone_sync/data/phone_sync.dart';
+import 'package:kiji_player/features/phone_sync/presentation/sync_links.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'features/audio_quality/data/yt_audio_info_store.dart';
 import 'features/app_icon/presentation/app_icon_sync.dart';
 import 'features/backup/data/backup_notifier.dart';
+import 'features/bit_perfect/bit_perfect.dart';
 import 'features/playback_extras/data/battery_optimization.dart';
 import 'features/customize/data/track_overrides.dart';
 import 'features/style/presentation/personalize_screen.dart';
@@ -14,7 +18,10 @@ import 'features/style/presentation/custom_background.dart' show hasCustomBackgr
 import 'features/system_media/data/home_widgets.dart';
 import 'features/desktop/desktop_integration.dart';
 import 'features/desktop/desktop_window.dart';
+import 'features/desktop/mini_mode.dart';
+import 'widgets/music_island.dart';
 import 'features/downloads/data/auto_downloads.dart';
+import 'features/equalizer/data/equalizer_engine.dart';
 import 'features/playback_extras/data/playback_automation.dart';
 import 'features/extractor/data/auto_tests.dart';
 import 'features/performance/device_performance.dart';
@@ -44,6 +51,8 @@ import 'store_flavor.dart';
 import 'features/account/data/account_store.dart';
 import 'features/account/presentation/account_screens.dart';
 import 'features/welcome/data/welcome_store.dart';
+import 'features/yt_music/data/solver_updates.dart';
+import 'features/listening_stats/listening_stats.dart';
 import 'features/welcome/presentation/welcome_screen.dart';
 import 'widgets/nocturne/liquid_glass_pro.dart';
 
@@ -64,7 +73,13 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // PC: al cerrar la ventana, guardar la cola antes de salir (ver DesktopWindow).
-    DesktopWindow.instance.beforeExit = () => ref.read(playbackProvider.notifier).saveNow();
+    DesktopWindow.instance.beforeExit = () async {
+      await ref.read(playbackProvider.notifier).saveNow();
+      await ref.read(listeningStatsProvider.notifier).flush();
+      await YtAudioInfoStore.instance.flush();
+      // Sonido 8D: los dos oídos quedan parejos (Windows recuerda el volumen de cada uno).
+      await ref.read(equalizerEngineProvider).dispose();
+    };
     // PC: bandeja del sistema y atajos globales.
     watchDesktop(ref);
     // Vidrio líquido real (0.9): el ajuste de Configuración, y el shader se carga después del
@@ -81,6 +96,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
       fireImmediately: true,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(RealGlass.start()));
+    // Salida bit-perfect por DAC USB (experimental): sigue a la canción y a lo que esté conectado.
+    ref.listenManual(bitPerfectProvider, (_, _) {});
     // Modo alto rendimiento: la pantalla a su frecuencia más alta (Android).
     ref.listenManual(settingsProvider.select((s) => s.highPerformance), (before, on) {
       // Al abrir con el modo apagado no hace falta pedir nada.
@@ -104,6 +121,12 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
       fireImmediately: true,
     );
     ErrorReporter.instance.pending.addListener(_offerReport);
+    // Descifrador actualizable (0.9.1): sigue el ajuste de Privacidad.
+    ref.listenManual(
+      settingsProvider.select((s) => s.solverUpdates),
+      (_, on) => SolverUpdates.instance.enabled = on,
+      fireImmediately: true,
+    );
     // Repetir un tramo (Momentos): vuelve al principio al llegar al final.
     watchMomentLoop(ref);
     // Saltar las partes sin música (SponsorBlock): solo si se prendió.
@@ -112,6 +135,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     watchScrobble(ref);
     // Rachas: el día queda anotado cuando suena algo (solo en el dispositivo).
     watchStreaks(ref);
+    // Minutos escuchados por día y por artista (Tu semana, Estadísticas): solo en el dispositivo.
+    watchListeningStats(ref);
     // Cuenta opcional: se carga la sesión guardada (si hay) y se ofrece cuando una canción la necesita.
     ref.read(accountProvider);
     ref.listenManual(accountOfferProvider, (_, offer) {
@@ -124,6 +149,9 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
         if (signedIn) await ref.read(playbackProvider.notifier).playTrack(offer.track);
       });
     });
+    // Sincronización teléfono–PC (1.0): apagada hasta emparejar.
+    ref.listenManual(phoneAutoSyncProvider, (_, _) {}, fireImmediately: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => watchSyncLinks());
     // Bienvenida (solo a quien recién instala, una única vez).
     _maybeWelcome();
     // Nunca mientras suena música: si llegó un aviso sonando, se ofrece al pausar.
@@ -260,15 +288,17 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
         (s) => (s.style, s.theme, s.accent, s.font, s.highPerformance, s.reduceMotion, s.customAccentColor),
       ),
     );
+    final community = ref.watch(settingsProvider.select((s) => s.themeColors));
     final style = KijiStyle.parse(styleName);
     // Estilo por canción: mientras suena, su color de acento manda sobre el general.
     final songAccent = ref.watch(currentTrackStyleProvider.select((s) => s?.accent));
-    final base = KijiPalette.forStyle(
-      style,
-      theme: theme,
-      accent: accent,
-      custom: songAccent != null ? Color(songAccent) : custom,
-    );
+    // Un tema de la comunidad (1.0) manda mientras el estilo sea el suyo.
+    final themed = community != null && community.style == styleName
+        ? KijiPalette.fromColors(KijiPalette.forStyle(style), community.colors)
+        : null;
+    final base = themed == null
+        ? KijiPalette.forStyle(style, theme: theme, accent: accent, custom: songAccent != null ? Color(songAccent) : custom)
+        : (songAccent == null ? themed : themed.withAccent(Color(songAccent), Color(songAccent)));
     // Con un fondo propio, el gris secundario más claro: la foto se ve con menos capa encima.
     final palette = ref.watch(hasCustomBackgroundProvider) ? base.withBackgroundPhoto() : base;
     final systemFont = font == 'system';
@@ -361,6 +391,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     ref.watch(homeWidgetsProvider);
     // El ícono de la app a juego con el estilo (si se eligió; 0.8.3).
     ref.watch(appIconSyncProvider);
+    // Densidad (1.0): Cómoda o Compacta.
+    final density = ref.watch(settingsProvider.select((s) => s.density));
     return MaterialApp(
       title: 'Kiji Player', // l10n-ignore
       debugShowCheckedModeBanner: false,
@@ -368,8 +400,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
-      theme: AppTheme.darkWith(reduceMotion: ref.watch(reduceMotionSettingProvider)),
-      darkTheme: AppTheme.darkWith(reduceMotion: ref.watch(reduceMotionSettingProvider)),
+      theme: withDensity(AppTheme.darkWith(reduceMotion: ref.watch(reduceMotionSettingProvider)), density),
+      darkTheme: withDensity(AppTheme.darkWith(reduceMotion: ref.watch(reduceMotionSettingProvider)), density),
       themeMode: KijiColors.palette.isLight ? ThemeMode.light : ThemeMode.dark,
       // Atajos de teclado en todas las pantallas (PC y teclados físicos).
       // El mini-reproductor se ve en todas las pantallas.
@@ -391,9 +423,17 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
                   RepaintBoundary(
                     key: _screenKey,
                     child: PlaybackShortcuts(
-                      child: GlobalMiniPlayer(observer: _routes, child: child ?? const SizedBox.shrink()),
+                      child: MiniModeHost(
+                        child: GlobalMiniPlayer(observer: _routes, child: child ?? const SizedBox.shrink()),
+                      ),
                     ),
                   ),
+                  // Isla de música (1.0): arriba, sobre todas las pantallas (no en el modo mini).
+                  if (!ref.watch(miniModeProvider))
+                    // Overlay propio (fuera del Navigator; los botones tienen tooltips).
+                    Positioned.fill(
+                      child: Overlay(initialEntries: [OverlayEntry(builder: (_) => MusicIsland(observer: _routes))]),
+                    ),
                   // El velo del cambio de estilo: la pantalla de antes, que se desvanece en 300 ms
                   // (o, sin foto, el color de fondo).
                   ValueListenableBuilder<bool>(
@@ -426,3 +466,7 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
     );
   }
 }
+
+/// Con densidad «Compacta», filas y botones más juntos (VisualDensity.compact).
+ThemeData withDensity(ThemeData theme, String density) =>
+    density == 'compact' ? theme.copyWith(visualDensity: VisualDensity.compact) : theme;

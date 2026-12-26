@@ -7,6 +7,7 @@
 library;
 
 import 'dart:collection';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:just_audio_media_kit/mediakit_player.dart';
@@ -90,8 +91,17 @@ class JustAudioMediaKit extends JustAudioPlatform {
         (UniversalPlatform.isIOS && iOS) ||
         (UniversalPlatform.isMacOS && macOS)) {
       registerWith();
-      MediaKit.ensureInitialized(libmpv: libmpv);
+      MediaKit.ensureInitialized(libmpv: libmpv ?? _appImageMpv());
     }
+  }
+
+  /// Kiji: dentro del AppImage de Linux, la libmpv que viene adentro (tool/appimage.sh) y no una del sistema.
+  static String? _appImageMpv() {
+    if (!UniversalPlatform.isLinux) return null;
+    final root = Platform.environment['APPDIR'];
+    if (root == null) return null;
+    final path = '$root/usr/lib/libmpv.so';
+    return File(path).existsSync() ? path : null;
   }
 
   /// Registers the plugin with [JustAudioPlatform]

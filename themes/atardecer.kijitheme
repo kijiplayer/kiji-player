@@ -1,0 +1,16 @@
+{
+  "kiji_theme": 2,
+  "name": "Atardecer",
+  "author": "Kiji",
+  "style": "nocturne",
+  "font": "kiji",
+  "colors": {
+    "background": "#1a0e14",
+    "surface": "#26151d",
+    "text": "#fbedef",
+    "muted": "#c9a3ae",
+    "accent": "#ff7a59",
+    "accent2": "#ffb86b",
+    "like": "#ff5c7a"
+  }
+}

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/loudness/domain/loudness.dart';
 import 'package:kiji_player/widgets/nocturne/waveform_progress.dart';
 
+import 'helpers/motion.dart';
+
 /// 1 s de silencio, 1 s de un tono fuerte y 1 s de uno suave, a 8 kHz.
 Int16List _pcm() {
   const rate = 8000;
@@ -64,9 +66,9 @@ void main() {
         );
     await tester.pumpWidget(wave(alive: true));
     await tester.pump(const Duration(milliseconds: 16));
-    expect(tester.hasRunningAnimations, isTrue);
+    expect(await isMoving(tester), isTrue);
     await tester.pumpWidget(wave(alive: false));
     await tester.pump();
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(await isMoving(tester), isFalse);
   });
 }

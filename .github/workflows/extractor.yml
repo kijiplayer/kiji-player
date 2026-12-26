@@ -1,12 +1,16 @@
 # Prueba diaria del extractor contra YouTube real (test_live/extractor_live_test.dart).
 #
-# Sin falsas alarmas:
-# - "bloqueo": YouTube pide "confirmar que no eres un bot" a los servidores de GitHub. Desde acá no
-#   se puede saber si Kiji anda: la corrida queda en verde con un aviso y no cuenta.
-# - "falla": cualquier otro problema. Se cuentan los días seguidos (el estado pasa de una corrida a
-#   la siguiente en el artefacto "estado-extractor"). Al TERCER día seguido se abre un issue (o se
-#   comenta el que ya está abierto) y la corrida queda en rojo; antes, verde con un aviso.
-# - "ok": se reinicia la cuenta y, si había un issue abierto, se cierra.
+# Se prueban dos caminos: las formas sin WebView (VISIONOS) y el solver (tool/solver_check.mjs, con
+# Node), que es lo que usan las formas que descifran (WEB_REMIX, TVHTML5_SIMPLY).
+# Sin falsas alarmas (no llegan correos mientras la música suene):
+# - "ok": los dos caminos andan. Se reinicia la cuenta y, si había un issue abierto, se cierra.
+# - "aviso": suena con respaldo (anda uno de los dos). Verde con un aviso; no cuenta como falla y
+#   cierra el issue si había uno.
+# - "bloqueo": YouTube pide "confirmar que no eres un bot" a los servidores de GitHub y no se pudo
+#   probar el solver. Desde acá no se puede saber si Kiji anda: verde con un aviso y no cuenta.
+# - "falla": no suena nada (fallan los dos). Se cuentan los días seguidos (el estado pasa de una
+#   corrida a la siguiente en el artefacto "estado-extractor"). Al TERCER día seguido se abre un issue
+#   (o se comenta el que ya está abierto) y la corrida queda en rojo; antes, verde con un aviso.
 # Desde una PC (IP de casa), `dart run tool/extractor_pc.dart` abre el issue en el acto si falla.
 # Qué hacer cuando falla: docs/EXTRACTOR.md.
 name: Prueba diaria del extractor
@@ -44,12 +48,32 @@ jobs:
         continue-on-error: true
         run: flutter test test_live/extractor_live_test.dart
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Prueba del solver
+        continue-on-error: true
+        run: node tool/solver_check.mjs
+
       - name: Días seguidos con falla real
         id: estado
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          resultado=$(jq -r '.resultado' build/extractor_live.json 2>/dev/null || echo falla)
+          directo=$(jq -r '.resultado' build/extractor_live.json 2>/dev/null || echo falla)
+          solver=$(jq -r '.resultado' build/solver_check.json 2>/dev/null || echo sin-datos)
+          echo "Formas sin WebView: $directo · solver: $solver"
+          # Suena si anda al menos un camino; "falla" solo si no suena nada.
+          case "$directo/$solver" in
+            ok/ok) resultado=ok ;;
+            ok/*|aviso/*) resultado=aviso ;;
+            */ok) resultado=aviso ;;
+            # Con la IP bloqueada, el solver es la única señal: si falla, no se sabe de nada que suene.
+            bloqueo/falla) resultado=falla ;;
+            bloqueo/*) resultado=bloqueo ;;
+            *) resultado=falla ;;
+          esac
           # Estado de la corrida anterior (si hay).
           antes=0
           previa=$(gh run list --workflow extractor.yml --status completed --limit 1 --json databaseId --jq '.[0].databaseId' || true)
@@ -60,7 +84,7 @@ jobs:
             echo "Sin estado anterior: se empieza de 0."
           fi
           case "$resultado" in
-            ok) seguidas=0 ;;
+            ok|aviso) seguidas=0 ;;
             bloqueo) seguidas=$antes ;;
             *) seguidas=$((antes + 1)) ;;
           esac
@@ -82,11 +106,13 @@ jobs:
       - name: Resumen
         run: |
           if [ -f build/extractor_live.md ]; then cat build/extractor_live.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f build/solver_check.md ]; then { echo; cat build/solver_check.md; } >> "$GITHUB_STEP_SUMMARY"; fi
           {
             echo
             echo "Días seguidos con falla real: ${{ steps.estado.outputs.seguidas }} (se avisa a los $DIAS_PARA_AVISAR)."
           } >> "$GITHUB_STEP_SUMMARY"
           case "${{ steps.estado.outputs.resultado }}" in
+            aviso) echo "::warning::Kiji suena con respaldo: uno de los dos caminos (formas sin WebView o solver) falla. Revisar sin apuro (docs/EXTRACTOR.md)." ;;
             bloqueo) echo "::warning::YouTube pide 'no eres un bot' a los servidores de GitHub: no se puede probar desde acá. No cuenta como falla (desde una PC: dart run tool/extractor_pc.dart)." ;;
             falla) echo "::warning::Falla real (día ${{ steps.estado.outputs.seguidas }} de $DIAS_PARA_AVISAR antes de abrir un issue)." ;;
           esac
@@ -104,6 +130,8 @@ jobs:
             echo
             cat build/extractor_live.md 2>/dev/null || echo "La prueba no llegó a escribir el resumen."
             echo
+            cat build/solver_check.md 2>/dev/null || echo "La prueba del solver no llegó a escribir el resumen."
+            echo
             echo "Qué hacer: [docs/EXTRACTOR.md](../blob/master/docs/EXTRACTOR.md) → \"Diagnóstico paso a paso\"."
           } > cuerpo.md
           numero=$(gh issue list --state open --label extractor --search "in:title \"$TITULO\"" --json number --jq '.[0].number')
@@ -115,7 +143,7 @@ jobs:
           exit 1
 
       - name: Cerrar el issue si volvió a andar
-        if: steps.estado.outputs.resultado == 'ok'
+        if: steps.estado.outputs.resultado == 'ok' || steps.estado.outputs.resultado == 'aviso'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

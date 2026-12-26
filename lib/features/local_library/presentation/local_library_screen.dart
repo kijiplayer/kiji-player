@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../models/track.dart';
 import '../../../providers/downloads_provider.dart';
@@ -32,6 +33,8 @@ import '../domain/local_library_source.dart';
 import '../../playlists/playlists_provider.dart';
 import '../../customize/presentation/track_text.dart';
 import '../../../widgets/list_search_field.dart';
+
+import '../../../widgets/track_columns.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -70,9 +73,8 @@ class LocalLibraryScreen extends ConsumerStatefulWidget {
   final LibraryTab? section;
 
   /// Abre una sección de la Biblioteca en su propia pantalla.
-  static Future<void> openSection(BuildContext context, LibraryTab section) => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => LocalLibraryScreen(section: section)),
-  );
+  static Future<void> openSection(BuildContext context, LibraryTab section) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LocalLibraryScreen(section: section)));
 
   @override
   ConsumerState<LocalLibraryScreen> createState() => _LocalLibraryScreenState();
@@ -104,13 +106,17 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
   void initState() {
     super.initState();
     _selection.addListener(_onSelection);
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_backFromSettings()));
     _load();
   }
 
   void _onSelection() => setState(() {});
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _selection
       ..removeListener(_onSelection)
       ..dispose();
@@ -173,6 +179,24 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
     ref.read(settingsProvider.notifier).update((s) => s.copyWith(libraryTab: tab.name));
   }
 
+  /// «Conceder permiso». Si se negó con «No volver a preguntar», Android ya no muestra nada (el botón parecía roto): se
+  /// abren los ajustes de Kiji, y al volver con el permiso dado, la música aparece sola. Se sabe por lo que dice Android
+  /// antes y después de pedirlo: si acaba de preguntar, uno de los dos es `true` y no se abre nada. (No sirve mirar si
+  /// Kiji quedó inactiva: Android abre su pantalla un instante aunque no muestre nada.)
+  Future<void> _askPermission() async {
+    final before = await _canAsk();
+    await _load();
+    if (!mounted || before || _status != _LibraryStatus.denied || await _canAsk()) return;
+    await openAppSettings();
+  }
+
+  static Future<bool> _canAsk() async =>
+      await Permission.audio.shouldShowRequestRationale || await Permission.storage.shouldShowRequestRationale;
+
+  Future<void> _backFromSettings() async {
+    if (_status == _LibraryStatus.denied && await _source.hasAccess() && mounted) await _load();
+  }
+
   Future<void> _chooseFolder() async {
     if (await _source.requestAccess()) await _load();
   }
@@ -232,7 +256,10 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(section?.label ?? tx.navLibrary, style: KijiText.title(size: section == null ? 28 : 24)),
+                        child: Text(
+                          section?.label ?? tx.navLibrary,
+                          style: KijiText.title(size: section == null ? 28 : 24),
+                        ),
                       ),
                       // Volver a leer todos los archivos de música del equipo.
                       if (_tab.local && _status != _LibraryStatus.denied)
@@ -259,7 +286,8 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
                   const SizedBox(height: 14),
                   // Sección sola (0.9): sin la tarjeta de espacio ni las pestañas; el espacio queda
                   // en Descargadas, donde sirve.
-                  if (section == null || section == LibraryTab.downloads)
+                  // En horizontal no: ocupaba casi todo el alto y la lista no se veía.
+                  if (section == null || (section == LibraryTab.downloads && MediaQuery.sizeOf(context).height >= 520))
                     _StorageCard(
                       songCount: all.length,
                       onPlayAll: songs.isEmpty ? null : () => ref.read(playbackProvider.notifier).playQueue(songs),
@@ -439,7 +467,7 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
               icon: Icons.lock_outline_rounded,
               message: tx.kijiNecesitaPermisoParaLeerTu,
               actionLabel: tx.concederPermiso,
-              onAction: _load,
+              onAction: _askPermission,
             ),
     _LibraryStatus.error => _InfoCard(
       icon: Icons.error_outline_rounded,
@@ -482,7 +510,9 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
             ),
           ),
         )
-      else
+      else ...[
+        // PC (1.0): encabezado de las columnas.
+        if (useTrackColumns(context)) const SliverToBoxAdapter(child: TrackColumnsHeader(trailingWidth: 0)),
         SliverList.builder(
           itemCount: songs.length,
           itemBuilder: (context, index) => StaggeredEntrance(
@@ -496,6 +526,7 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
             ),
           ),
         ),
+      ],
       if (localMessage != null && !(filtered && _status == _LibraryStatus.ready))
         SliverToBoxAdapter(child: localMessage),
     ];
@@ -710,7 +741,24 @@ class _SongTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isYoutube = track.source == TrackSource.youtube;
     final size = track.sizeBytes;
+    final columns = useTrackColumns(context);
+    final source = Row(
+      children: [
+        SourceTag(youtube: isYoutube),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            [track.artist, if (size != null) formatBytes(size)].join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: KijiColors.muted, fontSize: 12),
+          ),
+        ),
+      ],
+    );
     return GestureDetector(
+      // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+      excludeFromSemantics: true,
       onSecondaryTap: () => showTrackActions(context, ref, track),
       child: ListTile(
         selected: selected,
@@ -719,25 +767,15 @@ class _SongTile extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selecting) ...[SelectionCheck(selected: selected), const SizedBox(width: 10)],
-            TrackArtwork(track: track, size: 44, radius: 8),
+            TrackArtwork(track: track, size: columns ? 40 : 44, radius: 8),
           ],
         ),
-        title: TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Row(
-          children: [
-            SourceTag(youtube: isYoutube),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                [track.artist, if (size != null) formatBytes(size)].join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: KijiColors.muted, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-        trailing: track.durationMs > 0
+        dense: columns,
+        title: columns
+            ? TrackColumnsRow(track: track, note: source)
+            : TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: columns ? null : source,
+        trailing: !columns && track.durationMs > 0
             ? Text(formatDuration(Duration(milliseconds: track.durationMs)), style: KijiText.mono(size: 11))
             : null,
         onTap: onTap,
@@ -768,6 +806,8 @@ class _SongCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final radius = KijiLook.cover(12);
     return GestureDetector(
+      // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+      excludeFromSemantics: true,
       onSecondaryTap: () => showTrackActions(context, ref, track),
       child: Material(
         color: selected ? KijiSelected.tile : Colors.transparent,
@@ -829,13 +869,14 @@ class LibraryTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pill = KijiLook.nocturne;
-    final line = KijiLook.style == KijiStyle.paper ? KijiColors.like : KijiColors.text;
+    final line = KijiLook.paperLike ? KijiColors.like : KijiColors.text;
     final c = KijiSelected.colors;
     Widget tab(LibraryTab t) {
       final on = t == selected;
       final color = pill ? (on ? c.onFill : KijiColors.muted) : (on ? KijiColors.text : KijiColors.muted);
       final count = counts[t];
       return Semantics(
+        container: true,
         selected: on,
         button: true,
         child: InkWell(
@@ -944,23 +985,28 @@ class _SongsToolbar extends ConsumerWidget {
             ),
           ),
         ),
-        PopupMenuButton<String>(
-          key: const Key('library-sort'),
-          tooltip: tx.ordenar,
-          initialValue: sort,
-          onSelected: (value) => notifier.update((s) => s.copyWith(librarySort: value)),
-          itemBuilder: (context) => [
-            for (final value in AppSettings.librarySorts) PopupMenuItem(value: value, child: Text(sortLabel(value))),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.sort_rounded, size: 18, color: KijiColors.muted),
-                const SizedBox(width: 4),
-                Text(sortLabel(sort), style: TextStyle(fontSize: 13, color: KijiColors.muted)),
-              ],
+        // Un nodo propio: si no, el lector de pantalla lo mezclaba con toda la fila.
+        Semantics(
+          container: true,
+          button: true,
+          child: PopupMenuButton<String>(
+            key: const Key('library-sort'),
+            tooltip: tx.ordenar,
+            initialValue: sort,
+            onSelected: (value) => notifier.update((s) => s.copyWith(librarySort: value)),
+            itemBuilder: (context) => [
+              for (final value in AppSettings.librarySorts) PopupMenuItem(value: value, child: Text(sortLabel(value))),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.sort_rounded, size: 18, color: KijiColors.muted),
+                  const SizedBox(width: 4),
+                  Text(sortLabel(sort), style: TextStyle(fontSize: 13, color: KijiColors.muted)),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart';
@@ -38,7 +39,13 @@ import '../models/track.dart';
 import 'downloads_provider.dart';
 import 'system_media_provider.dart';
 import '../features/account/data/account_store.dart';
+import '../features/sleep_timer/sleep_timer_provider.dart';
+import '../features/audio_quality/data/yt_audio_info_store.dart';
+import '../features/loudness/data/loudness_analyzer.dart';
+import '../features/loudness/domain/loudness.dart';
 import '../features/account/domain/yt_session.dart';
+import '../features/remote/data/remote_audio.dart';
+import 'player_opener.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -59,6 +66,7 @@ class PlaybackState {
     required this.currentIndex,
     required this.repeatMode,
     this.volume = 1.0,
+    this.isLoading = false,
   });
 
   /// Volumen de Kiji, de 0 a 1 (independiente del volumen del sistema).
@@ -72,6 +80,10 @@ class PlaybackState {
   final Duration duration;
   final bool shuffleEnabled;
   final bool isInitialized;
+
+  /// Se tocó play y la canción todavía se está preparando (YouTube tarda unos segundos): el play lo muestra, para que
+  /// no parezca que el toque no hizo nada.
+  final bool isLoading;
 
   /// Lista de pistas de la cola actual (por ejemplo, toda la Biblioteca
   /// visible al momento de tocar una canción).
@@ -108,6 +120,7 @@ class PlaybackState {
     int? currentIndex,
     PlaybackRepeatMode? repeatMode,
     double? volume,
+    bool? isLoading,
   }) {
     return PlaybackState(
       track: track ?? this.track,
@@ -120,6 +133,7 @@ class PlaybackState {
       currentIndex: currentIndex ?? this.currentIndex,
       repeatMode: repeatMode ?? this.repeatMode,
       volume: volume ?? this.volume,
+      isLoading: isLoading ?? this.isLoading,
     );
   }
 }
@@ -144,11 +158,14 @@ enum _SourceMode { cached, withHeaders, plain }
 /// Cómo terminó un intento de cargar una canción.
 /// [contentBlocked]: la canción tiene un problema propio (edad, no disponible…); se salta sin
 /// contar como falla del extractor.
-enum LoadResult { loaded, cancelled, offline, unplayable, contentBlocked }
+/// [unplayable]: YouTube no la deja sonar ahora. [failed]: no se pudo abrir, y no es culpa de YouTube ni de internet
+/// (un archivo del dispositivo, un servidor propio, el reproductor).
+enum LoadResult { loaded, cancelled, offline, unplayable, failed, contentBlocked }
 
 /// Cuándo reiniciar el reproductor solo (autocuración, 0.8.2). Un error del reproductor mismo
 /// (del plugin nativo o de los efectos: `PlatformException`, o un `StateError`), no de internet ni
-/// del archivo, es lo que antes dejaba a Kiji sin sonar hasta forzar la detención. Se reinicia como
+/// del archivo, es lo que antes dejaba a Kiji sin sonar hasta forzar la detención. También una carga
+/// «interrumpida» que nadie interrumpió, si [PlayerOpener] no la pudo destrabar. Se reinicia como
 /// mucho una vez cada [cooldown]: si vuelve a fallar enseguida, no se insiste (se salta la canción
 /// como siempre).
 class PlayerHealer {
@@ -157,7 +174,8 @@ class PlayerHealer {
   final Duration cooldown;
   DateTime? _last;
 
-  static bool isPlayerFault(Object error) => error is PlatformException || error is StateError;
+  static bool isPlayerFault(Object error) =>
+      error is PlatformException || error is StateError || error is PlayerInterruptedException;
 
   bool shouldHeal(Object error, DateTime now) {
     final last = _last;
@@ -200,8 +218,34 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
         debugPrint('=== SONIDO: no se pudo cambiar velocidad/tono: $error ===');
       }
     }
+    // La notificación calcula la barra con la velocidad: sin avisarle, se desfasaba.
+    _pushSystemState();
   }
+
   bool _wasPlaying = false;
+
+  /// Pone las canciones en [_player] sin que quede trabado.
+  var _opener = PlayerOpener();
+
+  /// Lo último que se pidió: música (true) o pausa. Una carga que termina, un corte que se recupera o el Modo de Gracia
+  /// solo hacen sonar algo si se quería escuchar: en pausa nada suena solo (Cero Sorpresas).
+  bool _wantsMusic = false;
+
+  /// La carga en curso (su número es el de [_loadToken]).
+  ({int token, DateTime since})? _loading;
+  Timer? _loadingTimer;
+
+  /// Mover la barra mientras la canción se prepara: empieza desde ahí.
+  Duration? _seekOnLoad;
+
+  /// Una canción del dispositivo está al instante: recién pasado este tiempo se muestra que está cargando.
+  static const loadingShownAfter = Duration(milliseconds: 400);
+
+  /// Cada cuánto se avisa el avance de la canción.
+  static const positionStep = Duration(milliseconds: 200);
+
+  /// Si una carga lleva más que esto, tocar play otra vez empieza de nuevo en lugar de seguir esperándola.
+  static const loadPatience = Duration(seconds: 10);
 
   /// Notificación, pantalla de bloqueo y auriculares.
   late SystemMediaControls _controls;
@@ -217,8 +261,19 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// Cliente de YouTube de la canción que suena (para reintentar con otro).
   String? _currentClient;
   Duration _lastPlayedPosition = Duration.zero;
+
+  /// Cuándo se mostró el último avance.
+  DateTime _stepShownAt = DateTime(0);
+
+  /// El archivo guardado por Kiji (descarga o caché) que está sonando.
+  File? _savedFile;
+
+  /// Archivos guardados que resultaron estar a medias, con su fecha: con internet, esas canciones suenan por internet
+  /// hasta que se bajen de nuevo (el archivo cambia).
+  final _halfFiles = <String, DateTime>{};
   bool _recovering = false;
   int _consecutiveFailures = 0;
+  int _consecutiveBlocked = 0;
 
   /// Canciones pedidas con "Reproducir a continuación" que todavía no
   /// sonaron. Ganan sobre el aleatorio.
@@ -242,15 +297,26 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     _player = _newPlayer();
     ref.read(equalizerProvider);
     // "Sonido": margen de seguridad cuando el ecualizador o los bajos suben mucho (no satura).
-    _headroom = ref.read(equalizerProvider).headroom;
-    ref.listen(equalizerProvider.select((s) => s.headroom), (_, gain) {
+    _headroom = ref.read(equalizerProvider).playerHeadroom;
+    ref.listen(equalizerProvider.select((s) => s.playerHeadroom), (_, gain) {
       _headroom = gain;
       unawaited(_applyVolume());
+    });
+    _tailHeadroom = ref.read(equalizerProvider).headroom;
+    ref.listen(equalizerProvider.select((s) => s.headroom), (_, gain) {
+      _tailHeadroom = gain;
       final tail = _tail;
-      if (tail != null && _crossfading) unawaited(tail.setVolume(state.volume * _fade * gain));
+      if (tail != null && _crossfading) unawaited(tail.setVolume(state.volume * _fade * gain * _level));
+    });
+    // «Volumen parejo» (1.0): al prenderlo o apagarlo, vale para la que ya suena.
+    ref.listen(settingsProvider.select((s) => s.normalizeVolume), (_, _) {
+      final track = state.track;
+      if (track != null) _watchLevel(track);
     });
     // "Sonido": velocidad y tono (con "Efectos" apagado, siempre lo normal), en vivo.
-    ref.listen(equalizerProvider.select((s) => s.settings.playbackRate), (_, rate) => unawaited(_applyRate(rate)));
+    ref.listen(equalizerProvider.select((s) => s.playbackRate), (_, rate) => unawaited(_applyRate(rate)));
+    // Salida bit-perfect: volumen entero, sin nada de Kiji en el medio.
+    ref.listen(equalizerProvider.select((s) => s.bypassed), (_, _) => unawaited(_applyVolume()));
     // Android: el ecualizador, los bajos y la reverb se enganchan a la sesión de audio del reproductor.
     _equalizer = ref.read(equalizerProvider.notifier);
     _listenToSession();
@@ -266,7 +332,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     // si coincide, la canción de la descarga tardaba segundos en estar lista.
     unawaited(
       _restored.future.then((_) => Future<void>.delayed(const Duration(milliseconds: 1500))).then((_) async {
-        if (await _isOnline()) {
+        final online = await _isOnline();
+        if (_player == null) return; // se cerró mientras tanto
+        if (online) {
           await _resolver.prewarm();
         } else {
           debugPrint('=== EXTRACTOR: sin conexión al abrir; no se precalienta ===');
@@ -334,7 +402,10 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     }
   }
 
-  AudioPlayer _newPlayer() => AudioPlayer(handleInterruptions: false);
+  // Las cabeceras (WebDAV con contraseña, el modo de YouTube con encabezados) las manda el propio motor
+  // (media_kit en la PC, ExoPlayer en Android): el proxy de just_audio fallaba al cambiar de canción
+  // («Headers already sent»).
+  AudioPlayer _newPlayer() => AudioPlayer(handleInterruptions: false, useProxyForRequestHeaders: false);
 
   void _listenToSession() {
     final equalizer = _equalizer;
@@ -361,6 +432,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     _equalizer?.audioSessionChanged(null);
     final old = _player;
     _player = _newPlayer();
+    _opener = PlayerOpener();
     try {
       await old?.dispose();
     } catch (disposeError) {
@@ -369,7 +441,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     _listenToSession();
     _listenToPlayer();
     await _applyVolume();
-    await _applyRate(ref.read(equalizerProvider).settings.playbackRate);
+    await _applyRate(ref.read(equalizerProvider).playbackRate);
     return true;
   }
 
@@ -413,26 +485,46 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       // como error de playbackEventStream).
       ..add(player.errorStream.listen((error) => unawaited(_onPlaybackError(error))))
       ..add(
-        player.positionStream.listen((_) {
+        // Cinco veces por segundo alcanzan. `positionStream` divide la canción en 800 pasos: en una de 20 segundos
+        // avisaba 40 veces por segundo, y cada aviso vuelve a dibujar la pantalla (batería).
+        player.createPositionStream(minPeriod: positionStep, maxPeriod: positionStep).listen((_) {
           // Sin fuente cargada (p. ej. YouTube restaurado sin red), el
           // reproductor informa 0: conservamos la posición restaurada.
           // Leemos `player.position` y no el valor del evento: un evento
           // emitido durante la carga (con 0) puede llegar tarde y pisar la
           // posición restaurada.
           if (state.isInitialized) {
-            state = state.copyWith(position: player.position);
+            final position = player.position;
+            // En la PC, mpv manda la posición en cada aviso del motor (unas 40 veces por segundo): se muestra al mismo
+            // paso que en el teléfono, salvo un salto (mover la barra) o en pausa.
+            final now = DateTime.now();
+            final jump = (position - state.position).abs();
+            if (now.difference(_stepShownAt) >= positionStep * 0.75 ||
+                jump > const Duration(seconds: 1) ||
+                (!player.playing && jump > Duration.zero)) {
+              _stepShownAt = now;
+              state = state.copyWith(position: position);
+            }
             // Última posición real mientras suena: al "terminar", just_audio
             // informa la duración completa aunque el audio se haya cortado.
             if (player.processingState != ProcessingState.completed) {
               _lastPlayedPosition = player.position;
             }
             _updateTransition(player.position);
+            _maybeQueueGapless(player.position);
           }
+        }),
+      )
+      // Sin silencios (1.0): el reproductor pasó solo a la siguiente que se le agregó.
+      ..add(
+        player.currentIndexStream.listen((index) {
+          if (index == 1 && _gapless != null) unawaited(_onGaplessTransition());
         }),
       )
       ..add(
         player.durationStream.listen((duration) {
-          if (duration != null) {
+          // En la PC, mpv avisa «0» mientras abre el archivo: se deja la duración que ya se sabía.
+          if (duration != null && duration > Duration.zero) {
             state = state.copyWith(duration: duration);
             final track = state.track;
             if (_shownInSystem && track != null) {
@@ -457,24 +549,33 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     final track = state.track;
     if (player == null || track == null) return;
     if (!_shownInSystem) {
-      if (!player.playing) return;
+      if (!player.playing && !state.isLoading) return;
       _shownInSystem = true;
       unawaited(_showInSystem(track, duration: player.duration));
     }
     final waiting = _outputWait != null;
+    // Mientras se busca la canción, el reproductor todavía tiene la anterior: su avance no es el de esta.
+    final opening = state.isLoading;
     _controls.updatePlayback(
-      playing: player.playing || waiting,
+      // Cargando cuenta como sonando: la notificación responde al toque, y Android no congela a Kiji en segundo plano
+      // antes de que la canción esté lista.
+      playing: player.playing || waiting || opening,
       processing: waiting
           ? MediaProcessing.buffering
+          : opening
+          ? MediaProcessing.loading
           : switch (player.processingState) {
-              ProcessingState.idle => MediaProcessing.idle,
+              // Mientras se crea (o se suelta para crearlo de nuevo) no está detenido: con «idle» Android cierra la
+              // notificación.
+              ProcessingState.idle => _loading != null ? MediaProcessing.loading : MediaProcessing.idle,
               ProcessingState.loading => MediaProcessing.loading,
               ProcessingState.buffering => MediaProcessing.buffering,
               ProcessingState.ready => MediaProcessing.ready,
               ProcessingState.completed => MediaProcessing.completed,
             },
-      position: player.position,
-      bufferedPosition: player.bufferedPosition,
+      position: opening ? state.position : player.position,
+      bufferedPosition: opening ? state.position : player.bufferedPosition,
+      speed: player.speed,
     );
   }
 
@@ -484,11 +585,14 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     // es un corte: lo maneja el Modo de Gracia (y no se pierde la posición).
     final duration = state.duration;
     final position = _lastPlayedPosition;
-    if (_currentClient != null &&
-        ((duration > Duration.zero && position < duration - const Duration(seconds: 5)) || !await _isOnline())) {
+    final early = duration > Duration.zero && position < duration - const Duration(seconds: 5);
+    if ((_currentClient != null && (early || !await _isOnline())) || (_savedFile != null && early && await _isOnline())) {
       await _onPlaybackError(tx.terminoAntesDeTiempoEnS(position.inSeconds, duration.inSeconds), at: position);
       return;
     }
+
+    // En pausa y con la barra llevada hasta el final: se queda ahí. Al tocar play, sigue con la siguiente.
+    if (!_wantsMusic) return;
 
     // Terminó sola: la siguiente entra con la transición suave (si está activa).
     _fadeInPending = true;
@@ -514,6 +618,11 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     Set<String> skipClients = const {},
   }) async {
     final token = ++_loadToken;
+    _wantsMusic = autoPlay;
+    _seekOnLoad = null;
+    _loading = (token: token, since: DateTime.now());
+    // Cargar otra fuente reemplaza la lista del reproductor: la que se había agregado ya no está.
+    _gapless = null;
     // Otra canción (no un reintento de la misma): la velocidad y el tono vuelven a lo normal,
     // salvo que se haya elegido mantenerlos.
     if (state.track?.id != track.id) unawaited(ref.read(equalizerProvider.notifier).trackChanged());
@@ -521,6 +630,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     _fadeInPending = false;
     _requestedNext.remove(track.id);
     _currentClient = null;
+    _savedFile = null;
     _lastPlayedPosition = initialPosition;
     state = state.copyWith(
       track: track,
@@ -528,8 +638,11 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       isInitialized: false,
       position: initialPosition,
       duration: Duration(milliseconds: track.durationMs),
+      isLoading: state.isLoading && autoPlay,
     );
+    if (autoPlay) _showLoadingSoon(token);
     if (_shownInSystem) unawaited(_showInSystem(track));
+    _watchLevel(track);
 
     try {
       final loading = Stopwatch()..start();
@@ -538,18 +651,24 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       if (result != LoadResult.loaded) {
         state = state.copyWith(isInitialized: false, position: initialPosition);
         // Que la UI no siga mostrando "Reproduciendo" sobre una carga fallida.
-        await _pausePlayer('no se pudo cargar la canción'); // l10n-ignore
+        await _pausePlayer('no se pudo cargar la canción', keepWish: true); // l10n-ignore
         return result;
       }
 
       _consecutiveFailures = 0;
+      _consecutiveBlocked = 0;
+      if (_seekOnLoad case final seek?) {
+        await _audioPlayer.seek(seek);
+        if (token != _loadToken) return LoadResult.cancelled;
+      }
       state = state.copyWith(isInitialized: true, position: _audioPlayer.position);
       debugPrint(
         '=== REPRODUCCION: "${track.title}" cargada en ${loading.elapsedMilliseconds} ms, '
         'desde ${formatDuration(_audioPlayer.position)} ===',
       );
       unawaited(_saveState());
-      if (autoPlay) {
+      // No [autoPlay]: mientras cargaba pudieron tocar play (la restaurada al abrir) o pausa.
+      if (_wantsMusic) {
         _startPlaying();
         // Historial local (Inicio: "Escuchado recientemente", "Para ti").
         // Restaurar al abrir (autoPlay: false) no cuenta como escuchar.
@@ -563,18 +682,71 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       debugPrint('$stackTrace');
       // El reproductor mismo falló: se reinicia una vez, solo, y se vuelve a cargar la canción.
       if (await _healPlayer(error) && token == _loadToken) {
-        return _loadTrack(track, index, autoPlay: autoPlay, initialPosition: initialPosition, skipClients: skipClients);
+        return _loadTrack(
+          track,
+          index,
+          autoPlay: _wantsMusic,
+          initialPosition: _seekOnLoad ?? initialPosition,
+          skipClients: skipClients,
+        );
       }
       state = state.copyWith(isInitialized: false);
-      await _pausePlayer('error al cargar la canción'); // l10n-ignore
+      await _pausePlayer('error al cargar la canción', keepWish: true); // l10n-ignore
       // Un archivo del equipo que no se puede reproducir (formato raro, dañado): se salta a la
       // siguiente con un aviso simple; no es culpa de internet ni de YouTube.
       if (track.source == TrackSource.local) {
         _lastContentProblem = null;
         return LoadResult.contentBlocked;
       }
-      return await _isOnline() ? LoadResult.unplayable : LoadResult.offline;
+      return await _isAvailableOffline(track) || await _isOnline() ? LoadResult.failed : LoadResult.offline;
+    } finally {
+      if (_loading?.token == token) _loadingEnded();
     }
+  }
+
+  /// Tocaron play y la canción [token] todavía no está: en un momento se ve que está cargando.
+  void _showLoadingSoon(int token) {
+    _loadingTimer?.cancel();
+    _loadingTimer = Timer(loadingShownAfter, () {
+      if (_loading?.token != token || !_wantsMusic || state.isLoading) return;
+      state = state.copyWith(isLoading: true);
+      _pushSystemState();
+    });
+  }
+
+  void _loadingEnded() {
+    _loading = null;
+    _hideLoading();
+  }
+
+  void _hideLoading() {
+    _loadingTimer?.cancel();
+    if (_player == null || !state.isLoading) return; // ya cerrado, o no se llegó a mostrar
+    state = state.copyWith(isLoading: false);
+    _pushSystemState();
+  }
+
+  /// Pone una fuente en el reproductor sin que quede trabado (ver [PlayerOpener]).
+  Future<void> _open(int token, Future<void> Function(AudioPlayer player) load) {
+    final player = _audioPlayer;
+    return _opener.open(player, () => load(player), current: () => token == _loadToken);
+  }
+
+  /// Abre un archivo guardado por Kiji (descarga o caché). false: está dañado y no se puede abrir.
+  Future<bool> _openFile(File file, Duration initialPosition, int token) async {
+    try {
+      await _open(token, (player) => player.setFilePath(file.path, initialPosition: initialPosition));
+      return true;
+    } on PlayerException catch (error) {
+      debugPrint('=== REPRODUCCION: un archivo guardado no se pudo abrir (${error.code}) ===');
+      return false;
+    }
+  }
+
+  /// [file] ya se cortó a la mitad una vez. Sin internet se usa igual: al menos suena esa parte.
+  Future<bool> _isHalf(File file) async {
+    final when = _halfFiles[file.path];
+    return when != null && when == await file.lastModified() && await _isOnline();
   }
 
   void _setOrigin(Track track, AudioOrigin origin) {
@@ -585,10 +757,45 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     }
   }
 
+  void _setPlayingFrom(String? name) {
+    try {
+      ref.read(playingFromProvider.notifier).state = (name == null || name.trim().isEmpty) ? null : name.trim();
+    } catch (error) {
+      debugPrint('=== REPRODUCCION: no se pudo anotar de dónde sale la cola (${error.runtimeType}) ===');
+    }
+  }
+
   Future<LoadResult> _setSource(Track track, Duration initialPosition, int token, Set<String> skipClients) async {
     final videoId = track.youtubeVideoId;
+    if (track.source == TrackSource.remote) {
+      // Música libre (bajada o del Internet Archive) y servidores del usuario.
+      final RemoteSource remote;
+      try {
+        remote = await ref.read(remoteAudioProvider).sourceFor(track);
+      } on RemoteUnavailable catch (error) {
+        debugPrint('=== REPRODUCCION: "${track.title}" sin su servidor ($error); se salta ===');
+        _lastContentProblem = null;
+        return LoadResult.contentBlocked;
+      }
+      if (token != _loadToken) return LoadResult.cancelled;
+      if (!remote.onDevice && !await _isOnline()) return LoadResult.offline;
+      try {
+        // Un servidor que no contesta (o un nodo del Internet Archive caído) no deja la carga colgada.
+        await _open(
+          token,
+          (player) => player.setAudioSource(remote.source, initialPosition: initialPosition).timeout(remoteLoadTimeout),
+        );
+      } on TimeoutException {
+        debugPrint('=== REPRODUCCION: "${track.title}" no respondió en ${remoteLoadTimeout.inSeconds} s; se salta ===');
+        if (token != _loadToken) return LoadResult.cancelled;
+        await _audioPlayer.stop();
+        return LoadResult.failed;
+      }
+      _setOrigin(track, remote.onDevice ? AudioOrigin.download : AudioOrigin.stream);
+      return LoadResult.loaded;
+    }
     if (videoId == null) {
-      await _audioPlayer.setFilePath(track.audioUrl, initialPosition: initialPosition);
+      await _open(token, (player) => player.setFilePath(track.audioUrl, initialPosition: initialPosition));
       _setOrigin(track, AudioOrigin.local);
       return LoadResult.loaded;
     }
@@ -596,27 +803,36 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     // Descargada: suena desde el disco (funciona en modo avión).
     final downloaded = await ref.read(downloadsRepositoryProvider).fileFor(videoId);
     if (token != _loadToken) return LoadResult.cancelled;
-    if (downloaded != null) {
+    if (downloaded != null && !await _isHalf(downloaded)) {
       debugPrint('=== REPRODUCCION: "${track.title}" desde la descarga ===');
-      await _audioPlayer.setFilePath(downloaded.path, initialPosition: initialPosition);
-      _setOrigin(track, AudioOrigin.download);
-      return LoadResult.loaded;
+      if (await _openFile(downloaded, initialPosition, token)) {
+        _savedFile = downloaded;
+        _setOrigin(track, AudioOrigin.download);
+        return LoadResult.loaded;
+      }
+      // Dañada: no se borra nada; suena por internet y se avisa.
+      if (token != _loadToken) return LoadResult.cancelled;
     }
 
     // Ya sonó entera antes: está en la caché, no se vuelve a bajar.
     final cached = await _cache.completeFile(videoId);
     if (token != _loadToken) return LoadResult.cancelled;
-    if (cached != null) {
+    if (cached != null && !await _isHalf(cached)) {
       debugPrint('=== REPRODUCCION: "${track.title}" desde la caché ===');
       unawaited(_cache.touch(cached));
-      await _audioPlayer.setFilePath(cached.path, initialPosition: initialPosition);
-      _setOrigin(track, AudioOrigin.cache);
-      return LoadResult.loaded;
+      if (await _openFile(cached, initialPosition, token)) {
+        _savedFile = cached;
+        _setOrigin(track, AudioOrigin.cache);
+        return LoadResult.loaded;
+      }
+      // Dañada: es solo una copia, se vuelve a bajar.
+      await _cache.discard(cached);
+      if (token != _loadToken) return LoadResult.cancelled;
     }
 
     // Sin red no tiene sentido probar los clientes (cada uno espera su
     // tiempo de conexión): el Modo de Gracia responde en el acto.
-    if (!await _isOnline()) return LoadResult.offline;
+    if (!await _isOnline()) return downloaded == null ? LoadResult.offline : LoadResult.failed;
 
     // Canción con restricción de edad o bloqueada: se usa su versión "Canción" si ya se
     // encontró antes; si se sabe que no tiene, se salta enseguida.
@@ -691,14 +907,18 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
           } else {
             continue;
           }
-          await _audioPlayer.setAudioSource(source, initialPosition: initialPosition);
+          await _open(token, (player) => player.setAudioSource(source, initialPosition: initialPosition));
           if (token != _loadToken) return LoadResult.cancelled;
           _currentClient = stream.path;
           _currentStream = stream;
+          unawaited(YtAudioInfoStore.instance.rememberStream(videoId, stream));
+          if (stream.loudnessDb != null) _youTubeLevel(track, stream.loudnessDb!);
           _setOrigin(track, AudioOrigin.stream);
           if (sourceId != videoId && known.swap == null) {
             alternatives.remember(videoId, sourceId);
             _notify(PlaybackNotice(tx.elVideoTieneRestriccionOEsta(track.title)));
+          } else if (downloaded != null) {
+            _notify(PlaybackNotice(tx.descargaDanadaSuenaPorInternet(track.title)));
           }
           if (mode != _SourceMode.cached) {
             debugPrint('=== REPRODUCCION: "${track.title}" sin la fuente por pedazos (${mode.name}) ===');
@@ -706,7 +926,8 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
           unawaited(_cache.evict(limitBytes: ref.read(settingsProvider).streamCacheLimitBytes, keepVideoId: videoId));
           return LoadResult.loaded;
         } on PlayerInterruptedException {
-          return LoadResult.cancelled;
+          if (token != _loadToken) return LoadResult.cancelled;
+          rethrow; // nadie eligió otra: el reproductor quedó trabado y se reinicia (ver [PlayerHealer])
         } on PlayerException catch (error) {
           debugPrint(
             '=== REPRODUCCION: [${stream.path}] modo ${mode.name} '
@@ -729,6 +950,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// cuando la música se pausa, y quien llamó (la búsqueda, el botón de la
   /// notificación) quedaría "cargando" todo ese tiempo.
   void _startPlaying() {
+    _wantsMusic = true;
     unawaited(
       _audioPlayer.play().catchError((Object error) => debugPrint('=== REPRODUCCION: play() falló: $error ===')),
     );
@@ -760,13 +982,16 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   /// Puede sonar sin internet: local que existe, descargada o en caché completa.
   Future<bool> _isAvailableOffline(Track track) async {
+    // De un servidor o del Internet Archive: solo si está bajada. Antes contaban todas, y una cola de un servidor sin
+    // conexión daba vueltas para siempre.
+    if (track.source == TrackSource.remote) return ref.read(remoteAudioProvider).onDevice(track);
     final videoId = track.youtubeVideoId;
     if (videoId == null) return _isAvailable(track);
     return await ref.read(downloadsRepositoryProvider).fileFor(videoId) != null ||
         await _cache.completeFile(videoId) != null;
   }
 
-  /// Carga y, si falla, aplica el Modo de Gracia.
+  /// Carga y, si falla, aplica el Modo de Gracia. En pausa no: queda elegida, y al tocar play se intenta otra vez.
   Future<void> _loadOrRecover(
     Track track,
     int index, {
@@ -774,9 +999,8 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     bool autoPlay = true,
   }) async {
     final result = await _loadTrack(track, index, initialPosition: initialPosition, autoPlay: autoPlay);
-    if (result == LoadResult.offline || result == LoadResult.unplayable || result == LoadResult.contentBlocked) {
-      await _grace(track, index, result, initialPosition);
-    }
+    if (result == LoadResult.loaded || result == LoadResult.cancelled || !_wantsMusic) return;
+    await _grace(track, index, result, initialPosition);
   }
 
   /// Modo de Gracia: la música no se traba ni muestra errores
@@ -803,9 +1027,14 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     }
 
     if (result == LoadResult.contentBlocked) {
-      // No es culpa del extractor: se salta sin contar como falla.
+      // No es culpa del extractor: se salta sin contar como falla. Si ya se probaron todas (con «repetir», un servidor
+      // apagado), se detiene en vez de dar vueltas para siempre.
       final problem = _lastContentProblem;
-      final next = index + 1 < queue.length ? index + 1 : (state.repeatMode == PlaybackRepeatMode.off ? null : 0);
+      final next = ++_consecutiveBlocked >= queue.length
+          ? null
+          : index + 1 < queue.length
+          ? index + 1
+          : (state.repeatMode == PlaybackRepeatMode.off ? null : 0);
       _notify(
         PlaybackNotice(
           '«${track.title}»: ${problem == null ? tx.noSePuedeReproducir : contentProblemText(problem)}. '
@@ -822,6 +1051,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
         ref.read(accountOfferProvider.notifier).state = AccountOffer(track: track);
       }
       if (next == null || next == index) {
+        _consecutiveBlocked = 0;
         await _pausePlayer('contenido bloqueado y no hay otra canción'); // l10n-ignore
         state = state.copyWith(position: position, isInitialized: false);
         return;
@@ -834,8 +1064,13 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     final next = index + 1 < queue.length ? index + 1 : (state.repeatMode == PlaybackRepeatMode.off ? null : 0);
     if (next == null || next == index || _consecutiveFailures >= 3) {
       _consecutiveFailures = 0;
-      await _pausePlayer('YouTube no deja reproducir'); // l10n-ignore
+      await _pausePlayer('no se pudo reproducir'); // l10n-ignore
       state = state.copyWith(position: position, isInitialized: false);
+      // Ni YouTube ni internet tuvieron que ver: el aviso no les echa la culpa.
+      if (result == LoadResult.failed) {
+        _notify(PlaybackNotice(tx.noSePudoReproducirTocaPlay));
+        return;
+      }
       final suggestC = YtDlpEngine.platformSupported && !ref.read(settingsProvider).ytDlpAccepted;
       _notify(
         PlaybackNotice(
@@ -867,13 +1102,34 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
         '=== REPRODUCCION: error a mitad de "${track.title}" en '
         '${position.inSeconds} s: $error ===',
       );
+      // En pausa (se cortó mientras guardaba lo que falta): nada suena solo. Al tocar play sigue desde ahí.
+      if (!_wantsMusic) {
+        state = state.copyWith(isInitialized: false, position: position);
+        return;
+      }
+
+      // Una descarga (o la copia en caché) a medias: sigue por internet desde donde se cortó. No se borra nada.
+      final saved = _savedFile;
+      final early = state.duration == Duration.zero || position < state.duration - const Duration(seconds: 5);
+      if (saved != null && early && await _isOnline()) {
+        debugPrint('=== REPRODUCCION: el archivo guardado de "${track.title}" está a medias; sigue por internet ===');
+        try {
+          _halfFiles[saved.path] = await saved.lastModified();
+        } on FileSystemException {
+          // Ya no está: por internet igual.
+        }
+        final result = await _loadTrack(track, index, initialPosition: position);
+        if (result == LoadResult.loaded || result == LoadResult.cancelled || !_wantsMusic) return;
+        await _grace(track, index, result, position);
+        return;
+      }
 
       final client = _currentClient;
       if (client != null && await _isOnline()) {
         // Reintentar con el siguiente camino.
         PathHealth.instance.recordFormFailure(client, tx.seCortoDuranteLaReproduccion);
         final result = await _loadTrack(track, index, initialPosition: position, skipClients: {client});
-        if (result == LoadResult.loaded || result == LoadResult.cancelled) return;
+        if (result == LoadResult.loaded || result == LoadResult.cancelled || !_wantsMusic) return;
         await _grace(track, index, result, position);
         return;
       }
@@ -888,6 +1144,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// solo elemento. [startAt]: desde qué segundo (un "Momento").
   Future<void> playTrack(Track track, {Duration startAt = Duration.zero}) async {
     await _stopTail();
+    _setPlayingFrom(null);
     _requestedNext.clear();
     _unshuffledIds = null;
     state = state.copyWith(queue: [track], currentIndex: 0);
@@ -897,9 +1154,11 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// Reproduce [tracks] como cola completa, empezando en [startIndex].
   /// Esto es lo que usa la Biblioteca al tocar una canción: toda la lista
   /// visible se vuelve la cola, para que Siguiente/Anterior tengan sentido.
-  Future<void> playQueue(List<Track> tracks, {int startIndex = 0}) async {
+  /// [from]: nombre de la playlist, álbum o artista de donde sale la cola («Reproduciendo desde»).
+  Future<void> playQueue(List<Track> tracks, {int startIndex = 0, String? from}) async {
     await _stopTail();
     if (tracks.isEmpty) return;
+    _setPlayingFrom(from);
     var queue = QueueSnapshot(tracks, startIndex.clamp(0, tracks.length - 1));
     _requestedNext.clear();
     _unshuffledIds = null;
@@ -958,6 +1217,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
         queue: const [],
         currentIndex: 0,
         repeatMode: state.repeatMode,
+        volume: state.volume,
       );
       _unshuffledIds = null;
       await _memory.clear();
@@ -1148,12 +1408,18 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   /// Prepara el audio de la canción restaurada (en pausa), si nadie la tocó mientras tanto.
   Future<void> _preloadRestored(Track track, int index) async {
+    final token = _loadToken;
     await whenAppVisible();
     await Future<void>.delayed(restoredPreloadDelay);
-    if (state.track?.id != track.id || state.isInitialized || _player?.playing == true) return;
+    // Si ya empezó otra carga (tocaron play apenas abrió Kiji), esa gana aunque no haya terminado: volver a cargar
+    // encima la dejaba en pausa, o el reproductor trabado (24/12/2026).
+    if (token != _loadToken || _player == null) return;
     debugPrint('=== MEMORIA: se prepara el audio de la canción restaurada ===');
-    await _loadTrack(track, index, autoPlay: false, initialPosition: state.position);
+    await _loadOrRecover(track, index, autoPlay: false, initialPosition: state.position);
   }
+
+  /// Cuánto espera una canción remota (servidor o Internet Archive) antes de darse por perdida.
+  static const remoteLoadTimeout = Duration(seconds: 30);
 
   /// Cuánto espera el audio de la cola restaurada después de que Kiji se ve.
   static const restoredPreloadDelay = Duration(seconds: 2);
@@ -1177,8 +1443,13 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   Future<void> _dispose() async {
     await _stopTail();
+    _levelWatch?.close();
+    _quickLevelWatch?.close();
+    _levelFallback?.cancel();
+    _levelGlide?.cancel();
     _saveTimer?.cancel();
     _duckTimer?.cancel();
+    _loadingTimer?.cancel();
     unawaited(_sessionSubscription?.cancel());
     // Sin reproductor, los efectos de su sesión se sueltan.
     _equalizer?.audioSessionChanged(null);
@@ -1209,13 +1480,31 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     if (track == null) return;
     _outputWait?.cancel();
     _outputWait = null;
-    if (!state.isInitialized) {
-      // Pista restaurada que no se pudo cargar al abrir (p. ej. YouTube sin
-      // red): reintentar ahora, desde la posición guardada.
-      await _loadOrRecover(track, state.currentIndex, initialPosition: state.position);
-    } else {
-      _startPlaying();
+    if (state.isInitialized) {
+      // En pausa y con la barra llevada hasta el final: Android avisa que terminó al tocar play; mpv (PC) se queda
+      // callado en el último segundo, así que se pasa a la siguiente desde aquí.
+      final length = _audioPlayer.duration ?? state.duration;
+      if (!_audioPlayer.playing &&
+          _audioPlayer.processingState == ProcessingState.ready &&
+          length > Duration.zero &&
+          _audioPlayer.position >= length - const Duration(milliseconds: 50)) {
+        _lastPlayedPosition = _audioPlayer.position;
+        _wantsMusic = true;
+        return _handleTrackCompleted();
+      }
+      return _startPlaying();
     }
+    // Ya se está preparando (la restaurada al abrir, o un segundo toque): suena apenas esté. Empezar de nuevo la
+    // demoraba más.
+    final loading = _loading;
+    if (loading != null && DateTime.now().difference(loading.since) < loadPatience) {
+      _wantsMusic = true;
+      _showLoadingSoon(loading.token);
+      return;
+    }
+    // Pista restaurada que no se pudo cargar al abrir (p. ej. YouTube sin
+    // red): reintentar ahora, desde la posición guardada.
+    await _loadOrRecover(track, state.currentIndex, initialPosition: state.position);
   }
 
   /// [reason] queda en el registro. Con [keepAliveFor] (se cortó el Bluetooth), el sistema sigue
@@ -1231,19 +1520,31 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
             debugPrint('=== PAUSA: la salida no volvió en ${keepAliveFor.inSeconds} s; queda en pausa ===');
             _pushSystemState();
           });
+    // Pausa mientras carga: la canción queda lista, sin sonar.
+    _wantsMusic = false;
+    _hideLoading();
     await _stopTail();
     await _pausePlayer(reason);
   }
 
-  Future<void> _pausePlayer(String reason) {
+  /// [keepWish]: falló una carga; si se quería escuchar, lo decide el Modo de Gracia.
+  Future<void> _pausePlayer(String reason, {bool keepWish = false}) {
+    if (!keepWish) _wantsMusic = false;
     if (_audioPlayer.playing) _pauseReason = reason;
     return _audioPlayer.pause();
   }
 
   Future<void> seekTo(Duration position) async {
     await _stopTail();
-    if (!state.isInitialized) return;
+    if (!state.isInitialized) return _startFrom(position);
     await _audioPlayer.seek(position);
+  }
+
+  /// Todavía no está lista: al sonar, empieza desde [position].
+  void _startFrom(Duration position) {
+    if (state.track == null) return;
+    _seekOnLoad = position;
+    state = state.copyWith(position: position);
   }
 
   /// Al prender el aleatorio la cola se mezcla de verdad (la que suena queda primera): lo que se
@@ -1258,7 +1559,11 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       _unshuffledIds = [for (final track in state.queue) track.id];
       queue = _queueSnapshot.shuffled(_random);
     }
-    state = state.copyWith(shuffleEnabled: !state.shuffleEnabled, queue: queue.tracks, currentIndex: queue.currentIndex);
+    state = state.copyWith(
+      shuffleEnabled: !state.shuffleEnabled,
+      queue: queue.tracks,
+      currentIndex: queue.currentIndex,
+    );
     unawaited(_saveState());
   }
 
@@ -1307,6 +1612,114 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   /// Margen de seguridad de "Sonido" (1 = nada; menos si el ecualizador o los bajos suben mucho).
   double _headroom = 1;
+
+  /// El de la cola de una mezcla: en Android no lleva los efectos, así que siempre va en su volumen.
+  double _tailHeadroom = 1;
+
+  /// «Volumen parejo» (1.0): cuánto se baja la canción que suena (1 = nada). Sale de su análisis de
+  /// volumen (el mismo de la onda); mientras no lo hay (por ejemplo, por streaming), 1.
+  double _level = 1;
+  ProviderSubscription<AsyncValue<Loudness?>>? _levelWatch;
+  String? _levelTrack;
+  bool _levelKnown = false;
+  Timer? _levelFallback;
+
+  /// La idea rápida del volumen, mientras termina el análisis entero.
+  ProviderSubscription<AsyncValue<Uint8List?>>? _quickLevelWatch;
+  bool _levelGuessed = false;
+
+  /// Ya pasó la espera: si no se sabe nada de la canción, va a su volumen normal.
+  bool _levelWaited = false;
+
+  void _watchLevel(Track track) {
+    _levelWatch?.close();
+    _levelWatch = null;
+    _quickLevelWatch?.close();
+    _quickLevelWatch = null;
+    if (!ref.read(settingsProvider).normalizeVolume) {
+      _levelTrack = null;
+      _setLevel(1);
+      return;
+    }
+    // La canción nueva sigue con el nivel de la anterior hasta saber el suyo (así nunca entra de golpe más
+    // fuerte); si a los 5 s no se sabe y nadie lo está averiguando, vuelve a lo normal. Antes volvía igual, y como en
+    // un teléfono el análisis tarda más, la canción fuerte subía a todo volumen y recién después bajaba.
+    if (_levelTrack != track.id) {
+      _levelKnown = _levelGuessed = _levelWaited = false;
+      _levelFallback?.cancel();
+      _levelFallback = Timer(const Duration(seconds: 5), () {
+        _levelWaited = true;
+        if (_levelTrack == track.id && !ref.read(loudnessProvider(track.id)).isLoading) _levelUnknown();
+      });
+    }
+    _levelTrack = track.id;
+    // De YouTube: el volumen que YouTube ya dijo de la canción (guardado en el dispositivo) manda,
+    // también si suena desde la caché o la descarga. Si todavía no se sabe, el análisis del archivo.
+    final videoId = track.youtubeVideoId;
+    if (videoId != null) {
+      unawaited(
+        YtAudioInfoStore.instance.get(videoId).then((info) {
+          final db = info?.loudnessDb;
+          if (db != null) _youTubeLevel(track, db);
+        }),
+      );
+    }
+    _levelWatch = ref.listen(loudnessProvider(track.id), (_, next) {
+      final loudness = next.value;
+      if (_levelTrack != track.id) return;
+      if (loudness != null) {
+        _levelKnown = true;
+        _setLevel(normalizationGain(loudness.levels));
+      } else if (_levelWaited && !next.isLoading) {
+        _levelUnknown();
+      }
+    }, fireImmediately: true);
+    _quickLevelWatch = ref.listen(quickLoudnessProvider(track.id), (_, next) {
+      final levels = next.value;
+      if (levels == null || _levelTrack != track.id || _levelKnown) return;
+      _levelGuessed = true;
+      _setLevel(normalizationGain(levels));
+    }, fireImmediately: true);
+  }
+
+  void _levelUnknown() {
+    if (!_levelKnown && !_levelGuessed) _setLevel(1);
+  }
+
+  /// «Volumen parejo» con el dato de YouTube: reemplaza al análisis del archivo.
+  void _youTubeLevel(Track track, double loudnessDb) {
+    if (_levelTrack != track.id || !ref.read(settingsProvider).normalizeVolume) return;
+    _levelWatch?.close();
+    _levelWatch = null;
+    _levelKnown = true;
+    _setLevel(youTubeNormalizationGain(loudnessDb));
+  }
+
+  /// Adónde va [_level]: si la canción ya se oye, llega de a poco (un salto de volumen se nota más que la diferencia).
+  double _levelGoal = 1;
+  Timer? _levelGlide;
+
+  void _setLevel(double level) {
+    if (level == _levelGoal) return;
+    _levelGoal = level;
+    _levelGlide?.cancel();
+    debugPrint('=== SONIDO: volumen parejo ${level.toStringAsFixed(2)} ===');
+    if (!state.isPlaying || state.position < const Duration(milliseconds: 300)) {
+      _level = level;
+      unawaited(_applyVolume());
+      return;
+    }
+    final from = _level;
+    var step = 0;
+    _levelGlide = Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      step++;
+      final t = step / 24; // 1,2 s, parejo para el oído (en dB)
+      _level = t >= 1 ? level : from * pow(level / from, t);
+      if (t >= 1) timer.cancel();
+      unawaited(_applyVolume());
+    });
+  }
+
   bool _fadeInPending = false;
   int _fadeInToken = -1;
 
@@ -1335,6 +1748,160 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// El audio de la canción actual (para que la cola lo pida igual).
   ResolvedStream? _currentStream;
 
+  // ---------------------------------------------------------------------
+  // Sin silencios entre canciones (1.0): unos segundos antes del final, la siguiente se agrega a la
+  // misma lista del reproductor (just_audio). ExoPlayer y mpv (con precarga de la lista) pasan a
+  // ella sin cortar. Solo sin mezcla entre canciones, sin «Repetir una» y sin temporizador.
+
+  /// La siguiente ya agregada a la lista del reproductor (en el lugar 1).
+  ({int index, Track track, AudioOrigin origin, ResolvedStream? stream, File? file})? _gapless;
+  bool _gaplessPreparing = false;
+
+  /// Para pruebas: hay una siguiente agregada sin silencios.
+  @visibleForTesting
+  bool get debugGaplessQueued => _gapless != null;
+
+  /// Cuántos segundos antes del final se agrega la siguiente.
+  static const gaplessLead = Duration(seconds: 12);
+
+  /// La mezcla elegida; con la salida bit-perfect no hay (dos canciones a la vez son una mezcla).
+  int get _crossfadeSeconds => ref.read(equalizerProvider).bypassed ? 0 : ref.read(settingsProvider).crossfadeSeconds;
+
+  int? _nextIndexForGapless() {
+    final queue = state.queue;
+    if (queue.length <= 1 || state.repeatMode == PlaybackRepeatMode.one) return null;
+    final requested = _queueSnapshot.nextRequestedIndex(_requestedNext);
+    if (requested != null) return requested;
+    final next = state.currentIndex + 1;
+    if (next < queue.length) return next;
+    return state.repeatMode == PlaybackRepeatMode.all ? 0 : null;
+  }
+
+  void _maybeQueueGapless(Duration position) {
+    if (_gapless != null || _gaplessPreparing || !state.isPlaying) return;
+    final settings = ref.read(settingsProvider);
+    if (!settings.gapless || _crossfadeSeconds > 0) return;
+    final duration = state.duration;
+    if (duration <= gaplessLead || duration - position > gaplessLead) return;
+    if (ref.read(sleepTimerProvider) != null) return;
+    final index = _nextIndexForGapless();
+    if (index == null) return;
+    unawaited(_queueGapless(index));
+  }
+
+  Future<void> _queueGapless(int index) async {
+    _gaplessPreparing = true;
+    final token = _loadToken;
+    final track = state.queue[index];
+    try {
+      final prepared = await _gaplessSource(track);
+      if (prepared == null || token != _loadToken || _gapless != null) return;
+      if (_nextIndexForGapless() != index || _audioPlayer.sequence.length != 1) return;
+      await _audioPlayer.addAudioSource(prepared.source);
+      if (token != _loadToken) return;
+      _gapless = (index: index, track: track, origin: prepared.origin, stream: prepared.stream, file: prepared.file);
+      debugPrint('=== SIN SILENCIOS: "${track.title}" lista para entrar sin corte ===');
+    } catch (error) {
+      debugPrint('=== SIN SILENCIOS: no se pudo agregar la siguiente (${error.runtimeType}); entra como siempre ===');
+    } finally {
+      _gaplessPreparing = false;
+    }
+  }
+
+  /// La fuente de [track] para agregarla a la lista, o null si no se puede sin esperar de más.
+  Future<({AudioSource source, AudioOrigin origin, ResolvedStream? stream, File? file})?> _gaplessSource(Track track) async {
+    final videoId = track.youtubeVideoId;
+    if (track.source == TrackSource.remote) {
+      final remote = await ref.read(remoteAudioProvider).sourceFor(track);
+      if (!remote.onDevice && !await _isOnline()) return null;
+      return (source: remote.source, origin: remote.onDevice ? AudioOrigin.download : AudioOrigin.stream, stream: null, file: null);
+    }
+    if (videoId == null) {
+      if (!await File(track.audioUrl).exists()) return null;
+      return (source: AudioSource.file(track.audioUrl), origin: AudioOrigin.local, stream: null, file: null);
+    }
+    final downloaded = await ref.read(downloadsRepositoryProvider).fileFor(videoId);
+    if (downloaded != null && !await _isHalf(downloaded)) {
+      return (source: AudioSource.file(downloaded.path), origin: AudioOrigin.download, stream: null, file: downloaded);
+    }
+    final cached = await _cache.completeFile(videoId);
+    if (cached != null && !await _isHalf(cached)) {
+      return (source: AudioSource.file(cached.path), origin: AudioOrigin.cache, stream: null, file: cached);
+    }
+    if (!await _isOnline()) return null;
+    // Con restricción o bloqueada: entra por el camino de siempre (busca la versión Canción).
+    final known = await AlternativeFinder.of(_ytClient).known(videoId);
+    if (known.blocked != null || known.swap != null) return null;
+    final lowQuality = await _useLowQuality();
+    final outcome = await _resolver.resolve(videoId, lowQuality: lowQuality, skipPaths: const {});
+    final stream = outcome.stream;
+    if (stream == null || stream.isHls) return null;
+    final tried = <String>{};
+    final source = ChunkedYtSource(
+      stream: stream,
+      cacheFile: await _cache.targetFor(videoId, stream.extension),
+      refresh: (refused) async {
+        await _resolver.refused(refused);
+        tried.add(refused.path);
+        final again = await _resolver.resolve(videoId, lowQuality: lowQuality, skipPaths: tried);
+        if (again.stream != null) _currentClient = again.stream!.path;
+        return again.stream;
+      },
+    );
+    return (source: source, origin: AudioOrigin.stream, stream: stream, file: null);
+  }
+
+  /// El reproductor ya suena la siguiente: Kiji se pone al día sin volver a cargar nada.
+  Future<void> _onGaplessTransition() async {
+    final next = _gapless!;
+    _gapless = null;
+    final queue = state.queue;
+    // La cola cambió después de agregarla: entra la que corresponde, como siempre.
+    if (next.index >= queue.length || queue[next.index].id != next.track.id || state.repeatMode == PlaybackRepeatMode.one) {
+      debugPrint('=== SIN SILENCIOS: la cola cambió; se carga la que corresponde ===');
+      await _advance();
+      return;
+    }
+    final track = next.track;
+    final token = ++_loadToken;
+    unawaited(ref.read(equalizerProvider.notifier).trackChanged());
+    _fadeInToken = token;
+    _fadeInPending = false;
+    _transition = 1;
+    _requestedNext.remove(track.id);
+    _currentClient = next.stream?.path;
+    _savedFile = next.file;
+    _currentStream = next.stream;
+    _lastPlayedPosition = Duration.zero;
+    state = state.copyWith(
+      track: track,
+      currentIndex: next.index,
+      isInitialized: true,
+      position: Duration.zero,
+      // Las de una carpeta en red no traen la duración: la del reproductor, que ya abrió el archivo. Con 0, la
+      // barra quedaba vacía y la siguiente volvía a entrar con un corte.
+      duration: track.durationMs > 0 ? Duration(milliseconds: track.durationMs) : _audioPlayer.duration ?? Duration.zero,
+    );
+    _setOrigin(track, next.origin);
+    if (_shownInSystem) unawaited(_showInSystem(track, duration: _audioPlayer.duration));
+    final stream = next.stream;
+    if (stream != null) {
+      unawaited(YtAudioInfoStore.instance.rememberStream(track.youtubeVideoId!, stream));
+    }
+    _watchLevel(track);
+    if (stream?.loudnessDb != null) _youTubeLevel(track, stream!.loudnessDb!);
+    unawaited(_applyVolume());
+    ref.read(listeningHistoryProvider.notifier).record(track);
+    debugPrint('=== SIN SILENCIOS: "${track.title}" entró sin corte ===');
+    unawaited(_saveState());
+    // La anterior sale de la lista del reproductor (la que suena pasa al lugar 0).
+    try {
+      if (_audioPlayer.sequence.length > 1) await _audioPlayer.removeAudioSourceAt(0);
+    } catch (error) {
+      debugPrint('=== SIN SILENCIOS: no se pudo quitar la anterior de la lista (${error.runtimeType}) ===');
+    }
+  }
+
   bool get _hasNextForCrossfade {
     final queue = state.queue;
     if (queue.length <= 1 || state.repeatMode == PlaybackRepeatMode.one) return false;
@@ -1345,11 +1912,13 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     final track = state.track;
     if (track == null || _tailPreparing) return;
     _tailPreparing = true;
-    final tail = AudioPlayer();
+    final tail = AudioPlayer(useProxyForRequestHeaders: false);
     try {
       final videoId = track.youtubeVideoId;
       AudioSource? source;
-      if (videoId == null) {
+      if (track.source == TrackSource.remote) {
+        source = (await ref.read(remoteAudioProvider).sourceFor(track)).source;
+      } else if (videoId == null) {
         source = AudioSource.file(track.audioUrl);
       } else {
         final downloaded = await ref.read(downloadsRepositoryProvider).fileFor(videoId);
@@ -1366,7 +1935,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       }
       await tail.setAudioSource(source, initialPosition: _audioPlayer.position).timeout(const Duration(seconds: 8));
       await tail.setVolume(0);
-      final rate = ref.read(equalizerProvider).settings.playbackRate;
+      final rate = ref.read(equalizerProvider).playbackRate;
       await tail.setSpeed(rate.speed);
       await tail.setPitch(rate.pitch);
       if (state.track?.id != track.id) {
@@ -1388,7 +1957,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     final tail = _tail;
     if (tail == null || _crossfading) return;
     _crossfading = true;
-    final volume = state.volume * _fade * _headroom;
+    final volume = state.volume * _fade * _tailHeadroom * _level;
     try {
       await tail.seek(_audioPlayer.position);
       await tail.setVolume(volume);
@@ -1433,7 +2002,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   }
 
   void _updateTransition(Duration position) {
-    final seconds = ref.read(settingsProvider).crossfadeSeconds;
+    final seconds = _crossfadeSeconds;
     switch (crossfadeStep(
       position: position,
       duration: state.duration,
@@ -1473,7 +2042,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     unawaited(_applyVolume());
   }
 
-  Future<void> _applyVolume() => _audioPlayer.setVolume(state.volume * _fade * _transition * _headroom * _duck);
+  Future<void> _applyVolume() => _audioPlayer.setVolume(
+    ref.read(equalizerProvider).bypassed ? 1 : state.volume * _fade * _transition * _headroom * _level * _duck,
+  );
 
   /// La música baja un poco mientras suena algo encima (la ovación del teatro), para que la suma no
   /// sature, y vuelve sola.
@@ -1493,9 +2064,10 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
 
   Future<void> seekToProgress(double progress) async {
     final duration = state.duration;
-    if (duration.inMilliseconds <= 0 || !state.isInitialized) return;
+    if (duration.inMilliseconds <= 0) return;
 
     final position = Duration(milliseconds: (duration.inMilliseconds * progress.clamp(0.0, 1.0)).round());
+    if (!state.isInitialized) return _startFrom(position);
     await _audioPlayer.seek(position);
   }
 
@@ -1607,3 +2179,8 @@ enum AudioOrigin { local, download, cache, stream }
 /// De dónde empezó a sonar la canción actual ("Reproduciendo desde"). No cambia si la canción se
 /// descarga sola a mitad (antes pasaba de "YouTube Music" a "Descargadas" sin cambiar nada).
 final audioOriginProvider = StateProvider<({String trackId, AudioOrigin origin})?>((ref) => null);
+
+/// Nombre de la playlist, álbum o artista desde donde se armó la cola («Reproduciendo desde»).
+/// Null si la cola no sale de una colección (búsqueda, una canción suelta…): ahí se muestra el
+/// origen del audio (tu biblioteca, descargadas, YouTube Music).
+final playingFromProvider = StateProvider<String?>((ref) => null);

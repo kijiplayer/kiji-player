@@ -1,11 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- La caché de streaming de just_audio (LockCachingAudioSource) y los headers del
-     reproductor pasan por un proxy dentro de la propia app, en 127.0.0.1. Android
-     bloquea HTTP sin cifrar por defecto: se permite SOLO hacia el propio teléfono.
-     Todo lo que sale a internet sigue exigiendo HTTPS. -->
+<!-- HTTP sin cifrar: hace falta para los servidores propios de la persona (Navidrome, Subsonic, WebDAV), que en la
+     red de la casa casi siempre van sin HTTPS y con cualquier dirección (Android no acepta rangos de IP acá). También
+     lo usa el proxy de just_audio, dentro del propio teléfono (127.0.0.1).
+     Todo lo que Kiji pide a internet sigue exigiendo HTTPS: los dominios de abajo nunca van sin cifrar. -->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">127.0.0.1</domain>
-        <domain includeSubdomains="false">localhost</domain>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">youtube-nocookie.com</domain>
+        <domain includeSubdomains="true">googlevideo.com</domain>
+        <domain includeSubdomains="true">google.com</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">googleusercontent.com</domain>
+        <domain includeSubdomains="true">gstatic.com</domain>
+        <domain includeSubdomains="true">ytimg.com</domain>
+        <domain includeSubdomains="true">ggpht.com</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">archive.org</domain>
     </domain-config>
 </network-security-config>

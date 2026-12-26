@@ -22,6 +22,17 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+  // Kiji ya abierta: abrirla otra vez solo muestra la ventana que hay (dos a la vez guardarían los mismos datos).
+  GtkWindow* open_window = gtk_application_get_active_window(GTK_APPLICATION(application));
+  if (open_window == nullptr) {
+    GList* windows = gtk_application_get_windows(GTK_APPLICATION(application));
+    if (windows != nullptr) open_window = GTK_WINDOW(windows->data);
+  }
+  if (open_window != nullptr) {
+    gtk_widget_show(GTK_WIDGET(open_window));
+    gtk_window_present(open_window);
+    return;
+  }
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
 
@@ -45,11 +56,11 @@ static void my_application_activate(GApplication* application) {
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "kiji_player");
+    gtk_header_bar_set_title(header_bar, "Kiji Player");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
   } else {
-    gtk_window_set_title(window, "kiji_player");
+    gtk_window_set_title(window, "Kiji Player");
   }
 
   gtk_window_set_default_size(window, 1280, 720);
@@ -142,7 +153,10 @@ MyApplication* my_application_new() {
   // the application to be recognized beyond its binary name.
   g_set_prgname(APPLICATION_ID);
 
+  // Una sola Kiji a la vez; las pruebas (KIJI_PRUEBAS) van aparte de la que esté abierta.
+  const GApplicationFlags flags =
+      g_getenv("KIJI_PRUEBAS") != nullptr ? G_APPLICATION_NON_UNIQUE : static_cast<GApplicationFlags>(0);
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",
-                                     G_APPLICATION_NON_UNIQUE, nullptr));
+                                     flags, nullptr));
 }

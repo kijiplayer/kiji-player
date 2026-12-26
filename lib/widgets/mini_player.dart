@@ -9,6 +9,7 @@ import 'nocturne/micro_motion.dart';
 import 'album_cover.dart';
 import 'global_mini_player.dart';
 import 'nocturne/glass.dart';
+import 'nocturne/loading_ring.dart';
 import '../features/customize/presentation/track_text.dart';
 import '../features/playlists/presentation/playlist_screens.dart';
 
@@ -102,10 +103,13 @@ class MiniPlayer extends ConsumerWidget {
                     PressScale(
                       child: IconButton(
                         onPressed: () => ref.read(playbackProvider.notifier).togglePlayPause(),
-                        icon: PopSwitcher(
-                          child: Icon(
-                            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                            key: ValueKey(isPlaying),
+                        icon: LoadingRing(
+                          size: 40,
+                          child: PopSwitcher(
+                            child: Icon(
+                              isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                              key: ValueKey(isPlaying),
+                            ),
                           ),
                         ),
                         iconSize: 32,

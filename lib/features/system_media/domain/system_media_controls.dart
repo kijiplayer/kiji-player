@@ -39,10 +39,12 @@ abstract interface class SystemMediaControls {
   /// el dispositivo (si hay, se usa en vez de la de internet).
   Future<void> showTrack(Track track, {Duration? duration, String? coverFile});
 
+  /// [speed]: a qué ritmo avanza la canción (el sistema calcula la barra con él).
   void updatePlayback({
     required bool playing,
     required MediaProcessing processing,
     required Duration position,
     required Duration bufferedPosition,
+    double speed = 1,
   });
 }

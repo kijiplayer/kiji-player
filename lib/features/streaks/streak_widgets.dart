@@ -9,12 +9,14 @@ import '../../providers/appearance_provider.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/kiji_logo.dart';
 import '../../widgets/nocturne/glass.dart';
+import '../../widgets/nocturne/ornament_loop.dart';
 import '../../widgets/top_notice.dart';
 import '../lyrics/presentation/lyrics_share.dart' show renderToPng;
 import '../settings/data/settings_store.dart';
 import '../share_cards/now_playing_card.dart' show kijiCardUrl;
 import 'streaks.dart';
 import '../../utils/share_image.dart';
+import '../../widgets/bar_title.dart';
 
 /// El ícono de cada logro (de menos a más).
 IconData streakBadgeIcon(int days) => switch (days) {
@@ -46,7 +48,7 @@ class AnimatedStreakFire extends ConsumerStatefulWidget {
 }
 
 class _AnimatedStreakFireState extends ConsumerState<AnimatedStreakFire> with SingleTickerProviderStateMixin {
-  late final _flicker = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+  late final _flicker = OrnamentLoop(vsync: this, period: const Duration(milliseconds: 1400));
 
   @override
   void dispose() {
@@ -234,7 +236,7 @@ class _StreakScreenState extends ConsumerState<StreakScreen> {
     final now = ref.watch(streakClockProvider)();
     final loc = MaterialLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.rachaTitulo)),
+      appBar: AppBar(title: BarTitle(tx.rachaTitulo)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -261,27 +263,41 @@ class _StreakScreenState extends ConsumerState<StreakScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          // El mes, con sus días encendidos.
-          Row(
-            children: [
-              IconButton(
-                tooltip: tx.mesAnterior,
-                onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
-                icon: const Icon(Icons.chevron_left_rounded),
+          // El mes, con sus días encendidos. Con tope de ancho: a lo ancho de la ventana de la PC los días quedaban enormes y
+          // separados, y el mes no entraba en la pantalla.
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: tx.mesAnterior,
+                        onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
+                        icon: const Icon(Icons.chevron_left_rounded),
+                      ),
+                      Expanded(
+                        child: Text(
+                          loc.formatMonthYear(_month),
+                          textAlign: TextAlign.center,
+                          style: KijiText.title(size: 17),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: tx.mesSiguiente,
+                        onPressed: _month.year == now.year && _month.month == now.month
+                            ? null
+                            : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
+                        icon: const Icon(Icons.chevron_right_rounded),
+                      ),
+                    ],
+                  ),
+                  _MonthGrid(month: _month, days: data.days, today: now),
+                ],
               ),
-              Expanded(
-                child: Text(loc.formatMonthYear(_month), textAlign: TextAlign.center, style: KijiText.title(size: 17)),
-              ),
-              IconButton(
-                tooltip: tx.mesSiguiente,
-                onPressed: _month.year == now.year && _month.month == now.month
-                    ? null
-                    : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-            ],
+            ),
           ),
-          _MonthGrid(month: _month, days: data.days, today: now),
           const SizedBox(height: 24),
           Text(tx.rachaLogros, style: KijiText.title(size: 18)),
           const SizedBox(height: 10),
@@ -403,9 +419,11 @@ class _Badge extends StatelessWidget {
         ? tx.rachaLogroGanado(date == null ? earnedOn! : MaterialLocalizations.of(context).formatShortDate(date))
         : tx.rachaLogroFalta(missing);
     return Semantics(
+      container: true,
       label: '${tx.rachaLogroDias(days)}. $detail',
       button: onShare != null,
       hint: onShare == null ? null : tx.rachaCompartirLogro,
+      onTap: onShare,
       excludeSemantics: true,
       child: InkWell(
         key: Key('streak-badge-$days'),
@@ -480,7 +498,7 @@ class _StreakShareScreenState extends State<StreakShareScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.milestone == null ? tx.rachaCompartir : tx.rachaCompartirLogro)),
+    appBar: AppBar(title: BarTitle(widget.milestone == null ? tx.rachaCompartir : tx.rachaCompartirLogro)),
     body: SafeArea(
       child: Column(
         children: [

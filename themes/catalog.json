@@ -1,0 +1,29 @@
+{
+  "kiji_themes": 1,
+  "themes": [
+    {
+      "id": "alto-contraste",
+      "file": "alto-contraste.kijitheme",
+      "size": 280,
+      "sha256": "729af14012e915f3efbf1322c14b45c4e8882317d1b1420d18fa5dcd3399896d"
+    },
+    {
+      "id": "atardecer",
+      "file": "atardecer.kijitheme",
+      "size": 300,
+      "sha256": "c10ec917468bb22be73a81065ac2907a1ff46bfa87557b02cf2ad70b0a5c22a3"
+    },
+    {
+      "id": "bosque",
+      "file": "bosque.kijitheme",
+      "size": 274,
+      "sha256": "a88ec45d90be2b9cc3c520f8b1eaa7e089864447664dadbbaa516cfc21a6dcd9"
+    },
+    {
+      "id": "lavanda",
+      "file": "lavanda.kijitheme",
+      "size": 280,
+      "sha256": "ec269946e054d3454e9955001a8d66afdd4241c845250287791c790d0920fed2"
+    }
+  ]
+}

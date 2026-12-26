@@ -115,7 +115,7 @@ class _LocalGroupScreenState extends ConsumerState<LocalGroupScreen> {
     if (_selection.active) {
       _selection.toggle(track.id, track);
     } else {
-      ref.read(playbackProvider.notifier).playQueue(_tracks, startIndex: index);
+      ref.read(playbackProvider.notifier).playQueue(_tracks, startIndex: index, from: widget.group.name);
     }
   }
 
@@ -183,13 +183,13 @@ class _LocalGroupScreenState extends ConsumerState<LocalGroupScreen> {
                               children: [
                                 FilledButton.icon(
                                   key: const Key('local-group-play'),
-                                  onPressed: () => ref.read(playbackProvider.notifier).playQueue(_tracks),
+                                  onPressed: () => ref.read(playbackProvider.notifier).playQueue(_tracks, from: widget.group.name),
                                   icon: const Icon(Icons.play_arrow_rounded),
                                   label: Text(tx.reproducir),
                                 ),
                                 OutlinedButton.icon(
                                   onPressed: () =>
-                                      ref.read(playbackProvider.notifier).playQueue([..._tracks]..shuffle()),
+                                      ref.read(playbackProvider.notifier).playQueue([..._tracks]..shuffle(), from: widget.group.name),
                                   icon: const Icon(Icons.shuffle_rounded),
                                   label: Text(tx.aleatorio),
                                 ),
@@ -214,6 +214,8 @@ class _LocalGroupScreenState extends ConsumerState<LocalGroupScreen> {
               final track = _tracks[index];
               final selected = _selection.contains(track.id);
               return GestureDetector(
+                // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+                excludeFromSemantics: true,
                 onSecondaryTap: () => showTrackActions(context, ref, track),
                 child: ListTile(
                   selected: selected,

@@ -22,13 +22,36 @@ abstract class LoudnessAnalyzer {
   /// null si se canceló ([cancel]) o no hay audio.
   Future<Uint8List?> analyze(String path);
 
+  /// Una idea rápida del volumen, con unos pocos tramos cortos repartidos por la canción: en un teléfono, alrededor de
+  /// un segundo contra los 10 a 45 del análisis entero. null si acá no hace falta (en la PC el entero ya es rápido).
+  Future<Uint8List?> quick(String path) async => null;
+
   /// Corta el análisis en curso (cambió la canción).
   Future<void> cancel();
 }
 
 /// Android: MediaExtractor + MediaCodec en `KijiChannels.kt` (canal `kiji/loudness`).
-class AndroidLoudnessAnalyzer implements LoudnessAnalyzer {
+class AndroidLoudnessAnalyzer extends LoudnessAnalyzer {
   static const _channel = MethodChannel('kiji/loudness');
+
+  static const _slices = 8;
+
+  @override
+  Future<Uint8List?> quick(String path) async {
+    final levels = BytesBuilder(copy: false);
+    for (var i = 0; i < _slices; i++) {
+      final bytes = await _channel.invokeMethod<Uint8List>('pcm', {'path': path, 'start': (i + 0.5) / _slices, 'seconds': 1});
+      if (bytes == null || bytes.length < 8) continue;
+      // Cuatro bytes con la frecuencia y después PCM mono de 16 bits.
+      final data = ByteData.sublistView(bytes);
+      final samples = Int16List((bytes.length - 4) ~/ 2);
+      for (var s = 0; s < samples.length; s++) {
+        samples[s] = data.getInt16(4 + s * 2, Endian.little);
+      }
+      levels.add(envelopeFromPcm16(samples, data.getInt32(0, Endian.little)));
+    }
+    return levels.isEmpty ? null : levels.takeBytes();
+  }
 
   @override
   Future<Uint8List?> analyze(String path) async {
@@ -46,7 +69,7 @@ class AndroidLoudnessAnalyzer implements LoudnessAnalyzer {
 
 /// PC: libmpv (el mismo de la reproducción, con ffmpeg: lee .webm/Opus, .m4a, .mp3, .flac…) vuelca
 /// el audio a un WAV mono de 8 kHz sin sonar (`ao=pcm`), y Dart calcula el volumen.
-class MpvLoudnessAnalyzer implements LoudnessAnalyzer {
+class MpvLoudnessAnalyzer extends LoudnessAnalyzer {
   MpvLoudnessAnalyzer({Future<Directory> Function()? tempDirectory})
       : _tempDirectory = tempDirectory ?? getTemporaryDirectory;
 
@@ -199,6 +222,24 @@ final loudnessJobsProvider = Provider<LoudnessJobs?>((ref) {
   return analyzer == null ? null : LoudnessJobs(analyzer);
 });
 
+File _loudnessFile(Directory support, String trackId) =>
+    File(p.join(support.path, 'loudness', '${trackId.replaceAll(RegExp(r'[^\w-]'), '_')}.bin'));
+
+/// La idea rápida del volumen ([LoudnessAnalyzer.quick]) de la canción que suena, solo si todavía no se analizó.
+final quickLoudnessProvider = FutureProvider.autoDispose.family<Uint8List?, String>((ref, trackId) async {
+  final track = ref.read(playbackProvider).track;
+  final analyzer = ref.read(loudnessAnalyzerProvider);
+  if (track == null || track.id != trackId || analyzer == null) return null;
+  try {
+    if (await _loudnessFile(await getApplicationSupportDirectory(), trackId).exists()) return null;
+    final path = await localAudioPathFor(ref, track);
+    return path == null ? null : await analyzer.quick(path);
+  } catch (error) {
+    debugPrint('=== ONDA: sin la idea rápida del volumen: ${error.runtimeType} ===');
+    return null;
+  }
+});
+
 /// Volumen de la canción que suena, analizado una vez y guardado en `<soporte>/loudness/`.
 /// null mientras no hay archivo o si no se pudo analizar. Solo la que suena, una por vez: al
 /// cambiar de canción se corta el análisis de la anterior.
@@ -208,9 +249,8 @@ final loudnessProvider = FutureProvider.autoDispose.family<Loudness?, String>((r
   if (track == null || track.id != trackId || jobs == null) return null;
   ref.onDispose(() => jobs.cancel(trackId));
 
-  final dir = Directory(p.join((await getApplicationSupportDirectory()).path, 'loudness'));
   // shortcut: la caché va por id; si un archivo local se reemplaza por otro con el mismo id, queda la onda vieja.
-  final cached = File(p.join(dir.path, '${trackId.replaceAll(RegExp(r'[^\w-]'), '_')}.bin'));
+  final cached = _loudnessFile(await getApplicationSupportDirectory(), trackId);
   try {
     if (await cached.exists()) return Loudness(await cached.readAsBytes());
     final path = await localAudioPathFor(ref, track);
@@ -219,7 +259,7 @@ final loudnessProvider = FutureProvider.autoDispose.family<Loudness?, String>((r
     final levels = await jobs.analyze(trackId, path);
     if (levels == null || levels.isEmpty) return null;
     debugPrint('=== ONDA: canción analizada en ${watch.elapsedMilliseconds} ms (${levels.length} valores) ===');
-    await dir.create(recursive: true);
+    await cached.parent.create(recursive: true);
     await cached.writeAsBytes(levels, flush: true);
     return Loudness(levels);
   } catch (error) {

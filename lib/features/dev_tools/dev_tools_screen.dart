@@ -147,6 +147,7 @@ class _LiveLogState extends State<_LiveLog> {
                 child: TextField(
                   controller: _filter,
                   onChanged: (_) => setState(() {}),
+                  textAlignVertical: TextAlignVertical.center,
                   decoration: const InputDecoration(
                     isDense: true,
                     hintText: 'Filtrar (EXTRACTOR, MEZCLA, CACHE…)',
@@ -332,7 +333,7 @@ class _CacheTabState extends ConsumerState<_CacheTab> {
         final partial = info.files.where((f) => f.$1.endsWith('.part')).length;
         return RefreshIndicator(
           onRefresh: () async {
-            setState(() => _info = _load());
+            setState(() { _info = _load(); });
             await _info;
           },
           child: ListView(

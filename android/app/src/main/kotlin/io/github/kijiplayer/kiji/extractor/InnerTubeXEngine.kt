@@ -143,7 +143,7 @@ class InnerTubeXEngine(context: Context) {
 
   /**
    * Busca el audio de [videoId]. Devuelve un mapa para Dart: si salió bien, `url`, `headers`,
-   * `mime`, `kbps`, `client`, `profileId`, `expiresAtMs`, `contentLength`, `chunkSize` y `isHls`;
+   * `mime`, `kbps`, `sampleRate`, `loudnessDb`, `client`, `profileId`, `expiresAtMs`, `contentLength`, `chunkSize` y `isHls`;
    * si no, `error` con `kind` = `content` (la canción) o `form` (la forma) y `reason`.
    */
   suspend fun extract(videoId: String, quality: String, skip: Set<String>, onlyProfile: String? = null): Map<String, Any?> {
@@ -172,6 +172,9 @@ class InnerTubeXEngine(context: Context) {
         "headers" to stream.headers,
         "mime" to if (stream.codecs.isNullOrBlank()) mime else "$mime; codecs=\"${stream.codecs}\"",
         "kbps" to (stream.bitrate ?: 0) / 1000,
+        "sampleRate" to stream.sampleRate,
+        // Para «Volumen parejo»: cuánto más fuerte que −14 LUFS. Si solo viene el volumen absoluto, se le resta eso.
+        "loudnessDb" to (stream.loudnessDb ?: stream.perceptualLoudnessDb?.plus(14)),
         "client" to stream.clientName,
         "profileId" to stream.profileId,
         "expiresAtMs" to stream.expiresAt?.toEpochMilliseconds(),

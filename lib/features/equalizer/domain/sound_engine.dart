@@ -10,7 +10,7 @@ class EqBands {
   final double maxDb;
 }
 
-/// Refuerzo de bajos al máximo, en dB (en la PC; en Android se usa la misma cuenta para el margen).
+/// Refuerzo de bajos al máximo, en dB (igual en la PC y en Android: `BASS_DB` en SoundEffects.kt).
 const maxBassDb = 10.0;
 
 /// Cuánto pueden subir el ecualizador y los bajos sin bajar el volumen (la música ya trae algo de
@@ -47,14 +47,24 @@ enum ReverbMode {
 
 /// Qué efectos hay en este dispositivo. Los que no hay no se muestran.
 class SoundCapabilities {
-  const SoundCapabilities({this.bass = false, this.reverb = false});
+  const SoundCapabilities({this.bass = false, this.reverb = false, this.spatial = false});
   final bool bass;
   final bool reverb;
+
+  /// Sonido 8D (Android 9+, con DynamicsProcessing; Windows, con el volumen de cada oído).
+  final bool spatial;
 }
 
 /// Lo que tiene que sonar ahora (ya resuelto el perfil y la salida).
 class SoundMix {
-  const SoundMix({required this.enabled, required this.gains, this.bass = 0, this.reverb = ReverbMode.off});
+  const SoundMix({
+    required this.enabled,
+    required this.gains,
+    this.bass = 0,
+    this.reverb = ReverbMode.off,
+    this.spatial = false,
+    this.headroom = 1,
+  });
 
   /// El interruptor "Efectos": apagado, nada se aplica.
   final bool enabled;
@@ -65,6 +75,12 @@ class SoundMix {
   /// Refuerzo de bajos, 0–1.
   final double bass;
   final ReverbMode reverb;
+
+  /// Sonido 8D: la música gira alrededor de la cabeza.
+  final bool spatial;
+
+  /// Margen de seguridad (ver [headroomGain]), para el motor que lo aplica él mismo ([SoundEngine.ownsHeadroom]).
+  final double headroom;
 }
 
 /// Los efectos de sonido del sistema, detrás de una interfaz: en Android, los efectos de audio
@@ -86,6 +102,11 @@ abstract class SoundEngine {
   /// Si el ecualizador anda ahora (Android: puede no poder crearse un rato si el sistema se quedó
   /// sin efectos). false: la música suena igual, sin él, y Sonido lo avisa suave.
   Stream<bool> get availability => const Stream.empty();
+
+  /// Si el motor aplica él mismo el margen ([SoundMix.headroom]), antes de sus efectos. Mientras no lo diga, el margen va
+  /// en el volumen del reproductor. En Android el volumen se aplica DESPUÉS del ecualizador de 10 bandas y su
+  /// limitador: ahí el margen no evitaba nada y la música bajaba dos veces.
+  Stream<bool> get ownsHeadroom => const Stream.empty();
 
   /// Suelta lo que tenga tomado (efectos del sistema).
   Future<void> dispose() async {}

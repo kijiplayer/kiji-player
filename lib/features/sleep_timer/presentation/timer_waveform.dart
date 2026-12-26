@@ -25,16 +25,19 @@ double? sleepMarkerFraction(SleepTimerState? timer, PlaybackState playback) {
 /// luna donde se va a pausar y, en el modo "Marcar en la onda", tocarla elige
 /// ese momento en vez de saltar.
 class TimerWaveform extends ConsumerWidget {
-  const TimerWaveform({super.key, this.height = 44, this.barWidth = 3});
+  const TimerWaveform({super.key, this.height = 44, this.barWidth = 3, this.canMark = true});
 
   final double height;
   final double barWidth;
+
+  /// En la ventanita del modo mini no hay lugar para la guía de «Marcar en la onda»: ahí la onda solo salta.
+  final bool canMark;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playback = ref.watch(playbackProvider);
     final timer = ref.watch(sleepTimerProvider);
-    final marking = ref.watch(sleepTimerMarkingProvider);
+    final marking = canMark && ref.watch(sleepTimerMarkingProvider);
     final track = playback.track;
     if (track == null) return SizedBox(height: height);
     // Modo alto rendimiento: la onda salta con el volumen real (se analiza el archivo una vez).

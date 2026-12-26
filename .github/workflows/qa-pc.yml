@@ -1,0 +1,213 @@
+# Pruebas de la PC en la nube, con pantalla y placa de sonido virtuales. Con datos inventados; no firma ni publica nada.
+# Se corre subiendo un commit a una rama «nube-pc/…» (git push origin v1.0:nube-pc/qa; con nube-pc/sonido,
+# nube-pc/linux o nube-pc/smb corre solo esa parte) o a mano desde Actions cuando el
+# archivo ya esté en master.
+name: QA PC
+
+on:
+  push:
+    branches: ['nube-pc/**']
+  workflow_dispatch:
+
+concurrency:
+  group: qa-pc-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.47.0'
+
+jobs:
+  # Sonido de Windows: el 8D medido en la salida del sistema (cada oído por separado) y el ecualizador.
+  sonido-windows:
+    if: ${{ github.event_name == 'workflow_dispatch' || endsWith(github.ref_name, '/qa') || endsWith(github.ref_name, '/sonido') }}
+    name: Sonido en Windows (8D y ecualizador)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      KIJI_PRUEBAS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: LABSN/sound-ci-helpers@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install soundcard numpy
+      - run: flutter pub get
+      - name: 8D, grabando la salida
+        shell: pwsh
+        run: |
+          $env:QA_FASES = "$PWD\fases.json"
+          $grabadora = Start-Process python -ArgumentList 'tool/qa_ocho_d.py','grabar','grabacion.npz','alto.txt' -NoNewWindow -PassThru
+          flutter test --no-pub integration_test/ocho_d_test.dart -d windows
+          $salida = $LASTEXITCODE
+          New-Item alto.txt | Out-Null
+          if (-not $grabadora.WaitForExit(60000)) { throw 'La grabadora no terminó' }
+          if ($salida -ne 0) { exit $salida }
+          python tool/qa_ocho_d.py medir grabacion.npz fases.json
+          exit $LASTEXITCODE
+      - name: Ecualizador, bajos, velocidad y tono
+        if: ${{ !cancelled() }}
+        run: flutter test --no-pub integration_test/sonido_pc_test.dart -d windows
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: ocho-d
+          path: |
+            grabacion.npz
+            fases.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # «quieto»: sin tocar nada, Kiji casi no dibuja (en Windows no se había repetido tras el último arreglo).
+  quieto-windows:
+    if: ${{ github.event_name == 'workflow_dispatch' || endsWith(github.ref_name, '/qa') || endsWith(github.ref_name, '/sonido') }}
+    name: Kiji quieta en Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      KIJI_PRUEBAS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: LABSN/sound-ci-helpers@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --no-pub integration_test/quieto_test.dart -d windows
+
+  # El AppImage de Linux (beta): se arma en Ubuntu 22.04 y se prueba en otras distribuciones, sin instalarles GTK ni mpv.
+  linux:
+    if: ${{ github.event_name == 'workflow_dispatch' || endsWith(github.ref_name, '/qa') || endsWith(github.ref_name, '/linux') }}
+    name: AppImage de Linux
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 60
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq git ca-certificates
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/linux
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          salida: nube/Kiji-Player-x86_64.AppImage
+          pruebas: nube/pruebas-x86_64.AppImage
+      - uses: actions/upload-artifact@v6
+        with:
+          name: appimage
+          path: nube/
+          retention-days: 7
+
+  linux-distros:
+    name: Linux en ${{ matrix.distro }}
+    needs: linux
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.distro }}
+      options: --shm-size=1g
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: ['ubuntu:22.04', 'ubuntu:24.04', 'fedora:latest', 'debian:12']
+    timeout-minutes: 60
+    steps:
+      - run: if command -v dnf; then dnf install -y -q git tar gzip; else apt-get update -qq && apt-get install -y -qq git ca-certificates; fi
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: appimage, path: nube }
+      - run: chmod +x nube/*.AppImage
+      - run: bash tool/qa_linux.sh nube/Kiji-Player-x86_64.AppImage nube/pruebas-x86_64.AppImage salida linux sonido_pc crossfade sin_silencios servidores volumen_parejo rayos_x extractor_playback casos_dificiles quieto recorrido:0/3 recorrido:1/3 recorrido:2/3
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: linux-${{ strategy.job-index }}
+          path: |
+            salida/*.log
+            salida/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # El cliente SMB (lib/features/remote/data/smb2/) contra servidores de verdad, sin la app: rápido.
+  smb-samba:
+    if: ${{ github.event_name == 'workflow_dispatch' || endsWith(github.ref_name, '/qa') || endsWith(github.ref_name, '/smb') }}
+    name: SMB contra Samba
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg samba
+      - name: Música inventada y usuario
+        run: |
+          sh tool/qa_smb_musica.sh Musica && tar --format=pax -cf musica.tar Musica Musica.sha256
+          sudo tar -xf musica.tar -C /srv && sudo mkdir /srv/Musica/Marea/.muchos
+          sudo sh -c 'for i in $(seq 3000); do : > "/srv/Musica/Marea/.muchos/Canción número $i.mp3"; done'
+          sudo chmod -R a+rX /srv/Musica
+          clave=$(openssl rand -hex 8); echo "::add-mask::$clave"
+          sudo useradd -M kijiprueba && printf '%s\n%s\n' "$clave" "$clave" | sudo smbpasswd -s -a kijiprueba
+          { echo QA_SMB=smb://127.0.0.1/Musica; echo QA_SMB_USER=kijiprueba; echo "QA_SMB_PASS=$clave"; echo QA_SMB_MUCHOS=1
+            echo "QA_SMB_SHA=$(cat Musica.sha256)"; echo "QA_SMB_CORTAR=pkill -9 smbd; sleep 1; systemctl restart smbd"; } >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v6
+        with: { name: musica-inventada, path: musica.tar, retention-days: 3 }
+      - run: flutter pub get
+      - name: De fábrica, con firma obligatoria y con SMB 2.0.2
+        run: |
+          for ajuste in 'server role = standalone server' 'server signing = mandatory' 'server max protocol = SMB2_02'; do
+            echo "::group::Samba: $ajuste"
+            printf '[global]\n  %s\n  map to guest = never\n[Musica]\n  path = /srv/Musica\n  read only = yes\n  valid users = kijiprueba\n' "$ajuste" | sudo tee /etc/samba/smb.conf > /dev/null
+            sudo systemctl reset-failed smbd || true; sudo systemctl restart smbd; sleep 1
+            flutter test --no-pub test/smb2_test.dart || fallo=1
+            echo '::endgroup::'
+          done
+          exit ${fallo:-0}
+
+  smb-windows:
+    if: ${{ github.event_name == 'workflow_dispatch' || endsWith(github.ref_name, '/qa') || endsWith(github.ref_name, '/smb') }}
+    name: SMB contra Windows
+    needs: smb-samba
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: musica-inventada, path: . }
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Carpeta compartida con un usuario
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\srv | Out-Null
+          tar -xf musica.tar -C C:\srv
+          $clave = 'Kj1-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
+          "::add-mask::$clave"
+          New-LocalUser -Name kijiprueba -Password (ConvertTo-SecureString $clave -AsPlainText -Force) | Out-Null
+          icacls C:\srv /grant 'kijiprueba:(OI)(CI)RX' /T | Out-Null
+          New-SmbShare -Name Musica -Path C:\srv\Musica -ReadAccess kijiprueba | Out-Null
+          $sha = (Get-Content C:\srv\Musica.sha256).Trim()
+          "QA_SMB=smb://127.0.0.1/Musica","QA_SMB_USER=kijiprueba","QA_SMB_PASS=$clave","QA_SMB_SHA=$sha" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - run: flutter pub get
+      - name: Sin exigir firma y exigiéndola (como Windows 11 24H2)
+        shell: pwsh
+        run: |
+          $fallo = 0
+          foreach ($firma in $false, $true) {
+            Set-SmbServerConfiguration -RequireSecuritySignature $firma -Force
+            "Firma obligatoria: $firma"
+            flutter test --no-pub test/smb2_test.dart
+            if ($LASTEXITCODE -ne 0) { $fallo = 1 }
+          }
+          exit $fallo
