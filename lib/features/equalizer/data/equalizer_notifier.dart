@@ -19,6 +19,7 @@ class EqualizerState {
     this.capabilities = const SoundCapabilities(),
     this.equalizerUnavailable = false,
     this.engineHeadroom = false,
+    this.bypassed = false,
   });
 
   final EqualizerSettings settings;
@@ -40,11 +41,17 @@ class EqualizerState {
   /// El motor de sonido ya aplica el margen (ver [SoundEngine.ownsHeadroom]).
   final bool engineHeadroom;
 
+  /// Salida bit-perfect activa (DAC USB): Kiji no toca el sonido, sin cambiar lo elegido.
+  final bool bypassed;
+
+  /// Velocidad y tono para lo que suena ahora.
+  ({double speed, double pitch}) get playbackRate => bypassed ? (speed: 1, pitch: 1) : settings.playbackRate;
+
   EqProfile get activeProfile => settings.profileFor(output);
 
   /// Volumen de seguridad para lo que suena ahora (1 = sin cambios; ver [headroomGain]).
   double get headroom {
-    if (!settings.enabled) return 1;
+    if (!settings.enabled || bypassed) return 1;
     final b = bands;
     return headroomGain(
       centers: b?.centers ?? const [],
@@ -63,6 +70,7 @@ class EqualizerState {
     SoundCapabilities? capabilities,
     bool? equalizerUnavailable,
     bool? engineHeadroom,
+    bool? bypassed,
   }) => EqualizerState(
     settings: settings ?? this.settings,
     output: output ?? this.output,
@@ -71,6 +79,7 @@ class EqualizerState {
     capabilities: capabilities ?? this.capabilities,
     equalizerUnavailable: equalizerUnavailable ?? this.equalizerUnavailable,
     engineHeadroom: engineHeadroom ?? this.engineHeadroom,
+    bypassed: bypassed ?? this.bypassed,
   );
 }
 
@@ -157,6 +166,13 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
     }
   }
 
+  /// Con la salida bit-perfect, los efectos se sueltan (y vuelven solos al salir de ella).
+  Future<void> setBypassed(bool bypassed) async {
+    if (bypassed == state.bypassed) return;
+    state = state.copyWith(bypassed: bypassed);
+    await _apply();
+  }
+
   void _onOutputChanged(AudioOutputKind output) {
     if (output == state.output) return;
     debugPrint('=== ECUALIZADOR: salida ${state.output.name} -> ${output.name} ===');
@@ -189,7 +205,7 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
         final caps = state.capabilities;
         await _engine.apply(
           SoundMix(
-            enabled: settings.enabled,
+            enabled: settings.enabled && !state.bypassed,
             gains: bands == null
                 ? const []
                 : state.activeProfile.gainsFor(bands.centers, min: bands.minDb, max: bands.maxDb),

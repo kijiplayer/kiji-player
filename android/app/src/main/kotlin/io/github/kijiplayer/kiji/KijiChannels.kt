@@ -54,6 +54,9 @@ object KijiChannels {
         // Ecualizador, refuerzo de bajos y reverb de "Sonido" (SoundEffects.kt).
         SoundEffects.register(messenger)
 
+        // Salida bit-perfect por un DAC USB (BitPerfect.kt).
+        BitPerfect.register(app, messenger)
+
         // Ícono a juego con el estilo (AppIcon.kt).
         AppIcon.register(app, messenger)
 

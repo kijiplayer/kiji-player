@@ -27,6 +27,7 @@ class AppSettings {
     this.playerLyrics = false,
     this.normalizeVolume = false,
     this.gapless = true,
+    this.bitPerfect = false,
     this.musicIsland = true,
     this.density = 'comfortable',
     this.librarySort = 'recent',
@@ -196,6 +197,9 @@ class AppSettings {
   /// «Volumen parejo» (1.0): baja las canciones más fuertes para que todas suenen parecido. Solo baja,
   /// nunca sube (no satura). Apagado de fábrica.
   final bool normalizeVolume;
+
+  /// Salida bit-perfect por un DAC USB (1.0, experimental, Android 14+; ver features/bit_perfect). Apagada de fábrica.
+  final bool bitPerfect;
 
   /// «Sin silencios entre canciones» (1.0): la siguiente entra sin corte (sin mezcla entre canciones).
   final bool gapless;
@@ -438,6 +442,7 @@ class AppSettings {
     bool? playerLyrics,
     bool? normalizeVolume,
     bool? gapless,
+    bool? bitPerfect,
     bool? musicIsland,
     String? density,
     String? librarySort,
@@ -526,6 +531,7 @@ class AppSettings {
         playerLyrics: playerLyrics ?? this.playerLyrics,
         normalizeVolume: normalizeVolume ?? this.normalizeVolume,
         gapless: gapless ?? this.gapless,
+        bitPerfect: bitPerfect ?? this.bitPerfect,
         musicIsland: musicIsland ?? this.musicIsland,
         density: density ?? this.density,
         librarySort: librarySort ?? this.librarySort,
@@ -612,6 +618,7 @@ class AppSettings {
         'playerLyrics': playerLyrics,
         'normalizeVolume': normalizeVolume,
         'gapless': gapless,
+        'bitPerfect': bitPerfect,
         'musicIsland': musicIsland,
         'density': density,
         'librarySort': librarySort,
@@ -708,6 +715,7 @@ class AppSettings {
       playerLyrics: read('playerLyrics', d.playerLyrics),
       normalizeVolume: read('normalizeVolume', d.normalizeVolume),
       gapless: read('gapless', d.gapless),
+      bitPerfect: read('bitPerfect', d.bitPerfect),
       musicIsland: read('musicIsland', d.musicIsland),
       density: densities.contains(json['density']) ? json['density'] as String : d.density,
       librarySort: librarySorts.contains(json['librarySort']) ? json['librarySort'] as String : d.librarySort,

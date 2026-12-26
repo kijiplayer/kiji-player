@@ -299,9 +299,10 @@ class Smb2Connection {
         ..setUint16(0, 9, Endian.little)
         ..setUint16(4, 72, Endian.little)
         ..setUint16(6, path.length, Endian.little);
-      return (await _send(_treeConnect, body.buffer.asUint8List()..setAll(8, path))).treeId;
+      final reply = await _send(_treeConnect, body.buffer.asUint8List()..setAll(8, path));
+      return reply.treeId;
     } catch (_) {
-      _trees.remove(share);
+      unawaited(_trees.remove(share));
       rethrow;
     }
   }();

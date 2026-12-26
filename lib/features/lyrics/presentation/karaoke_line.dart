@@ -88,7 +88,7 @@ class KaraokeLineState extends ConsumerState<KaraokeLine> with SingleTickerProvi
 
   Duration get _now {
     if (!_playing) return _anchor;
-    final speed = ref.read(equalizerProvider).settings.playbackRate.speed;
+    final speed = ref.read(equalizerProvider).playbackRate.speed;
     return _anchor + (_elapsed - _anchorTick) * speed;
   }
 

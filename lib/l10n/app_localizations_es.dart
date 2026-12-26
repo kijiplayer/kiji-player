@@ -6150,6 +6150,29 @@ class AppLocalizationsEs extends AppLocalizations {
       'La traducción en el dispositivo todavía no está en la beta de Linux.';
 
   @override
+  String get bitPerfectTitulo => 'DAC USB (experimental)';
+
+  @override
+  String get bitPerfectInterruptor => 'Salida bit-perfect';
+
+  @override
+  String get bitPerfectNota =>
+      'La música va al DAC sin que Android la mezcle ni la convierta. Mientras está activa no actúan el ecualizador, el 8D, Volumen parejo, la mezcla ni la velocidad. Atención: empieza con el volumen del DAC bajo; el del teléfono puede no tener efecto. Las canciones de 24 bits salen en 16.';
+
+  @override
+  String get bitPerfectSinDac => 'No hay un DAC USB compatible conectado.';
+
+  @override
+  String bitPerfectActiva(String khz, String dac) {
+    return 'Activa: $khz en $dac.';
+  }
+
+  @override
+  String bitPerfectNoAcepta(String khz) {
+    return 'El DAC no acepta $khz sin cambios: esta canción suena como siempre.';
+  }
+
+  @override
   String get sonido8d => 'Sonido 8D';
 
   @override

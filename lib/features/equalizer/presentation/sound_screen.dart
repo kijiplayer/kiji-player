@@ -12,6 +12,8 @@ import '../../../widgets/nocturne/kiji_sheet.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/nocturne/glass.dart';
 import '../../settings/domain/app_settings.dart';
+import '../../audio_quality/domain/audio_quality.dart';
+import '../../bit_perfect/bit_perfect.dart';
 import '../data/equalizer_notifier.dart';
 import '../domain/equalizer_model.dart';
 
@@ -153,6 +155,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
                 onChanged: _notifier.setSpatial,
               ),
             ),
+          if (ref.watch(bitPerfectProvider.select((s) => s.available))) _bitPerfect(),
           _title(tx.mezclaEntreCanciones),
           _crossfade(),
           _card(
@@ -459,6 +462,36 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Salida bit-perfect por un DAC USB (experimental): el interruptor y cómo está ahora.
+  Widget _bitPerfect() {
+    final dac = ref.watch(bitPerfectProvider);
+    final on = ref.watch(settingsProvider.select((s) => s.bitPerfect));
+    final rate = dac.trackRate;
+    final now = dac.device == null
+        ? tx.bitPerfectSinDac
+        : rate == null
+        ? null
+        : dac.active
+        ? tx.bitPerfectActiva(AudioQuality.formatKhz(rate), dac.device!)
+        : tx.bitPerfectNoAcepta(AudioQuality.formatKhz(rate));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _title(tx.bitPerfectTitulo),
+        _card(
+          SwitchListTile(
+            key: const Key('sound-bit-perfect'),
+            secondary: const Icon(Icons.usb_rounded),
+            title: Text(tx.bitPerfectInterruptor),
+            subtitle: Text([tx.bitPerfectNota, if (on) ?now].join('\n\n')),
+            value: on,
+            onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(bitPerfect: value)),
+          ),
+        ),
+      ],
     );
   }
 

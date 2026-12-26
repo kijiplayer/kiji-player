@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/audio_quality/data/yt_audio_info_store.dart';
 import 'features/app_icon/presentation/app_icon_sync.dart';
 import 'features/backup/data/backup_notifier.dart';
+import 'features/bit_perfect/bit_perfect.dart';
 import 'features/playback_extras/data/battery_optimization.dart';
 import 'features/customize/data/track_overrides.dart';
 import 'features/style/presentation/personalize_screen.dart';
@@ -95,6 +96,8 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
       fireImmediately: true,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(RealGlass.start()));
+    // Salida bit-perfect por DAC USB (experimental): sigue a la canción y a lo que esté conectado.
+    ref.listenManual(bitPerfectProvider, (_, _) {});
     // Modo alto rendimiento: la pantalla a su frecuencia más alta (Android).
     ref.listenManual(settingsProvider.select((s) => s.highPerformance), (before, on) {
       // Al abrir con el modo apagado no hace falta pedir nada.

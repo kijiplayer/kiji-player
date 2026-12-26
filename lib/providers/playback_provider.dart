@@ -314,7 +314,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       if (track != null) _watchLevel(track);
     });
     // "Sonido": velocidad y tono (con "Efectos" apagado, siempre lo normal), en vivo.
-    ref.listen(equalizerProvider.select((s) => s.settings.playbackRate), (_, rate) => unawaited(_applyRate(rate)));
+    ref.listen(equalizerProvider.select((s) => s.playbackRate), (_, rate) => unawaited(_applyRate(rate)));
+    // Salida bit-perfect: volumen entero, sin nada de Kiji en el medio.
+    ref.listen(equalizerProvider.select((s) => s.bypassed), (_, _) => unawaited(_applyVolume()));
     // Android: el ecualizador, los bajos y la reverb se enganchan a la sesión de audio del reproductor.
     _equalizer = ref.read(equalizerProvider.notifier);
     _listenToSession();
@@ -439,7 +441,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     _listenToSession();
     _listenToPlayer();
     await _applyVolume();
-    await _applyRate(ref.read(equalizerProvider).settings.playbackRate);
+    await _applyRate(ref.read(equalizerProvider).playbackRate);
     return true;
   }
 
@@ -1762,6 +1764,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   /// Cuántos segundos antes del final se agrega la siguiente.
   static const gaplessLead = Duration(seconds: 12);
 
+  /// La mezcla elegida; con la salida bit-perfect no hay (dos canciones a la vez son una mezcla).
+  int get _crossfadeSeconds => ref.read(equalizerProvider).bypassed ? 0 : ref.read(settingsProvider).crossfadeSeconds;
+
   int? _nextIndexForGapless() {
     final queue = state.queue;
     if (queue.length <= 1 || state.repeatMode == PlaybackRepeatMode.one) return null;
@@ -1775,7 +1780,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   void _maybeQueueGapless(Duration position) {
     if (_gapless != null || _gaplessPreparing || !state.isPlaying) return;
     final settings = ref.read(settingsProvider);
-    if (!settings.gapless || settings.crossfadeSeconds > 0) return;
+    if (!settings.gapless || _crossfadeSeconds > 0) return;
     final duration = state.duration;
     if (duration <= gaplessLead || duration - position > gaplessLead) return;
     if (ref.read(sleepTimerProvider) != null) return;
@@ -1930,7 +1935,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
       }
       await tail.setAudioSource(source, initialPosition: _audioPlayer.position).timeout(const Duration(seconds: 8));
       await tail.setVolume(0);
-      final rate = ref.read(equalizerProvider).settings.playbackRate;
+      final rate = ref.read(equalizerProvider).playbackRate;
       await tail.setSpeed(rate.speed);
       await tail.setPitch(rate.pitch);
       if (state.track?.id != track.id) {
@@ -1997,7 +2002,7 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
   }
 
   void _updateTransition(Duration position) {
-    final seconds = ref.read(settingsProvider).crossfadeSeconds;
+    final seconds = _crossfadeSeconds;
     switch (crossfadeStep(
       position: position,
       duration: state.duration,
@@ -2037,8 +2042,9 @@ class PlaybackNotifier extends Notifier<PlaybackState> {
     unawaited(_applyVolume());
   }
 
-  Future<void> _applyVolume() =>
-      _audioPlayer.setVolume(state.volume * _fade * _transition * _headroom * _level * _duck);
+  Future<void> _applyVolume() => _audioPlayer.setVolume(
+    ref.read(equalizerProvider).bypassed ? 1 : state.volume * _fade * _transition * _headroom * _level * _duck,
+  );
 
   /// La música baja un poco mientras suena algo encima (la ovación del teatro), para que la suma no
   /// sature, y vuelve sola.

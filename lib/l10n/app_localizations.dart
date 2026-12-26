@@ -9779,6 +9779,42 @@ abstract class AppLocalizations {
   /// **'La traducción en el dispositivo todavía no está en la beta de Linux.'**
   String get traduccionNoEnLinux;
 
+  /// Sound: title of the bit-perfect section
+  ///
+  /// In es, this message translates to:
+  /// **'DAC USB (experimental)'**
+  String get bitPerfectTitulo;
+
+  /// Sound: switch for bit-perfect USB output
+  ///
+  /// In es, this message translates to:
+  /// **'Salida bit-perfect'**
+  String get bitPerfectInterruptor;
+
+  /// Sound: explanation and warning of bit-perfect output
+  ///
+  /// In es, this message translates to:
+  /// **'La música va al DAC sin que Android la mezcle ni la convierta. Mientras está activa no actúan el ecualizador, el 8D, Volumen parejo, la mezcla ni la velocidad. Atención: empieza con el volumen del DAC bajo; el del teléfono puede no tener efecto. Las canciones de 24 bits salen en 16.'**
+  String get bitPerfectNota;
+
+  /// Sound: bit-perfect on, no DAC
+  ///
+  /// In es, this message translates to:
+  /// **'No hay un DAC USB compatible conectado.'**
+  String get bitPerfectSinDac;
+
+  /// Sound: bit-perfect active
+  ///
+  /// In es, this message translates to:
+  /// **'Activa: {khz} en {dac}.'**
+  String bitPerfectActiva(String khz, String dac);
+
+  /// Sound: the DAC does not support the song's rate
+  ///
+  /// In es, this message translates to:
+  /// **'El DAC no acepta {khz} sin cambios: esta canción suena como siempre.'**
+  String bitPerfectNoAcepta(String khz);
+
   /// Sound: switch for the rotating 8D effect
   ///
   /// In es, this message translates to:
