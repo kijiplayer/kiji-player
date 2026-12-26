@@ -3,7 +3,7 @@
 Listos para copiar. Nada de esto se publica solo. Los enlaces de descarga funcionan **después** de publicar la v1.0.0.
 Capturas: `kiji-interno\lanzamiento-1.0\` (canciones, artistas y portadas inventadas).
 
-Reglas para todos los textos: decir que Kiji se hace con ayuda de IA; no prometer Linux (próximamente); no decir
+Reglas para todos los textos: decir que Kiji se hace con ayuda de IA; Linux siempre como «beta»; no decir
 «oficial» de YouTube ni de Google.
 
 ---
@@ -14,13 +14,13 @@ La release se crea sola al subir la etiqueta, con las notas cortas de `fastlane/
 descargas. Después, *Edit release* y pega esto **arriba** de «What's new» (lo demás se deja):
 
 > **Kiji 1.0 is here.** A new Home with the Shuffle wheel, an immersive player, your recap, DJ Kiji, four new styles, and
-> your phone and PC in sync over your own Wi‑Fi. Still free, with no ads and no tracking.
+> your phone and PC in sync over your own Wi‑Fi. Also new: a Linux beta. Still free, with no ads and no tracking.
 >
 > Update over your current version: your playlists, likes, streaks, downloads and settings stay.
 > Full list, in English and Spanish: [CHANGELOG](https://github.com/kijiplayer/kiji-player/blob/master/CHANGELOG.md).
 
 **Descripción del repo** (About):
-Free, open-source music player for Android and Windows: your files, YouTube Music and your own server. No ads, no tracking.
+Free, open-source music player for Android, Windows and Linux (beta): your files, YouTube Music and your own server. No ads, no tracking.
 
 **Topics:** `music-player` `flutter` `android` `windows` `youtube-music` `lyrics` `navidrome` `subsonic` `gplv3` `privacy`
 

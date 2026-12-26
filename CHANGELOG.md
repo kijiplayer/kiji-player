@@ -23,13 +23,13 @@
 - **Volumen parejo** (apagado de fábrica): baja las canciones más fuertes para que ninguna te sorprenda.
 - **Calidad a la vista** y **Rayos X:** el formato real de cada canción y un espectrograma que estima si un FLAC viene de
   un MP3.
-- **Sonido 8D** en Android, para auriculares (apagado de fábrica).
+- **Sonido 8D** en Android y Windows, para auriculares (apagado de fábrica).
 
 **Tu música, venga de donde venga**
 - **Música libre en FLAC** del Internet Archive: solo discos con licencia Creative Commons o de dominio público, con su
   licencia siempre a la vista.
-- **Tus servidores:** Navidrome y otros compatibles con Subsonic, y WebDAV. Las carpetas de Windows (SMB) son
-  experimentales. Las contraseñas se guardan cifradas.
+- **Tus servidores:** Navidrome y otros compatibles con Subsonic, WebDAV y carpetas compartidas de Windows o de un
+  NAS (SMB). Las contraseñas se guardan cifradas.
 - **Importar** desde los archivos que te entregan Spotify, Apple Music y Google Takeout.
 - **Last.fm** (opcional y apagado), con tu propia clave.
 
@@ -40,6 +40,8 @@
   densidad compacta.
 - **Android:** widgets de portada, controles y racha, y paquetes de íconos.
 - **Almacenamiento:** qué ocupa cada cosa, y limpiar lo temporal sin tocar tus descargas.
+- **Linux (beta):** Kiji en un solo archivo AppImage, sin instalar nada. Todavía sin inicio de sesión, traducción de letras
+  ni sincronización con el teléfono, y no recuerda las contraseñas de los servidores.
 
 **Arreglos**
 - YouTube cambió su reproductor y Kiji sonaba solo por una forma de respaldo: ahora funcionan otra vez todas.
@@ -73,12 +75,12 @@ Al actualizar, tus playlists, «Me gusta», rachas, descargas y ajustes se queda
 - **Even volume** (off by default): turns down louder songs so none of them startles you.
 - **Quality at a glance** and **X‑ray:** each song’s real format, and a spectrogram that estimates whether a FLAC came from
   an MP3.
-- **8D sound** on Android, for headphones (off by default).
+- **8D sound** on Android and Windows, for headphones (off by default).
 
 **Your music, wherever it is**
 - **Free music in FLAC** from the Internet Archive: only Creative Commons or public-domain albums, always showing their
   license.
-- **Your servers:** Navidrome and other Subsonic-compatible ones, and WebDAV. Windows shares (SMB) are experimental.
+- **Your servers:** Navidrome and other Subsonic-compatible ones, WebDAV, and shared folders on Windows or a NAS (SMB).
   Passwords are stored encrypted.
 - **Import** from the files Spotify, Apple Music and Google Takeout give you.
 - **Last.fm** (optional and off), with your own key.
@@ -90,6 +92,8 @@ Al actualizar, tus playlists, «Me gusta», rachas, descargas y ajustes se queda
   density.
 - **Android:** cover, controls and streak widgets, and icon packs.
 - **Storage:** what takes up space, and clearing temporary files without touching your downloads.
+- **Linux (beta):** Kiji in a single AppImage file, nothing to install. No signing in, lyrics translation or phone sync yet,
+  and it doesn’t remember server passwords.
 
 **Fixes**
 - YouTube changed its player and Kiji could only play through a fallback: every path works again.

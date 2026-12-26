@@ -216,7 +216,7 @@ void main() {
     await wait(const Duration(milliseconds: 600));
     await tester.tap(find.byKey(const Key('server-kind')));
     await wait(const Duration(milliseconds: 400));
-    await tester.tap(find.text('Carpeta SMB (experimental)').last);
+    await tester.tap(find.text('Carpeta compartida (SMB)').last);
     await wait(const Duration(milliseconds: 400));
     expect(find.textContaining('Experimental: todavía no se probó'), findsOneWidget);
     await shot('srv-3-smb-experimental');

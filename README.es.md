@@ -73,8 +73,11 @@ en la [política de privacidad](https://kijiplayer.github.io/kiji-player/privacy
 ## Instalación
 
 Las versiones se publican en [Releases](https://github.com/kijiplayer/kiji-player/releases). Kiji
-funciona en Android 7 o más nuevo y en Windows 10/11. Linux, próximamente: ya compila, pero falta probarlo
-lo suficiente para publicarlo.
+funciona en Android 7 o más nuevo, en Windows 10/11 y en Linux (beta).
+
+**Linux (beta):** descarga `Kiji-Player-Linux-x86_64.AppImage`, dale permiso de ejecución (`chmod +x`) y ábrelo. Funciona
+en distribuciones de 64 bits de 2022 en adelante (probado en Ubuntu 22.04 y 24.04, Debian 12 y Fedora). En esta beta no hay
+inicio de sesión, traducción de letras ni sincronización con el teléfono, y las contraseñas de los servidores no se recuerdan.
 
 <p>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/kijiplayer/kiji-player"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Consíguelo en Obtainium" height="54"></a>

@@ -6432,7 +6432,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carpetaSinMusica => 'No music here.';
 
   @override
-  String get carpetaSmbExperimental => 'SMB folder (experimental)';
+  String get carpetaSmb => 'Shared folder (SMB)';
 
   @override
   String get contrasena => 'Password';
@@ -6529,10 +6529,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sinServidores => 'You haven\'t added any yet.';
-
-  @override
-  String get smbExperimentalNota =>
-      'Experimental: not yet tested with a NAS or another PC. If it fails, try WebDAV.';
 
   @override
   String get tipo => 'Type';

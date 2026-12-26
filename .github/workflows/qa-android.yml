@@ -2,7 +2,7 @@
 # Todo con datos inventados: nunca música, portadas ni letras reales. No firma ni publica nada.
 #
 # Se corre subiendo un commit a una rama «nube/…» (git push origin v1.0:nube/qa) o a mano desde Actions cuando el archivo ya
-# esté en master. Las capturas quedan como artefactos: «capturas-…» (todas) y «laminas-…» (una hoja por combinación).
+# esté en master; la rama nube/smb corre solo SMB. Las capturas quedan como artefactos: «capturas-…» (todas) y «laminas-…» (una hoja por combinación).
 name: QA Android
 
 on:
@@ -61,6 +61,7 @@ jobs:
 
   visual:
     name: Visual ${{ matrix.tramo }}
+    if: github.ref != 'refs/heads/nube/smb'
     needs: compilar
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -110,20 +111,22 @@ jobs:
 
   integracion:
     name: ${{ matrix.grupo }} (API ${{ matrix.api }})
+    if: github.ref != 'refs/heads/nube/smb'
     needs: compilar
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
+        # «quieto» no está: el emulador de estas máquinas se cae al medirlo. Se corre en un emulador local.
+        # Traducir pide un WebView de 2021 o más nuevo: solo en API 34.
         api: [29, 31, 34]
-        grupo: [casos, recorrido, sonido, funciones, quieto]
+        grupo: [casos, recorrido, sonido, funciones]
         include:
           - { grupo: casos, pruebas: 'casos_dificiles,gestos' }
           - { grupo: recorrido, pruebas: recorrido }
           - { grupo: sonido, pruebas: 'efectos_android,crossfade,sin_silencios' }
-          - { grupo: funciones, pruebas: 'experiencia,descarga_con_letra,translation' }
-          - { grupo: quieto, pruebas: quieto }
+          - { grupo: funciones, pruebas: 'experiencia,descarga_con_letra' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
@@ -144,7 +147,7 @@ jobs:
           disk-size: 8G
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           disable-animations: false
-          script: chmod +x build/qa_android && build/qa_android integracion --solo ${{ matrix.pruebas }}
+          script: chmod +x build/qa_android && build/qa_android integracion --solo ${{ matrix.pruebas }}${{ matrix.grupo == 'funciones' && matrix.api == 34 && ',translation' || '' }}
       - name: Resumen
         if: always()
         run: bash tool/qa_laminas.sh salida
@@ -172,6 +175,7 @@ jobs:
           sudo mkdir -p /srv && sudo tar -xf musica.tar -C /srv && sudo chmod -R a+rX /srv
           sudo useradd -M -s /usr/sbin/nologin kijiprueba
           clave=$(openssl rand -hex 8)
+          echo "::add-mask::$clave"
           printf '%s\n%s\n' "$clave" "$clave" | sudo smbpasswd -s -a kijiprueba
           printf '[global]\n  server role = standalone server\n  map to guest = never\n[Musica]\n  path = /srv/Musica\n  read only = yes\n  valid users = kijiprueba\n' | sudo tee /etc/samba/smb.conf
           sudo systemctl restart smbd && smbd --version
@@ -224,6 +228,7 @@ jobs:
           tar -xf musica.tar -C C:\srv
           Get-ChildItem -Recurse C:\srv | Select-Object -ExpandProperty FullName
           $clave = 'Kj1-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
+          "::add-mask::$clave"
           New-LocalUser -Name kijiprueba -Password (ConvertTo-SecureString $clave -AsPlainText -Force) | Out-Null
           icacls C:\srv /grant 'kijiprueba:(OI)(CI)RX' /T | Out-Null
           New-SmbShare -Name Musica -Path C:\srv\Musica -ReadAccess kijiprueba | Out-Null

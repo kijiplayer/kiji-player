@@ -10166,8 +10166,8 @@ abstract class AppLocalizations {
   /// Server kind
   ///
   /// In es, this message translates to:
-  /// **'Carpeta SMB (experimental)'**
-  String get carpetaSmbExperimental;
+  /// **'Carpeta compartida (SMB)'**
+  String get carpetaSmb;
 
   /// Field label
   ///
@@ -10342,12 +10342,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todavía no agregaste ninguno.'**
   String get sinServidores;
-
-  /// SMB warning
-  ///
-  /// In es, this message translates to:
-  /// **'Experimental: todavía no se probó con un NAS ni con otra PC. Si falla, prueba WebDAV.'**
-  String get smbExperimentalNota;
 
   /// Field label
   ///

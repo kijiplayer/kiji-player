@@ -1,4 +1,4 @@
-// «Servidores y carpetas en red»: Subsonic/Navidrome, WebDAV y SMB (experimental) del propio usuario.
+// «Servidores y carpetas en red»: Subsonic/Navidrome, WebDAV y SMB del propio usuario.
 // Kiji solo habla con los servidores que agregó la persona; la contraseña se guarda cifrada.
 import 'dart:async';
 import 'dart:io';
@@ -25,7 +25,7 @@ import '../../../widgets/bar_title.dart';
 String serverKindLabel(ServerKind kind) => switch (kind) {
   ServerKind.subsonic => tx.servidorSubsonic,
   ServerKind.webdav => 'WebDAV', // l10n-ignore
-  ServerKind.smb => tx.carpetaSmbExperimental,
+  ServerKind.smb => tx.carpetaSmb,
 };
 
 IconData serverKindIcon(ServerKind kind) => switch (kind) {
@@ -222,11 +222,6 @@ class _ServerDialogState extends ConsumerState<_ServerDialog> {
             ],
             onChanged: _busy ? null : (kind) => setState(() => _kind = kind ?? _kind),
           ),
-          if (_kind == ServerKind.smb)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(tx.smbExperimentalNota, style: TextStyle(color: KijiColors.muted, fontSize: 12)),
-            ),
           TextField(
             key: const Key('server-name'),
             controller: _name,

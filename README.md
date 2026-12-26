@@ -71,8 +71,11 @@ for (playing, searching, lyrics) and for a few checks you can turn off in Settin
 ## Installation
 
 Versions are published on [Releases](https://github.com/kijiplayer/kiji-player/releases). Kiji runs
-on Android 7 or newer and on Windows 10/11. Linux is coming soon: it already builds, but it hasn't been
-tested enough to release.
+on Android 7 or newer, on Windows 10/11 and on Linux (beta).
+
+**Linux (beta):** download `Kiji-Player-Linux-x86_64.AppImage`, make it executable (`chmod +x`) and open it. It runs on
+64-bit distributions from 2022 onwards (tested on Ubuntu 22.04 and 24.04, Debian 12 and Fedora). In this beta there is
+no signing in, no lyrics translation, no phone sync, and server passwords aren't remembered.
 
 <p>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/kijiplayer/kiji-player"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>

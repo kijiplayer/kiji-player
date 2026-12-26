@@ -32,6 +32,9 @@ pulseaudio --start --exit-idle-time=-1 --disallow-exit > "$out/pulse.log" 2>&1
 sleep 2
 pactl load-module module-null-sink sink_name=nula > /dev/null && pactl set-default-sink nula || echo "Sin sonido virtual"
 
+# Los procesos de Kiji, por su ejecutable: el AppImage la abre con otro nombre (AppRun.wrapped).
+kijis() { for p in /proc/[0-9]*; do case "$(readlink "$p/exe" 2> /dev/null)" in */kiji_player) echo "${p#/proc/}" ;; esac; done; }
+cerrar() { kill $(kijis) 2> /dev/null; sleep 2; kill -9 $(kijis) 2> /dev/null; }
 mal() { echo "FALLA: $1"; fallas=$((fallas + 1)); }
 
 # 1. Kiji tal como se publica: abre, dibuja y sigue abierta; abrirla otra vez no abre una segunda.
@@ -47,13 +50,13 @@ import -window root "$out/kiji.png" 2> /dev/null || mal "sin captura"
 colores=$(identify -format '%k' "$out/kiji.png" 2> /dev/null || echo 0)
 echo "La captura tiene $colores colores"
 [ "$colores" -gt 200 ] || mal "la ventana está vacía"
-[ "$(pgrep -fc '/usr/bin/kiji_player')" -ge 1 ] || mal "Kiji se cerró sola"
+[ -n "$(kijis)" ] || mal "Kiji se cerró sola"
 timeout 25 "$kiji" > "$out/segunda.log" 2>&1
 [ $? = 0 ] || mal "abrirla otra vez no se fue enseguida (tiene que mostrar la que ya está)"
 ventanas=$(xdotool search --onlyvisible --name Kiji 2> /dev/null | wc -l)
 [ "$ventanas" -le 1 ] || mal "quedaron $ventanas ventanas"
 grep -E 'error while loading|undefined symbol|cannot open shared' "$out/kiji.log" && mal "falta una librería"
-pkill -f '/usr/bin/kiji_player'; sleep 3; pkill -9 -f '/usr/bin/kiji_player'
+cerrar
 ls "$HOME/.local/share" 2> /dev/null
 
 # 2. Las pruebas de la app, una por una, grabando la salida de sonido en la primera.
@@ -74,7 +77,7 @@ for prueba in "${@:-linux}"; do
     sleep 1
   done
   grep -qE 'All tests (passed!|skipped)' "$registro" && fin="bien"
-  pkill -9 -f '/usr/bin/kiji_player'
+  cerrar
   echo "$prueba: $fin ($((SECONDS - inicio)) s)"
   if [ "$fin" != bien ]; then mal "$prueba"; grep -E 'Expected|Actual|TestFailure|EXCEPTION|Exception|error' "$registro" | head -n 20; tail -n 15 "$registro"; fi
   if [ "$prueba" = linux ]; then
