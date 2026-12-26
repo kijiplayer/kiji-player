@@ -1,4 +1,4 @@
-# Estado de Kiji (25/12/2026)
+# Estado de Kiji (26/12/2026)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
@@ -23,7 +23,7 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 **(a) En un emulador o en la nube** (`.github/workflows/qa-android.yml`)
 - [ ] Revisión visual completa con el código final: vertical y horizontal, los siete estilos, claro y oscuro, letra grande.
 - [ ] Casos difíciles, efectos de sonido, gestos, mezcla, sin silencios, descargas, traducción, recorrido y «quieto», en Android 10, 12 y 14.
-- [ ] SMB contra un servidor Samba de verdad: navegar, sonar y saltar.
+- [x] SMB contra servidores de verdad (Samba y Windows), con el cliente nuevo. Falta repetirlo dentro de la app en Android.
 - [ ] 0.9.0 contra 1.0: arranque, memoria, CPU y fluidez.
 - [ ] Que al abrir no aparezca el estilo de fábrica.
 - [ ] Que con el reproductor sonando no salga «Impeller validation» en el registro.
