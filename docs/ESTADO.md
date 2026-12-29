@@ -16,6 +16,27 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - **winget:** PR microsoft/winget-pkgs#490138 (0.8.6) sigue abierto: CLA firmado, `Azure-Pipeline-Passed`,
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
 
+## Rediseño de Biblioteca, Playlist y Buscar (29/12)
+
+Elegido por David en `kiji-interno\diseno-1.0\` y construido en `v1.0`. Capturas de todos los estilos y tamaños en `kiji-interno\qa-1.0\rediseno\capturas\`
+(se rehacen con `test/capturas_rediseno_test.dart`).
+
+- **Playlist:** `track_collection_view.dart` + `collection_header.dart` (también Me gusta y las listas inteligentes). La cabecera de cada una, su orden y
+  cuándo se abrió se guardan en `playlist_looks.json`: solo en el dispositivo, no van en la copia ni en la sincronización.
+- **Buscar:** `search_screen.dart`, `suggestions_panel.dart` y `lib/features/discover/` (Sorpréndeme, ánimos, géneros con dibujos hechos en código).
+  Las sugerencias mandan a YouTube lo mismo que ya mandaba la búsqueda; «Tendencia» sale de sus listas de éxitos, sin cuenta.
+- **Biblioteca:** `library_home.dart`, `library_shelves.dart` y `library_playlists.dart`; el filtro y «sin repetidas» en `domain/library_playlists.dart`.
+- **Mini-reproductor:** Me gusta, anterior, pausa, siguiente y la barra fina. «Agregar a playlist» pasó a mantener presionado.
+
+Decisiones tomadas sin preguntar, para revisar:
+- «Recientes» en una playlist es lo que se escuchó hace poco; el orden de fábrica es el de la playlist. Reordenar y quitar están en «…».
+- En la Biblioteca, sin música del dispositivo el acceso «Artistas» pasa a ser «Canciones» (los artistas salen de esa música). Lo demás está en «Más».
+- En la Estantería cada portada lleva su nombre debajo: la referencia no los tenía, pero dos portadas parecidas no se distinguían.
+- La Estantería se sugiere desde 12 playlists, una sola vez.
+- Una playlist se oculta por repetida solo si tiene el mismo nombre y las mismas canciones que su par de YouTube Music. Si difieren en algo, se ven las dos.
+- «Según tu momento» usa la hora del dispositivo. Sin conexión, Sorpréndeme elige de tu música.
+- Las capturas públicas de `lanzamiento-1.0\` muestran las pantallas viejas: hay que rehacer las de Biblioteca, Playlist y Buscar.
+
 ## Prueba en Android (23 a 25/12, EN PAUSA)
 
 **29/12:** arreglado que YouTube se quedara cargando en Android (sesión anónima rechazada); filas 68 a 70 de `docs/QA-1.0.md`.

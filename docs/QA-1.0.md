@@ -234,6 +234,12 @@ fuera de la ventana, y se miran las capturas.
 | 70 | Al desplazarse, las tarjetas de vidrio altas mostraban una franja oscura a la izquierda. | `vidrio_alto_test` y capturas del celular |
 | 71 | En una pantalla muy baja (pantalla dividida) la vista Simple de la letra se salía por abajo con el texto al 200 % y casi no dejaba lugar para la letra. Ahora quedan la letra y solo los controles. | `letra_simple_baja_test` y la revisión visual en la nube |
 | 72 | Linux: el AppImage no abría en un sistema sin `libharfbuzz`, `libusb` o `libgraphite2`. Ahora las lleva y usa solo las que falten. | `tool/qa_linux.sh` en Ubuntu, Debian y Fedora |
+| 73 | Buscar en la playlist: al tocarlo, el teclado achicaba la pantalla, la cabecera se armaba de nuevo y el cuadro se cerraba sin dejar escribir. | `playlist_screen_test` |
+| 74 | Buscar: al ocultar las búsquedas recientes con el ojo, desaparecía también el botón para volver a mostrarlas. Ahora la tarjeta «Recientes» se pliega y ofrece «Activar». | `search_screen_test` |
+| 75 | Sin conexión, algunas pantallas (Buscar, Biblioteca, letras, ficha) podían romperse al leer un dato que había fallado al cargar. | `discover_test`, `search_screen_test` |
+| 76 | Linux sin NetworkManager: un error sin capturar al escuchar la conexión. | `tool/qa_linux.sh` en Ubuntu, Debian y Fedora |
+| 77 | Mantener presionado el mini-reproductor (u otro vidrio) y soltar cuando ya se abrió otra pantalla dejaba un error en el registro. | `glass_release_test` |
+| 78 | Con «reducir animaciones», las tarjetas que cambian de alto daban un error de dibujo. | `discover_test`, `playlist_screen_test` |
 
 ## 7. Todos los elementos
 
