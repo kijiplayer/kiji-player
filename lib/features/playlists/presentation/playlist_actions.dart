@@ -10,6 +10,8 @@ import '../../customize/presentation/customize_sheets.dart';
 import '../../downloads/data/playlist_download.dart';
 import '../../import/data/playlist_export.dart';
 import '../domain/playlist.dart';
+import '../domain/smart_lists.dart';
+import 'header_sheet.dart';
 import '../playlists_provider.dart';
 import '../../downloads/presentation/download_status.dart';
 
@@ -27,6 +29,71 @@ String playlistShareText(Playlist playlist) {
   return b.toString().trimRight();
 }
 
+/// Comparte la lista como texto, con el menú del sistema.
+Future<void> sharePlaylist(Playlist playlist) async {
+  try {
+    await SharePlus.instance.share(ShareParams(text: playlistShareText(playlist), subject: playlist.name));
+  } catch (error) {
+    debugPrint('=== COMPARTIR: no se pudo abrir el menú: $error ===');
+  }
+}
+
+/// El «…» de una lista inteligente: reproducir, aleatorio y su cabecera.
+Future<void> showSmartListOptions(
+  BuildContext context,
+  WidgetRef ref,
+  SmartList list, {
+  required VoidCallback onPlay,
+  required VoidCallback onShuffle,
+}) => showKijiSheet<void>(
+  context: context,
+  showDragHandle: true,
+  builder: (sheet) => SafeArea(
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(title: Text(list.title, style: KijiText.title(size: 18))),
+          for (final (icon, label, action) in [
+            (Icons.play_arrow_rounded, tx.reproducir, onPlay),
+            (Icons.shuffle_rounded, tx.aleatorio, onShuffle),
+          ])
+            ListTile(
+              leading: Icon(icon),
+              title: Text(label),
+              onTap: () {
+                Navigator.pop(sheet);
+                action();
+              },
+            ),
+          _HeaderOption(sheet: sheet, outer: context, id: 'smart:${list.name}'),
+        ],
+      ),
+    ),
+  ),
+);
+
+/// «Personalizar cabecera», igual en las playlists y en las listas inteligentes.
+class _HeaderOption extends StatelessWidget {
+  const _HeaderOption({required this.sheet, required this.outer, required this.id});
+
+  final BuildContext sheet;
+  final BuildContext outer;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    key: const Key('option-header'),
+    leading: const Icon(Icons.wallpaper_rounded),
+    title: Text(tx.personalizarCabecera),
+    subtitle: Text(tx.personalizarCabeceraNota),
+    onTap: () {
+      Navigator.pop(sheet);
+      showHeaderSheet(outer, id);
+    },
+  );
+}
+
 /// El ⋯ grande de la cabecera: todas las opciones de la playlist.
 Future<void> showPlaylistOptions(
   BuildContext context,
@@ -34,6 +101,7 @@ Future<void> showPlaylistOptions(
   Playlist playlist, {
   required VoidCallback onPlay,
   required VoidCallback onShuffle,
+  VoidCallback? onReorder,
   required VoidCallback onDelete,
 }) {
   final notifier = ref.read(playlistsProvider.notifier);
@@ -77,6 +145,14 @@ Future<void> showPlaylistOptions(
                 title: Text(tx.cambiarFoto),
                 onTap: () => then(() => changePlaylistPhoto(context, ref, playlist)),
               ),
+              _HeaderOption(sheet: sheet, outer: context, id: playlist.id),
+              if (onReorder != null)
+                ListTile(
+                  key: const Key('option-reorder'),
+                  leading: const Icon(Icons.swap_vert_rounded),
+                  title: Text(tx.reordenarCanciones),
+                  onTap: () => then(() async => onReorder()),
+                ),
               ListTile(
                 leading: Icon(playlist.pinned ? Icons.push_pin_outlined : Icons.push_pin_rounded),
                 title: Text(playlist.pinned ? tx.desfijar : tx.fijarArriba),
@@ -93,15 +169,7 @@ Future<void> showPlaylistOptions(
                 leading: const Icon(Icons.share_outlined),
                 title: Text(tx.compartir),
                 subtitle: Text(tx.laListaDeCancionesComoTexto),
-                onTap: () => then(() async {
-                  try {
-                    await SharePlus.instance.share(
-                      ShareParams(text: playlistShareText(playlist), subject: playlist.name),
-                    );
-                  } catch (error) {
-                    debugPrint('=== COMPARTIR: no se pudo abrir el menú: $error ===');
-                  }
-                }),
+                onTap: () => then(() => sharePlaylist(playlist)),
               ),
               ListTile(
                 enabled: !empty,

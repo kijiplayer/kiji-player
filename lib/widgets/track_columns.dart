@@ -16,16 +16,19 @@ const _durationWidth = 64.0;
 
 /// Encabezado de las columnas: Título, Álbum y Duración.
 class TrackColumnsHeader extends StatelessWidget {
-  const TrackColumnsHeader({super.key, this.trailingWidth = 96});
+  const TrackColumnsHeader({super.key, this.trailingWidth = 96, this.leadingWidth = 0});
 
   /// Lo que ocupan los botones de la derecha de cada fila.
   final double trailingWidth;
+
+  /// Lo que hay antes de la portada (el número de la canción).
+  final double leadingWidth;
 
   @override
   Widget build(BuildContext context) {
     final style = KijiText.mono(size: 10, color: KijiColors.muted);
     return Padding(
-      padding: EdgeInsets.fromLTRB(trackColumnsInset, 6, 16 + trailingWidth, 6),
+      padding: EdgeInsets.fromLTRB(trackColumnsInset + leadingWidth, 6, 16 + trailingWidth, 6),
       child: Row(
         key: const Key('track-columns-header'),
         children: [
@@ -34,7 +37,11 @@ class TrackColumnsHeader extends StatelessWidget {
           Expanded(flex: 3, child: Text(tx.album.toUpperCase(), style: style)),
           SizedBox(
             width: _durationWidth,
-            child: Text(tx.duracion.toUpperCase(), textAlign: TextAlign.end, style: style),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(tx.duracion.toUpperCase(), maxLines: 1, style: style),
+            ),
           ),
         ],
       ),

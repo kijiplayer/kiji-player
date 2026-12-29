@@ -6987,4 +6987,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String quitarBusqueda(String query) {
     return 'Remove “$query”';
   }
+
+  @override
+  String get etiquetaPlaylist => 'PLAYLIST';
+
+  @override
+  String get etiquetaListaInteligente => 'SMART LIST';
+
+  @override
+  String minutosEnTotal(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String horasYMinutosEnTotal(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get filtroRecientes => 'Recent';
+
+  @override
+  String get filtrarCanciones => 'Filter';
+
+  @override
+  String get ordenDeLaPlaylist => 'Playlist order';
+
+  @override
+  String get ordenMasRecientes => 'Newest first';
+
+  @override
+  String get nadaRecienteEnLaPlaylist =>
+      'You haven\'t listened to anything from this list yet.';
+
+  @override
+  String get personalizarCabecera => 'Customize header';
+
+  @override
+  String get personalizarCabeceraNota =>
+      'Image, size and blur. Only on this device.';
+
+  @override
+  String get cabeceraImagen => 'Image';
+
+  @override
+  String get cabeceraPortada => 'Cover';
+
+  @override
+  String get cabeceraFoto => 'A photo';
+
+  @override
+  String get cabeceraNinguna => 'None';
+
+  @override
+  String get elegirOtraFoto => 'Choose another photo';
+
+  @override
+  String get cabeceraTamano => 'Size';
+
+  @override
+  String get cabeceraGrande => 'Large';
+
+  @override
+  String get cabeceraCompacta => 'Compact';
+
+  @override
+  String get cabeceraDifuminar => 'Blur the image';
+
+  @override
+  String get cabeceraIntensidad => 'Strength';
+
+  @override
+  String get reordenarCanciones => 'Reorder songs';
+
+  @override
+  String get reordenarNota => 'Drag each song to its place.';
+
+  @override
+  String descargadasDeTotal(int done, int total) {
+    return '$done of $total downloaded';
+  }
+
+  @override
+  String get agregarAMeGusta => 'Add to liked';
+
+  @override
+  String opcionesDe(String title) {
+    return 'Options for “$title”';
+  }
+
+  @override
+  String get sonandoAhora2 => 'Now playing';
+
+  @override
+  String get quitarFiltro => 'Clear filter';
+
+  @override
+  String get playlistVacia =>
+      'This playlist is empty. Add songs from the “…” menu of any song.';
 }

@@ -8,9 +8,9 @@ import '../../../theme/kiji_tokens.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../../widgets/bar_title.dart';
 
-/// Elegir una imagen (galería o archivo) y recortarla cuadrada.
+/// Elegir una imagen (galería o archivo) y recortarla (cuadrada, si no se dice otra proporción).
 /// Devuelve los bytes recortados, o null si el usuario cancela.
-Future<Uint8List?> pickAndCropImage(BuildContext context) async {
+Future<Uint8List?> pickAndCropImage(BuildContext context, {double aspectRatio = 1}) async {
   final picked = await FilePicker.pickFiles(type: FileType.image, dialogTitle: tx.eligeUnaFoto);
   if (picked.isEmpty || !context.mounted) return null;
   final Uint8List bytes;
@@ -25,14 +25,15 @@ Future<Uint8List?> pickAndCropImage(BuildContext context) async {
   }
   if (!context.mounted) return null;
   return Navigator.of(context)
-      .push<Uint8List>(MaterialPageRoute(builder: (_) => CropScreen(image: bytes), fullscreenDialog: true));
+      .push<Uint8List>(MaterialPageRoute(builder: (_) => CropScreen(image: bytes, aspectRatio: aspectRatio), fullscreenDialog: true));
 }
 
-/// Pantalla de recorte cuadrado.
+/// Pantalla de recorte.
 class CropScreen extends StatefulWidget {
-  const CropScreen({super.key, required this.image});
+  const CropScreen({super.key, required this.image, this.aspectRatio = 1});
 
   final Uint8List image;
+  final double aspectRatio;
 
   @override
   State<CropScreen> createState() => _CropScreenState();
@@ -64,7 +65,7 @@ class _CropScreenState extends State<CropScreen> {
         child: Crop(
           image: widget.image,
           controller: _controller,
-          aspectRatio: 1,
+          aspectRatio: widget.aspectRatio,
           interactive: true,
           baseColor: KijiColors.background,
           maskColor: Colors.black.withValues(alpha: 0.6),

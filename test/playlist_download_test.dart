@@ -11,6 +11,7 @@ import 'package:kiji_player/features/playlists/presentation/playlist_actions.dar
 import 'package:kiji_player/features/playlists/presentation/playlist_screens.dart';
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/downloads_provider.dart';
+import 'package:kiji_player/providers/playback_provider.dart';
 
 Track _yt(String id, {int seconds = 200}) => Track(
       id: 'yt-$id',
@@ -106,6 +107,7 @@ class _FakeDownloads extends DownloadsNotifier {
 }
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
+
 
 void main() {
   test('El plan saltea descargadas, archivos propios y repetidas, y estima el tamaño', () {
@@ -214,6 +216,7 @@ void main() {
     final container = ProviderContainer(overrides: [
       playlistsProvider.overrideWith(() => _OnePlaylist(playlist)),
       downloadsProvider.overrideWith(_FakeDownloads.new),
+      playbackProvider.overrideWith(_Silent.new),
     ]);
     addTearDown(container.dispose);
 
@@ -231,6 +234,11 @@ void main() {
       expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(option)), findsOneWidget, reason: option);
     }
   });
+}
+
+class _Silent extends PlaybackNotifier {
+  @override
+  PlaybackState build() => PlaybackState.initial();
 }
 
 /// Una playlist fija en memoria (sin disco).

@@ -11080,6 +11080,180 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Quitar «{query}»'**
   String quitarBusqueda(String query);
+
+  /// Etiqueta chica de la cabecera de una playlist
+  ///
+  /// In es, this message translates to:
+  /// **'PLAYLIST'**
+  String get etiquetaPlaylist;
+
+  /// No description provided for @etiquetaListaInteligente.
+  ///
+  /// In es, this message translates to:
+  /// **'LISTA INTELIGENTE'**
+  String get etiquetaListaInteligente;
+
+  /// No description provided for @minutosEnTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min'**
+  String minutosEnTotal(int minutes);
+
+  /// No description provided for @horasYMinutosEnTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String horasYMinutosEnTotal(int hours, int minutes);
+
+  /// Chip de una playlist: lo que se escuchó hace poco
+  ///
+  /// In es, this message translates to:
+  /// **'Recientes'**
+  String get filtroRecientes;
+
+  /// No description provided for @filtrarCanciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar'**
+  String get filtrarCanciones;
+
+  /// No description provided for @ordenDeLaPlaylist.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden de la playlist'**
+  String get ordenDeLaPlaylist;
+
+  /// Orden de una playlist: lo último que se agregó, primero
+  ///
+  /// In es, this message translates to:
+  /// **'Más recientes'**
+  String get ordenMasRecientes;
+
+  /// No description provided for @nadaRecienteEnLaPlaylist.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no has escuchado nada de esta lista.'**
+  String get nadaRecienteEnLaPlaylist;
+
+  /// No description provided for @personalizarCabecera.
+  ///
+  /// In es, this message translates to:
+  /// **'Personalizar cabecera'**
+  String get personalizarCabecera;
+
+  /// No description provided for @personalizarCabeceraNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen, tamaño y difuminado. Solo en este dispositivo.'**
+  String get personalizarCabeceraNota;
+
+  /// No description provided for @cabeceraImagen.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen'**
+  String get cabeceraImagen;
+
+  /// No description provided for @cabeceraPortada.
+  ///
+  /// In es, this message translates to:
+  /// **'Portada'**
+  String get cabeceraPortada;
+
+  /// No description provided for @cabeceraFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Una foto'**
+  String get cabeceraFoto;
+
+  /// No description provided for @cabeceraNinguna.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna'**
+  String get cabeceraNinguna;
+
+  /// No description provided for @elegirOtraFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir otra foto'**
+  String get elegirOtraFoto;
+
+  /// No description provided for @cabeceraTamano.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño'**
+  String get cabeceraTamano;
+
+  /// No description provided for @cabeceraGrande.
+  ///
+  /// In es, this message translates to:
+  /// **'Grande'**
+  String get cabeceraGrande;
+
+  /// No description provided for @cabeceraCompacta.
+  ///
+  /// In es, this message translates to:
+  /// **'Compacta'**
+  String get cabeceraCompacta;
+
+  /// No description provided for @cabeceraDifuminar.
+  ///
+  /// In es, this message translates to:
+  /// **'Difuminar la imagen'**
+  String get cabeceraDifuminar;
+
+  /// No description provided for @cabeceraIntensidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Intensidad'**
+  String get cabeceraIntensidad;
+
+  /// No description provided for @reordenarCanciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Reordenar canciones'**
+  String get reordenarCanciones;
+
+  /// No description provided for @reordenarNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra cada canción a su lugar.'**
+  String get reordenarNota;
+
+  /// No description provided for @descargadasDeTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} descargadas'**
+  String descargadasDeTotal(int done, int total);
+
+  /// No description provided for @agregarAMeGusta.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a me gusta'**
+  String get agregarAMeGusta;
+
+  /// No description provided for @opcionesDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones de «{title}»'**
+  String opcionesDe(String title);
+
+  /// Lectores de pantalla: la fila de la canción que suena
+  ///
+  /// In es, this message translates to:
+  /// **'Sonando ahora'**
+  String get sonandoAhora2;
+
+  /// No description provided for @quitarFiltro.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtro'**
+  String get quitarFiltro;
+
+  /// No description provided for @playlistVacia.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta playlist está vacía. Agrega canciones desde el menú «…» de cualquier canción.'**
+  String get playlistVacia;
 }
 
 class _AppLocalizationsDelegate

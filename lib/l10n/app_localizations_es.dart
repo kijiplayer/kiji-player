@@ -6991,4 +6991,102 @@ class AppLocalizationsEs extends AppLocalizations {
   String quitarBusqueda(String query) {
     return 'Quitar «$query»';
   }
+
+  @override
+  String get etiquetaPlaylist => 'PLAYLIST';
+
+  @override
+  String get etiquetaListaInteligente => 'LISTA INTELIGENTE';
+
+  @override
+  String minutosEnTotal(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String horasYMinutosEnTotal(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get filtroRecientes => 'Recientes';
+
+  @override
+  String get filtrarCanciones => 'Filtrar';
+
+  @override
+  String get ordenDeLaPlaylist => 'Orden de la playlist';
+
+  @override
+  String get ordenMasRecientes => 'Más recientes';
+
+  @override
+  String get nadaRecienteEnLaPlaylist =>
+      'Todavía no has escuchado nada de esta lista.';
+
+  @override
+  String get personalizarCabecera => 'Personalizar cabecera';
+
+  @override
+  String get personalizarCabeceraNota =>
+      'Imagen, tamaño y difuminado. Solo en este dispositivo.';
+
+  @override
+  String get cabeceraImagen => 'Imagen';
+
+  @override
+  String get cabeceraPortada => 'Portada';
+
+  @override
+  String get cabeceraFoto => 'Una foto';
+
+  @override
+  String get cabeceraNinguna => 'Ninguna';
+
+  @override
+  String get elegirOtraFoto => 'Elegir otra foto';
+
+  @override
+  String get cabeceraTamano => 'Tamaño';
+
+  @override
+  String get cabeceraGrande => 'Grande';
+
+  @override
+  String get cabeceraCompacta => 'Compacta';
+
+  @override
+  String get cabeceraDifuminar => 'Difuminar la imagen';
+
+  @override
+  String get cabeceraIntensidad => 'Intensidad';
+
+  @override
+  String get reordenarCanciones => 'Reordenar canciones';
+
+  @override
+  String get reordenarNota => 'Arrastra cada canción a su lugar.';
+
+  @override
+  String descargadasDeTotal(int done, int total) {
+    return '$done de $total descargadas';
+  }
+
+  @override
+  String get agregarAMeGusta => 'Agregar a me gusta';
+
+  @override
+  String opcionesDe(String title) {
+    return 'Opciones de «$title»';
+  }
+
+  @override
+  String get sonandoAhora2 => 'Sonando ahora';
+
+  @override
+  String get quitarFiltro => 'Quitar filtro';
+
+  @override
+  String get playlistVacia =>
+      'Esta playlist está vacía. Agrega canciones desde el menú «…» de cualquier canción.';
 }

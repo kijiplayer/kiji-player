@@ -13,14 +13,18 @@ import 'package:kiji_player/l10n/l10n.dart';
 /// carpeta que entra en la copia de seguridad. Nunca se toca el
 /// archivo de música original.
 class CoverStore {
-  CoverStore({Future<Directory> Function()? directory}) : _directory = directory ?? getApplicationSupportDirectory;
+  CoverStore({Future<Directory> Function()? directory, this.folderName = coversFolder})
+    : _directory = directory ?? getApplicationSupportDirectory;
+
+  /// Su carpeta. Las de `covers/` entran en la copia de seguridad; las de otra carpeta, no.
+  final String folderName;
 
   final Future<Directory> Function() _directory;
 
   /// Lado máximo de las fotos guardadas (suficiente para el reproductor).
   static const maxSide = 800;
 
-  Future<Directory> folder() async => Directory(p.join((await _directory()).path, coversFolder));
+  Future<Directory> folder() async => Directory(p.join((await _directory()).path, folderName));
 
   /// Guarda [bytes] (cualquier formato de imagen) como JPEG achicado y
   /// devuelve el nombre del archivo. El nombre cambia en cada foto nueva,

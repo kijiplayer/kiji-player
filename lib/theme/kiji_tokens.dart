@@ -512,6 +512,10 @@ abstract final class KijiColors {
   /// El "me gusta".
   static Color get like => palette.like ?? palette.violet;
 
+  /// El corazón chico de las listas y el mini-reproductor: el del estilo si tiene uno propio; si no, el acento claro (el
+  /// violeta apenas se veía en ese tamaño).
+  static Color get heart => palette.like ?? palette.cyan;
+
   /// Reacciones de teatro: el teatro es siempre a color, en los tres estilos (un tomate blanco
   /// parece un huevo). El estilo solo cambia detalles: el brillo ([shine]), la sombra ([shade]) y
   /// el reflector.
