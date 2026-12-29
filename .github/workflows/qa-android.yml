@@ -5,6 +5,7 @@
 # esté en master; la rama nube/smb corre solo SMB. Las capturas quedan como artefactos: «capturas-…» (todas) y «laminas-…» (una hoja por combinación).
 #
 # -gpu swangle_indirect: con swiftshader_indirect el emulador (37.1) se cae al dibujar Kiji, la 0.9.0 y la 1.0 por igual (29/12/2026).
+# Con sonido, música y SMB es al revés: se cae swangle y no swiftshader. Rama nube/funciones: todo menos lo visual.
 name: QA Android
 
 on:
@@ -63,7 +64,7 @@ jobs:
 
   visual:
     name: Visual ${{ matrix.tramo }}
-    if: github.ref != 'refs/heads/nube/smb'
+    if: github.ref != 'refs/heads/nube/smb' && github.ref != 'refs/heads/nube/funciones'
     needs: compilar
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -147,7 +148,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ (matrix.grupo == 'casos' || matrix.grupo == 'recorrido') && 'swangle_indirect' || 'swiftshader_indirect' }}
           disable-animations: false
           script: chmod +x build/qa_android && build/qa_android integracion --solo ${{ matrix.pruebas }}${{ matrix.grupo == 'funciones' && matrix.api == 34 && ',translation' || '' }}
       - name: Resumen
@@ -196,7 +197,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           disable-animations: false
           script: chmod +x build/qa_android && build/qa_android integracion --solo smb
       - run: bash tool/qa_laminas.sh salida

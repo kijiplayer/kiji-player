@@ -167,6 +167,8 @@ Future<void> main(List<String> args) async {
         while (queue.isNotEmpty) {
           final (name, env) = queue.removeAt(0);
           results.add(await _run(d, name, env, out, const Duration(minutes: 25)));
+          // Sin emulador, las que siguen solo esperarían su límite.
+          if (results.last == 'EL EMULADOR SE CAYÓ') return;
         }
       }(),
   ]);
