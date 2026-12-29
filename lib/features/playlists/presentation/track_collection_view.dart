@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../models/track.dart';
-import '../../../providers/appearance_provider.dart';
 import '../../../providers/downloads_provider.dart';
 import '../../../providers/playback_provider.dart';
 import '../../../theme/app_theme.dart' show KijiSelected;
@@ -29,6 +28,8 @@ import 'collection_header.dart';
 import 'playlist_screens.dart' show playTracks;
 
 import 'package:kiji_player/l10n/l10n.dart';
+
+import '../../../widgets/smooth_size.dart';
 
 /// Lo que ofrece la pantalla a su menú «…».
 typedef CollectionActions = ({VoidCallback play, VoidCallback shuffle, VoidCallback? reorder});
@@ -317,7 +318,6 @@ class _TrackCollectionViewState extends ConsumerState<TrackCollectionView> {
             ),
     );
     final bar = collectionBarHeight + MediaQuery.paddingOf(context).top;
-    final still = reduceMotion(context, ref);
 
     return Scaffold(
       body: Stack(
@@ -327,9 +327,7 @@ class _TrackCollectionViewState extends ConsumerState<TrackCollectionView> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
               SliverToBoxAdapter(
-                child: AnimatedSize(
-                  duration: still ? Duration.zero : KijiMotion.normal,
-                  curve: Curves.easeOutCubic,
+                child: SmoothSize(
                   alignment: Alignment.bottomCenter,
                   child: _searching
                       ? SizedBox(height: bar + 8, width: double.infinity)
@@ -426,7 +424,7 @@ class _TrackCollectionViewState extends ConsumerState<TrackCollectionView> {
     _searchFocus.unfocus();
     _query = '';
     ref.read(playlistLooksProvider.notifier).update(widget.id, (l) => l.copyWith(sort: 'playlist'));
-    _setView(filter: TrackFilter.all);
+    _setView(filter: TrackFilter.all); // l10n-ignore
     setState(() => _reordering = true);
   }
 

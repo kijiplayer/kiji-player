@@ -50,7 +50,7 @@ final smartListInputsProvider = Provider<SmartListInputs>(
     liked: ref.watch(favoritesProvider).values.toList(),
     history: ref.watch(listeningHistoryProvider),
     downloaded: [for (final d in ref.watch(downloadsProvider.select((d) => d.completed)).values) d.toTrack()],
-    local: ref.watch(localTracksProvider).value ?? const [],
+    local: ref.watch(localTracksProvider).valueOrNull ?? const [],
   ),
 );
 

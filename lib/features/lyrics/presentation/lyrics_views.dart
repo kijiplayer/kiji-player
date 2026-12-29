@@ -261,7 +261,7 @@ class _LyricsShowcaseState extends ConsumerState<LyricsShowcase> with SingleTick
     final track = widget.track;
     final playing = ref.watch(playbackProvider.select((p) => p.isPlaying));
     // El volumen de la canción (el mismo de la onda en vivo; solo con archivo en el dispositivo).
-    _loudness = ref.watch(loudnessProvider(track.id)).value;
+    _loudness = ref.watch(loudnessProvider(track.id)).valueOrNull;
     ref.listen(playbackProvider.select((p) => p.position), (_, position) {
       _anchor = position;
       _sinceAnchor

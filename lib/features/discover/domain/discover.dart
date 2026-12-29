@@ -22,12 +22,12 @@ enum KijiMood {
 
   /// Cómo se llama en YouTube Music (en español y en inglés).
   List<String> get _names => switch (this) {
-    KijiMood.happy => const ['sentirse bien', 'feel good', 'feel-good', 'feliz', 'happy'],
+    KijiMood.happy => const ['sentirse bien', 'feel good', 'feel-good', 'feliz', 'happy'], // l10n-ignore
     KijiMood.calm => const ['calma', 'chill', 'relaja', 'relax'],
-    KijiMood.energetic => const ['energía', 'energi', 'energy', 'ejercicio', 'workout'],
+    KijiMood.energetic => const ['energía', 'energi', 'energy', 'ejercicio', 'workout'], // l10n-ignore
     KijiMood.melancholic => const ['trist', 'sad'],
     KijiMood.focused => const ['concentra', 'focus'],
-    KijiMood.romantic => const ['romance', 'románt', 'romantic'],
+    KijiMood.romantic => const ['romance', 'románt', 'romantic'], // l10n-ignore
   }; // l10n-ignore
 
   /// El ánimo de YouTube Music que le corresponde; null si no lo tiene (o todavía no llegó).

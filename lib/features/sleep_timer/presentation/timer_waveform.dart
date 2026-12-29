@@ -42,7 +42,7 @@ class TimerWaveform extends ConsumerWidget {
     if (track == null) return SizedBox(height: height);
     // Modo alto rendimiento: la onda salta con el volumen real (se analiza el archivo una vez).
     final highPerformance = ref.watch(settingsProvider.select((s) => s.highPerformance));
-    final loudness = highPerformance ? ref.watch(loudnessProvider(track.id)).value : null;
+    final loudness = highPerformance ? ref.watch(loudnessProvider(track.id)).valueOrNull : null;
 
     final wave = WaveformProgress(
       seed: track.id,

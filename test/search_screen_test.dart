@@ -37,6 +37,15 @@ class _FakeClient extends YtMusicClient {
   }
 
   @override
+  void warmUp() {}
+
+  @override
+  Future<List<YtSuggestion>> suggestions(String text) async => const [];
+
+  @override
+  Future<YtTrends> trends() async => const YtTrends();
+
+  @override
   Future<YtTopResult?> searchTop(String query) async => null;
 
   @override
@@ -110,6 +119,16 @@ class _Settings extends SettingsNotifier {
   Future<void> update(AppSettings Function(AppSettings) change) async => state = change(state);
 }
 
+/// Elige qué buscar desde el botón del buscador (los chips salen recién al escribir).
+Future<void> pickKind(WidgetTester tester, String name) async {
+  await tester.tap(find.byKey(const Key('search-options')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.tap(find.byKey(Key('kind-$name')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   testWidgets('Mientras se escribe no dice «Sin resultados»: todavía no se buscó (QA 1.0 en Android)', (tester) async {
     Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
@@ -150,8 +169,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'inventada');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.ensureVisible(find.text(tx.playlists));
+    await tester.pump();
     await tester.tap(find.text(tx.playlists), warnIfMissed: false);
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     final chip = tester.getRect(find.widgetWithText(ChoiceChip, tx.playlists));
     expect(chip.left, greaterThanOrEqualTo(0));
@@ -288,7 +309,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(home: Scaffold(body: SearchScreen(client: client))),
     ));
-    await tester.tap(find.text('Canciones'));
+    await pickKind(tester, 'songs');
     await tester.enterText(find.byType(TextField), 'algo inventado');
     await tester.pump(const Duration(milliseconds: 600)); // la espera mientras se escribe
     for (var i = 0; i < 10; i++) {
@@ -308,7 +329,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(home: Scaffold(body: SearchScreen(client: client))),
     ));
-    await tester.tap(find.text('Canciones'));
+    await pickKind(tester, 'songs');
     await tester.enterText(find.byType(TextField), 'algo inventado');
     await tester.pump(const Duration(milliseconds: 600));
     for (var i = 0; i < 10; i++) {

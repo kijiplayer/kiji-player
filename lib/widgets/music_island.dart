@@ -15,6 +15,7 @@ import 'nocturne/loading_ring.dart';
 import 'nocturne/ornament_loop.dart';
 import 'album_cover.dart';
 import 'global_mini_player.dart';
+import 'smooth_size.dart';
 
 /// Isla de música (1.0, teléfono y PC): al cambiar de canción aparece arriba una cápsula con la
 /// portada y el título, y se va sola. Tocarla la abre con los controles; tocar el título abre el
@@ -153,9 +154,7 @@ class _Island extends ConsumerWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(open ? 26 : KijiRadii.pill),
           onTap: onTap,
-          child: AnimatedSize(
-            duration: calm ? Duration.zero : const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
+          child: SmoothSize(alignment: Alignment.center,
             child: SizedBox(
               width: open ? (width - 24).clamp(240.0, 420.0) : (width - 48).clamp(200.0, 320.0),
               child: Padding(

@@ -123,7 +123,7 @@ class _SurpriseCardState extends ConsumerState<SurpriseCard> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final busy = ref.watch(surpriseProvider);
-    final moods = ref.watch(moodsProvider).value ?? const <YtMood>[];
+    final moods = ref.watch(moodsProvider).valueOrNull ?? const <YtMood>[];
     List<(String, SurpriseRequest)> of(Iterable<YtMood> list) => [
       for (final m in list) (m.title, SurpriseRequest.mood(m)),
     ];
@@ -165,25 +165,30 @@ class _SurpriseCardState extends ConsumerState<SurpriseCard> with SingleTickerPr
       ),
     ];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 26),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           GlowPanel(key: const Key('surprise-card'), radius: 24, strength: 0.7, child: _card(context, busy)),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final (key, icon, label, onTap) in shortcuts)
-                ActionChip(
-                  key: Key('surprise-$key'),
-                  shape: const StadiumBorder(),
-                  avatar: Icon(icon, size: 18, color: KijiColors.cyan),
-                  label: Text(label),
-                  onPressed: busy ? null : onTap,
-                ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              children: [
+                for (final (key, icon, label, onTap) in shortcuts)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ActionChip(
+                      key: Key('surprise-$key'),
+                      shape: const StadiumBorder(),
+                      avatar: Icon(icon, size: 18, color: KijiColors.cyan),
+                      label: Text(label),
+                      onPressed: busy ? null : onTap,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -342,7 +347,7 @@ class MoodShortcuts extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final moods = ref.watch(moodsProvider).value ?? const <YtMood>[];
+    final moods = ref.watch(moodsProvider).valueOrNull ?? const <YtMood>[];
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return Padding(
       padding: const EdgeInsets.only(bottom: 26),
@@ -353,7 +358,7 @@ class MoodShortcuts extends ConsumerWidget {
           LayoutBuilder(
             builder: (context, box) {
               // Los seis a lo ancho si entran; si no, se desplazan.
-              final each = math.max(box.maxWidth / KijiMood.values.length, 74.0 + 22 * (scale - 1)).clamp(0.0, 132.0);
+              final each = math.max(box.maxWidth / KijiMood.values.length, 58.0 + 40 * (scale - 1)).clamp(0.0, 132.0);
               return SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -415,7 +420,7 @@ class _MoodButton extends StatelessWidget {
                       ? [BoxShadow(color: light.withValues(alpha: 0.35), blurRadius: 14)]
                       : null,
                 ),
-                child: SizedBox.square(dimension: 56, child: Icon(icon, size: 30, color: Colors.white)),
+                child: SizedBox.square(dimension: 52, child: Icon(icon, size: 28, color: Colors.white)),
               ),
               const SizedBox(height: 8),
               Padding(
@@ -513,7 +518,7 @@ class GenreSection extends ConsumerWidget {
           DiscoverTitle(
             tx.exploraPorGenero,
             moreKey: const Key('genres-more'),
-            onMore: (moods.value?.isEmpty ?? true) ? null : () => GenresScreen.open(context),
+            onMore: (moods.valueOrNull?.isEmpty ?? true) ? null : () => GenresScreen.open(context),
           ),
           moods.when(
             loading: () => const Padding(

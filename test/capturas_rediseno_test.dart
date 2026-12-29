@@ -25,6 +25,8 @@ import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
 import 'package:kiji_player/features/updates/update_checker.dart';
 import 'package:kiji_player/features/yt_music/data/ytm_browse_parser.dart';
+import 'package:kiji_player/features/yt_music/data/ytm_client.dart';
+import 'package:kiji_player/features/yt_music/presentation/search_screen.dart' show searchClientProvider;
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/downloads_provider.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
@@ -137,6 +139,42 @@ class _Searches extends SearchHistoryNotifier {
   List<String> build() => const ['Luna Nova', 'lofi para estudiar', 'Neon Orchard']; // l10n-ignore
 }
 
+/// YouTube Music de mentira, con nombres inventados.
+class _Client extends YtMusicClient {
+  @override
+  void warmUp() {}
+  @override
+  Future<List<YtSuggestion>> suggestions(String text) async => const [
+    YtSuggestion.collection(YtCollection(browseId: 'UC1', title: 'Luna Nova', kind: YtCollectionKind.artist)),
+    YtSuggestion.song(YtMusicSearchResult(videoId: 'v1', title: 'Luces del puerto', artist: 'Hotel Cometa')), // l10n-ignore
+    YtSuggestion.collection(
+      YtCollection(browseId: 'a1', title: 'Lunario', kind: YtCollectionKind.album, subtitle: 'Marea Baja · 2024'), // l10n-ignore
+    ),
+    YtSuggestion.query('luna nova en vivo'), // l10n-ignore
+    YtSuggestion.query('lullaby'),
+  ];
+  @override
+  Future<YtTrends> trends() async => const YtTrends(
+    artists: [YtCollection(browseId: 'UC1', title: 'Luna Nova', kind: YtCollectionKind.artist)],
+  );
+  @override
+  Future<YtTopResult?> searchTop(String query) async => null;
+  @override
+  Future<YtSearchPage<YtMusicSearchResult>> searchSongsPage(
+    String query, {
+    bool songsOnly = true,
+    String? continuation,
+  }) async => YtSearchPage([
+    for (final t in _tracks.take(8)) YtMusicSearchResult(videoId: t.id, title: t.title, artist: t.artist),
+  ], null);
+  @override
+  Future<YtSearchPage<YtCollection>> searchCollectionsPage(
+    String query,
+    YtCollectionKind kind, {
+    String? continuation,
+  }) async => const YtSearchPage([], null);
+}
+
 class _Looks extends PlaylistLooksNotifier {
   @override
   Map<String, PlaylistLook> build() => const {};
@@ -233,6 +271,7 @@ void main() {
               YtMood(title: g, params: 'g$i', isGenre: true),
           ],
         ),
+        searchClientProvider.overrideWithValue(_Client()),
         updateProvider.overrideWith(_NoUpdates.new),
         extractorAutoTestsProvider.overrideWith(_NoAutoTests.new),
       ],
@@ -290,6 +329,11 @@ void main() {
       await tester.drag(find.byType(Scrollable).last, const Offset(0, -520));
       await settle();
       await shot('buscar-abajo');
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, 520));
+      await settle();
+      await tester.enterText(find.byType(TextField).first, 'lu');
+      await settle();
+      await shot('buscar-escribiendo');
     }
   }
 

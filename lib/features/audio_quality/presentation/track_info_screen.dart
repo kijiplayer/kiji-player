@@ -27,7 +27,7 @@ class QualityBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final quality = ref.watch(trackAudioFactsProvider(trackKey(track))).value?.quality;
+    final quality = ref.watch(trackAudioFactsProvider(trackKey(track))).valueOrNull?.quality;
     if (quality == null) return const SizedBox.shrink();
     final color = quality.hiRes ? KijiColors.cyan : KijiColors.muted;
     return Semantics(

@@ -122,7 +122,7 @@ Quote? pickQuote(List<Quote> quotes, QuoteMoment moment) {
 /// La frase de ahora (null si están apagadas o todavía no se leyeron).
 final currentQuoteProvider = Provider<Quote?>((ref) {
   if (!ref.watch(settingsProvider.select((s) => s.dailyQuotes))) return null;
-  final quotes = ref.watch(quotesProvider).value ?? const <Quote>[];
+  final quotes = ref.watch(quotesProvider).valueOrNull ?? const <Quote>[];
   if (quotes.isEmpty) return null;
   final now = DateTime.now();
   final trackId = ref.watch(playbackProvider.select((p) => p.track?.id));

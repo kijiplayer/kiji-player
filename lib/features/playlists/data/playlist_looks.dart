@@ -22,7 +22,7 @@ class PlaylistLook {
     this.large = true,
     this.blur = true,
     this.blurAmount = 0.5,
-    this.sort = 'playlist',
+    this.sort = 'playlist', // l10n-ignore
   });
 
   final HeaderImage image;

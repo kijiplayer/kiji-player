@@ -129,7 +129,7 @@ class _ReactiveGlowState extends ConsumerState<ReactiveGlow> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final playing = ref.watch(playbackProvider.select((p) => p.isPlaying));
-    _loudness = ref.watch(loudnessProvider(widget.track.id)).value;
+    _loudness = ref.watch(loudnessProvider(widget.track.id)).valueOrNull;
     ref.listen(playbackProvider.select((p) => p.position), (_, position) {
       _anchor = position;
       _anchorTick = _elapsed;

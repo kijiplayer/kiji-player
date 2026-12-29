@@ -247,6 +247,6 @@ void main() {
     await tester.tap(find.byIcon(Icons.search_rounded).last);
     await tester.pump();
     expect(find.descendant(of: find.byType(PillNavBar), matching: find.text('Buscar')), findsOneWidget);
-    expect(find.text('Canciones'), findsOneWidget); // chips del buscador
+    expect(find.byKey(const Key('search-options')), findsOneWidget); // el buscador
   });
 }

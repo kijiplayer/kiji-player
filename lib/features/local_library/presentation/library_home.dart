@@ -61,7 +61,7 @@ class _LibraryHomeState extends ConsumerState<LibraryHome> {
   List<Track> _allSongs() {
     final downloaded = ref.watch(downloadsProvider.select((d) => d.completed)).values.toList()
       ..sort((a, b) => b.downloadedAt.compareTo(a.downloadedAt));
-    return [for (final d in downloaded) d.toTrack(), ...?ref.watch(localTracksProvider).value];
+    return [for (final d in downloaded) d.toTrack(), ...?ref.watch(localTracksProvider).valueOrNull];
   }
 
   @override

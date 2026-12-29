@@ -13,7 +13,7 @@ class HighPerformanceTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final on = ref.watch(settingsProvider.select((s) => s.highPerformance));
-    final device = ref.watch(deviceInfoProvider).value;
+    final device = ref.watch(deviceInfoProvider).valueOrNull;
     final lowEnd = device?.lowEnd ?? false;
     final hz = device?.maxRefresh.round() ?? 60;
     return SwitchListTile(

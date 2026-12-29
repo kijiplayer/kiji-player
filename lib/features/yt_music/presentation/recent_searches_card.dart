@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../providers/appearance_provider.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/nocturne/glass.dart';
 import '../../recommendations/data/search_history.dart';
 import '../../settings/data/settings_store.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+
+import '../../../widgets/smooth_size.dart';
 
 /// «Recientes» de Buscar (1.0): una tarjeta que se pliega. El botón está siempre en el mismo lugar: «Ocultar» solo la
 /// pliega (no borra nada) y «Mostrar» la vuelve a abrir. Con el historial apagado en Privacidad, ahí mismo se vuelve a
@@ -80,10 +81,7 @@ class RecentSearchesCard extends ConsumerWidget {
                 ),
               ],
             ),
-            AnimatedSize(
-              duration: reduceMotion(context, ref) ? Duration.zero : KijiMotion.normal,
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
+            SmoothSize(
               child: !expanded
                   ? const SizedBox(width: double.infinity)
                   : Padding(

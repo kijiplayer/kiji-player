@@ -39,24 +39,24 @@ enum GenreScene {
 
 /// Qué escena va con cada género, por palabras del nombre (YouTube los manda en el idioma de la app).
 const _scenes = <(GenreScene, List<String>)>[
-  (GenreScene.hearts, ['k-pop', 'romance', 'japon', 'j-pop', 'mando', 'canto', 'romantic', 'románt']),
+  (GenreScene.hearts, ['k-pop', 'romance', 'japon', 'j-pop', 'mando', 'canto', 'romantic', 'románt']), // l10n-ignore
   (GenreScene.sunset, ['latin', 'bachata', 'cumbia', 'tropical', 'salsa', 'vallenato', 'merengue']),
-  (GenreScene.mosaic, ['bollywood', 'árabe', 'arab', 'african', 'brasil', 'brazil', 'mexican', 'desi']),
+  (GenreScene.mosaic, ['bollywood', 'árabe', 'arab', 'african', 'brasil', 'brazil', 'mexican', 'desi']), // l10n-ignore
   (GenreScene.city, ['hip', 'rap', 'urban', 'reggaet', 'transporte', 'commute']),
   (GenreScene.palms, ['reggae', 'carib']),
   (GenreScene.shards, ['metal', 'punk']),
   (GenreScene.guitar, ['rock']),
   (GenreScene.disco, ['fiesta', 'party', 'disco']),
   (GenreScene.bars, ['electr', 'dance', 'house', 'techno']),
-  (GenreScene.piano, ['clásica', 'classical', 'piano']),
+  (GenreScene.piano, ['clásica', 'classical', 'piano']), // l10n-ignore
   (GenreScene.jazz, ['jazz', 'blues']),
   (GenreScene.silk, ['r&b', 'soul', 'funk']),
   (GenreScene.hills, ['country', 'folk', 'regional', 'tradicional', 'americana']),
   (GenreScene.cassette, ['indie', 'alternativ']),
-  (GenreScene.retro, ['década', 'decade', 'retro']),
+  (GenreScene.retro, ['década', 'decade', 'retro']), // l10n-ignore
   (GenreScene.cinema, ['banda', 'soundtrack', 'musicales', 'musical', 'cine']),
-  (GenreScene.balloons, ['famil', 'niñ', 'kids']),
-  (GenreScene.rays, ['cristian', 'christian', 'gospel', 'góspel', 'sentirse', 'feel', 'feliz', 'happy']),
+  (GenreScene.balloons, ['famil', 'niñ', 'kids']), // l10n-ignore
+  (GenreScene.rays, ['cristian', 'christian', 'gospel', 'góspel', 'sentirse', 'feel', 'feliz', 'happy']), // l10n-ignore
   (GenreScene.moon, ['dormir', 'sleep']),
   (GenreScene.waves, ['calma', 'chill', 'relax']),
   (GenreScene.bolt, ['energ', 'ejercicio', 'workout']),

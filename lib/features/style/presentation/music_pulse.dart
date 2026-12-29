@@ -85,7 +85,7 @@ class _MusicPulseState extends ConsumerState<MusicPulse> with SingleTickerProvid
     final on = ref.watch(settingsProvider.select((s) => s.liveTheme)) && KijiLook.nocturne;
     final trackId = ref.watch(playbackProvider.select((p) => p.track?.id));
     final playing = ref.watch(playbackProvider.select((p) => p.isPlaying));
-    _loudness = on && trackId != null ? ref.watch(loudnessProvider(trackId)).value : null;
+    _loudness = on && trackId != null ? ref.watch(loudnessProvider(trackId)).valueOrNull : null;
     ref.listen(playbackProvider.select((p) => p.position), (_, position) {
       _anchor = position;
       _sinceAnchor
