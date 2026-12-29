@@ -69,6 +69,7 @@ void main() {
         'librarySort': 'title',
         'libraryView': 'grid',
         'libraryStyle': 'shelves',
+        'playlistsSort': 'name',
         'libraryTab': 'albums',
         'libraryFilter': 'downloaded',
         'phoneMusic': 'on',

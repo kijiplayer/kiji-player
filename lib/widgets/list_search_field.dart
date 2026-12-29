@@ -13,10 +13,11 @@ bool trackMatches(Track track, String query) =>
 /// Buscador de una lista de canciones (Canciones, Descargadas, un artista…). Llama a [onChanged]
 /// con el texto ya normalizado. Lo elegido con la selección múltiple se mantiene al buscar.
 class ListSearchField extends StatefulWidget {
-  const ListSearchField({super.key, required this.onChanged, this.hint});
+  const ListSearchField({super.key, required this.onChanged, this.hint, this.autofocus = false});
 
   final ValueChanged<String> onChanged;
   final String? hint;
+  final bool autofocus;
 
   @override
   State<ListSearchField> createState() => _ListSearchFieldState();
@@ -35,6 +36,7 @@ class _ListSearchFieldState extends State<ListSearchField> {
   Widget build(BuildContext context) => TextField(
     key: const Key('list-search'),
     controller: _controller,
+    autofocus: widget.autofocus,
     textInputAction: TextInputAction.search,
     // Sin esto, el texto quedaba más arriba que la lupa.
     textAlignVertical: TextAlignVertical.center,

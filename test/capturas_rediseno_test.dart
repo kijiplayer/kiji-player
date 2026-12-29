@@ -252,7 +252,7 @@ void main() {
         playingFromProvider.overrideWith((ref) => _names.first),
         settingsProvider.overrideWith(
           () => _Settings(
-            AppSettings(personalized: true, styleChosen: true, style: style, theme: theme, phoneMusic: 'off'),
+            AppSettings(personalized: true, styleChosen: true, style: style, theme: theme, phoneMusic: 'off', shelvesSuggested: name != 'telefono-nocturne'),
           ),
         ),
         playlistsProvider.overrideWith(_Playlists.new),

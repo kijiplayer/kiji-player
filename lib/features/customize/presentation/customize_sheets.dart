@@ -169,7 +169,7 @@ class PlaylistCover extends ConsumerWidget {
       );
     }
     if (playlist.colorValue != null || playlist.tracks.isEmpty) return fallback;
-    return TrackArtwork(track: playlist.tracks.first, size: size, radius: radius);
+    return TrackArtwork(track: playlist.tracks.first, size: size, radius: radius, showDownloadState: false);
   }
 }
 

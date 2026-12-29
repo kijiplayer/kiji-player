@@ -7262,4 +7262,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sugerenciaTelefono => 'On your phone';
+
+  @override
+  String get tusPlaylistsTitulo => 'Your playlists';
+
+  @override
+  String get todasLasPlaylists => 'All playlists';
+
+  @override
+  String get playlistsRecientes => 'Recent playlists';
+
+  @override
+  String get playlistsDeYoutubeMusic => 'YouTube Music playlists';
+
+  @override
+  String get filtroMias => 'Mine';
+
+  @override
+  String get filtroYt => 'YT';
+
+  @override
+  String get filtroFijadas => 'Pinned';
+
+  @override
+  String get filtrarPlaylists => 'Filter playlists';
+
+  @override
+  String get comoSeVeLaBiblioteca => 'How the Library looks';
+
+  @override
+  String get vistaCarrusel => 'Carousel and list';
+
+  @override
+  String get vistaEstanteria => 'Shelves';
+
+  @override
+  String get probarEstanteria => 'Try the Shelves?';
+
+  @override
+  String probarEstanteriaNota(int n) {
+    return 'You have $n playlists. The Shelves show them side by side: recent, yours and from YouTube Music. Switch any time with the view button.';
+  }
+
+  @override
+  String get ordenCantidadDeCanciones => 'Number of songs';
+
+  @override
+  String get ningunaPlaylistConEsteFiltro => 'No playlists match this filter.';
+
+  @override
+  String get todaviaSinPlaylists =>
+      'You don\'t have any playlists yet. Create one with “New”, or press and hold a song → “Add to playlist”.';
+
+  @override
+  String get moverALaIzquierda => 'Show previous';
+
+  @override
+  String get moverALaDerecha => 'Show next';
 }

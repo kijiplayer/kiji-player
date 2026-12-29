@@ -7265,4 +7265,62 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sugerenciaTelefono => 'En tu teléfono';
+
+  @override
+  String get tusPlaylistsTitulo => 'Tus playlists';
+
+  @override
+  String get todasLasPlaylists => 'Todas las playlists';
+
+  @override
+  String get playlistsRecientes => 'Playlists recientes';
+
+  @override
+  String get playlistsDeYoutubeMusic => 'Playlists de YouTube Music';
+
+  @override
+  String get filtroMias => 'Mías';
+
+  @override
+  String get filtroYt => 'YT';
+
+  @override
+  String get filtroFijadas => 'Fijadas';
+
+  @override
+  String get filtrarPlaylists => 'Filtrar playlists';
+
+  @override
+  String get comoSeVeLaBiblioteca => 'Cómo se ve la Biblioteca';
+
+  @override
+  String get vistaCarrusel => 'Carrusel y lista';
+
+  @override
+  String get vistaEstanteria => 'Estantería';
+
+  @override
+  String get probarEstanteria => '¿Probar la Estantería?';
+
+  @override
+  String probarEstanteriaNota(int n) {
+    return 'Tienes $n playlists. En la Estantería se ven en repisas: recientes, tuyas y de YouTube Music. Se cambia cuando quieras con el botón de vista.';
+  }
+
+  @override
+  String get ordenCantidadDeCanciones => 'Cantidad de canciones';
+
+  @override
+  String get ningunaPlaylistConEsteFiltro =>
+      'Ninguna playlist con este filtro.';
+
+  @override
+  String get todaviaSinPlaylists =>
+      'Todavía no tienes playlists. Crea una con «Nueva» o mantén presionada una canción → «Agregar a playlist».';
+
+  @override
+  String get moverALaIzquierda => 'Ver las anteriores';
+
+  @override
+  String get moverALaDerecha => 'Ver las siguientes';
 }

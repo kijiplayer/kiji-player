@@ -127,8 +127,15 @@ void main() {
     return c;
   }
 
-  testWidgets('Playlists a la vista y «Tu música» sin Artistas ni Álbumes de fábrica', (tester) async {
+  Future<void> openMore(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('library-shortcut-more')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Playlists a la vista y, en «Más», el resto sin Artistas ni Álbumes de fábrica', (tester) async {
     await pump(tester, const AppSettings(phoneMusic: 'on'));
+    expect(find.byKey(const Key('library-shortcut-artists')), findsOneWidget);
+    await openMore(tester);
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('library-entry-songs')), findsOneWidget);
     expect(find.byKey(const Key('library-entry-downloads')), findsOneWidget);
@@ -144,12 +151,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(settingsProvider).phoneMusic, 'off');
     expect(find.byKey(const Key('phone-music-question')), findsNothing);
+    expect(find.byKey(const Key('library-shortcut-songs')), findsOneWidget, reason: 'sin artistas: las canciones');
+    await openMore(tester);
     expect(find.byKey(const Key('library-entry-folders')), findsNothing, reason: 'sin música del dispositivo');
     expect(find.byKey(const Key('library-entry-downloads')), findsOneWidget, reason: 'lo de Kiji sigue');
   });
 
   testWidgets('«Qué ver en la Biblioteca»: prender Artistas la agrega', (tester) async {
     final c = await pump(tester, const AppSettings(phoneMusic: 'on'));
+    await openMore(tester);
     await tester.tap(find.byKey(const Key('library-choose-entries')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('entries-artists')));
@@ -162,6 +172,8 @@ void main() {
 
   testWidgets('El buscador de la Biblioteca encuentra lo descargado', (tester) async {
     await pump(tester, const AppSettings(phoneMusic: 'off'));
+    await tester.tap(find.byKey(const Key('library-search')));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('list-search')), 'glass');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('library-result-yt-inventado1')), findsOneWidget);

@@ -9,27 +9,35 @@ import '../../../providers/shell_provider.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/album_cover.dart';
 import '../../../widgets/list_search_field.dart';
+import '../../../widgets/menu_chip.dart';
 import '../../../widgets/nocturne/glass.dart';
+import '../../../widgets/nocturne/kiji_sheet.dart';
 import '../../../widgets/scroll_to_top_on_reselect.dart';
-import '../../customize/presentation/customize_sheets.dart' show PlaylistCover;
 import '../../customize/presentation/track_text.dart';
+import '../../moments/presentation/moments_screen.dart';
+import '../../playlists/domain/library_playlists.dart';
 import '../../playlists/domain/playlist.dart';
+import '../../playlists/domain/smart_lists.dart';
 import '../../playlists/playlists_provider.dart';
 import '../../playlists/presentation/playlist_screens.dart';
 import '../../selection/track_selection.dart';
 import '../../settings/data/settings_store.dart';
 import '../../settings/domain/app_settings.dart';
 import '../../settings/domain/setting_search.dart' show normalizeForSearch;
-import '../../account/presentation/account_screens.dart' show YtConnectCard;
+import '../../account/presentation/account_screens.dart' show SessionExpiredBanner, YtConnectCard;
+import 'library_playlists.dart';
+import 'library_shelves.dart';
 import 'local_library_screen.dart';
 
 import '../../remote/presentation/free_music_screen.dart';
 import '../../remote/presentation/servers_screen.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 
-/// Biblioteca (0.9, «una sola lista»): arriba el buscador, después tus playlists y, debajo, tu
-/// música (Canciones, Descargadas y, si se eligieron, Artistas, Álbumes y Carpetas). Sin pestañas
-/// que se muevan: cada entrada abre su pantalla. Qué se ve lo elige el usuario.
+/// Cuántas playlists hacen falta para sugerir (una sola vez) la Estantería.
+const shelvesSuggestedFrom = 12;
+
+/// Biblioteca (1.0): los accesos, tus playlists (las de Kiji y las de YouTube Music, juntas) y todo lo demás en «…». Se ve
+/// como «Carrusel y lista» o como «Estantería»; lo elige el usuario con el botón de vista y nunca cambia solo.
 class LibraryHome extends ConsumerStatefulWidget {
   const LibraryHome({super.key});
 
@@ -39,6 +47,10 @@ class LibraryHome extends ConsumerStatefulWidget {
 
 class _LibraryHomeState extends ConsumerState<LibraryHome> {
   String _query = '';
+  bool _searching = false;
+
+  /// La sugerencia de la Estantería se muestra en esta visita (y ya no vuelve).
+  bool _suggesting = false;
   final _selection = TrackSelection();
 
   @override
@@ -64,102 +76,396 @@ class _LibraryHomeState extends ConsumerState<LibraryHome> {
     return [for (final d in downloaded) d.toTrack(), ...?ref.watch(localTracksProvider).valueOrNull];
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final settings = ref.watch(settingsProvider);
-    final songs = _allSongs();
-    final results = _query.isEmpty
-        ? const <Track>[]
-        : [
-            for (final t in songs)
-              if (trackMatches(t, _query)) t,
-          ];
-    final playlistResults = _query.isEmpty
-        ? const <Playlist>[]
-        : [
-            for (final p in ref.watch(playlistsProvider))
-              if (normalizeForSearch(p.name).contains(_query)) p,
-          ];
+  void _closeSearch() {
+    _selection.clear();
+    setState(() {
+      _searching = false;
+      _query = '';
+    });
+  }
 
-    final list = ScrollToTopOnReselect(
-      tab: ShellTab.library,
-      builder: (context, controller) => ListView(
-        controller: controller,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 180),
+  void _setStyle(String style) {
+    setState(() => _suggesting = false);
+    ref.read(settingsProvider.notifier).update((s) => s.copyWith(libraryStyle: style, shelvesSuggested: true));
+  }
+
+  Future<void> _create() async {
+    final name = await promptPlaylistName(context);
+    if (name != null) ref.read(playlistsProvider.notifier).create(name);
+  }
+
+  Widget get _searchButton => IconButton(
+    key: const Key('library-search'),
+    tooltip: tx.buscarEnTuBiblioteca,
+    icon: const Icon(Icons.search_rounded),
+    onPressed: () => setState(() => _searching = true),
+  );
+
+  Widget _viewButton(String style) => Builder(
+    builder: (context) => IconButton(
+      key: const Key('library-view'),
+      tooltip: tx.comoSeVeLaBiblioteca,
+      icon: Icon(style == 'shelves' ? Icons.shelves : Icons.format_list_bulleted_rounded),
+      onPressed: () async {
+        final chosen = await showMenuUnder<String>(context, [
+          checkedItem(
+            'carousel', // l10n-ignore
+            tx.vistaCarrusel,
+            key: const Key('library-view-carousel'),
+            icon: Icons.view_carousel_outlined,
+            selected: style == 'carousel',
+          ),
+          checkedItem(
+            'shelves', // l10n-ignore
+            tx.vistaEstanteria,
+            key: const Key('library-view-shelves'),
+            icon: Icons.shelves,
+            selected: style == 'shelves',
+          ),
+        ], selected: style);
+        if (chosen != null && chosen != style && mounted) _setStyle(chosen);
+      },
+    ),
+  );
+
+  Widget _newButton() => TextButton.icon(
+    key: const Key('library-new-playlist'),
+    onPressed: _create,
+    icon: const Icon(Icons.add_rounded),
+    label: Text(tx.nueva),
+  );
+
+  LibraryShortcuts _shortcuts(AppSettings settings) {
+    final phone = settings.showsPhoneMusic;
+    final tab = phone ? LibraryTab.artists : LibraryTab.songs;
+    return LibraryShortcuts(
+      shortcuts: [
+        (
+          id: 'liked', // l10n-ignore
+          icon: Icons.favorite_border_rounded,
+          label: tx.meGusta2,
+          onTap: () => SmartListScreen.open(context, SmartList.liked),
+        ),
+        (
+          id: 'moments', // l10n-ignore
+          icon: Icons.graphic_eq_rounded,
+          label: tx.momentos2,
+          onTap: () => MomentsScreen.open(context),
+        ),
+        (
+          id: 'downloads', // l10n-ignore
+          icon: Icons.file_download_outlined,
+          label: tx.descargas,
+          onTap: () => LocalLibraryScreen.openSection(context, LibraryTab.downloads),
+        ),
+        // Los artistas salen de la música del dispositivo: sin ella, las canciones.
+        (
+          id: tab.name,
+          icon: phone ? Icons.person_outline_rounded : Icons.music_note_rounded,
+          label: tab.label,
+          onTap: () => LocalLibraryScreen.openSection(context, tab),
+        ),
+        (
+          id: 'more', // l10n-ignore
+          icon: Icons.more_horiz_rounded,
+          label: tx.seleccionMas,
+          onTap: () => showLibraryMoreSheet(context),
+        ),
+      ],
+    );
+  }
+
+  Widget _suggestion(int count) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+    child: Glass(
+      key: const Key('shelves-suggestion'),
+      blur: false,
+      radius: KijiRadii.card,
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(child: Text(tx.navLibrary, style: KijiText.title(size: 28))),
-              IconButton(
-                key: const Key('library-choose-entries'),
-                tooltip: tx.queVerEnLaBiblioteca,
-                icon: const Icon(Icons.tune_rounded),
-                onPressed: () => showLibraryEntriesSheet(context),
-              ),
+              Icon(Icons.shelves, color: KijiColors.cyan),
+              const SizedBox(width: 10),
+              Expanded(child: Text(tx.probarEstanteria, style: KijiText.title(size: 17))),
             ],
           ),
-          const SizedBox(height: 12),
-          ListSearchField(hint: tx.buscarEnTuBiblioteca, onChanged: (q) => setState(() => _query = q)),
-          if (_query.isNotEmpty) ...[
-            for (final p in playlistResults)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: PlaylistCover(playlist: p),
-                title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(tx.nCanciones(p.tracks.length), style: TextStyle(color: KijiColors.muted)),
-                onTap: () => PlaylistScreen.open(context, p.id),
-              ),
-            for (final (i, t) in results.indexed)
-              _ResultTile(
-                track: t,
-                selecting: _selection.active,
-                selected: _selection.contains(t.id),
-                onTap: () => _selection.active
-                    ? _selection.toggle(t.id, t)
-                    : ref.read(playbackProvider.notifier).playQueue(results, startIndex: i),
-                onLongPress: () => _selection.toggle(t.id, t),
-              ),
-            if (results.isEmpty && playlistResults.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  tx.nadaEnTuBiblioteca,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: KijiColors.muted),
+          const SizedBox(height: 6),
+          Text(tx.probarEstanteriaNota(count), style: TextStyle(color: KijiColors.muted)),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Wrap(
+              spacing: 8,
+              children: [
+                TextButton(
+                  key: const Key('shelves-later'),
+                  onPressed: () => setState(() => _suggesting = false),
+                  child: Text(tx.ahoraNo),
                 ),
+                FilledButton(
+                  key: const Key('shelves-try'),
+                  onPressed: () => _setStyle('shelves'),
+                  child: Text(tx.probar),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  List<Widget> _carousel(AppSettings settings, List<Playlist> all) => [
+    SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LibraryHeading(tx.tusPlaylistsTitulo, actions: [const YtSyncButton(), _newButton()]),
+          if (all.isNotEmpty)
+            PlaylistCarousel(
+              playlists: all.take(12).toList(),
+              downloaded: (pl) => playlistDownloaded(pl, ref.read(downloadsProvider).completed.containsKey),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+    PlaylistListSliver(search: _searchButton, view: _viewButton(settings.libraryStyle)),
+  ];
+
+  List<Widget> _shelves(List<Playlist> all) {
+    final mine = [for (final pl in all) if (pl.yt == null) pl];
+    final youtube = [for (final pl in all) if (pl.yt != null) pl];
+    void open(PlaylistFilter filter) => AllPlaylistsScreen.open(context, filter);
+    return [
+      SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Con pocas, sería el mismo estante dos veces.
+            if (all.length > 4) ...[
+              LibraryHeading(tx.playlistsRecientes, onOpen: () => open(PlaylistFilter.all)),
+              PlaylistShelf(id: 'recent', playlists: all.take(10).toList()), // l10n-ignore
+              const SizedBox(height: 10),
+            ],
+            LibraryHeading(
+              tx.tusPlaylistsTitulo,
+              onOpen: mine.isEmpty ? null : () => open(PlaylistFilter.mine),
+              actions: [_newButton()],
+            ),
+            if (mine.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(tx.todaviaSinPlaylists, style: TextStyle(color: KijiColors.muted)),
+              )
+            else
+              PlaylistShelf(id: 'mine', playlists: mine.take(20).toList(), turn: 3), // l10n-ignore
+            if (youtube.isNotEmpty || watchYtSyncOn(ref)) ...[
+              const SizedBox(height: 10),
+              LibraryHeading(
+                tx.playlistsDeYoutubeMusic,
+                youtube: true,
+                onOpen: youtube.isEmpty ? null : () => open(PlaylistFilter.youtube),
+                actions: const [YtSyncButton()],
               ),
-          ] else ...[
-            if (settings.phoneMusic == 'ask') const PhoneMusicQuestion(),
-            if (settings.libraryEntries.contains('playlists'))
-              const Padding(padding: EdgeInsets.only(top: 8), child: PlaylistsView(compact: true)),
-            const SizedBox(height: 16),
-            Text(tx.tuMusica, style: KijiText.mono(size: 11)),
-            const SizedBox(height: 8),
-            _MusicCard(settings: settings, songCount: songs.length),
-            // «Conecta tu YouTube Music (opcional)», al final: no tapa lo de arriba.
-            const Padding(padding: EdgeInsets.only(top: 12), child: YtConnectCard()),
+              if (youtube.isNotEmpty)
+                PlaylistShelf(id: 'youtube', playlists: youtube.take(20).toList(), turn: 1), // l10n-ignore
+              const YtAccountRows(),
+            ],
+            const SizedBox(height: 18),
           ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _results() {
+    final songs = _allSongs();
+    final results = [
+      for (final t in songs)
+        if (trackMatches(t, _query)) t,
+    ];
+    final playlists = [
+      for (final p in watchLibraryPlaylists(ref))
+        if (normalizeForSearch(p.name).contains(_query)) p,
+    ];
+    if (results.isEmpty && playlists.isEmpty) {
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            tx.nadaEnTuBiblioteca,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: KijiColors.muted),
+          ),
+        ),
+      );
+    }
+    return SliverList.builder(
+      itemCount: playlists.length + results.length,
+      itemBuilder: (context, i) {
+        if (i < playlists.length) return PlaylistRow(playlist: playlists[i]);
+        final at = i - playlists.length;
+        final t = results[at];
+        return _ResultTile(
+          track: t,
+          selecting: _selection.active,
+          selected: _selection.contains(t.id),
+          onTap: () => _selection.active
+              ? _selection.toggle(t.id, t)
+              : ref.read(playbackProvider.notifier).playQueue(results, startIndex: at),
+          onLongPress: () => _selection.toggle(t.id, t),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = ref.watch(settingsProvider);
+    final showPlaylists = settings.libraryEntries.contains('playlists');
+    final all = watchLibraryPlaylists(ref);
+    final shelves = settings.libraryStyle == 'shelves';
+    if (!_suggesting && !shelves && showPlaylists && !settings.shelvesSuggested && all.length >= shelvesSuggestedFrom) {
+      _suggesting = true;
+      // Se anota al mostrarla: si no la contesta, tampoco vuelve.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(settingsProvider.notifier).update((s) => s.copyWith(shelvesSuggested: true));
+      });
+    }
+
+    final title = Row(
+      children: [
+        Expanded(child: Text(tx.navLibrary, style: KijiText.title(size: 28))),
+        if (shelves || !showPlaylists) _searchButton,
+        if (shelves && showPlaylists) _viewButton(settings.libraryStyle),
+      ],
+    );
+    final searchField = Row(
+      children: [
+        IconButton(
+          key: const Key('library-search-close'),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: _closeSearch,
+        ),
+        Expanded(
+          child: ListSearchField(
+            autofocus: true,
+            hint: tx.buscarEnTuBiblioteca,
+            onChanged: (q) => setState(() => _query = q),
+          ),
+        ),
+      ],
+    );
+
+    final list = ScrollToTopOnReselect(
+      tab: ShellTab.library,
+      builder: (context, controller) => CustomScrollView(
+        controller: controller,
+        slivers: [
+          SliverPadding(
+            padding: _searching ? const EdgeInsets.fromLTRB(4, 12, 16, 8) : const EdgeInsets.fromLTRB(16, 12, 8, 10),
+            sliver: SliverToBoxAdapter(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: _searching ? searchField : title,
+              ),
+            ),
+          ),
+          if (_searching && _query.isNotEmpty)
+            _results()
+          else if (_searching)
+            const PlaylistListSliver()
+          else ...[
+            if (!shelves || !showPlaylists) SliverToBoxAdapter(child: _shortcuts(settings)),
+            if (settings.phoneMusic == 'ask')
+              const SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverToBoxAdapter(child: PhoneMusicQuestion()),
+              ),
+            const SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverToBoxAdapter(child: SessionExpiredBanner()),
+            ),
+            if (_suggesting && !shelves) SliverToBoxAdapter(child: _suggestion(all.length)),
+            if (showPlaylists) ...[
+              const SliverToBoxAdapter(child: SizedBox(height: 10)),
+              ...shelves ? _shelves(all) : _carousel(settings, all),
+              if (shelves) SliverToBoxAdapter(child: _shortcuts(settings)),
+            ],
+            // «Conecta tu YouTube Music (opcional)», al final: no tapa lo de arriba.
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverToBoxAdapter(child: YtConnectCard()),
+            ),
+          ],
+          const SliverToBoxAdapter(child: SizedBox(height: 180)),
         ],
       ),
     );
 
-    return Stack(
-      children: [
-        list,
-        if (_selection.active)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: SelectionBar(selection: _selection, all: {for (final t in results) t.id: t}),
+    // «Atrás» cierra la búsqueda antes de salir.
+    return PopScope(
+      canPop: !_searching,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && _searching) _closeSearch();
+      },
+      child: Stack(
+        children: [
+          list,
+          if (_selection.active)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: SelectionBar(
+                  selection: _selection,
+                  all: {
+                    for (final t in _allSongs())
+                      if (trackMatches(t, _query)) t.id: t,
+                  },
+                ),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
+
+/// «…»: el resto de la Biblioteca (canciones, álbumes, carpetas, listas inteligentes, servidores…).
+Future<void> showLibraryMoreSheet(BuildContext context) => showKijiSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  useSafeArea: true,
+  builder: (sheet) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(tx.navLibrary, style: KijiText.title(size: 20))),
+            IconButton(
+              key: const Key('library-choose-entries'),
+              tooltip: tx.queVerEnLaBiblioteca,
+              icon: const Icon(Icons.tune_rounded),
+              onPressed: () => showLibraryEntriesSheet(sheet),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        const _MusicCard(),
+      ],
+    ),
+  ),
+);
 
 class _ResultTile extends StatelessWidget {
   const _ResultTile({
@@ -179,7 +485,7 @@ class _ResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     key: Key('library-result-${track.id}'),
-    contentPadding: EdgeInsets.zero,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
     leading: selecting ? SelectionCheck(selected: selected) : TrackArtwork(track: track, size: 48, radius: 8),
     title: TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
     subtitle: TrackArtistText(
@@ -195,13 +501,14 @@ class _ResultTile extends StatelessWidget {
 
 /// Las entradas de «Tu música», cada una abre su pantalla.
 class _MusicCard extends ConsumerWidget {
-  const _MusicCard({required this.settings, required this.songCount});
-
-  final AppSettings settings;
-  final int songCount;
+  const _MusicCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    final songCount =
+        ref.watch(downloadsProvider.select((d) => d.completed.length)) +
+        (ref.watch(localTracksProvider).valueOrNull?.length ?? 0);
     final entries = settings.libraryEntries;
     final phone = settings.showsPhoneMusic;
     final downloads = ref.watch(downloadsProvider.select((d) => d.completed.length));

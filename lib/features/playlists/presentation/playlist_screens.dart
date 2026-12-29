@@ -2,6 +2,7 @@
 // Archivos de referencia: app/src/main/kotlin/.../ui/screens/playlist/LocalPlaylistScreen.kt y
 // AutoPlaylistScreen.kt.
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -17,16 +18,11 @@ import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/album_cover.dart';
 import '../../favorites/favorites.dart';
 import '../../history/listening_history.dart';
-import '../../moments/data/moments_store.dart';
-import '../../moments/presentation/moments_screen.dart';
 import '../../selection/track_selection.dart';
-import '../../account/data/account_store.dart';
 import '../../account/presentation/account_screens.dart'
-    show SessionExpiredBanner, YtConnectCard, syncOneYouTubePlaylist, syncWithYouTube;
+    show syncOneYouTubePlaylist;
 import '../../account/data/yt_sync.dart';
-import '../../local_library/domain/local_groups.dart' show LocalGroup;
-import '../../local_library/presentation/local_group_screen.dart';
-import '../../settings/data/settings_store.dart';
+import '../data/playlist_looks.dart';
 import '../domain/smart_lists.dart';
 import '../playlists_provider.dart';
 import '../../customize/data/track_overrides.dart' show coversFolderProvider;
@@ -155,234 +151,34 @@ Future<void> showAddToPlaylistSheet(BuildContext context, WidgetRef ref, List<Tr
 
 String _count(int n) => tx.nCanciones(n);
 
-/// Pestaña Playlists de la Biblioteca: listas inteligentes y tus playlists (con [grid], tus
-/// playlists como tarjetas con su portada).
-class PlaylistsView extends ConsumerWidget {
-  const PlaylistsView({super.key, this.grid = false, this.compact = false});
+/// Borra [playlist] y ofrece deshacerlo.
+void deletePlaylist(BuildContext context, WidgetRef ref, Playlist playlist) {
+  final notifier = ref.read(playlistsProvider.notifier);
+  final removed = notifier.delete(playlist.id);
+  if (removed == null) return;
+  _undoable(context, tx.seBorro(playlist.name), () => notifier.restore(removed.$1, removed.$2));
+}
 
-  final bool grid;
-
-  /// Biblioteca 0.9: solo tus playlists y «Me gusta» (las demás listas inteligentes tienen su
-  /// propia entrada), para que lo de abajo no quede lejos.
-  final bool compact;
-
-  Widget _card(BuildContext context, Playlist playlist, double width) => SizedBox(
-    width: width,
-    child: InkWell(
-      key: Key('playlist-card-${playlist.id}'),
-      borderRadius: BorderRadius.circular(KijiLook.cover(12) + 4),
-      onTap: () => PlaylistScreen.open(context, playlist.id),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PlaylistCover(playlist: playlist, size: width - 8, radius: KijiLook.cover(12)),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                if (playlist.pinned) ...[
-                  Icon(Icons.push_pin_rounded, size: 13, color: KijiColors.cyan, semanticLabel: tx.fijada),
-                  const SizedBox(width: 3),
-                ],
-                Expanded(
-                  child: Text(
-                    playlist.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KijiText.title(size: 14),
-                  ),
-                ),
-              ],
-            ),
-            Text(_count(playlist.tracks.length), style: TextStyle(color: KijiColors.muted, fontSize: 12)),
-          ],
-        ),
-      ),
+void _undoable(BuildContext context, String message, VoidCallback undo) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(
+    SnackBar(
+      content: Text(message),
+      duration: const Duration(seconds: 10),
+      persist: false,
+      action: SnackBarAction(label: tx.deshacer, onPressed: undo),
     ),
   );
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(playlistsProvider);
-    // «Mis playlists» (de Kiji) y, aparte, las de YouTube Music (0.9): no se mezclan.
-    final playlists = [
-      for (final pl in all)
-        if (pl.yt == null) pl,
-    ];
-    final linked = [
-      for (final pl in all)
-        if (pl.yt != null) pl,
-    ];
-    final inputs = ref.watch(smartListInputsProvider);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Row(
-            children: [
-              Expanded(child: Text(tx.misPlaylists, style: KijiText.mono(size: 11))),
-              TextButton.icon(
-                onPressed: () async {
-                  final name = await promptPlaylistName(context);
-                  if (name != null) ref.read(playlistsProvider.notifier).create(name);
-                },
-                icon: const Icon(Icons.add_rounded),
-                label: Text(tx.nueva),
-              ),
-            ],
-          ),
-        ),
-        // Compacta: «Me gusta» primero, siempre a mano.
-        if (compact)
-          ListTile(
-            key: const Key('library-liked'),
-            leading: Icon(Icons.favorite_rounded, color: KijiColors.violet),
-            title: Text(SmartList.liked.title),
-            subtitle: Text(_count(SmartList.liked.compute(inputs).length), style: TextStyle(color: KijiColors.muted)),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => SmartListScreen.open(context, SmartList.liked),
-          ),
-        if (playlists.isEmpty && !compact)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(tx.todaviaNoCreasteNingunaMantenPresionada, style: TextStyle(color: KijiColors.muted)),
-          ),
-        if (grid && playlists.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LayoutBuilder(
-              builder: (context, c) {
-                // Columnas de unos 180 px (dos, como mínimo).
-                final columns = max(2, (c.maxWidth / 180).floor());
-                final width = (c.maxWidth - 8 * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: 8,
-                  runSpacing: 10,
-                  children: [
-                    for (final playlist in PlaylistOps.pinnedFirst(playlists)) _card(context, playlist, width),
-                  ],
-                );
-              },
-            ),
-          ),
-        for (final playlist in grid ? const <Playlist>[] : PlaylistOps.pinnedFirst(playlists))
-          ListTile(
-            leading: PlaylistCover(playlist: playlist),
-            title: Row(
-              children: [
-                if (playlist.pinned) ...[
-                  Icon(Icons.push_pin_rounded, size: 14, color: KijiColors.cyan, semanticLabel: tx.fijada),
-                  const SizedBox(width: 4),
-                ],
-                Expanded(child: Text(playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-            subtitle: Text(_count(playlist.tracks.length), style: TextStyle(color: KijiColors.muted)),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => PlaylistScreen.open(context, playlist.id),
-          ),
-        ListTile(
-          leading: Icon(Icons.bookmarks_outlined, color: KijiColors.cyan),
-          title: Text(tx.momentos2),
-          subtitle: Text(
-            tx.segundosGuardadosDeTusCanciones(ref.watch(momentsProvider).length),
-            style: TextStyle(color: KijiColors.muted),
-          ),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => MomentsScreen.open(context),
-        ),
-        // Sin sesión: "Conecta tu YouTube Music (opcional)" (se puede cerrar para siempre).
-        // En la Biblioteca 0.9 (compacta), esta tarjeta va al final, debajo de «Tu música».
-        if (!compact) const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: YtConnectCard()),
-        // Con sesión, si YouTube la rechazó: "Tu sesión venció. Vuelve a iniciarla".
-        const SessionExpiredBanner(),
-        // YouTube Music (0.9): «Me gusta» y lo agregado (solo lectura) y las playlists de la cuenta,
-        // que son playlists de Kiji vinculadas: se sincronizan de ida y vuelta con «Sincronizar».
-        // Solo con la sesión iniciada y la sincronización prendida, y solo en el sabor completo.
-        ...() {
-          final sync = ref.watch(ytSyncProvider);
-          if (isPlayStore ||
-              ref.watch(accountProvider) == null ||
-              !ref.watch(settingsProvider.select((s) => s.ytSync)) ||
-              (sync.isEmpty && linked.isEmpty && !sync.syncing)) {
-            return const <Widget>[];
-          }
-          LocalGroup group(String key, String name, List<Track> tracks) =>
-              LocalGroup(key: key, name: name, tracks: tracks);
-          return <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Row(
-                children: [
-                  Expanded(child: Text(tx.seccionYoutubeMusic, style: KijiText.mono(size: 11))),
-                  TextButton.icon(
-                    key: const Key('yt-sync-now'),
-                    onPressed: sync.syncing ? null : () => syncWithYouTube(context, ref),
-                    icon: sync.syncing
-                        ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.sync_rounded),
-                    label: Text(tx.sincronizar),
-                  ),
-                ],
-              ),
-            ),
-            if (sync.liked.isNotEmpty)
-              ListTile(
-                key: const Key('yt-sync-liked'),
-                leading: Icon(Icons.thumb_up_alt_outlined, color: KijiColors.cyan),
-                title: Text(tx.meGustaDeYoutube),
-                subtitle: Text(_count(sync.liked.length), style: TextStyle(color: KijiColors.muted)),
-                onTap: () => LocalGroupScreen.open(
-                  context,
-                  group('yt:liked', tx.meGustaDeYoutube, sync.liked),
-                  LocalGroupKind.playlist,
-                ),
-              ),
-            if (sync.recent.isNotEmpty)
-              ListTile(
-                key: const Key('yt-sync-recent'),
-                leading: Icon(Icons.library_add_check_outlined, color: KijiColors.cyan),
-                title: Text(tx.agregadasATuBiblioteca),
-                subtitle: Text(_count(sync.recent.length), style: TextStyle(color: KijiColors.muted)),
-                onTap: () => LocalGroupScreen.open(
-                  context,
-                  group('yt:recent', tx.agregadasATuBiblioteca, sync.recent),
-                  LocalGroupKind.playlist,
-                ),
-              ),
-            for (final pl in linked)
-              ListTile(
-                key: Key('yt-linked-${pl.id}'),
-                leading: PlaylistCover(playlist: pl),
-                title: Text(pl.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(_count(pl.tracks.length), style: TextStyle(color: KijiColors.muted)),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => PlaylistScreen.open(context, pl.id),
-              ),
-          ];
-        }(),
-        if (!compact)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-            child: Text(tx.listasInteligentesCalculadasEnTuTelefono, style: KijiText.mono(size: 11)),
-          ),
-        for (final list in compact ? const <SmartList>[] : SmartList.values)
-          ListTile(
-            leading: Icon(Icons.auto_awesome_rounded, color: KijiColors.cyan),
-            title: Text(list.title),
-            subtitle: Text(
-              '${list.rule.replaceFirst(RegExp(r'\.$'), '')} · ${_count(list.compute(inputs).length)}',
-              style: TextStyle(color: KijiColors.muted),
-            ),
-            onTap: () => SmartListScreen.open(context, list),
-          ),
-      ],
-    );
-  }
-}
+/// El «⋮» de [playlist] en la Biblioteca.
+Future<void> openPlaylistMenu(BuildContext context, WidgetRef ref, Playlist playlist) => showPlaylistOptions(
+  context,
+  ref,
+  playlist,
+  onPlay: () => playTracks(ref, playlist.tracks, from: playlist.name),
+  onShuffle: () => playTracks(ref, playlist.tracks, shuffle: true, from: playlist.name),
+  onDelete: () => deletePlaylist(context, ref, playlist),
+);
 
 /// Una playlist de Kiji (o vinculada con YouTube Music).
 class PlaylistScreen extends ConsumerWidget {
@@ -390,8 +186,10 @@ class PlaylistScreen extends ConsumerWidget {
 
   final String playlistId;
 
-  static Future<void> open(BuildContext context, String id) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PlaylistScreen(playlistId: id)));
+  static Future<void> open(BuildContext context, String id) {
+    unawaited(ProviderScope.containerOf(context, listen: false).read(playlistLooksProvider.notifier).opened(id));
+    return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PlaylistScreen(playlistId: id)));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -404,21 +202,11 @@ class PlaylistScreen extends ConsumerWidget {
       );
     }
 
-    void undoable(String message, VoidCallback undo) => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(seconds: 10),
-          persist: false,
-          action: SnackBarAction(label: tx.deshacer, onPressed: undo),
-        ),
-      );
+    void undoable(String message, VoidCallback undo) => _undoable(context, message, undo);
 
     void delete() {
       // El aviso se pone antes de cerrar: después, este contexto ya no sirve.
-      final removed = notifier.delete(playlist.id);
-      if (removed != null) undoable(tx.seBorro(playlist.name), () => notifier.restore(removed.$1, removed.$2));
+      deletePlaylist(context, ref, playlist);
       Navigator.of(context).pop();
     }
 

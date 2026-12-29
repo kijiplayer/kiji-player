@@ -19,7 +19,7 @@ import '../../../widgets/album_cover.dart';
 import '../../../widgets/nocturne/glass.dart';
 import '../../downloads/presentation/batch_download_progress.dart';
 import '../../downloads/presentation/downloads_screen.dart';
-import '../../playlists/presentation/playlist_screens.dart';
+import 'library_playlists.dart';
 import '../../queue/presentation/track_actions.dart';
 import '../../selection/track_selection.dart';
 import '../../settings/data/settings_store.dart';
@@ -308,7 +308,7 @@ class _LocalLibraryScreenState extends ConsumerState<LocalLibraryScreen> {
             ...switch (_tab) {
               LibraryTab.songs => _songsSlivers(songs, grid: grid, filtered: songs.length != all.length),
               LibraryTab.downloads => [const SliverFillRemaining(child: DownloadsView(bottomPadding: 180))],
-              LibraryTab.playlists => [SliverToBoxAdapter(child: PlaylistsView(grid: grid))],
+              LibraryTab.playlists => const [PlaylistListSliver()],
               LibraryTab.artists => _groupSlivers(artists, LocalGroupKind.artist, grid: false),
               LibraryTab.albums => _groupSlivers(albums, LocalGroupKind.album, grid: grid),
               LibraryTab.folders => _foldersSlivers(),

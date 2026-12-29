@@ -23,6 +23,7 @@ class PlaylistLook {
     this.blur = true,
     this.blurAmount = 0.5,
     this.sort = 'playlist', // l10n-ignore
+    this.openedAt,
   });
 
   final HeaderImage image;
@@ -35,6 +36,8 @@ class PlaylistLook {
   /// 0 a 1.
   final double blurAmount;
   final String sort;
+  /// La última vez que se abrió: para «Recientes» en la Biblioteca.
+  final DateTime? openedAt;
   static const sorts = ['playlist', 'recent', 'title', 'artist', 'duration']; // l10n-ignore
 
   PlaylistLook copyWith({
@@ -44,6 +47,7 @@ class PlaylistLook {
     bool? blur,
     double? blurAmount,
     String? sort,
+    DateTime? openedAt,
   }) => PlaylistLook(
     image: image ?? this.image,
     photo: photo ?? this.photo,
@@ -51,6 +55,7 @@ class PlaylistLook {
     blur: blur ?? this.blur,
     blurAmount: blurAmount ?? this.blurAmount,
     sort: sort ?? this.sort,
+    openedAt: openedAt ?? this.openedAt,
   );
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +65,7 @@ class PlaylistLook {
     'blur': blur,
     'blurAmount': blurAmount,
     'sort': sort,
+    if (openedAt != null) 'openedAt': openedAt!.millisecondsSinceEpoch,
   };
 
   static PlaylistLook fromJson(Object? json) {
@@ -74,6 +80,7 @@ class PlaylistLook {
       blur: json['blur'] is bool ? json['blur'] as bool : d.blur,
       blurAmount: json['blurAmount'] is num ? (json['blurAmount'] as num).toDouble().clamp(0, 1) : d.blurAmount,
       sort: sorts.contains(json['sort']) ? json['sort'] as String : d.sort,
+      openedAt: json['openedAt'] is int ? DateTime.fromMillisecondsSinceEpoch(json['openedAt'] as int) : null,
     );
   }
 
@@ -85,10 +92,11 @@ class PlaylistLook {
       other.large == large &&
       other.blur == blur &&
       other.blurAmount == blurAmount &&
-      other.sort == sort;
+      other.sort == sort &&
+      other.openedAt == openedAt;
 
   @override
-  int get hashCode => Object.hash(image, photo, large, blur, blurAmount, sort);
+  int get hashCode => Object.hash(image, photo, large, blur, blurAmount, sort, openedAt);
 }
 
 /// Las cabeceras personalizadas, por playlist (`<datos>/playlist_looks.json`, las fotos en `playlist_headers/`). Solo en
@@ -102,13 +110,14 @@ class PlaylistLooksNotifier extends Notifier<Map<String, PlaylistLook>> {
   final Future<Directory> Function() _directory;
   late final photos = CoverStore(directory: _directory, folderName: photosFolder);
   JsonFile? _file;
+  late Future<void> _loaded;
 
   Future<JsonFile> _jsonFile() async =>
       _file ??= JsonFile(p.join((await _directory()).path, 'playlist_looks.json'), logTag: 'CABECERAS');
 
   @override
   Map<String, PlaylistLook> build() {
-    unawaited(Future.microtask(_load));
+    _loaded = Future.microtask(_load);
     return const {};
   }
 
@@ -148,6 +157,12 @@ class PlaylistLooksNotifier extends Notifier<Map<String, PlaylistLook>> {
   void update(String id, PlaylistLook Function(PlaylistLook) change) {
     state = {...state, id: change(of(id))};
     unawaited(_save());
+  }
+
+  /// Se abrió [id]. Espera a que termine la lectura: si no, pisaría lo personalizado.
+  Future<void> opened(String id) async {
+    await _loaded;
+    update(id, (l) => l.copyWith(openedAt: DateTime.now()));
   }
 
   /// Usa [bytes] como imagen de la cabecera de [id] (y borra la foto anterior).

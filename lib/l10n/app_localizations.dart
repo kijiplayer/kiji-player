@@ -11578,6 +11578,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'En tu teléfono'**
   String get sugerenciaTelefono;
+
+  /// No description provided for @tusPlaylistsTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus playlists'**
+  String get tusPlaylistsTitulo;
+
+  /// No description provided for @todasLasPlaylists.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las playlists'**
+  String get todasLasPlaylists;
+
+  /// No description provided for @playlistsRecientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Playlists recientes'**
+  String get playlistsRecientes;
+
+  /// No description provided for @playlistsDeYoutubeMusic.
+  ///
+  /// In es, this message translates to:
+  /// **'Playlists de YouTube Music'**
+  String get playlistsDeYoutubeMusic;
+
+  /// No description provided for @filtroMias.
+  ///
+  /// In es, this message translates to:
+  /// **'Mías'**
+  String get filtroMias;
+
+  /// No description provided for @filtroYt.
+  ///
+  /// In es, this message translates to:
+  /// **'YT'**
+  String get filtroYt;
+
+  /// No description provided for @filtroFijadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijadas'**
+  String get filtroFijadas;
+
+  /// No description provided for @filtrarPlaylists.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar playlists'**
+  String get filtrarPlaylists;
+
+  /// No description provided for @comoSeVeLaBiblioteca.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se ve la Biblioteca'**
+  String get comoSeVeLaBiblioteca;
+
+  /// No description provided for @vistaCarrusel.
+  ///
+  /// In es, this message translates to:
+  /// **'Carrusel y lista'**
+  String get vistaCarrusel;
+
+  /// No description provided for @vistaEstanteria.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantería'**
+  String get vistaEstanteria;
+
+  /// No description provided for @probarEstanteria.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Probar la Estantería?'**
+  String get probarEstanteria;
+
+  /// No description provided for @probarEstanteriaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes {n} playlists. En la Estantería se ven en repisas: recientes, tuyas y de YouTube Music. Se cambia cuando quieras con el botón de vista.'**
+  String probarEstanteriaNota(int n);
+
+  /// No description provided for @ordenCantidadDeCanciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad de canciones'**
+  String get ordenCantidadDeCanciones;
+
+  /// No description provided for @ningunaPlaylistConEsteFiltro.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna playlist con este filtro.'**
+  String get ningunaPlaylistConEsteFiltro;
+
+  /// No description provided for @todaviaSinPlaylists.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes playlists. Crea una con «Nueva» o mantén presionada una canción → «Agregar a playlist».'**
+  String get todaviaSinPlaylists;
+
+  /// No description provided for @moverALaIzquierda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver las anteriores'**
+  String get moverALaIzquierda;
+
+  /// No description provided for @moverALaDerecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver las siguientes'**
+  String get moverALaDerecha;
 }
 
 class _AppLocalizationsDelegate

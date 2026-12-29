@@ -16,6 +16,7 @@ class AppSettings {
     this.hideShortAudios = false,
     this.musicFolderChoices = const {},
     this.searchHistoryOn = true,
+    this.playlistsSort = 'recent',
     this.shelvesSuggested = false,
     this.libraryStyle = 'carousel',
     this.recentSearchesOpen = true,
@@ -165,6 +166,10 @@ class AppSettings {
 
   /// Guardar y mostrar las búsquedas recientes (apagado: no se guardan ni se muestran).
   final bool searchHistoryOn;
+
+  /// Orden de las playlists en la Biblioteca.
+  final String playlistsSort;
+  static const playlistsSorts = ['recent', 'name', 'count']; // l10n-ignore
 
   /// Ya se sugirió la Estantería (una sola vez, con muchas playlists).
   final bool shelvesSuggested;
@@ -444,6 +449,7 @@ class AppSettings {
     bool? hideShortAudios,
     Map<String, bool>? musicFolderChoices,
     bool? searchHistoryOn,
+    String? playlistsSort,
     bool? shelvesSuggested,
     String? libraryStyle,
     bool? recentSearchesOpen,
@@ -536,6 +542,7 @@ class AppSettings {
         hideShortAudios: hideShortAudios ?? this.hideShortAudios,
         musicFolderChoices: musicFolderChoices ?? this.musicFolderChoices,
         searchHistoryOn: searchHistoryOn ?? this.searchHistoryOn,
+        playlistsSort: playlistsSort ?? this.playlistsSort,
         shelvesSuggested: shelvesSuggested ?? this.shelvesSuggested,
         libraryStyle: libraryStyle ?? this.libraryStyle,
         recentSearchesOpen: recentSearchesOpen ?? this.recentSearchesOpen,
@@ -626,6 +633,7 @@ class AppSettings {
         'hideShortAudios': hideShortAudios,
         if (musicFolderChoices.isNotEmpty) 'musicFolderChoices': musicFolderChoices,
         'searchHistoryOn': searchHistoryOn,
+        'playlistsSort': playlistsSort,
         'shelvesSuggested': shelvesSuggested,
         'libraryStyle': libraryStyle,
         'recentSearchesOpen': recentSearchesOpen,
@@ -726,6 +734,7 @@ class AppSettings {
             if (key is String && value is bool) key: value,
       },
       searchHistoryOn: read('searchHistoryOn', d.searchHistoryOn),
+      playlistsSort: playlistsSorts.contains(json['playlistsSort']) ? json['playlistsSort'] as String : d.playlistsSort,
       shelvesSuggested: read('shelvesSuggested', d.shelvesSuggested),
       libraryStyle: libraryStyles.contains(json['libraryStyle']) ? json['libraryStyle'] as String : d.libraryStyle,
       recentSearchesOpen: read('recentSearchesOpen', d.recentSearchesOpen),

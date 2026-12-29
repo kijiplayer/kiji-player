@@ -16,6 +16,7 @@ import '../data/home_feed_provider.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../../utils/image_decode.dart';
 import '../../../widgets/bar_title.dart';
+import '../../../widgets/side_scroller.dart';
 import '../../../widgets/centered_message.dart';
 
 void _playAll(WidgetRef ref, List<Track> tracks, {int index = 0, bool shuffle = false}) {
@@ -101,14 +102,16 @@ class TrackShelf extends ConsumerWidget {
           SizedBox(
             // La portada y dos renglones, que crecen con la letra del sistema.
             height: 148 + 48 * MediaQuery.textScalerOf(context).scale(14) / 14,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: tracks.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 14),
-              itemBuilder: (context, i) => TrackCard(
-                track: tracks[i],
-                onTap: () => _playAll(ref, tracks, index: i),
-                onLongPress: () => showTrackActions(context, ref, tracks[i]),
+            child: SideScroller(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: tracks.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 14),
+                itemBuilder: (context, i) => TrackCard(
+                  track: tracks[i],
+                  onTap: () => _playAll(ref, tracks, index: i),
+                  onLongPress: () => showTrackActions(context, ref, tracks[i]),
+                ),
               ),
             ),
           ),
