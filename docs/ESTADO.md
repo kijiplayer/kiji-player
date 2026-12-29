@@ -25,8 +25,8 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 **(a) En un emulador o en la nube** (`.github/workflows/qa-android.yml`)
 - [ ] Revisión visual completa con el código final: vertical y horizontal, los siete estilos, claro y oscuro, letra grande.
 - [ ] Casos difíciles, efectos de sonido, gestos, mezcla, sin silencios, descargas, traducción, recorrido y «quieto», en Android 10, 12 y 14.
-- [x] SMB contra servidores de verdad (Samba y Windows), con el cliente nuevo. Falta repetirlo dentro de la app en Android.
-- [ ] 0.9.0 contra 1.0: arranque, memoria, CPU y fluidez.
+- [x] SMB contra servidores de verdad (Samba y Windows), con el cliente nuevo, también dentro de la app en Android y en la PC.
+- [x] 0.9.0 contra 1.0: arranque, memoria, CPU y fluidez (`docs/RENDIMIENTO_1.0.md`).
 - [ ] Que al abrir no aparezca el estilo de fábrica.
 - [ ] Que con el reproductor sonando no salga «Impeller validation» en el registro.
 - [ ] Instaladores finales de `release.yml` (sin publicar).
@@ -38,7 +38,7 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - [ ] Notificación, pantalla de bloqueo y widgets con la versión final.
 - [ ] Actualizar la Kiji normal de la 0.9.0 a la 1.0 firmada y ver que conserva todo (solo si lo demás está limpio).
 
-**(c) Con David presente** (15 a 20 minutos)
+**(c) Con David presente** (15 a 20 minutos). Lo que puede probar solo, sin la PC, está en `docs/PRUEBAS-DAVID.md`.
 - [ ] Escanear el QR de la sincronización.
 - [ ] Auriculares Bluetooth: se pausa al desconectar y sigue al volver.
 - [ ] Escuchar: 8D y tres canciones (bajos, muy fuerte, dos de volumen distinto).
