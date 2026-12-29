@@ -145,6 +145,8 @@ class _LiquidGlassState extends State<LiquidGlass> with SingleTickerProviderStat
   }
 
   void _release() {
+    // El dedo puede levantarse cuando este vidrio ya no está (al mantener presionado se abrió otra pantalla).
+    if (!mounted) return;
     _down = null;
     // También si recién empezaba a hundirse (si no, quedaba hundido).
     if (_press.value > 0 || _press.isAnimating) unawaited(_press.reverse());

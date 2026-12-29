@@ -401,7 +401,9 @@ final qaScreens = <QaScreen>[
   QaScreen('biblioteca-buscar', (a) async {
     await a.setSettings((s) => s.copyWith(libraryStyle: 'shelves'));
     await a.settle(4);
-    await a.tester.tap(find.byKey(const Key('library-search')));
+    // Si ya estaba buscando (al volver a la pestaña), el botón no está.
+    final open = find.byKey(const Key('library-search'));
+    if (open.evaluate().isNotEmpty) await a.tester.tap(open);
     await a.settle(4);
     await a.tester.enterText(find.byKey(const Key('list-search')), 'a');
     await a.settle(4);

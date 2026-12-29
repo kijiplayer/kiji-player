@@ -32,6 +32,9 @@ const _odd = [
   '-',
 ];
 
+/// En la nube, Linux dibuja sin tarjeta de video: las mismas pantallas tardan más.
+final _slow = Platform.isLinux ? 3 : 1;
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   JustAudioMediaKit.prefetchPlaylist = true;
@@ -66,7 +69,7 @@ void main() {
       await app.settle(8);
     }
     expect(await app.close(), isEmpty);
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  }, timeout: Timeout(Duration(minutes: 5 * _slow)));
 
   testWidgets('5.000 canciones y títulos imposibles: se desplaza, se busca y nada se sale', (tester) async {
     late List<Track> many;
@@ -135,7 +138,7 @@ void main() {
       await app.home();
     }
     expect(await app.close(), isEmpty);
-  }, timeout: const Timeout(Duration(minutes: 6)));
+  }, timeout: Timeout(Duration(minutes: 6 * _slow)));
 
   testWidgets('Cambiar de canción muy rápido: suena la última elegida', (tester) async {
     final app = await QaApp.start(tester, 'rapido', size: const Size(1280, 720));
@@ -192,7 +195,7 @@ void main() {
     expect(now(app).queue, isEmpty);
     expect(now(app).volume, volume);
     expect(await app.close(), isEmpty);
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  }, timeout: Timeout(Duration(minutes: 3 * _slow)));
 
   testWidgets('Cerrar y abrir a mitad de una canción: vuelve al mismo segundo, en pausa', (tester) async {
     var app = await QaApp.start(tester, 'reabrir', size: const Size(1280, 720));
@@ -213,7 +216,7 @@ void main() {
     await tester.runAsync(() => app.player.togglePlayPause());
     await until(app, () => now(app).isPlaying && now(app).position > at, 'sigue desde ahí');
     expect(await app.close(), isEmpty);
-  }, timeout: const Timeout(Duration(minutes: 2)));
+  }, timeout: Timeout(Duration(minutes: 2 * _slow)));
 
   testWidgets('Tocar play apenas abre Kiji, en cualquier momento: siempre suena, y la siguiente también', (tester) async {
     // Kiji prepara sola la canción restaurada a los 2 s: tocar play justo ahí la dejaba en pausa, o el reproductor
@@ -255,7 +258,7 @@ void main() {
       await tester.runAsync(() => app.player.saveNow());
       expect(await app.close(), isEmpty, reason: 'play a los $ms ms');
     }
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  }, timeout: Timeout(Duration(minutes: 5 * _slow)));
 
   testWidgets('En pausa, llevar la barra hasta el final no arranca la siguiente', (tester) async {
     final app = await QaApp.start(tester, 'final', size: const Size(1280, 720));
@@ -270,7 +273,7 @@ void main() {
     unawaited(app.player.togglePlayPause());
     await until(app, () => now(app).track!.id == app.tracks[1].id && now(app).isPlaying, 'al tocar play, sigue');
     expect(await app.close(), isEmpty);
-  }, timeout: const Timeout(Duration(minutes: 2)));
+  }, timeout: Timeout(Duration(minutes: 2 * _slow)));
 
   testWidgets('Archivos dañados, vacíos o borrados: avisa y sigue; y el teclado desde cualquier pantalla', (tester) async {
     final app = await QaApp.start(tester, 'danado', size: const Size(1280, 720));
@@ -338,5 +341,5 @@ void main() {
     await chord(tester, LogicalKeyboardKey.space);
     expect(now(app).isPlaying, playing);
     expect(await app.close(), isEmpty);
-  }, timeout: const Timeout(Duration(minutes: 4)));
+  }, timeout: Timeout(Duration(minutes: 4 * _slow)));
 }
