@@ -22,8 +22,14 @@ const _tests = [
 ];
 
 Future<String> _adb(String serial, List<String> args) async {
-  final r = await Process.run('adb', ['-s', serial, ...args], stdoutEncoding: utf8, stderrEncoding: utf8);
-  return '${r.stdout}${r.stderr}';
+  // Si el emulador se cae a mitad de un comando, adb no contesta nunca: se corta y la corrida sigue (o termina).
+  final p = await Process.start('adb', ['-s', serial, ...args]);
+  const text = Utf8Decoder(allowMalformed: true);
+  final said = Future.wait([p.stdout.transform(text).join(), p.stderr.transform(text).join()]);
+  return said.then((s) => s.join()).timeout(const Duration(minutes: 4), onTimeout: () {
+    p.kill();
+    return 'adb no contestó';
+  });
 }
 
 Future<void> _build() async {
@@ -93,13 +99,18 @@ Future<String> _run(String serial, String name, Map<String, String> env, String 
   unawaited(logcat.exitCode.then((_) {
     if (!end.isCompleted) end.complete('EL EMULADOR SE CAYÓ');
   }));
-  await _adb(serial, ['shell', 'am', 'start', '-W', '-n', _activity]);
+  // QA_EXTRAS: extras del intent (la nube prueba con ellos otras formas de dibujar).
+  final extras = Platform.environment['QA_EXTRAS'] ?? '';
+  await _adb(serial, ['shell', 'am', 'start', '-W', '-n', _activity, ...extras.split(' ').where((e) => e.isNotEmpty)]);
   final result = await end.future.timeout(limit, onTimeout: () => 'SIN TERMINAR en ${limit.inMinutes} min');
   logcat.kill();
   await sink.close();
   final tar = File('${Directory.systemTemp.path}/qa_$serial.tar');
   final pull = await Process.start('adb', ['-s', serial, 'exec-out', 'run-as', _package, 'tar', 'c', '-C', 'code_cache', 'qa_salida']);
-  await pull.stdout.pipe(tar.openWrite());
+  await pull.stdout.timeout(const Duration(minutes: 2), onTimeout: (sink) {
+    pull.kill();
+    sink.close();
+  }).pipe(tar.openWrite());
   await Process.run('tar', ['-xf', tar.path, '--strip-components=1', '-C', out]);
   await _adb(serial, ['shell', 'am', 'force-stop', _package]);
   stdout.writeln('$name [$serial]: $result (${watch.elapsed.inSeconds} s)');
@@ -159,5 +170,5 @@ Future<void> main(List<String> args) async {
         }
       }(),
   ]);
-  exitCode = results.every((r) => r == 'bien') ? 0 : 1;
+  exit(results.every((r) => r == 'bien') ? 0 : 1);
 }
