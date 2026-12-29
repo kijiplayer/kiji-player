@@ -29,7 +29,8 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 - [x] 0.9.0 contra 1.0: arranque, memoria, CPU y fluidez (`docs/RENDIMIENTO_1.0.md`).
 - [ ] Que al abrir no aparezca el estilo de fábrica.
 - [ ] Que con el reproductor sonando no salga «Impeller validation» en el registro.
-- [ ] Instaladores finales de `release.yml` (sin publicar).
+- [x] Instaladores finales de `release.yml` (sin publicar): Release `52531750049`, código `2ff60c0`, en `kiji-interno\lanzamiento-1.0\instaladores\`.
+  El AppImage es de la corrida `52534250336` (`691890a`: mismo código de la app, con sus librerías de respaldo arregladas).
 
 **(b) Con el celular de verdad**
 - [ ] Instalar la Kiji Dev final (`adb install -r`, respaldo antes) y mirar Inicio, reproductor y hojas.
@@ -107,7 +108,7 @@ Solver firmado: se acepta la serie 2 y se rechaza uno manipulado. YouTube: 4 for
 | `Kiji_Player-x86_64.AppImage` (de prueba, no va en la release) | `appimage\` |
 
 Son de prueba: los que se publican los compila de nuevo `release.yml` al subir la etiqueta. Correr Release a mano no publica,
-pero al terminar vuelve a generar la página de descarga desde `master`.
+pero al terminar vuelve a subir la página de descarga desde `master`, sin cambios (deja de pasar al unir `v1.0`: `pages.yml`).
 
 ## Publicar la 1.0 (checklist, solo con el «publica»)
 

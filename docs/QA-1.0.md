@@ -232,6 +232,8 @@ fuera de la ventana, y se miran las capturas.
 | 68 | Las canciones de YouTube se quedaban cargando y las descargas nuevas no empezaban: YouTube rechazaba la sesión anónima, el motor de Android probaba formas lentas durante minutos y Kiji lo esperaba sin límite. Ahora pide otra sesión y reintenta; si no contesta en 5 s, busca a la vez el otro motor. | `extractor_stuck_test` y, en el celular, dos rechazos reales (1,2 y 1,5 s), canciones seguidas y descargas nuevas |
 | 69 | Con la PC apagada, la sincronización reintentaba sin parar y llenaba el registro de errores. Ahora hay un solo aviso y los intentos se espacian (1, 5, 15 y 60 min). | `phone_sync_test` |
 | 70 | Al desplazarse, las tarjetas de vidrio altas mostraban una franja oscura a la izquierda. | `vidrio_alto_test` y capturas del celular |
+| 71 | En una pantalla muy baja (pantalla dividida) la vista Simple de la letra se salía por abajo con el texto al 200 % y casi no dejaba lugar para la letra. Ahora quedan la letra y solo los controles. | `letra_simple_baja_test` y la revisión visual en la nube |
+| 72 | Linux: el AppImage no abría en un sistema sin `libharfbuzz`, `libusb` o `libgraphite2`. Ahora las lleva y usa solo las que falten. | `tool/qa_linux.sh` en Ubuntu, Debian y Fedora |
 
 ## 7. Todos los elementos
 

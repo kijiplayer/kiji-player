@@ -312,7 +312,8 @@ void main() {
     await chord(tester, LogicalKeyboardKey.arrowRight);
     await until(app, () => now(app).position > const Duration(seconds: 9), 'flecha derecha adelanta 5 s');
     await chord(tester, LogicalKeyboardKey.arrowUp);
-    expect(now(app).volume, closeTo(0.1, 0.01));
+    // En el teléfono las flechas no tocan el volumen (es el del sistema): playback_shortcuts.dart.
+    expect(now(app).volume, closeTo(Platform.isAndroid ? 0 : 0.1, 0.01));
     await chord(tester, LogicalKeyboardKey.arrowDown);
     expect(now(app).volume, closeTo(0, 0.01));
     // Ctrl+K lleva al buscador desde cualquier lado: Inicio, Biblioteca, el reproductor y Configuración.

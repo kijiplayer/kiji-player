@@ -206,7 +206,15 @@ class LyricsScreen extends ConsumerWidget {
                         return Column(
                           children: [
                             Expanded(child: column),
-                            LyricsSimplePanel(track: track, compact: true),
+                            // Pantalla muy baja o letra muy grande (pantalla dividida, 200 %): el panel entero no
+                            // dejaba lugar para la letra y se salía. Quedan solo los controles.
+                            if (box.maxHeight < 360 + MediaQuery.textScalerOf(context).scale(76))
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                                child: FittedBox(fit: BoxFit.scaleDown, child: LyricsControlsPill()),
+                              )
+                            else
+                              LyricsSimplePanel(track: track, compact: true),
                           ],
                         );
                       }
