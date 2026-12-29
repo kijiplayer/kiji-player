@@ -144,7 +144,13 @@ void main() {
 
   test('Cuándo se abrió se guarda, sin pisar la cabecera personalizada', () async {
     final dir = await Directory.systemTemp.createTemp('kiji_looks');
-    addTearDown(() => dir.delete(recursive: true));
+    addTearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Windows lo tiene abierto un instante más: queda en la carpeta temporal.
+      }
+    });
     ProviderContainer open() => ProviderContainer(
       overrides: [
         playlistLooksProvider.overrideWith(() => PlaylistLooksNotifier(directory: () async => dir)),

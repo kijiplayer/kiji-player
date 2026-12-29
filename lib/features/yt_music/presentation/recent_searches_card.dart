@@ -31,6 +31,35 @@ class RecentSearchesCard extends ConsumerWidget {
     void setOpen(bool value) =>
         ref.read(settingsProvider.notifier).update((s) => s.copyWith(recentSearchesOpen: value));
 
+    final toggle = TextButton.icon(
+      key: const Key('recent-searches-toggle'),
+      onPressed: () {
+        if (empty) {
+          setSearchHistoryOn(ref, false);
+          return;
+        }
+        if (!saving) setSearchHistoryOn(ref, true);
+        setOpen(!expanded);
+      },
+      iconAlignment: IconAlignment.end,
+      icon: Icon(
+        !saving || empty
+            ? Icons.history_toggle_off_rounded
+            : expanded
+            ? Icons.expand_less_rounded
+            : Icons.expand_more_rounded,
+      ),
+      label: Text(
+        !saving
+            ? tx.volverAGuardarlas
+            : empty
+            ? tx.dejarDeGuardarlas
+            : expanded
+            ? tx.ocultar
+            : tx.mostrar,
+      ),
+    );
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Glass(
@@ -40,56 +69,45 @@ class RecentSearchesCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Icon(Icons.history_rounded, size: 22, color: KijiColors.muted),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tx.recientesTitulo, style: KijiText.title(size: 16)),
-                      Text(
-                        !saving
-                            ? tx.busquedasSinGuardar
-                            : empty
-                            ? tx.aquiTusBusquedas
-                            : tx.nBusquedas(recent.length),
-                        style: TextStyle(color: KijiColors.muted, fontSize: 13),
+            LayoutBuilder(
+              builder: (context, box) {
+                final title = Row(
+                  children: [
+                    Icon(Icons.history_rounded, size: 22, color: KijiColors.muted),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(tx.recientesTitulo, style: KijiText.title(size: 16)),
+                          Text(
+                            !saving
+                                ? tx.busquedasSinGuardar
+                                : empty
+                                ? tx.aquiTusBusquedas
+                                : tx.nBusquedas(recent.length),
+                            style: TextStyle(color: KijiColors.muted, fontSize: 13),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  key: const Key('recent-searches-toggle'),
-                  onPressed: () {
-                    if (empty) {
-                      setSearchHistoryOn(ref, false);
-                      return;
-                    }
-                    if (!saving) setSearchHistoryOn(ref, true);
-                    setOpen(!expanded);
-                  },
-                  iconAlignment: IconAlignment.end,
-                  icon: Icon(
-                    !saving || empty
-                        ? Icons.history_toggle_off_rounded
-                        : expanded
-                        ? Icons.expand_less_rounded
-                        : Icons.expand_more_rounded,
-                  ),
-                  label: Text(
-                    !saving
-                        ? tx.volverAGuardarlas
-                        : empty
-                        ? tx.dejarDeGuardarlas
-                        : expanded
-                        ? tx.ocultar
-                        : tx.mostrar,
-                  ),
-                ),
-              ],
+                    ),
+                  ],
+                );
+                // Con la letra grande el botón va debajo: al lado no le dejaba lugar al texto.
+                if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 260) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [Padding(padding: const EdgeInsets.only(top: 6), child: title), toggle],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: title),
+                    const SizedBox(width: 8),
+                    toggle,
+                  ],
+                );
+              },
             ),
             SmoothSize(
               child: !expanded
