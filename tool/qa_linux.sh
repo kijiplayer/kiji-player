@@ -28,6 +28,8 @@ export LANG=es_ES.UTF-8
 chmod 700 "$XDG_RUNTIME_DIR"
 Xvfb :99 -screen 0 1400x900x24 > "$out/xvfb.log" 2>&1 &
 eval "$(dbus-launch --sh-syntax 2> /dev/null || dbus-daemon --session --fork --print-address=1 | sed 's/^/export DBUS_SESSION_BUS_ADDRESS=/')"
+# El bus del sistema (cualquier PC con Linux lo tiene): el aviso de cambios de red lo usa, y sin él cada prueba fallaba.
+mkdir -p /run/dbus && dbus-daemon --system --fork || echo "Sin bus del sistema"
 pulseaudio --start --exit-idle-time=-1 --disallow-exit > "$out/pulse.log" 2>&1
 sleep 2
 pactl load-module module-null-sink sink_name=nula > /dev/null && pactl set-default-sink nula || echo "Sin sonido virtual"
