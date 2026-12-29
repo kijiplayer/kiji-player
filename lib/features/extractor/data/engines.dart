@@ -16,6 +16,12 @@ abstract class ExtractionEngine {
   /// Si funciona en esta plataforma.
   bool get isSupported;
 
+  /// Si no contestó en este tiempo, el motor siguiente empieza a buscar también y gana el primero. null: se lo espera.
+  Duration? get patience => null;
+
+  /// Tope: pasado este tiempo se sigue sin él. Un motor trabado nunca deja la música cargando para siempre.
+  Duration get limit => const Duration(seconds: 90);
+
   /// [skip]: formas que ya fallaron con esta canción. [order]: orden preferido de las formas.
   Future<EngineResult> resolve(
     String videoId, {
@@ -42,6 +48,13 @@ class InnerTubeXEngine extends ExtractionEngine {
 
   @override
   bool get isSupported => !kIsWeb && Platform.isAndroid;
+
+  // Sano tarda menos de 2 s. A veces se atasca por dentro varios minutos (medido el 26/12: más de 3).
+  @override
+  Duration get patience => const Duration(seconds: 5);
+
+  @override
+  Duration get limit => const Duration(seconds: 25);
 
   @override
   Future<EngineResult> resolve(
