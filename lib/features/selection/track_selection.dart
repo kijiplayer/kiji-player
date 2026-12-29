@@ -141,111 +141,122 @@ class SelectionBar extends ConsumerWidget {
       all: all,
       child: ListenableBuilder(
         listenable: selection,
-        builder: (context, _) {
-          if (!selection.active) return const SizedBox.shrink();
-          final tracks = selection.tracks;
-          void say(String message) => ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(message)));
+        // «Atrás» quita la selección antes de salir de la pantalla.
+        builder: (context, bar) => PopScope(
+          canPop: !selection.active,
+          onPopInvokedWithResult: (popped, _) {
+            if (!popped) selection.clear();
+          },
+          child: bar!,
+        ),
+        child: ListenableBuilder(
+          listenable: selection,
+          builder: (context, _) {
+            if (!selection.active) return const SizedBox.shrink();
+            final tracks = selection.tracks;
+            void say(String message) => ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(message)));
 
-          Future<void> done(Future<void> Function() action) async {
-            await action();
-            selection.clear();
-          }
-
-          final actions = <_BarAction>[
-            _BarAction(Icons.library_add_rounded, tx.seleccionAPlaylist, () async {
-              await showAddToPlaylistSheet(context, ref, tracks);
+            Future<void> done(Future<void> Function() action) async {
+              await action();
               selection.clear();
-            }),
-            // Google Play: sin descargas de YouTube.
-            if (!isPlayStore)
-              _BarAction(Icons.download_rounded, tx.seleccionDescargar, () => downloadSelection(context, ref, selection)),
-            _BarAction(
-              Icons.playlist_play_rounded,
-              tx.seleccionAContinuacion,
-              () => done(() async {
-                // Si no sonaba nada, empiezan a sonar ya (igual que con una sola): se avisa eso.
-                final idle = ref.read(playbackProvider).track == null;
-                await ref.read(playbackProvider.notifier).playNextAll(tracks);
-                say(idle ? tx.nEmpiezanASonar(tracks.length) : tx.nSuenanDespues(tracks.length));
-              }),
-            ),
-            _BarAction(
-              Icons.playlist_add_rounded,
-              tx.seleccionAlFinal,
-              () => done(() async {
-                final idle = ref.read(playbackProvider).track == null;
-                await ref.read(playbackProvider.notifier).addAllToQueue(tracks);
-                say(idle ? tx.nEmpiezanASonar(tracks.length) : tx.nAlFinalDeLaCola(tracks.length));
-              }),
-            ),
-            if (remove case final remove?)
-              _BarAction(remove.icon, remove.label, () async {
-                await remove.onRemove(selection.keys, tracks);
-                selection.clear();
-              }),
-            // Con una sola, el resto del menú de siempre (personalizar, compartir…).
-            if (tracks.length == 1)
-              _BarAction(Icons.more_horiz_rounded, tx.seleccionMas, () async {
-                final track = tracks.single;
-                selection.clear();
-                await showTrackActions(context, ref, track);
-              }),
-          ];
+            }
 
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: Glass(
-              radius: KijiRadii.tile,
-              floating: true,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          tooltip: tx.quitarSeleccion,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: selection.clear,
-                        ),
-                        Expanded(
-                          child: Text(
-                            tx.nSeleccionadas(selection.length),
-                            style: KijiText.title(size: 17),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+            final actions = <_BarAction>[
+              _BarAction(Icons.library_add_rounded, tx.seleccionAPlaylist, () async {
+                await showAddToPlaylistSheet(context, ref, tracks);
+                selection.clear();
+              }),
+              // Google Play: sin descargas de YouTube.
+              if (!isPlayStore)
+                _BarAction(Icons.download_rounded, tx.seleccionDescargar, () => downloadSelection(context, ref, selection)),
+              _BarAction(
+                Icons.playlist_play_rounded,
+                tx.seleccionAContinuacion,
+                () => done(() async {
+                  // Si no sonaba nada, empiezan a sonar ya (igual que con una sola): se avisa eso.
+                  final idle = ref.read(playbackProvider).track == null;
+                  await ref.read(playbackProvider.notifier).playNextAll(tracks);
+                  say(idle ? tx.nEmpiezanASonar(tracks.length) : tx.nSuenanDespues(tracks.length));
+                }),
+              ),
+              _BarAction(
+                Icons.playlist_add_rounded,
+                tx.seleccionAlFinal,
+                () => done(() async {
+                  final idle = ref.read(playbackProvider).track == null;
+                  await ref.read(playbackProvider.notifier).addAllToQueue(tracks);
+                  say(idle ? tx.nEmpiezanASonar(tracks.length) : tx.nAlFinalDeLaCola(tracks.length));
+                }),
+              ),
+              if (remove case final remove?)
+                _BarAction(remove.icon, remove.label, () async {
+                  await remove.onRemove(selection.keys, tracks);
+                  selection.clear();
+                }),
+              // Con una sola, el resto del menú de siempre (personalizar, compartir…).
+              if (tracks.length == 1)
+                _BarAction(Icons.more_horiz_rounded, tx.seleccionMas, () async {
+                  final track = tracks.single;
+                  selection.clear();
+                  await showTrackActions(context, ref, track);
+                }),
+            ];
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+              child: Glass(
+                radius: KijiRadii.tile,
+                floating: true,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          IconButton(
+                            tooltip: tx.quitarSeleccion,
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: selection.clear,
                           ),
-                        ),
-                        IconButton(
-                          tooltip: tx.seleccionarTodas,
-                          icon: Icon(
-                            all.keys.every(selection.contains) ? Icons.deselect_rounded : Icons.select_all_rounded,
+                          Expanded(
+                            child: Text(
+                              tx.nSeleccionadas(selection.length),
+                              style: KijiText.title(size: 17),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          onPressed: () => selection.toggleAll(all),
-                        ),
-                      ],
-                    ),
-                    // Los botones se reparten el ancho; si no entran ni a 64 px, se desplazan.
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final width = (constraints.maxWidth / actions.length).clamp(64.0, 96.0);
-                        return SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [for (final a in actions) _BarButton(action: a, width: width)],
+                          IconButton(
+                            tooltip: tx.seleccionarTodas,
+                            icon: Icon(
+                              all.keys.every(selection.contains) ? Icons.deselect_rounded : Icons.select_all_rounded,
+                            ),
+                            onPressed: () => selection.toggleAll(all),
                           ),
-                        );
-                      },
-                    ),
-                  ],
+                        ],
+                      ),
+                      // Los botones se reparten el ancho; si no entran ni a 64 px, se desplazan.
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final width = (constraints.maxWidth / actions.length).clamp(64.0, 96.0);
+                          return SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [for (final a in actions) _BarButton(action: a, width: width)],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

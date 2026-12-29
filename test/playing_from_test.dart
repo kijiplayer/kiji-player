@@ -28,6 +28,16 @@ void main() {
     expect(playingFromLabel(_yt, downloaded: true, origin: AudioOrigin.download), tx.descargadas2);
   });
 
+  test('Desde una playlist: su nombre, aunque la canción esté descargada (0.9.1)', () {
+    expect(
+      playingFromLabel(_yt, downloaded: true, origin: AudioOrigin.download, from: 'Para Correr'),
+      'PARA CORRER',
+    );
+    expect(playingFromLabel(_yt, downloaded: false, origin: AudioOrigin.stream, from: '  Viaje  '), 'VIAJE');
+    // Un nombre vacío no cuenta: se vuelve al origen del audio.
+    expect(playingFromLabel(_yt, downloaded: true, origin: AudioOrigin.download, from: ' '), tx.descargadas2);
+  });
+
   test('Sin origen anotado (todavía cargando): como antes', () {
     expect(playingFromLabel(_yt, downloaded: true), tx.descargadas2);
     expect(playingFromLabel(_yt, downloaded: false), 'YOUTUBE MUSIC');

@@ -8,6 +8,7 @@ import 'package:kiji_player/features/customize/data/artwork_cache.dart';
 import 'package:kiji_player/features/lyrics/domain/lyrics.dart';
 import 'package:kiji_player/features/system_media/data/cover_art.dart';
 import 'package:kiji_player/features/system_media/data/home_widgets.dart';
+import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/theme/kiji_tokens.dart';
 import 'package:kiji_player/models/track.dart';
 
@@ -108,8 +109,9 @@ void main() {
         theater: false,
         lyric: null,
       );
-      expect(p['style'], style.name);
+      expect(p['style'], style.base.name, reason: 'Kotlin dibuja por familia');
       expect(p['progress'], 250);
+      expect(p['lang'], kijiLanguage, reason: 'los textos del widget, en el idioma de Kiji');
       expect(p['accent'], KijiColors.palette.violet.toARGB32());
       expect(p['text'], KijiColors.palette.text.toARGB32());
       expect(p['light'], KijiColors.palette.isLight);

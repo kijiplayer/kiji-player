@@ -31,6 +31,10 @@ Future<void> main(List<String> args) async {
   final result = json.existsSync() ? (jsonDecode(json.readAsStringSync()) as Map)['resultado'] : 'falla';
   stdout.writeln('\nResultado desde esta PC: $result');
   if (result == 'ok') return;
+  if (result == 'aviso') {
+    stdout.writeln('El audio anda; solo falló la búsqueda (YouTube la frena un rato si se busca mucho): no se abre nada.');
+    return;
+  }
   if (args.contains('--sin-issue')) exit(1);
 
   final gh = _gh();

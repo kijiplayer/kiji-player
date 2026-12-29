@@ -82,3 +82,37 @@ double liveBarHeight({required double base, required int index, required double 
   final weight = exp(-d * d);
   return (base * (1 - 0.45 * weight) + weight * (0.18 + 0.82 * level)).clamp(0.08, 1.0);
 }
+
+/// Nivel al que «Volumen parejo» lleva las canciones (RMS medio, en dBFS).
+const normalizeTargetDb = -18.0;
+
+/// Lo más que «Volumen parejo» baja una canción, en dB.
+const normalizeMaxCutDb = 12.0;
+
+/// «Volumen parejo» (1.0): cuánto bajar (0..1, para el volumen del reproductor) una canción cuya
+/// envolvente es [levels] (ver [envelopeFromPcm16]). Promedia la energía de las partes que suenan
+/// (los silencios no cuentan) y baja solo lo que pase de [normalizeTargetDb]: nunca sube, así no
+/// satura. Sin datos, 1.
+double normalizationGain(Uint8List levels) {
+  var energy = 0.0;
+  var count = 0;
+  for (final level in levels) {
+    // Más bajo que −50 dBFS: silencio entre partes o al final.
+    if (level < 43) continue;
+    final db = level / 255 * 60 - 60;
+    energy += pow(10, db / 10);
+    count++;
+  }
+  if (count == 0) return 1;
+  final songDb = 10 * log(energy / count) / ln10;
+  final cut = (songDb - normalizeTargetDb).clamp(0.0, normalizeMaxCutDb);
+  return pow(10, -cut / 20).toDouble();
+}
+
+/// «Volumen parejo» para YouTube: [loudnessDb] es cuánto más fuerte que su referencia (−14 LUFS) suena la
+/// canción según YouTube. Se lleva al mismo nivel que la música del dispositivo ([normalizeTargetDb]) y,
+/// como allí, solo se baja.
+double youTubeNormalizationGain(double loudnessDb) {
+  final cut = (loudnessDb + (-14 - normalizeTargetDb)).clamp(0.0, normalizeMaxCutDb);
+  return pow(10, -cut / 20).toDouble();
+}

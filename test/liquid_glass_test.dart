@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/theme/kiji_tokens.dart';
 import 'package:kiji_player/widgets/nocturne/glass.dart';
@@ -14,6 +15,36 @@ void main() {
     return recorder.endRecording().toImage(8, 8);
   }
 
+  testWidgets('Tema claro sin fondo publicado: la tarjeta es clara (la sombra no se ve a través)', (tester) async {
+    final before = (KijiLook.style, KijiColors.palette);
+    addTearDown(() {
+      KijiLook.style = before.$1;
+      KijiColors.palette = before.$2;
+    });
+    KijiLook.style = KijiStyle.nocturne;
+    KijiColors.palette = KijiPalette.resolve(theme: 'light');
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RepaintBoundary(
+          key: key,
+          child: ColoredBox(
+            color: KijiColors.background,
+            child: const Padding(padding: EdgeInsets.all(40), child: Glass(child: SizedBox.expand())),
+          ),
+        ),
+      ),
+    );
+    final color = await tester.runAsync(() async {
+      final image = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+      final bytes = (await image.toByteData())!;
+      final at = (image.height ~/ 2 * image.width + image.width ~/ 2) * 4;
+      image.dispose();
+      return Color.fromARGB(255, bytes.getUint8(at), bytes.getUint8(at + 1), bytes.getUint8(at + 2));
+    });
+    expect(color!.computeLuminance(), greaterThan(0.7));
+  });
+
   for (final style in KijiStyle.values) {
     testWidgets('Se dibuja en ${style.name}: tarjeta y flotante, con y sin fondo publicado', (tester) async {
       final before = (KijiLook.style, KijiColors.palette);
@@ -22,11 +53,7 @@ void main() {
         KijiColors.palette = before.$2;
       });
       KijiLook.style = style;
-      KijiColors.palette = switch (style) {
-        KijiStyle.nocturne => KijiPalette.nocturne,
-        KijiStyle.graphite => KijiPalette.graphite,
-        KijiStyle.paper => KijiPalette.paper,
-      };
+      KijiColors.palette = KijiPalette.forStyle(style);
       final image = await tester.runAsync(smallImage);
       late GlassBackdropController controller;
       await tester.pumpWidget(

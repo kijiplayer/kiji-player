@@ -55,6 +55,9 @@ PlaylistLink? parsePlaylistLink(String text) {
 /// Una playlist leída de la página pública: nombre y canciones (título, artista y duración).
 typedef LinkPlaylist = ({String? name, List<ImportedSong> songs});
 
+/// Hasta cuántas canciones trae la página pública de Spotify o Apple Music: con esa cantidad justa, puede haber más.
+const _publicPageLimit = 100;
+
 /// Lee la playlist de [link] y la devuelve como un [ImportBundle] para buscar cada canción en
 /// YouTube Music. Solo se consulta el enlace pegado (sin iniciar sesión ni claves). Si la página no
 /// se puede leer, tira [ImportFormatException] con un mensaje simple.
@@ -62,11 +65,11 @@ Future<ImportBundle> fetchLinkBundle(PlaylistLink link, {Dio? dio, YtMusicClient
   final LinkPlaylist playlist;
   try {
     if (link.source == LinkSource.youtube) {
-      final results = await (youtube ?? YtMusicClient()).playlistTracks(link.id!);
+      final found = await (youtube ?? YtMusicClient()).playlist(link.id!);
       playlist = (
-        name: null,
+        name: found.name,
         songs: [
-          for (final r in results)
+          for (final r in found.tracks)
             ImportedSong(videoId: r.videoId, title: r.title, artist: r.artist, durationMs: r.durationMs, thumbnailUrl: r.thumbnailUrl),
         ],
       );
@@ -98,7 +101,18 @@ Future<ImportBundle> fetchLinkBundle(PlaylistLink link, {Dio? dio, YtMusicClient
   final songs = [for (final s in playlist.songs) if (s.isUsable) s];
   if (songs.isEmpty) throw ImportFormatException(tx.noSePudoLeerEseEnlace);
   debugPrint('=== IMPORTAR: ${songs.length} canciones del enlace de ${link.label} ===');
-  return ImportBundle(source: link.label, playlists: [ImportedPlaylist(playlist.name ?? link.label, songs)]);
+  final maybeCut = switch (link.source) {
+    LinkSource.youtube => false,
+    LinkSource.spotify || LinkSource.appleMusic => songs.length >= _publicPageLimit,
+    // Las que solo traen su id llegan sin título y no se pueden leer.
+    LinkSource.soundcloud => songs.length < playlist.songs.length,
+  };
+  if (maybeCut) debugPrint('=== IMPORTAR: la página de ${link.label} puede venir cortada ===');
+  return ImportBundle(
+    source: link.label,
+    playlists: [ImportedPlaylist(playlist.name ?? link.label, songs)],
+    maybeCut: maybeCut,
+  );
 }
 
 /// Recorre [node] y devuelve los mapas que cumplen [test] (para JSON de forma desconocida).
@@ -208,7 +222,7 @@ int? isoDurationMs(String? text) {
 
 /// SoundCloud (página pública): `window.__sc_hydration` trae la playlist. Las primeras canciones
 /// vienen completas (título, usuario y duración); las demás solo con su id y no se pueden leer sin
-/// claves, así que quedan afuera.
+/// claves: van vacías, para poder avisar que faltan.
 @visibleForTesting
 LinkPlaylist parseSoundCloudPage(String html) {
   final start = html.indexOf('window.__sc_hydration = '); // l10n-ignore
@@ -223,12 +237,11 @@ LinkPlaylist parseSoundCloudPage(String html) {
     name: _str(playlist['title']),
     songs: [
       for (final t in (playlist['tracks'] as List? ?? const []).whereType<Map>())
-        if (_str(t['title']) != null)
-          ImportedSong(
-            title: _str(t['title']),
-            artist: t['user'] is Map ? _str((t['user'] as Map)['username']) : null,
-            durationMs: _int(t['duration']),
-          ),
+        ImportedSong(
+          title: _str(t['title']),
+          artist: t['user'] is Map ? _str((t['user'] as Map)['username']) : null,
+          durationMs: _int(t['duration']),
+        ),
     ],
   );
 }

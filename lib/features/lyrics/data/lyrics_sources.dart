@@ -446,6 +446,8 @@ class YouTubeSubtitlesFetcher implements LyricsFetcher {
           .join()
           .replaceAll('\n', ' ')
           .replaceAll('♪', '')
+          // «[Música]», «[Aplausos]»: anotaciones, no letra. Una pieza instrumental queda sin líneas (sin letra).
+          .replaceAll(RegExp(r'\[[^\]]*\]'), '')
           .trim();
       if (text.isNotEmpty) lines.add('${lrcTime((e['tStartMs'] as num?)?.toInt() ?? 0)}$text');
     }

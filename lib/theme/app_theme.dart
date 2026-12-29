@@ -38,6 +38,9 @@ abstract final class AppTheme {
   /// Tema de Material para la paleta activa ([KijiColors.palette]): oscuro, más oscuro o claro.
   static ThemeData darkWith({bool reduceMotion = false}) {
     final brightness = KijiColors.palette.brightness;
+    // Botones tonales y flotantes: un velo del acento del estilo. Los que arma Material a partir de un acento casi negro
+    // (Papel, Recorte) salían verdes o celestes, ajenos al estilo.
+    final tonal = Color.alphaBlend(KijiColors.violet.withValues(alpha: 0.22), KijiColors.surface);
     final colorScheme = ColorScheme.fromSeed(
       seedColor: KijiColors.violet,
       brightness: brightness,
@@ -48,6 +51,10 @@ abstract final class AppTheme {
       secondary: KijiColors.cyan,
       onSecondary: KijiColors.onAccent,
       onSurface: KijiColors.text,
+      primaryContainer: tonal,
+      onPrimaryContainer: KijiColors.text,
+      secondaryContainer: tonal,
+      onSecondaryContainer: KijiColors.text,
     );
 
     // El cuerpo: la fuente del sistema en Nocturne; Inter en Grafito y Papel.
@@ -163,6 +170,9 @@ extension KijiSelectionTheme on ThemeData {
         side: BorderSide(color: c.border),
         // El chip resuelve el color del texto por estado (no el estilo entero).
         labelStyle: TextStyle(
+          // Sin la familia, en Android los chips salían con la fuente del sistema.
+          fontFamily: KijiText.bodyFamily,
+          fontSize: 14,
           color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? c.onFill : c.muted),
           fontWeight: FontWeight.w600,
         ),
@@ -180,6 +190,10 @@ extension KijiSelectionTheme on ThemeData {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(backgroundColor: c.fill, foregroundColor: c.onFill),
+      ),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: KijiColors.palette.accentText())),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(foregroundColor: KijiColors.palette.accentText()),
       ),
       tabBarTheme: TabBarThemeData(labelColor: c.fill, unselectedLabelColor: c.muted, indicatorColor: c.fill),
     );
@@ -208,6 +222,12 @@ class AlwaysDark extends StatelessWidget {
         textTheme: Theme.of(context).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white),
         iconTheme: const IconThemeData(color: Colors.white),
         dividerColor: Colors.white12,
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: KijiColors.palette.accentText(light: false)),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(foregroundColor: KijiColors.palette.accentText(light: false)),
+        ),
       ),
       child: DefaultTextStyle.merge(
         style: const TextStyle(color: Colors.white),

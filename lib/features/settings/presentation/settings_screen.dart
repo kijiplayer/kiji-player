@@ -2,12 +2,16 @@
 // Archivos de referencia: app/src/main/kotlin/.../ui/screens/settings/ (secciones) y
 // SearchableSettings.kt (buscador de opciones).
 
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:kiji_player/features/phone_sync/presentation/phone_sync_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app_icon/domain/app_icon.dart';
+import '../../app_icon/presentation/app_icon_picker.dart';
 import '../../app_icon/data/app_icon_channel.dart';
 import '../../../features/history/listening_history.dart';
 import '../../../providers/downloads_provider.dart';
@@ -38,6 +42,7 @@ import '../../lyrics/presentation/lyrics_menu_sheet.dart';
 import '../../lyrics/presentation/lyrics_views.dart' show lyricsPanelLabel;
 import '../../reports/presentation/reports_screen.dart';
 import '../../recommendations/data/search_history.dart';
+import '../../updates/update_checker.dart';
 import '../../updates/updates_screen.dart';
 import '../../updates/whats_new_screen.dart';
 import '../../translation/domain/languages.dart';
@@ -63,8 +68,12 @@ import '../../style/presentation/theme_files.dart';
 import '../../style/presentation/style_parts.dart';
 import '../../local_library/presentation/library_home.dart' show showLibraryEntriesSheet;
 import '../../sponsorblock/sponsorblock.dart' show SkipCategory;
+import '../../scrobble/lastfm_tile.dart';
 import '../../scrobble/listenbrainz_tile.dart';
+import '../../storage/storage_screen.dart';
 import '../../../store_flavor.dart';
+import '../../../utils/webview_host.dart' show hasWebView;
+import '../../../widgets/bar_title.dart';
 
 /// Secciones de Configuración, en el orden en que se muestran, cada una con su ícono y una
 /// descripción corta.
@@ -106,6 +115,10 @@ enum SettingsSection {
 
   final IconData icon;
 }
+
+/// Lo que solo existe en el teléfono (vibrar, el volumen y el Bluetooth del sistema): en la PC no haría nada.
+bool get _isPhone =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
 /// Una opción de Configuración: lo que se busca y cómo se dibuja.
 class SettingOption {
@@ -190,6 +203,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: TextField(
         controller: _query,
         onChanged: (_) => setState(() {}),
+        textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
           hintText: tr(context).settingsSearchHint,
           prefixIcon: Icon(Icons.search_rounded, color: KijiColors.muted),
@@ -256,7 +270,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(tr(context).settingsTitle)),
+      appBar: AppBar(title: BarTitle(tr(context).settingsTitle)),
       body: !wide
           ? list
           : Row(
@@ -281,9 +295,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// En el sabor «play» (Google Play) no aparecen la cuenta de YouTube, el actualizador propio ni lo
   /// que lleva a la Kiji completa (la página, sus novedades).
   List<SettingOption> _options() {
-    final all = _allOptions();
+    var all = _allOptions();
+    // Linux no lleva WebView: lo que depende de ella no se ofrece.
+    if (!hasWebView) {
+      final hidden = {tx.sincronizarConYoutube, tx.actualizarElDescifrador};
+      all = [for (final o in all) if (!hidden.contains(o.title)) o];
+    }
     if (!isPlayStore) return all;
-    final hidden = {tx.buscarActualizaciones, tx.paginaOficial, tx.queHayDeNuevo};
+    final hidden = {tx.buscarActualizaciones, tx.canalDeActualizaciones, tx.paginaOficial, tx.queHayDeNuevo};
     return [
       for (final o in all)
         if (o.section != SettingsSection.account && !hidden.contains(o.title)) o,
@@ -361,6 +380,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           );
         },
       ),
+      // Tipo de reproductor (1.0): el clásico siempre se puede elegir desde aquí.
+      SettingOption(
+        section: SettingsSection.player,
+        title: tx.tipoDeReproductor,
+        subtitle: tx.tipoDeReproductorNota,
+        keywords: const ['inmersivo', 'immersive', 'clasico', 'classic', 'compacto', 'compact', 'modo'], // l10n-ignore
+        builder: (context, ref) {
+          final mode = ref.watch(settingsProvider.select((s) => s.playerMode));
+          return ListTile(
+            key: const Key('setting-player-mode'),
+            title: Text(tx.tipoDeReproductor),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 'normal', label: Text(tx.reproductorClasico)),
+                  ButtonSegment(value: 'compact', label: Text(tx.reproductorCompacto)),
+                  ButtonSegment(value: 'immersive', label: Text(tx.reproductorInmersivoCorto)),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) =>
+                    ref.read(settingsProvider.notifier).update((old) => old.copyWith(playerMode: s.first)),
+              ),
+            ),
+          );
+        },
+      ),
       SettingOption(
         section: SettingsSection.player,
         title: tx.mostrarNombresDeLosBotones,
@@ -416,6 +463,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged: (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(realGlass: v)),
           ),
         ),
+      // Tema en vivo (1.0): el fondo late con la música.
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.temaEnVivo,
+        subtitle: tx.temaEnVivoNota,
+        keywords: const ['vivo', 'live', 'fondo', 'aurora', 'musica', 'ritmo', 'latido'], // l10n-ignore
+        builder: (context, ref) {
+          final withAurora = KijiStyle.parse(ref.watch(settingsProvider.select((s) => s.style))).base == KijiStyle.nocturne;
+          return SwitchListTile(
+            key: const Key('settings-live-theme'),
+            secondary: const Icon(Icons.graphic_eq_rounded),
+            title: Text(tx.temaEnVivo),
+            subtitle: Text(withAurora ? tx.temaEnVivoNota : tx.temaEnVivoSoloAurora),
+            value: ref.watch(settingsProvider.select((s) => s.liveTheme)),
+            onChanged: withAurora ? (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(liveTheme: v)) : null,
+          );
+        },
+      ),
       // Tarjeta de racha en Inicio (0.9).
       SettingOption(
         section: SettingsSection.appearance,
@@ -459,7 +524,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(theaterReactions: value)),
         ),
       ),
-      SettingOption(
+      if (_isPhone) SettingOption(
         section: SettingsSection.player,
         title: tx.vibracionDelTeatro,
         subtitle: tx.vibracionDelTeatroNota,
@@ -509,7 +574,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           );
         },
       ),
-      SettingOption(
+      if (_isPhone) SettingOption(
         section: SettingsSection.player,
         title: tx.pausarAlSilenciar,
         subtitle: tx.siBajasElVolumenACero,
@@ -521,7 +586,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(pauseOnMute: value)),
         ),
       ),
-      SettingOption(
+      if (_isPhone) SettingOption(
         section: SettingsSection.player,
         title: tx.retomarAlConectarElBluetooth,
         subtitle: tx.alConectarAuricularesOUnParlante,
@@ -600,7 +665,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
       ],
       // Contenido
+      // Sincronizar teléfono y PC por la red local (1.0).
+      SettingOption(
+        section: SettingsSection.storage,
+        title: DesktopWindow.isDesktop ? tx.sincTituloPc : tx.sincTituloTelefono,
+        subtitle: tx.sincResumen,
+        keywords: const ['sincronizar', 'sync', 'telefono', 'phone', 'pc', 'wifi', 'qr', 'emparejar', 'pair'], // l10n-ignore
+        builder: (context, ref) => ListTile(
+          key: const Key('settings-phone-sync'),
+          leading: const Icon(Icons.sync_rounded),
+          title: Text(DesktopWindow.isDesktop ? tx.sincTituloPc : tx.sincTituloTelefono),
+          subtitle: Text(tx.sincResumen),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => PhoneSyncScreen.open(context),
+        ),
+      ),
       // 0.9: la música del dispositivo es opcional (se pregunta la primera vez en la Biblioteca).
+      SettingOption(
+        section: SettingsSection.storage,
+        title: tx.almacenamiento,
+        subtitle: tx.almacenamientoNota,
+        keywords: const ['espacio', 'cache', 'limpiar', 'storage', 'space', 'clear', 'temporales'],
+        builder: (context, ref) => ListTile(
+          key: const Key('settings-storage'),
+          leading: const Icon(Icons.storage_rounded),
+          title: Text(tx.almacenamiento),
+          subtitle: Text(tx.almacenamientoNota),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => StorageScreen.open(context),
+        ),
+      ),
       SettingOption(
         section: SettingsSection.storage,
         title: tx.musicaDelDispositivo,
@@ -874,8 +968,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 );
                 if (ok != true) return;
               }
-              await ref.read(settingsProvider.notifier).update((s) => s.copyWith(matchIconToStyle: on));
+              await ref.read(settingsProvider.notifier).update((s) => s.copyWith(matchIconToStyle: on, appIcon: ''));
             },
+          );
+        },
+      ),
+      // Paquetes de íconos (1.0).
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.iconoDeLaApp,
+        subtitle: tx.iconoDeLaAppDescripcion,
+        keywords: const ['ícono', 'icono', 'icon', 'paquete', 'pack', 'neon', 'minimal', 'pastel', 'lanzador'], // l10n-ignore
+        builder: (context, ref) {
+          if (!ref.watch(appIconChangerProvider).supported) return const SizedBox.shrink();
+          final s = ref.watch(settingsProvider);
+          final shown = desiredAppIcon(
+            chosen: s.appIcon,
+            matchStyle: s.matchIconToStyle,
+            style: KijiStyle.parse(s.style),
+            accent: s.accent,
+            customAccent: s.customAccent,
+          );
+          return ListTile(
+            key: const Key('settings-app-icon'),
+            leading: AppIconPreview(variant: shown, size: 32),
+            title: Text(tx.iconoDeLaApp),
+            subtitle: Text(tx.iconoDeLaAppDescripcion),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => showAppIconPicker(context),
           );
         },
       ),
@@ -1001,6 +1121,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           options: AppSettings.fonts,
           label: fontLabel,
           onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(font: value)),
+        ),
+      ),
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.densidad,
+        subtitle: tx.densidadNota,
+        keywords: const ['compacta', 'comoda', 'density', 'compact', 'comfortable', 'espacio'],
+        builder: (context, ref) => choiceTile<String>(
+          context,
+          icon: Icons.density_medium_rounded,
+          title: tx.densidad,
+          value: ref.watch(settingsProvider.select((s) => s.density)),
+          options: AppSettings.densities,
+          label: (option) => option == 'compact' ? tx.densidadCompacta : tx.densidadComoda,
+          onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(density: value)),
+        ),
+      ),
+      SettingOption(
+        section: SettingsSection.appearance,
+        title: tx.islaDeMusica,
+        subtitle: _isPhone ? tx.islaDeMusicaNotaTelefono : tx.islaDeMusicaNota,
+        keywords: const ['isla', 'island', 'dinamica', 'dynamic', 'aviso', 'cancion nueva', 'capsula'], // l10n-ignore
+        builder: (context, ref) => SwitchListTile(
+          key: const Key('setting-music-island'),
+          secondary: const Icon(Icons.horizontal_rule_rounded),
+          title: Text(tx.islaDeMusica),
+          subtitle: Text(_isPhone ? tx.islaDeMusicaNotaTelefono : tx.islaDeMusicaNota),
+          value: ref.watch(settingsProvider.select((s) => s.musicIsland)),
+          onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(musicIsland: on)),
         ),
       ),
       SettingOption(
@@ -1239,6 +1388,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           subtitle: Text(tx.privacidadActualizaciones),
         ),
       ),
+      // Descifrador actualizable (0.9.1): prendido de fábrica, se puede apagar.
+      SettingOption(
+        section: SettingsSection.privacy,
+        title: tx.actualizarElDescifrador,
+        subtitle: tx.actualizarElDescifradorNota,
+        keywords: const ['solver', 'descifrador', 'decoder', 'github', 'firma', 'youtube'], // l10n-ignore
+        builder: (context, ref) => SwitchListTile(
+          key: const Key('settings-solver-updates'),
+          secondary: const Icon(Icons.key_outlined),
+          title: Text(tx.actualizarElDescifrador),
+          subtitle: Text(tx.actualizarElDescifradorNota),
+          isThreeLine: true,
+          value: ref.watch(settingsProvider.select((s) => s.solverUpdates)),
+          onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(solverUpdates: on)),
+        ),
+      ),
       SettingOption(
         section: SettingsSection.privacy,
         title: tx.recomendacionesDeInicio,
@@ -1339,6 +1504,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         keywords: const ['scrobble', 'scrobbling', 'listenbrainz', 'lastfm', 'historial', 'history'], // l10n-ignore
         builder: (context, ref) => const ListenBrainzTile(),
       ),
+      // Scrobbling a Last.fm (1.0): opcional, apagado de fábrica, con aviso de qué se manda.
+      SettingOption(
+        section: SettingsSection.account,
+        title: tx.scrobblingLastFm,
+        subtitle: tx.scrobblingLastFmNota,
+        keywords: const ['scrobble', 'scrobbling', 'lastfm', 'last.fm', 'audioscrobbler'], // l10n-ignore
+        builder: (context, ref) => const LastFmTile(),
+      ),
       SettingOption(
         section: SettingsSection.account,
         title: tx.sincronizarConYoutube,
@@ -1417,6 +1590,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           subtitle: Text(tx.unaVezPorDiaPreguntaA2),
           value: ref.watch(settingsProvider).checkUpdates,
           onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(checkUpdates: value)),
+        ),
+      ),
+      SettingOption(
+        section: SettingsSection.about,
+        title: tx.canalDeActualizaciones,
+        subtitle: tx.canalNota,
+        keywords: const ['canal', 'channel', 'beta', 'estable', 'stable', 'prueba', 'pre-release'], // l10n-ignore
+        builder: (context, ref) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            choiceTile<String>(
+              context,
+              icon: Icons.alt_route_rounded,
+              title: tx.canalDeActualizaciones,
+              value: ref.watch(settingsProvider.select((s) => s.updateChannel)),
+              options: AppSettings.updateChannels,
+              label: (option) => option == 'beta' ? tx.canalBeta : tx.canalEstable,
+              onChanged: (value) => unawaited(ref.read(updateProvider.notifier).setChannel(value)),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(56, 0, 16, 10),
+              child: Text(tx.canalNota, style: TextStyle(color: KijiColors.muted, fontSize: 13, height: 1.4)),
+            ),
+          ],
         ),
       ),
       SettingOption(
@@ -1679,7 +1876,7 @@ class SettingsSectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(section.label)),
+    appBar: AppBar(title: BarTitle(section.label)),
     body: SettingsSectionView(section: section, options: options, highlight: highlight),
   );
 }

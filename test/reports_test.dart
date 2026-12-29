@@ -27,6 +27,29 @@ void main() {
       }
     });
 
+    test('Un usuario de Windows con espacios tampoco queda en las rutas', () {
+      for (final raw in [
+        r"no se pudo leer C:\Users\Ana Pérez\Music\tema.mp3",
+        r"PathNotFoundException, path = 'C:\Users\Ana Pérez\AppData\Roaming\x.json' (OS Error)",
+        'file:///C:/Users/Ana Pérez/Music/tema.mp3',
+        '/home/ana perez/Música/tema.mp3',
+        r"carpeta 'C:\Users\Ana'",
+      ]) {
+        final clean = scrubPersonalData(raw).toLowerCase();
+        expect(clean, isNot(anyOf(contains('ana'), contains('pérez'), contains('perez'))), reason: raw);
+      }
+      expect(scrubPersonalData(r'no se pudo leer C:\Users\Ana Pérez\Music\tema.mp3'), contains(r'\Music\tema.mp3'));
+    });
+
+    test('Los títulos de lo que se escucha no quedan en el registro guardado', () {
+      expect(
+        scrubPersonalData('=== REPRODUCCION: "Say "Hi"" cargada en 120 ms, desde la caché ==='),
+        '=== REPRODUCCION: [canción] cargada en 120 ms, desde la caché ===',
+      );
+      expect(scrubPersonalData('=== ERROR AL CARGAR "Paper Lanterns" ==='), isNot(contains('Paper')));
+      expect(scrubPersonalData('=== DESCARGAS: "Paper Lanterns" lista (123 bytes) ==='), contains('lista (123 bytes)'));
+    });
+
     test('Lo que sirve para entender una falla queda', () {
       const raw = 'EXTRACTOR: ResolvedStream(A/WEB_REMIX, 140 kbps) video dQw4w9WgXcQ cargada en 2 s';
       expect(scrubPersonalData(raw), raw);

@@ -95,9 +95,12 @@ class CollectionTile extends StatelessWidget {
 }
 
 class _SongsList extends ConsumerWidget {
-  const _SongsList({required this.songs});
+  const _SongsList({required this.songs, this.from});
 
   final List<YtMusicSearchResult> songs;
+
+  /// Nombre del artista o álbum («Reproduciendo desde»).
+  final String? from;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,13 +109,15 @@ class _SongsList extends ConsumerWidget {
       children: [
         for (final (index, track) in tracks.indexed)
           GestureDetector(
+            // Solo para el clic derecho: si no, los lectores de pantalla leen una fila vacía de más.
+            excludeFromSemantics: true,
             onSecondaryTap: () => showTrackActions(context, ref, track),
             child: ListTile(
               leading: _Art(track: track),
               title: TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: TrackArtistText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
               trailing: DownloadButton(track: track),
-              onTap: () => ref.read(playbackProvider.notifier).playQueue(tracks, startIndex: index),
+              onTap: () => ref.read(playbackProvider.notifier).playQueue(tracks, startIndex: index, from: from),
               onLongPress: () => showTrackActions(context, ref, track),
             ),
           ),
@@ -205,7 +210,7 @@ class _Header extends ConsumerWidget {
                         FilledButton.icon(
                           onPressed: tracks.isEmpty
                               ? null
-                              : () => ref.read(playbackProvider.notifier).playQueue(tracks),
+                              : () => ref.read(playbackProvider.notifier).playQueue(tracks, from: title),
                           icon: const Icon(Icons.play_arrow_rounded),
                           label: Text(tx.reproducir),
                         ),
@@ -272,7 +277,7 @@ class ArtistScreen extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                     child: Text(tx.canciones3, style: KijiText.mono(size: 11)),
                   ),
-                  _SongsList(songs: page.value!.songs),
+                  _SongsList(songs: page.value!.songs, from: page.value!.name),
                 ],
                 if (page.value!.albums.isNotEmpty) ...[
                   Padding(
@@ -310,7 +315,7 @@ class AlbumScreen extends ConsumerWidget {
                   thumbnailUrl: page.value!.thumbnailUrl,
                   tracks: [for (final s in page.value!.tracks) ytTrackFromResult(s, audioUrl: '')],
                 ),
-                _SongsList(songs: page.value!.tracks),
+                _SongsList(songs: page.value!.tracks, from: page.value!.title),
               ],
             ),
     );

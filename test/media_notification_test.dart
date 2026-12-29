@@ -40,6 +40,17 @@ void main() {
     }
   }
 
+  test('la velocidad llega a la notificación: la barra avanza al mismo ritmo (QA 1.0 en Android)', () {
+    final state = kijiPlaybackState(
+      playing: true,
+      processing: MediaProcessing.ready,
+      position: Duration.zero,
+      bufferedPosition: Duration.zero,
+      speed: 1.5,
+    );
+    expect(state.speed, 1.5);
+  });
+
   test('la reducción de recursos conserva los íconos de los botones', () {
     final keep = File('android/app/src/main/res/raw/keep.xml').readAsStringSync();
     expect(keep, contains('@drawable/audio_service_*'));

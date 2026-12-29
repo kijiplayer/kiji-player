@@ -11,8 +11,9 @@ import '../tool/find_hardcoded_text.dart';
 Map<String, dynamic> _arb(String name) =>
     jsonDecode(File('lib/l10n/$name').readAsStringSync()) as Map<String, dynamic>;
 
+/// Los datos de un texto ({p0}, {count, plural…}); las formas del plural («=1{minuto}») no son datos.
 Set<String> _placeholders(String text) =>
-    RegExp(r'\{([A-Za-z_][A-Za-z0-9_]*)[},]').allMatches(text).map((m) => m[1]!).toSet();
+    RegExp(r'(?<!=\d|other)\{([A-Za-z_][A-Za-z0-9_]*)[},]').allMatches(text).map((m) => m[1]!).toSet();
 
 void main() {
   tearDown(() => setKijiLocale(const Locale('es')));

@@ -18,6 +18,8 @@ class EqualizerState {
     this.supported = true,
     this.capabilities = const SoundCapabilities(),
     this.equalizerUnavailable = false,
+    this.engineHeadroom = false,
+    this.bypassed = false,
   });
 
   final EqualizerSettings settings;
@@ -36,11 +38,20 @@ class EqualizerState {
   /// sin él, y Sonido lo avisa suave.
   final bool equalizerUnavailable;
 
+  /// El motor de sonido ya aplica el margen (ver [SoundEngine.ownsHeadroom]).
+  final bool engineHeadroom;
+
+  /// Salida bit-perfect activa (DAC USB): Kiji no toca el sonido, sin cambiar lo elegido.
+  final bool bypassed;
+
+  /// Velocidad y tono para lo que suena ahora.
+  ({double speed, double pitch}) get playbackRate => bypassed ? (speed: 1, pitch: 1) : settings.playbackRate;
+
   EqProfile get activeProfile => settings.profileFor(output);
 
   /// Volumen de seguridad para lo que suena ahora (1 = sin cambios; ver [headroomGain]).
   double get headroom {
-    if (!settings.enabled) return 1;
+    if (!settings.enabled || bypassed) return 1;
     final b = bands;
     return headroomGain(
       centers: b?.centers ?? const [],
@@ -49,12 +60,17 @@ class EqualizerState {
     );
   }
 
+  /// El margen que va en el volumen del reproductor: nada si ya lo aplica el motor.
+  double get playerHeadroom => engineHeadroom ? 1 : headroom;
+
   EqualizerState copyWith({
     EqualizerSettings? settings,
     AudioOutputKind? output,
     EqBands? bands,
     SoundCapabilities? capabilities,
     bool? equalizerUnavailable,
+    bool? engineHeadroom,
+    bool? bypassed,
   }) => EqualizerState(
     settings: settings ?? this.settings,
     output: output ?? this.output,
@@ -62,6 +78,8 @@ class EqualizerState {
     supported: supported,
     capabilities: capabilities ?? this.capabilities,
     equalizerUnavailable: equalizerUnavailable ?? this.equalizerUnavailable,
+    engineHeadroom: engineHeadroom ?? this.engineHeadroom,
+    bypassed: bypassed ?? this.bypassed,
   );
 }
 
@@ -100,6 +118,8 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
       onError: (Object error) => debugPrint('=== SONIDO: error al seguir el ecualizador: $error ==='),
     );
     ref.onDispose(availability.cancel);
+    final owns = _engine.ownsHeadroom.listen((owns) => state = state.copyWith(engineHeadroom: owns));
+    ref.onDispose(owns.cancel);
     unawaited(Future.microtask(() => _load(monitor)));
     unawaited(_waitForBands());
     unawaited(_readCapabilities());
@@ -115,7 +135,10 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
     } catch (error) {
       debugPrint('=== ECUALIZADOR: no se pudieron leer los ajustes (queda apagado): $error ===');
     }
-    state = state.copyWith(output: await monitor.current());
+    // Primero se espera: con el `await` adentro, `state` se lee antes y se pisa lo que llegó mientras tanto
+    // (las bandas y las capacidades del teléfono).
+    final output = await monitor.current();
+    state = state.copyWith(output: output);
     if (!_loaded.isCompleted) _loaded.complete();
     await _apply();
   }
@@ -141,6 +164,13 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
     } catch (error) {
       debugPrint('=== SONIDO: no se pudo saber qué efectos hay: $error ===');
     }
+  }
+
+  /// Con la salida bit-perfect, los efectos se sueltan (y vuelven solos al salir de ella).
+  Future<void> setBypassed(bool bypassed) async {
+    if (bypassed == state.bypassed) return;
+    state = state.copyWith(bypassed: bypassed);
+    await _apply();
   }
 
   void _onOutputChanged(AudioOutputKind output) {
@@ -175,12 +205,14 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
         final caps = state.capabilities;
         await _engine.apply(
           SoundMix(
-            enabled: settings.enabled,
+            enabled: settings.enabled && !state.bypassed,
             gains: bands == null
                 ? const []
                 : state.activeProfile.gainsFor(bands.centers, min: bands.minDb, max: bands.maxDb),
             bass: caps.bass ? settings.bass : 0,
             reverb: caps.reverb ? settings.reverb : ReverbMode.off,
+            spatial: caps.spatial && settings.spatial,
+            headroom: state.headroom,
           ),
         );
       } while (_applyAgain);
@@ -286,6 +318,9 @@ class EqualizerNotifier extends Notifier<EqualizerState> {
       _edit(state.settings.copyWith(bass: strength.clamp(0, 1)), persist: persist);
 
   Future<void> setReverb(ReverbMode mode) => _edit(state.settings.copyWith(reverb: mode));
+
+  /// Sonido 8D (Android y Windows).
+  Future<void> setSpatial(bool on) => _edit(state.settings.copyWith(spatial: on));
 
   Future<void> setSpeed(double speed, {bool persist = true}) => _edit(
     state.settings.copyWith(speed: double.parse(speed.clamp(minSpeed, maxSpeed).toStringAsFixed(2))),

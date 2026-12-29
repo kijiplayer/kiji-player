@@ -67,6 +67,7 @@ class LrcLibClient {
         error.type == DioExceptionType.connectionError || error.type == DioExceptionType.connectionTimeout
             ? tx.sinConexionMinuscula
             : tx.elServicioDeLetrasNoRespondio,
+        refused: error.response != null,
       );
     }
   }

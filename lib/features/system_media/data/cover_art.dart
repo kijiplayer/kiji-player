@@ -60,6 +60,8 @@ Future<String?> localCoverPath(
   final artwork = p.join(support.path, 'artwork');
   final candidates = <String>[
     ...preferred,
+    if (track.source == TrackSource.remote)
+      if (track.thumbnailUrl case final t? when t.isNotEmpty && !t.startsWith('http')) t,
     if (track.source == TrackSource.local) ...[
       p.join(artwork, artworkCacheName(ArtworkCache.fileKey(track.audioUrl))),
       if (track.thumbnailUrl case final t? when t.isNotEmpty && !t.startsWith('http')) t,
@@ -78,6 +80,16 @@ Future<String?> localCoverPath(
 
 /// Miniatura de un video de YouTube por su id (para canciones sin miniatura guardada).
 String youtubeThumbnailUrl(String videoId) => 'https://i.ytimg.com/vi/$videoId/hqdefault.jpg';
+
+/// Las portadas para guardar con la descarga de [videoId], de la mejor a la peor. La miniatura de un video viene chica
+/// en la búsqueda: primero se prueban sus tamaños grandes (no todos los videos los tienen).
+List<String> coverCandidates(String videoId, String? url) => {
+  if (url == null || _videoThumbHost.hasMatch(url))
+    for (final size in const ['maxresdefault', 'hq720']) 'https://i.ytimg.com/vi/$videoId/$size.jpg',
+  if (url != null) fullThumbnailUrl(url) else youtubeThumbnailUrl(videoId),
+}.toList();
+
+final _videoThumbHost = RegExp(r'^https://[^/]*ytimg\.com/');
 
 /// Las portadas de YouTube Music (lh3/yt3.googleusercontent, ggpht) piden su tamaño en la URL
 /// ("=w120-h120-l90-rj", "=s120"): el servidor entrega la misma foto al lado que se pida, hasta

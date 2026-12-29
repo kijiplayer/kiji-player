@@ -1,0 +1,15 @@
+{
+  "kiji_theme": 2,
+  "name": "Lavanda",
+  "author": "Kiji",
+  "style": "marea",
+  "font": "spacegrotesk",
+  "colors": {
+    "background": "#120f1e",
+    "surface": "#1b1730",
+    "text": "#f1edff",
+    "muted": "#aba3c9",
+    "accent": "#b49cff",
+    "accent2": "#7fd6ff"
+  }
+}

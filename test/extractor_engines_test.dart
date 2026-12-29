@@ -117,6 +117,8 @@ void main() {
         'headers': {'User-Agent': 'UA'},
         'mime': 'audio/webm; codecs="opus"',
         'kbps': 160,
+        'sampleRate': 48000,
+        'loudnessDb': 5.5,
         'client': 'WEB_REMIX',
         'profileId': 'WEB_REMIX',
         'contentLength': 4000000,
@@ -127,6 +129,8 @@ void main() {
       expect(r.stream!.path, 'A/WEB_REMIX');
       expect(r.stream!.chunkSize, 1048576);
       expect(r.stream!.extension, 'webm');
+      // Se perdían aquí: en Android, «Volumen parejo» no nivelaba una canción de YouTube la primera vez.
+      expect((r.stream!.sampleRate, r.stream!.loudnessDb), (48000, 5.5));
       expect('${r.stream}', isNot(contains('googlevideo')), reason: 'nunca la URL firmada en los registros');
     });
 

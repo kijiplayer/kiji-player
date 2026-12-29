@@ -15,6 +15,7 @@ import 'package:kiji_player/features/lyrics/presentation/lyrics_side_panel.dart'
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
+import 'package:kiji_player/theme/kiji_tokens.dart';
 
 // Letra inventada (nunca letras reales).
 
@@ -49,6 +50,29 @@ class _Playback extends PlaybackNotifier {
 Future<Directory> _noDisk() async => throw const FileSystemException('sin disco en el test');
 
 void main() {
+  testWidgets('Con un tema claro los controles van sobre una píldora clara (el fondo de la letra es oscuro)', (
+    tester,
+  ) async {
+    addTearDown(() => KijiColors.palette = KijiPalette.nocturne);
+    for (final (palette, pill) in [
+      (KijiPalette.nocturne, findsNothing),
+      (KijiPalette.resolve(theme: 'light'), findsOneWidget),
+    ]) {
+      KijiColors.palette = palette;
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            playbackProvider.overrideWith(_Playback.new),
+            settingsProvider.overrideWith(() => SettingsNotifier(directory: _noDisk)),
+          ],
+          child: const MaterialApp(home: Scaffold(body: LyricsControlsPill())),
+        ),
+      );
+      expect(find.byKey(const Key('lyrics-controls-pill')), pill);
+    }
+  });
+
   testWidgets('Pantalla completa: solo la letra, Esc sale y al cerrar la letra la ventana vuelve a lo normal', (
     tester,
   ) async {

@@ -5,7 +5,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,34 +15,7 @@ import 'package:just_audio_media_kit/mediakit_player.dart';
 import 'package:kiji_player/features/equalizer/data/equalizer_engine.dart';
 import 'package:kiji_player/features/equalizer/domain/equalizer_model.dart';
 
-/// 2 minutos de un tono estéreo inventado.
-File _tone(Directory dir) {
-  const rate = 44100, seconds = 120;
-  const samples = rate * seconds;
-  final data = ByteData(44 + samples * 4);
-  void str(int o, String s) => s.codeUnits.asMap().forEach((i, c) => data.setUint8(o + i, c));
-  str(0, 'RIFF');
-  data.setUint32(4, 36 + samples * 4, Endian.little);
-  str(8, 'WAVE');
-  str(12, 'fmt ');
-  data
-    ..setUint32(16, 16, Endian.little)
-    ..setUint16(20, 1, Endian.little)
-    ..setUint16(22, 2, Endian.little)
-    ..setUint32(24, rate, Endian.little)
-    ..setUint32(28, rate * 4, Endian.little)
-    ..setUint16(32, 4, Endian.little)
-    ..setUint16(34, 16, Endian.little);
-  str(36, 'data');
-  data.setUint32(40, samples * 4, Endian.little);
-  for (var i = 0; i < samples; i++) {
-    final v = (math.sin(2 * math.pi * 220 * i / rate) * 8000).round();
-    data
-      ..setInt16(44 + i * 4, v, Endian.little)
-      ..setInt16(46 + i * 4, v, Endian.little);
-  }
-  return File('${dir.path}/tono.wav')..writeAsBytesSync(data.buffer.asUint8List());
-}
+import 'support/tone.dart';
 
 Future<String> _af() async => await MediaKitPlayer.live.first.debugProperty('af') ?? '';
 
@@ -57,7 +29,7 @@ void main() {
       final dir = Directory.systemTemp.createTempSync('kiji_sonido_');
       final player = AudioPlayer();
       await player.setVolume(0);
-      await player.setFilePath(_tone(dir).path);
+      await player.setFilePath(writeTone('${dir.path}/tono.wav', seconds: 120).path);
       unawaited(player.play());
       await Future<void>.delayed(const Duration(seconds: 2));
       final engine = MpvSoundEngine();

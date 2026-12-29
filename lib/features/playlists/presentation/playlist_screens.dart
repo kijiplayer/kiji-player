@@ -2,43 +2,42 @@
 // Archivos de referencia: app/src/main/kotlin/.../ui/screens/playlist/LocalPlaylistScreen.kt y
 // AutoPlaylistScreen.kt.
 
+import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../models/track.dart';
 import '../../../providers/downloads_provider.dart';
 import '../../../providers/local_library_provider.dart';
 import '../../../providers/playback_provider.dart';
-import '../../../theme/app_theme.dart' show KijiSelected;
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/album_cover.dart';
-import '../../../widgets/nocturne/glass.dart';
 import '../../favorites/favorites.dart';
 import '../../history/listening_history.dart';
-import '../../moments/data/moments_store.dart';
-import '../../moments/presentation/moments_screen.dart';
-import '../../../widgets/list_search_field.dart';
 import '../../selection/track_selection.dart';
-import '../../account/data/account_store.dart';
-import '../../account/presentation/account_screens.dart' show SessionExpiredBanner, YtConnectCard, syncOneYouTubePlaylist, syncWithYouTube;
+import '../../account/presentation/account_screens.dart'
+    show syncOneYouTubePlaylist;
 import '../../account/data/yt_sync.dart';
-import '../../local_library/domain/local_groups.dart' show LocalGroup;
-import '../../local_library/presentation/local_group_screen.dart';
-import '../../settings/data/settings_store.dart';
-import '../../settings/domain/setting_search.dart';
+import '../data/playlist_looks.dart';
 import '../domain/smart_lists.dart';
 import '../playlists_provider.dart';
-import '../../customize/presentation/track_text.dart';
+import '../../customize/data/track_overrides.dart' show coversFolderProvider;
 import '../../customize/presentation/customize_sheets.dart';
 import '../domain/playlist.dart';
 import 'playlist_actions.dart';
-import '../../downloads/presentation/download_status.dart';
+import 'track_collection_view.dart';
+
 
 import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
+
 import '../../../store_flavor.dart';
+import '../../../widgets/bar_title.dart';
+import '../../../widgets/centered_message.dart';
 
 /// Datos de las listas inteligentes, calculados en el teléfono.
 final smartListInputsProvider = Provider<SmartListInputs>(
@@ -47,16 +46,16 @@ final smartListInputsProvider = Provider<SmartListInputs>(
     liked: ref.watch(favoritesProvider).values.toList(),
     history: ref.watch(listeningHistoryProvider),
     downloaded: [for (final d in ref.watch(downloadsProvider.select((d) => d.completed)).values) d.toTrack()],
-    local: ref.watch(localTracksProvider).value ?? const [],
+    local: ref.watch(localTracksProvider).valueOrNull ?? const [],
   ),
 );
 
 /// Reproduce [tracks]; con [shuffle], activa el aleatorio y empieza por una al azar.
-void _play(WidgetRef ref, List<Track> tracks, {bool shuffle = false}) {
+void playTracks(WidgetRef ref, List<Track> tracks, {bool shuffle = false, String? from}) {
   if (tracks.isEmpty) return;
   final notifier = ref.read(playbackProvider.notifier);
   if (shuffle && !ref.read(playbackProvider).shuffleEnabled) notifier.toggleShuffle();
-  notifier.playQueue(tracks, startIndex: shuffle ? Random().nextInt(tracks.length) : 0);
+  notifier.playQueue(tracks, startIndex: shuffle ? Random().nextInt(tracks.length) : 0, from: from);
 }
 
 /// Pide un nombre (crear o renombrar).
@@ -120,7 +119,10 @@ Future<void> showAddToPlaylistSheet(BuildContext context, WidgetRef ref, List<Tr
                   },
                 ),
                 // Primero las de Kiji; las de YouTube Music (0.9), marcadas, después.
-                for (final playlist in [...playlists.where((pl) => pl.yt == null), ...playlists.where((pl) => pl.yt != null)])
+                for (final playlist in [
+                  ...playlists.where((pl) => pl.yt == null),
+                  ...playlists.where((pl) => pl.yt != null),
+                ])
                   ListTile(
                     leading: Icon(
                       playlist.yt == null ? Icons.queue_music_rounded : Icons.sync_rounded,
@@ -149,707 +151,120 @@ Future<void> showAddToPlaylistSheet(BuildContext context, WidgetRef ref, List<Tr
 
 String _count(int n) => tx.nCanciones(n);
 
-/// Pestaña Playlists de la Biblioteca: listas inteligentes y tus playlists (con [grid], tus
-/// playlists como tarjetas con su portada).
-class PlaylistsView extends ConsumerWidget {
-  const PlaylistsView({super.key, this.grid = false, this.compact = false});
+/// Borra [playlist] y ofrece deshacerlo.
+void deletePlaylist(BuildContext context, WidgetRef ref, Playlist playlist) {
+  final notifier = ref.read(playlistsProvider.notifier);
+  final removed = notifier.delete(playlist.id);
+  if (removed == null) return;
+  _undoable(context, tx.seBorro(playlist.name), () => notifier.restore(removed.$1, removed.$2));
+}
 
-  final bool grid;
-
-  /// Biblioteca 0.9: solo tus playlists y «Me gusta» (las demás listas inteligentes tienen su
-  /// propia entrada), para que lo de abajo no quede lejos.
-  final bool compact;
-
-  Widget _card(BuildContext context, Playlist playlist, double width) => SizedBox(
-    width: width,
-    child: InkWell(
-      key: Key('playlist-card-${playlist.id}'),
-      borderRadius: BorderRadius.circular(KijiLook.cover(12) + 4),
-      onTap: () => PlaylistScreen.open(context, playlist.id),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PlaylistCover(playlist: playlist, size: width - 8, radius: KijiLook.cover(12)),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                if (playlist.pinned) ...[
-                  Icon(Icons.push_pin_rounded, size: 13, color: KijiColors.cyan, semanticLabel: tx.fijada),
-                  const SizedBox(width: 3),
-                ],
-                Expanded(
-                  child: Text(
-                    playlist.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KijiText.title(size: 14),
-                  ),
-                ),
-              ],
-            ),
-            Text(_count(playlist.tracks.length), style: TextStyle(color: KijiColors.muted, fontSize: 12)),
-          ],
-        ),
-      ),
+void _undoable(BuildContext context, String message, VoidCallback undo) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(
+    SnackBar(
+      content: Text(message),
+      duration: const Duration(seconds: 10),
+      persist: false,
+      action: SnackBarAction(label: tx.deshacer, onPressed: undo),
     ),
   );
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(playlistsProvider);
-    // «Mis playlists» (de Kiji) y, aparte, las de YouTube Music (0.9): no se mezclan.
-    final playlists = [for (final pl in all) if (pl.yt == null) pl];
-    final linked = [for (final pl in all) if (pl.yt != null) pl];
-    final inputs = ref.watch(smartListInputsProvider);
+/// El «⋮» de [playlist] en la Biblioteca.
+Future<void> openPlaylistMenu(BuildContext context, WidgetRef ref, Playlist playlist) => showPlaylistOptions(
+  context,
+  ref,
+  playlist,
+  onPlay: () => playTracks(ref, playlist.tracks, from: playlist.name),
+  onShuffle: () => playTracks(ref, playlist.tracks, shuffle: true, from: playlist.name),
+  onDelete: () => deletePlaylist(context, ref, playlist),
+);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Row(
-            children: [
-              Expanded(child: Text(tx.misPlaylists, style: KijiText.mono(size: 11))),
-              TextButton.icon(
-                onPressed: () async {
-                  final name = await promptPlaylistName(context);
-                  if (name != null) ref.read(playlistsProvider.notifier).create(name);
-                },
-                icon: const Icon(Icons.add_rounded),
-                label: Text(tx.nueva),
-              ),
-            ],
-          ),
-        ),
-        // Compacta: «Me gusta» primero, siempre a mano.
-        if (compact)
-          ListTile(
-            key: const Key('library-liked'),
-            leading: Icon(Icons.favorite_rounded, color: KijiColors.violet),
-            title: Text(SmartList.liked.title),
-            subtitle: Text(_count(SmartList.liked.compute(inputs).length), style: TextStyle(color: KijiColors.muted)),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => SmartListScreen.open(context, SmartList.liked),
-          ),
-        if (playlists.isEmpty && !compact)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(tx.todaviaNoCreasteNingunaMantenPresionada, style: TextStyle(color: KijiColors.muted)),
-          ),
-        if (grid && playlists.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LayoutBuilder(
-              builder: (context, c) {
-                // Columnas de unos 180 px (dos, como mínimo).
-                final columns = max(2, (c.maxWidth / 180).floor());
-                final width = (c.maxWidth - 8 * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: 8,
-                  runSpacing: 10,
-                  children: [
-                    for (final playlist in PlaylistOps.pinnedFirst(playlists)) _card(context, playlist, width),
-                  ],
-                );
-              },
-            ),
-          ),
-        for (final playlist in grid ? const <Playlist>[] : PlaylistOps.pinnedFirst(playlists))
-          ListTile(
-            leading: PlaylistCover(playlist: playlist),
-            title: Row(
-              children: [
-                if (playlist.pinned) ...[
-                  Icon(Icons.push_pin_rounded, size: 14, color: KijiColors.cyan, semanticLabel: tx.fijada),
-                  const SizedBox(width: 4),
-                ],
-                Expanded(child: Text(playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-            subtitle: Text(_count(playlist.tracks.length), style: TextStyle(color: KijiColors.muted)),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => PlaylistScreen.open(context, playlist.id),
-          ),
-        ListTile(
-          leading: Icon(Icons.bookmarks_outlined, color: KijiColors.cyan),
-          title: Text(tx.momentos2),
-          subtitle: Text(
-            tx.segundosGuardadosDeTusCanciones(ref.watch(momentsProvider).length),
-            style: TextStyle(color: KijiColors.muted),
-          ),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => MomentsScreen.open(context),
-        ),
-        // Sin sesión: "Conecta tu YouTube Music (opcional)" (se puede cerrar para siempre).
-        // En la Biblioteca 0.9 (compacta), esta tarjeta va al final, debajo de «Tu música».
-        if (!compact) const YtConnectCard(),
-        // Con sesión, si YouTube la rechazó: "Tu sesión venció. Vuelve a iniciarla".
-        const SessionExpiredBanner(),
-        // YouTube Music (0.9): «Me gusta» y lo agregado (solo lectura) y las playlists de la cuenta,
-        // que son playlists de Kiji vinculadas: se sincronizan de ida y vuelta con «Sincronizar».
-        // Solo con la sesión iniciada y la sincronización prendida, y solo en el sabor completo.
-        ...() {
-          final sync = ref.watch(ytSyncProvider);
-          if (isPlayStore ||
-              ref.watch(accountProvider) == null ||
-              !ref.watch(settingsProvider.select((s) => s.ytSync)) ||
-              (sync.isEmpty && linked.isEmpty && !sync.syncing)) {
-            return const <Widget>[];
-          }
-          LocalGroup group(String key, String name, List<Track> tracks) =>
-              LocalGroup(key: key, name: name, tracks: tracks);
-          return <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Row(
-                children: [
-                  Expanded(child: Text(tx.seccionYoutubeMusic, style: KijiText.mono(size: 11))),
-                  TextButton.icon(
-                    key: const Key('yt-sync-now'),
-                    onPressed: sync.syncing ? null : () => syncWithYouTube(context, ref),
-                    icon: sync.syncing
-                        ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.sync_rounded),
-                    label: Text(tx.sincronizar),
-                  ),
-                ],
-              ),
-            ),
-            if (sync.liked.isNotEmpty)
-              ListTile(
-                key: const Key('yt-sync-liked'),
-                leading: Icon(Icons.thumb_up_alt_outlined, color: KijiColors.cyan),
-                title: Text(tx.meGustaDeYoutube),
-                subtitle: Text(_count(sync.liked.length), style: TextStyle(color: KijiColors.muted)),
-                onTap: () => LocalGroupScreen.open(
-                  context,
-                  group('yt:liked', tx.meGustaDeYoutube, sync.liked),
-                  LocalGroupKind.playlist,
-                ),
-              ),
-            if (sync.recent.isNotEmpty)
-              ListTile(
-                key: const Key('yt-sync-recent'),
-                leading: Icon(Icons.library_add_check_outlined, color: KijiColors.cyan),
-                title: Text(tx.agregadasATuBiblioteca),
-                subtitle: Text(_count(sync.recent.length), style: TextStyle(color: KijiColors.muted)),
-                onTap: () => LocalGroupScreen.open(
-                  context,
-                  group('yt:recent', tx.agregadasATuBiblioteca, sync.recent),
-                  LocalGroupKind.playlist,
-                ),
-              ),
-            for (final pl in linked)
-              ListTile(
-                key: Key('yt-linked-${pl.id}'),
-                leading: PlaylistCover(playlist: pl),
-                title: Text(pl.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(_count(pl.tracks.length), style: TextStyle(color: KijiColors.muted)),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => PlaylistScreen.open(context, pl.id),
-              ),
-          ];
-        }(),
-        if (!compact)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-            child: Text(tx.listasInteligentesCalculadasEnTuTelefono, style: KijiText.mono(size: 11)),
-          ),
-        for (final list in compact ? const <SmartList>[] : SmartList.values)
-          ListTile(
-            leading: Icon(Icons.auto_awesome_rounded, color: KijiColors.cyan),
-            title: Text(list.title),
-            subtitle: Text(
-              '${list.rule.replaceFirst(RegExp(r'\.$'), '')} · ${_count(list.compute(inputs).length)}',
-              style: TextStyle(color: KijiColors.muted),
-            ),
-            onTap: () => SmartListScreen.open(context, list),
-          ),
-      ],
-    );
-  }
-}
-
-/// Cabecera de una lista: nombre, cantidad, Reproducir y Aleatorio.
-class _ListHeader extends ConsumerWidget {
-  const _ListHeader({
-    required this.title,
-    required this.subtitle,
-    required this.tracks,
-    this.cover,
-    this.description,
-    this.onMore,
-    this.onDownload,
-    this.footer,
-  });
-
-  final String title;
-  final String subtitle;
-  final List<Track> tracks;
-
-  /// Foto de la playlist.
-  final Widget? cover;
-  final String? description;
-
-  /// El ⋯ grande con todas las opciones; null = sin botón.
-  final VoidCallback? onMore;
-
-  /// Descargar toda la playlist de un toque (0.9); null = sin botón.
-  final VoidCallback? onDownload;
-
-  /// Algo más al pie de la cabecera (las de YouTube Music: estado y «Sincronizar»).
-  final Widget? footer;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: GradientBorder(
-        fill: KijiColors.surface,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  if (cover != null) ...[cover!, const SizedBox(width: 14)],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: KijiText.title(size: 24)),
-                        const SizedBox(height: 4),
-                        Text(subtitle, style: TextStyle(color: KijiColors.muted)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              if (description != null) ...[const SizedBox(height: 10), Text(description!)],
-              if (footer != null) ...[const SizedBox(height: 8), footer!],
-              const SizedBox(height: 12),
-              // Flexibles: con la letra del sistema grande, los botones se achican y el texto se
-              // corta con "…" en vez de salirse de la tarjeta.
-              Row(
-                children: [
-                  Flexible(
-                    child: FilledButton.icon(
-                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: Text(tx.reproducir, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: OutlinedButton.icon(
-                      onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, shuffle: true),
-                      icon: const Icon(Icons.shuffle_rounded),
-                      label: Text(tx.aleatorio, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                  ),
-                  if (onMore != null || onDownload != null) const Spacer(),
-                  if (onDownload != null)
-                    IconButton.filledTonal(
-                      key: const Key('playlist-download-all'),
-                      tooltip: tx.descargarTodaLaPlaylist,
-                      onPressed: onDownload,
-                      icon: const Icon(Icons.download_for_offline_outlined),
-                    ),
-                  if (onMore != null) ...[
-                    IconButton.filledTonal(
-                      tooltip: tx.masOpciones,
-                      iconSize: 28,
-                      onPressed: onMore,
-                      icon: const Icon(Icons.more_horiz_rounded),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Filtros de la playlist por estado de descarga.
-enum _TrackFilter { all, downloaded, missing, failed }
-
-/// Una playlist de Kiji: reordenar, quitar (con Deshacer), renombrar, borrar.
-class PlaylistScreen extends ConsumerStatefulWidget {
+/// Una playlist de Kiji (o vinculada con YouTube Music).
+class PlaylistScreen extends ConsumerWidget {
   const PlaylistScreen({super.key, required this.playlistId});
 
   final String playlistId;
 
-  static Future<void> open(BuildContext context, String id) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PlaylistScreen(playlistId: id)));
-
-  @override
-  ConsumerState<PlaylistScreen> createState() => _PlaylistScreenState();
-}
-
-class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
-  _TrackFilter _filter = _TrackFilter.all;
-
-  /// Buscador: título, artista o álbum, sin importar mayúsculas ni tildes.
-  final _search = TextEditingController();
-  String _query = '';
-
-  /// Selección múltiple: la clave de cada fila es su lugar en la playlist.
-  final _selection = TrackSelection();
-
-  @override
-  void initState() {
-    super.initState();
-    _selection.addListener(_onSelection);
-  }
-
-  void _onSelection() => setState(() {});
-
-  @override
-  void dispose() {
-    _selection
-      ..removeListener(_onSelection)
-      ..dispose();
-    _search.dispose();
-    super.dispose();
+  static Future<void> open(BuildContext context, String id) {
+    unawaited(ProviderScope.containerOf(context, listen: false).read(playlistLooksProvider.notifier).opened(id));
+    return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PlaylistScreen(playlistId: id)));
   }
 
   @override
-  Widget build(BuildContext context) {
-    final playlistId = widget.playlistId;
+  Widget build(BuildContext context, WidgetRef ref) {
     final playlist = ref.watch(playlistsProvider.select((list) => list.where((pl) => pl.id == playlistId).firstOrNull));
     final notifier = ref.read(playlistsProvider.notifier);
     if (playlist == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text(tx.estaPlaylistYaNoExiste)),
+        body: CenteredMessage(tx.estaPlaylistYaNoExiste),
       );
     }
+
+    void undoable(String message, VoidCallback undo) => _undoable(context, message, undo);
 
     void delete() {
-      final messenger = ScaffoldMessenger.of(context);
-      final removed = notifier.delete(playlist.id);
+      // El aviso se pone antes de cerrar: después, este contexto ya no sirve.
+      deletePlaylist(context, ref, playlist);
       Navigator.of(context).pop();
-      if (removed != null) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(tx.seBorro(playlist.name)),
-            duration: const Duration(seconds: 10),
-            persist: false,
-            action: SnackBarAction(label: tx.deshacer, onPressed: () => notifier.restore(removed.$1, removed.$2)),
-          ),
-        );
-      }
     }
 
-    // Estado de descarga de cada canción: para el "142 de 150" y los filtros.
-    // Como texto (un carácter por canción) para que la pantalla solo se redibuje si algo cambió.
-    final code = ref.watch(
-      downloadsProvider.select(
-        (s) => String.fromCharCodes([
-          for (final t in playlist.tracks)
-            48 + (t.youtubeVideoId == null ? DownloadMark.none : downloadMarkOf(s, t.youtubeVideoId!).$1).index,
-        ]),
+    final folder = ref.watch(coversFolderProvider).valueOrNull;
+    return TrackCollectionView(
+      id: playlist.id,
+      kicker: tx.etiquetaPlaylist,
+      title: playlist.name,
+      origin: playlist.yt != null
+          ? tx.youtubeMusicNombre
+          : playlist.importedFrom ?? 'Kiji', // l10n-ignore
+      description: playlist.description,
+      tracks: playlist.tracks,
+      cover: (size, radius) => PlaylistCover(playlist: playlist, size: size, radius: radius),
+      image: playlist.coverFile == null || folder == null
+          ? null
+          : FileImage(File(p.join(folder.path, playlist.coverFile))),
+      tint: playlist.colorValue == null ? null : Color(playlist.colorValue!),
+      emptyText: tx.playlistVacia,
+      // De YouTube Music (0.9): su estado y su propio «Sincronizar».
+      footer: playlist.yt == null ? null : YtPlaylistSyncRow(playlist: playlist),
+      banner: PlaylistDownloadCard(playlistId: playlist.id),
+      downloadId: playlist.id,
+      // De un toque: el mismo aviso de antes (cuánto ocupa) y después, la tarjeta con avance, Pausar/Seguir y Cancelar.
+      onDownload: !isPlayStore && playlist.tracks.any((t) => t.youtubeVideoId != null)
+          ? () => confirmPlaylistDownload(context, ref, playlist)
+          : null,
+      onShare: playlist.tracks.isEmpty ? null : () => sharePlaylist(playlist),
+      onMore: (actions) => showPlaylistOptions(
+        context,
+        ref,
+        playlist,
+        onPlay: actions.play,
+        onShuffle: actions.shuffle,
+        onReorder: actions.reorder,
+        onDelete: delete,
       ),
-    );
-    final marks = [for (final c in code.codeUnits) DownloadMark.values[c - 48]];
-    final fromYouTube = playlist.tracks.where((t) => t.youtubeVideoId != null).length;
-    final downloaded = marks.where((m) => m == DownloadMark.done).length;
-    final failed = marks.where((m) => m == DownloadMark.failed).length;
-    var filter = _filter;
-    if (filter == _TrackFilter.failed && failed == 0) filter = _TrackFilter.all;
-    final searching = _query.isNotEmpty;
-    bool found(Track t) => normalizeForSearch('${t.title} ${t.artist} ${t.album ?? ''}').contains(_query);
-    bool matches(int i) =>
-        (!searching || found(playlist.tracks[i])) &&
-        switch (filter) {
-          _TrackFilter.all => true,
-          _TrackFilter.downloaded => marks[i] == DownloadMark.done,
-          _TrackFilter.missing => playlist.tracks[i].youtubeVideoId != null && marks[i] != DownloadMark.done,
-          _TrackFilter.failed => marks[i] == DownloadMark.failed,
-        };
-    final visible = [
-      for (var i = 0; i < playlist.tracks.length; i++)
-        if (matches(i)) i,
-    ];
-
-    Widget tile(int index, {required bool reorderable}) {
-      final track = playlist.tracks[index];
-      final videoId = track.youtubeVideoId;
-      final selected = _selection.contains('$index');
-      return ListTile(
-        key: ValueKey('${track.id}#$index'),
-        selected: selected,
-        selectedTileColor: KijiSelected.tile,
-        leading: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_selection.active) ...[SelectionCheck(selected: selected), const SizedBox(width: 10)],
-            TrackArtwork(track: track, size: 44, radius: 8),
-          ],
-        ),
-        title: TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: marks[index] == DownloadMark.failed
-            ? Text(
-                ref.read(downloadsProvider).active[videoId]?.errorMessage ?? tx.noSePudoDescargar2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: downloadWarningColor),
-              )
-            : TrackArtistText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
-        onTap: () {
-          // Ctrl/Shift + clic en la PC: elegir sin reproducir.
-          if (_selection.tapWithKeys('$index', track, [
-            for (final (i, t) in playlist.tracks.indexed) MapEntry('$i', t),
-          ])) {
-            return;
-          }
-          _selection.active
-              ? _selection.toggle('$index', track)
-              : ref.read(playbackProvider.notifier).playQueue(playlist.tracks, startIndex: index);
+      onMove: (from, to) => notifier.moveTrack(playlist.id, from, to),
+      onRemove: (index) {
+        final removed = notifier.removeTrackAt(playlist.id, index);
+        if (removed == null) return;
+        undoable(tx.seQuito(removed.title), () => notifier.insertTrack(playlist.id, index, removed));
+      },
+      remove: SelectionRemoveAction(
+        label: tx.quitarDeLaPlaylist,
+        icon: Icons.playlist_remove_rounded,
+        onRemove: (keys, _) async {
+          final removed = notifier.removeTracksAt(playlist.id, {for (final k in keys) int.parse(k)});
+          if (removed.isEmpty) return;
+          undoable(tx.nQuitadasDeLaPlaylist(removed.length), () => notifier.insertTracks(playlist.id, removed));
         },
-        // Mantener presionada: empieza a elegir (con una sola, "Más" trae el menú de siempre).
-        onLongPress: () => _selection.toggle('$index', track),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (marks[index] == DownloadMark.failed && videoId != null)
-              IconButton(
-                tooltip: tx.porQueNoSeDescargo,
-                icon: const Icon(Icons.warning_amber_rounded, color: downloadWarningColor),
-                onPressed: () => showDownloadFailureSheet(context, ref, videoId),
-              ),
-            IconButton(
-              tooltip: tx.quitarDeLaPlaylist,
-              icon: Icon(Icons.close_rounded, color: KijiColors.muted),
-              onPressed: () {
-                final removed = notifier.removeTrackAt(playlist.id, index);
-                if (removed == null) return;
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(
-                      content: Text(tx.seQuito(removed.title)),
-                      duration: const Duration(seconds: 10),
-                      persist: false,
-                      action: SnackBarAction(
-                        label: tx.deshacer,
-                        onPressed: () => notifier.insertTrack(playlist.id, index, removed),
-                      ),
-                    ),
-                  );
-              },
-            ),
-            if (reorderable)
-              ReorderableDragStartListener(
-                index: index,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Icon(Icons.drag_handle_rounded, semanticLabel: tx.arrastrarParaMover),
-                ),
-              ),
-          ],
-        ),
-      );
-    }
-
-    return Scaffold(
-      appBar: AppBar(),
-      // La barra de la selección va encima de la cabecera: la lista no se corre bajo el dedo.
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              _ListHeader(
-                cover: PlaylistCover(playlist: playlist, size: 84, radius: 14),
-                description: playlist.description,
-                title: playlist.name,
-                subtitle: playlist.importedFrom == null
-                    ? _count(playlist.tracks.length)
-                    : tx.importadaDe(_count(playlist.tracks.length), playlist.importedFrom),
-                // De YouTube Music (0.9): su estado y su propio «Sincronizar».
-                footer: playlist.yt == null ? null : YtPlaylistSyncRow(playlist: playlist),
-                tracks: playlist.tracks,
-                // De un toque: el mismo aviso de antes (cuánto ocupa) y después, la tarjeta con
-                // avance, Pausar/Seguir y Cancelar.
-                onDownload: !isPlayStore && playlist.tracks.any((t) => t.youtubeVideoId != null)
-                    ? () => confirmPlaylistDownload(context, ref, playlist)
-                    : null,
-                onMore: () => showPlaylistOptions(
-                  context,
-                  ref,
-                  playlist,
-                  onPlay: () => _play(ref, playlist.tracks),
-                  onShuffle: () => _play(ref, playlist.tracks, shuffle: true),
-                  onDelete: delete,
-                ),
-              ),
-              PlaylistDownloadCard(playlistId: playlist.id),
-              if (fromYouTube > 0 && (downloaded > 0 || failed > 0))
-                _DownloadFilterBar(
-                  downloaded: downloaded,
-                  total: fromYouTube,
-                  failed: failed,
-                  filter: filter,
-                  onFilter: (f) {
-                    _selection.clear();
-                    setState(() => _filter = f);
-                  },
-                ),
-              if (playlist.tracks.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                  child: TextField(
-                    controller: _search,
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      hintText: tx.buscarEnLaPlaylist,
-                      suffixIcon: searching
-                          ? IconButton(
-                              tooltip: tx.borrarBusqueda,
-                              icon: const Icon(Icons.close_rounded),
-                              onPressed: () {
-                                _search.clear();
-                                _selection.clear();
-                                setState(() => _query = '');
-                              },
-                            )
-                          : null,
-                    ),
-                    onChanged: (text) {
-                      _selection.clear();
-                      setState(() => _query = normalizeForSearch(text.trim()));
-                    },
-                  ),
-                ),
-              Expanded(
-                // Con búsqueda o filtro, la lista no se reordena (los lugares visibles no son los reales).
-                child: filter == _TrackFilter.all && !searching
-                    ? ReorderableListView.builder(
-                        buildDefaultDragHandles: false,
-                        padding: const EdgeInsets.only(bottom: 120),
-                        itemCount: playlist.tracks.length,
-                        onReorderItem: (from, to) {
-                          // Las claves son lugares: al mover, la selección ya no vale.
-                          _selection.clear();
-                          notifier.moveTrack(playlist.id, from, to);
-                        },
-                        itemBuilder: (context, index) => tile(index, reorderable: true),
-                      )
-                    : visible.isEmpty
-                    ? Center(
-                        child: Text(tx.ningunaCancionConEsteFiltro, style: TextStyle(color: KijiColors.muted)),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 120),
-                        itemCount: visible.length,
-                        itemBuilder: (context, i) => tile(visible[i], reorderable: false),
-                      ),
-              ),
-            ],
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SelectionBar(
-              selection: _selection,
-              all: {for (final i in visible) '$i': playlist.tracks[i]},
-              remove: SelectionRemoveAction(
-                label: tx.quitarDeLaPlaylist,
-                icon: Icons.playlist_remove_rounded,
-                onRemove: (keys, _) async {
-                  final removed = notifier.removeTracksAt(playlist.id, {for (final k in keys) int.parse(k)});
-                  if (removed.isEmpty) return;
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(
-                        content: Text(tx.nQuitadasDeLaPlaylist(removed.length)),
-                        duration: const Duration(seconds: 10),
-                        persist: false,
-                        action: SnackBarAction(
-                          label: tx.deshacer,
-                          onPressed: () => notifier.insertTracks(playlist.id, removed),
-                        ),
-                      ),
-                    );
-                },
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
 }
 
-/// "142 de 150 descargadas" y los filtros por estado de descarga.
-class _DownloadFilterBar extends StatelessWidget {
-  const _DownloadFilterBar({
-    required this.downloaded,
-    required this.total,
-    required this.failed,
-    required this.filter,
-    required this.onFilter,
-  });
-
-  final int downloaded;
-  final int total;
-  final int failed;
-  final _TrackFilter filter;
-  final ValueChanged<_TrackFilter> onFilter;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget chip(_TrackFilter value, String label) =>
-        ChoiceChip(label: Text(label), selected: filter == value, onSelected: (_) => onFilter(value));
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 6,
-            runSpacing: 2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Icon(
-                downloaded == total ? Icons.download_done_rounded : Icons.download_rounded,
-                size: 18,
-                color: KijiColors.cyan,
-              ),
-              Text(tx.deDescargadas(downloaded, total), style: KijiText.mono(size: 13, color: KijiColors.text)),
-              if (failed > 0) Text(tx.conError(failed), style: KijiText.mono(size: 13, color: downloadWarningColor)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          // Si no entran en una línea, bajan a la siguiente (antes el último quedaba cortado).
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              chip(_TrackFilter.all, tx.todas),
-              chip(_TrackFilter.downloaded, tx.descargadas),
-              chip(_TrackFilter.missing, tx.sinDescargar),
-              if (failed > 0) chip(_TrackFilter.failed, tx.conError2),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Una lista inteligente: se calcula sola con su regla, siempre visible.
-class SmartListScreen extends ConsumerStatefulWidget {
+/// Una lista inteligente (Me gusta, Más escuchadas…): se calcula sola con su regla, siempre visible.
+class SmartListScreen extends ConsumerWidget {
   const SmartListScreen({super.key, required this.list});
 
   final SmartList list;
@@ -858,99 +273,40 @@ class SmartListScreen extends ConsumerStatefulWidget {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SmartListScreen(list: list)));
 
   @override
-  ConsumerState<SmartListScreen> createState() => _SmartListScreenState();
-}
-
-/// Lista inteligente (Me gusta, Más escuchadas…), con buscador y selección múltiple (0.9).
-class _SmartListScreenState extends ConsumerState<SmartListScreen> {
-  final _selection = TrackSelection();
-  String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _selection.addListener(_changed);
-  }
-
-  void _changed() => setState(() {});
-
-  @override
-  void dispose() {
-    _selection
-      ..removeListener(_changed)
-      ..dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final list = widget.list;
-    final all = list.compute(ref.watch(smartListInputsProvider));
-    final tracks = [
-      for (final t in all)
-        if (trackMatches(t, _query)) t,
-    ];
-    return Scaffold(
-      appBar: AppBar(),
-      body: Stack(
-        children: [
-          ListView(
-            padding: const EdgeInsets.only(bottom: 120),
-            children: [
-              _ListHeader(title: list.title, subtitle: tx.regla(list.rule), tracks: all),
-              if (all.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                  child: ListSearchField(onChanged: (q) => setState(() => _query = q)),
-                ),
-              if (all.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    tx.porAhoraNoHayCancionesQue,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: KijiColors.muted),
-                  ),
-                ),
-              for (final (index, track) in tracks.indexed)
-                ListTile(
-                  key: Key('smart-${track.id}'),
-                  selected: _selection.contains(track.id),
-                  selectedTileColor: KijiSelected.tile,
-                  leading: _selection.active
-                      ? SelectionCheck(selected: _selection.contains(track.id))
-                      : TrackArtwork(track: track, size: 44, radius: 8),
-                  title: TrackTitleText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: TrackArtistText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  onTap: () {
-                    if (_selection.tapWithKeys(track.id, track, [for (final t in tracks) MapEntry(t.id, t)])) return;
-                    _selection.active
-                        ? _selection.toggle(track.id, track)
-                        : ref.read(playbackProvider.notifier).playQueue(tracks, startIndex: index);
-                  },
-                  // Mantener presionada: empieza a elegir (con una sola, «Más» trae el menú de siempre).
-                  onLongPress: () => _selection.toggle(track.id, track),
-                ),
-            ],
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SelectionBar(
-              selection: _selection,
-              all: {for (final t in tracks) t.id: t},
-              remove: list == SmartList.liked
-                  ? SelectionRemoveAction(
-                      label: tx.quitarDeMeGusta,
-                      icon: Icons.heart_broken_outlined,
-                      onRemove: (keys, _) async => ref.read(favoritesProvider.notifier).removeIds(keys),
-                    )
-                  : null,
-            ),
-          ),
-        ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tracks = list.compute(ref.watch(smartListInputsProvider));
+    void removeLiked(Iterable<String> ids) => ref.read(favoritesProvider.notifier).removeIds(ids);
+    final liked = list == SmartList.liked;
+    return TrackCollectionView(
+      id: 'smart:${list.name}',
+      kicker: liked ? tx.etiquetaPlaylist : tx.etiquetaListaInteligente,
+      title: list.title,
+      origin: 'Kiji', // l10n-ignore
+      description: tx.regla(list.rule),
+      tracks: tracks,
+      tint: liked ? KijiColors.heart : null,
+      cover: (size, radius) => tracks.isEmpty
+          ? AlbumCover(color: KijiColors.violet, size: size, borderRadius: radius, iconSize: size * 0.4)
+          : TrackArtwork(track: tracks.first, size: size, radius: radius, showDownloadState: false),
+      emptyText: tx.porAhoraNoHayCancionesQue,
+      // La lista puede cambiar sola mientras se elige: la clave es la canción, no su lugar.
+      keyOf: (i) => tracks[i].id,
+      rowKeyPrefix: 'smart-',
+      onMore: (actions) => showSmartListOptions(
+        context,
+        ref,
+        list,
+        onPlay: tracks.isEmpty ? null : actions.play,
+        onShuffle: tracks.isEmpty ? null : actions.shuffle,
       ),
+      onRemove: liked ? (index) => removeLiked([tracks[index].id]) : null,
+      remove: !liked
+          ? null
+          : SelectionRemoveAction(
+              label: tx.quitarDeMeGusta,
+              icon: Icons.heart_broken_outlined,
+              onRemove: (keys, _) async => removeLiked(keys),
+            ),
     );
   }
 }
@@ -966,7 +322,7 @@ class SmartListsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final inputs = ref.watch(smartListInputsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.listasInteligentes)),
+      appBar: AppBar(title: BarTitle(tx.listasInteligentes)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 120),
         children: [
@@ -1016,7 +372,9 @@ class YtPlaylistSyncRow extends ConsumerWidget {
       children: [
         Icon(icon, size: 18, color: status == YtPlaylistSyncStatus.pending ? KijiColors.cyan : KijiColors.muted),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: TextStyle(color: KijiColors.muted, fontSize: 13))),
+        Expanded(
+          child: Text(text, style: TextStyle(color: KijiColors.muted, fontSize: 13)),
+        ),
         TextButton.icon(
           key: const Key('yt-playlist-sync-now'),
           onPressed: syncing ? null : () => syncOneYouTubePlaylist(context, ref, link.id),
@@ -1029,4 +387,3 @@ class YtPlaylistSyncRow extends ConsumerWidget {
     );
   }
 }
-

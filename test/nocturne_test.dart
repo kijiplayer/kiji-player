@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -73,6 +75,25 @@ void main() {
       expect(icon.icon, AnimatedIcons.play_pause);
       expect(icon.progress.value, 1);
       expect(find.bySemanticsLabel('Pausar'), findsOneWidget);
+    });
+
+    // En Android (Impeller) una sombra sola ignora la opacidad de su capa: la intensidad va en el color.
+    testWidgets('El resplandor respira en su propio color, sin Opacity (QA 1.0 en Android)', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: BreathingPlayButton(isPlaying: true, reduceMotion: false, onPressed: () {})),
+      ));
+      final glow = find.byWidgetPredicate(
+        (w) => w is DecoratedBox && ((w.decoration as BoxDecoration).boxShadow?.isNotEmpty ?? false),
+      );
+      double alpha() => (tester.widget<DecoratedBox>(glow).decoration as BoxDecoration).boxShadow!.single.color.a;
+      final seen = <double>{};
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+        seen.add(alpha());
+      }
+      expect(seen.reduce(min), closeTo(0.25, 0.05));
+      expect(seen.reduce(max), closeTo(0.45, 0.05));
+      expect(find.ancestor(of: glow, matching: find.byType(Opacity)), findsNothing);
     });
   });
 

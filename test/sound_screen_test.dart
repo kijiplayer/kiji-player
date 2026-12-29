@@ -116,6 +116,45 @@ void main() {
     expect(c.read(equalizerProvider).settings.userPresets.single.name, 'Para correr');
   });
 
+  testWidgets('Deslizar la pantalla sobre las bandas no las mueve; tomarlas por el botón, sí (QA 1.0 en Android)', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final c = await _pump(tester, _Engine(const SoundCapabilities()));
+    tester.view.physicalSize = const Size(412, 700);
+    await tester.pumpAndSettle();
+    final band = find.descendant(of: find.byType(ThumbOnly).at(5), matching: find.byType(Slider));
+    await tester.ensureVisible(band);
+    await tester.pumpAndSettle();
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+
+    final before = scroll.pixels;
+    await tester.dragFrom(tester.getCenter(band) + const Offset(0, 60), const Offset(0, 90));
+    await tester.pumpAndSettle();
+    expect(c.read(equalizerProvider).settings.enabled, isFalse);
+    expect(scroll.pixels, isNot(before), reason: 'el dedo desplaza la pantalla');
+
+    await tester.ensureVisible(band);
+    await tester.pumpAndSettle();
+    await tester.drag(band, const Offset(0, -50));
+    await tester.pumpAndSettle();
+    final settings = c.read(equalizerProvider).settings;
+    expect(settings.enabled, isTrue);
+    expect(settings.general.gainsFor(tenBands)[5], greaterThan(0));
+    expect(find.semantics.byValue(RegExp(r'^1 kHz: \+')), findsOne, reason: 'antes se leía solo «100 %»');
+    handle.dispose();
+  });
+
+  testWidgets('Sonido 8D se prende aunque los efectos estén apagados, como la reverb (QA 1.0 en Android)', (
+    tester,
+  ) async {
+    final engine = _Engine(const SoundCapabilities(reverb: true, spatial: true));
+    await _pump(tester, engine);
+    await tester.tap(find.byKey(const Key('sound-spatial')));
+    await tester.pumpAndSettle();
+    expect((engine.last?.enabled, engine.last?.spatial), (true, true));
+  });
+
   testWidgets('Se dibuja en los tres estilos', (tester) async {
     addTearDown(() {
       KijiLook.style = KijiStyle.nocturne;

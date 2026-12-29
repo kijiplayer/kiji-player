@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/track.dart';
 import '../../providers/appearance_provider.dart';
+import '../../features/style/presentation/music_pulse.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/album_cover.dart';
 import '../../widgets/nocturne/aurora_background.dart';
@@ -100,9 +101,12 @@ class _PlayerHaloState extends ConsumerState<PlayerHalo> {
     // Grafito: la portada en blanco y negro, desenfocada (sin aurora ni colores).
     if (KijiLook.museum) return MuseumBackdrop(track: widget.track, playing: widget.playing);
     _extract(trackImageProvider(ref, widget.track));
-    return AuroraBackground(
-      colors: auroraColorsFor(widget.track),
-      moving: widget.playing && !reduceMotion(context, ref),
+    return MusicPulse(
+      builder: (context, pulse) => AuroraBackground(
+        colors: auroraColorsFor(widget.track),
+        moving: widget.playing && !reduceMotion(context, ref),
+        pulse: pulse,
+      ),
     );
   }
 }

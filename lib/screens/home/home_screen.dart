@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/style/presentation/custom_background.dart';
@@ -13,6 +12,7 @@ import '../../providers/shell_provider.dart';
 import '../../theme/kiji_tokens.dart';
 import '../../widgets/nocturne/liquid_glass.dart';
 import '../../widgets/mini_player.dart';
+import '../../widgets/top_notice.dart';
 import '../shell/desktop_shell.dart';
 import '../shell/pill_nav_bar.dart';
 import 'inicio_tab.dart';
@@ -29,23 +29,16 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Arriba: abajo tapaban el play justo cuando hacía falta tocarlo.
     ref.listen<PlaybackNotice?>(playbackNoticeProvider, (previous, notice) {
       if (notice == null) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(notice.message),
-          duration: Duration(seconds: notice.action == null ? 4 : 8),
-          // Con acción, Flutter lo deja fijo por defecto; un aviso no debería
-          // quedarse tapando la pantalla.
-          persist: false,
-          action: switch (notice.action) {
-            NoticeAction.openDownloads => SnackBarAction(
-              label: tx.verDescargadas,
-              onPressed: () => DownloadsScreen.open(context),
-            ),
-            null => null,
-          },
-        ),
+      final openDownloads = notice.action == NoticeAction.openDownloads;
+      showTopNotice(
+        context,
+        message: notice.message,
+        duration: Duration(seconds: openDownloads ? 8 : 4),
+        actionLabel: openDownloads ? tx.verDescargadas : null,
+        onAction: openDownloads ? (navigator) => DownloadsScreen.open(navigator.context) : null,
       );
       ref.read(playbackNoticeProvider.notifier).state = null;
     });
@@ -54,43 +47,29 @@ class HomeScreen extends ConsumerWidget {
     ref.listen<UpdateState>(updateProvider, (previous, next) {
       final latest = next.latest;
       if (latest == null || previous?.latest?.version == latest.version) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tx.hayUnaVersionNuevaDeKiji(latest.version)),
-          duration: const Duration(seconds: 8),
-          persist: false,
-          action: SnackBarAction(label: tx.ver, onPressed: () => showReleaseSheet(context, latest)),
-        ),
+      showTopNotice(
+        context,
+        message: tx.hayUnaVersionNuevaDeKiji(latest.version),
+        duration: const Duration(seconds: 8),
+        actionLabel: tx.ver,
+        onAction: (navigator) => showReleaseSheet(navigator.context, latest),
       );
     });
 
-    return CallbackShortcuts(
-      bindings: {
-        // Ctrl K (o ⌘K): ir al buscador desde cualquier pestaña.
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () => _focusSearch(ref),
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () => _focusSearch(ref),
-      },
-      // El fondo propio (si se eligió) queda detrás de las pantallas principales. Lo publica ya
-      // desenfocado para los vidrios de encima (GlassBackdropHost, 0.8.3).
-      child: GlassBackdropHost(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const CustomBackground(),
-            LayoutBuilder(
-              builder: (context, constraints) =>
-                  constraints.maxWidth >= KijiSizes.desktopBreakpoint ? const DesktopShell() : const _MobileShell(),
-            ),
-          ],
-        ),
+    // El fondo propio (si se eligió) queda detrás de las pantallas principales. Lo publica ya
+    // desenfocado para los vidrios de encima (GlassBackdropHost, 0.8.3).
+    return GlassBackdropHost(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const CustomBackground(),
+          LayoutBuilder(
+            builder: (context, constraints) =>
+                constraints.maxWidth >= KijiSizes.desktopBreakpoint ? const DesktopShell() : const _MobileShell(),
+          ),
+        ],
       ),
     );
-  }
-
-  static void _focusSearch(WidgetRef ref) {
-    ref.read(shellTabProvider.notifier).state = ShellTab.search;
-    // Después del cambio de pestaña, cuando el campo ya existe.
-    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(searchFocusProvider).requestFocus());
   }
 }
 
@@ -115,9 +94,14 @@ class _MobileShell extends ConsumerWidget {
   /// Por debajo de este alto (celular horizontal), mini-reproductor y pestañas van en una fila.
   static const shortHeight = 520.0;
 
+  /// Ancho desde el que las dos entran en la misma fila.
+  static const shortMinWidth = 600.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final short = MediaQuery.sizeOf(context).height < shortHeight;
+    final size = MediaQuery.sizeOf(context);
+    // En pantalla dividida la ventana es baja pero también angosta: ahí las dos no entran en una fila.
+    final short = size.height < shortHeight && size.width >= shortMinWidth;
     // «Liquid Glass real» (0.9): la barra de liquid_glass_widgets tal como viene, con el
     // mini-reproductor como accesorio encima (como en iOS 26). En horizontal, la de siempre.
     if (!short) {

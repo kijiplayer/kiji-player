@@ -149,23 +149,31 @@ class LyricsLayoutPicker extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) => SegmentedButton<String>(
-    showSelectedIcon: false,
-    segments: [
-      for (final option in AppSettings.lyricsLayouts)
-        ButtonSegment(
-          value: option,
-          tooltip: lyricsLayoutLabel(option),
-          icon: Icon(switch (option) {
-            'single' => Icons.view_agenda_outlined,
-            'double' => Icons.vertical_split_outlined,
-            _ => Icons.auto_awesome_mosaic_outlined,
-          }),
-          label: Text(lyricsLayoutLabel(option), maxLines: 1, overflow: TextOverflow.ellipsis),
-        ),
-    ],
-    selected: {layout},
-    onSelectionChanged: (value) => onChanged(value.first),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // En el teléfono, el ícono y el nombre no entran juntos: gana el nombre.
+      final icons = box.maxWidth >= 480;
+      return SegmentedButton<String>(
+        showSelectedIcon: false,
+        segments: [
+          for (final option in AppSettings.lyricsLayouts)
+            ButtonSegment(
+              value: option,
+              tooltip: lyricsLayoutLabel(option),
+              icon: !icons
+                  ? null
+                  : Icon(switch (option) {
+                      'single' => Icons.view_agenda_outlined,
+                      'double' => Icons.vertical_split_outlined,
+                      _ => Icons.auto_awesome_mosaic_outlined,
+                    }),
+              label: Text(lyricsLayoutLabel(option), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        selected: {layout},
+        onSelectionChanged: (value) => onChanged(value.first),
+      );
+    },
   );
 }
 
@@ -203,6 +211,7 @@ class _ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       selected: action.active,
       child: Material(

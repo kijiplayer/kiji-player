@@ -97,9 +97,13 @@ enum GlassKind {
   /// Tarjeta sobre el fondo: deja ver el fondo (ya desenfocado).
   card,
 
-  /// Encima de contenido que se mueve (barra, mini-reproductor, hojas): con una base más opaca,
+  /// Encima de contenido que se mueve (barra, mini-reproductor): con una base más opaca,
   /// para que lo de abajo nunca se cruce con lo de arriba.
   floating,
+
+  /// Una hoja: como la flotante, pero con el brillo suave. Es grande y va llena de texto: con el brillo entero, el
+  /// gris secundario y los botones quedaban con un contraste de 2 o 3:1 (`test/hoja_contraste_test.dart`).
+  sheet,
 }
 
 /// La superficie del vidrio líquido. [child] va encima. Al apretarlo "se hunde" (y vuelve con un
@@ -141,6 +145,8 @@ class _LiquidGlassState extends State<LiquidGlass> with SingleTickerProviderStat
   }
 
   void _release() {
+    // El dedo puede levantarse cuando este vidrio ya no está (al mantener presionado se abrió otra pantalla).
+    if (!mounted) return;
     _down = null;
     // También si recién empezaba a hundirse (si no, quedaba hundido).
     if (_press.value > 0 || _press.isAnimating) unawaited(_press.reverse());
@@ -347,7 +353,32 @@ class RenderLiquidGlass extends RenderProxyBox {
   /// Los colores del vidrio según el estilo (y el acento, en Nocturne).
   ({List<Color> tint, List<Color> edge, Color spec, Color shadow, double shadowAlpha}) get _look {
     switch (_style) {
+      case KijiStyle.consola:
+        // Vidrio de pantalla de fósforo: apenas verde, con el filo verde.
+        return (
+          tint: [_palette.violet.withValues(alpha: 0.06), _palette.violet.withValues(alpha: 0.03)],
+          edge: [
+            _palette.violet.withValues(alpha: 0.75),
+            _palette.violet.withValues(alpha: 0.18),
+            _palette.violet.withValues(alpha: 0.08),
+            _palette.violet.withValues(alpha: 0.4),
+          ],
+          spec: const Color(0x0FFFFFFF),
+          shadow: const Color(0xFF000000),
+          shadowAlpha: 0.4,
+        );
+      case KijiStyle.recorte:
+        // Cartulina: opaca, con el filo negro marcado y un toque del rojo.
+        return (
+          tint: [const Color(0xFCFFFAF0), const Color(0xF8FFFAF0)],
+          edge: [const Color(0xFF141414), const Color(0x99141414), _palette.cyan.withValues(alpha: 0.35), const Color(0xCC141414)],
+          spec: const Color(0x40FFFFFF),
+          shadow: const Color(0xFF141414),
+          shadowAlpha: 0.22,
+        );
       case KijiStyle.nocturne:
+      case KijiStyle.marea:
+      case KijiStyle.tocadiscos:
         // El vidrio toma el acento: violeta → cian de fábrica, o el que se haya elegido.
         return (
           tint: [_palette.violet.withValues(alpha: 0.11), _palette.cyan.withValues(alpha: 0.07)],
@@ -387,8 +418,9 @@ class RenderLiquidGlass extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     final canvas = context.canvas;
     final look = _look;
-    final floating = _kind == GlassKind.floating;
-    final paper = _style == KijiStyle.paper;
+    final floating = _kind != GlassKind.card;
+    final glare = look.spec.a * (_kind == GlassKind.sheet ? 0.25 : 1);
+    final paper = _style.base == KijiStyle.paper;
     final global = localToGlobal(Offset.zero) & size;
     // Dónde está en la pantalla (0 arriba, 1 abajo): mueve el reflejo y el borde de luz al deslizar.
     final screen = _screenHeight;
@@ -420,10 +452,15 @@ class RenderLiquidGlass extends RenderProxyBox {
     canvas.clipRRect(rrect);
     if (floating) {
       // Encima de contenido que se mueve: primero el fondo del estilo, casi opaco.
-      canvas.drawRect(rect, Paint()..color = _palette.background.withValues(alpha: paper || _style == KijiStyle.graphite ? 0.98 : 0.97));
+      canvas.drawRect(rect, Paint()..color = _palette.background.withValues(alpha: paper || _style.base == KijiStyle.graphite ? 0.98 : 0.97));
     }
     // Lo de detrás, ya desenfocado (sin desenfocar nada en este cuadro).
     final layers = _backdrop?.layers ?? const <GlassLayer>[];
+    if (layers.isEmpty && !floating && _palette.isLight) {
+      // Tema claro sin fondo que mostrar (Configuración): una base clara. Sin ella, la sombra negra de
+      // abajo se veía a través del vidrio y la tarjeta quedaba gris.
+      canvas.drawRect(rect, Paint()..color = _palette.background);
+    }
     const layerAlpha = 1.0;
     // Vidrio real (0.9): el fondo con refracción de verdad en el borde y el arcoíris, en un solo
     // dibujo por capa. Si no hay shader (apagado o sin soporte), el de siempre.
@@ -469,7 +506,7 @@ class RenderLiquidGlass extends RenderProxyBox {
       rect,
       Paint()
         ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-          Color.alphaBlend(Color.fromRGBO(255, 255, 255, paper ? 0.18 : 0.06), look.tint.first),
+          Color.alphaBlend(Color.fromRGBO(255, 255, 255, paper ? 0.18 : (_kind == GlassKind.sheet ? 0 : 0.06)), look.tint.first),
           Color.lerp(look.tint.first, look.tint.last, 0.5)!,
           Color.alphaBlend(shade, look.tint.last),
         ], const [0, 0.42, 1]),
@@ -483,21 +520,22 @@ class RenderLiquidGlass extends RenderProxyBox {
       Rect.fromCircle(center: spot, radius: spotRadius).intersect(rect),
       Paint()
         ..shader = ui.Gradient.radial(spot, spotRadius, [
-          look.spec.withValues(alpha: look.spec.a * (1 - 0.5 * press)),
+          look.spec.withValues(alpha: glare * (1 - 0.5 * press)),
           look.spec.withValues(alpha: 0),
         ]),
     );
     // Y una franja diagonal que cruza el vidrio al deslizar (solo donde está).
     final band = rect.width * 0.7;
     final startX = rect.left - band + (rect.width + band) * (1 - t);
-    final bandRect = Rect.fromLTRB(startX - band * 0.6, rect.top, startX + band * 1.6, rect.bottom).intersect(rect);
+    // Baja en diagonal (0,55 de lado por cada 1 de alto): en una tarjeta alta llega más a la izquierda, y ahí no se corta.
+    final bandRect = Rect.fromLTRB(startX - rect.height * 0.55, rect.top, startX + band * 1.31, rect.bottom).intersect(rect);
     if (!bandRect.isEmpty && bandRect.width > 0) {
       canvas.drawRect(
         bandRect,
         Paint()
           ..shader = ui.Gradient.linear(Offset(startX, rect.top), Offset(startX + band, rect.top + band * 0.55), [
             look.spec.withValues(alpha: 0),
-            look.spec.withValues(alpha: look.spec.a * 0.55),
+            look.spec.withValues(alpha: glare * 0.55),
             look.spec.withValues(alpha: 0),
           ], const [0, 0.5, 1]),
       );

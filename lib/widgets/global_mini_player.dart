@@ -23,7 +23,11 @@ abstract final class KijiRoutes {
   static const welcome = 'welcome';
   static const style = 'style';
   static const whatsNew = 'whats-new';
-  static const hideMiniPlayer = {'/', player, lyrics, share, welcome, style, whatsNew};
+  static const car = 'car';
+  static const hideMiniPlayer = {'/', player, lyrics, share, welcome, style, whatsNew, car};
+
+  /// La isla de música abierta: existe para que «Atrás» la cierre, y no cuenta como hoja ni como pantalla.
+  static const island = 'island';
 }
 
 /// Lo que importa de la pila de pantallas para el mini-reproductor.
@@ -75,6 +79,7 @@ class MiniPlayerRouteObserver extends NavigatorObserver {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route.settings.name == KijiRoutes.island) return;
     _stack.add(route);
     _update();
   }

@@ -14,6 +14,7 @@ import '../domain/languages.dart';
 import 'translate_sheet.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Texto del apartado 1, tal como se definió.
 String get localTranslationNotice => tx.laLetraSeTraduceDentroDe;
@@ -42,7 +43,7 @@ class LyricsSourcesScreen extends ConsumerWidget {
     final order = ref.watch(settingsProvider.select((s) => s.lyricsSourceOrder));
     final notifier = ref.read(settingsProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.fuentesDeLetras)),
+      appBar: AppBar(title: BarTitle(tx.fuentesDeLetras)),
       body: ReorderableListView(
         buildDefaultDragHandles: false,
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
@@ -154,13 +155,14 @@ class _TranslationSettingsScreenState extends ConsumerState<TranslationSettingsS
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(tx.traduccionDeLetras)),
+      appBar: AppBar(title: BarTitle(tx.traduccionDeLetras)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [
           Text(tx.originalYTraduccionSeVenLinea, style: TextStyle(color: KijiColors.muted)),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: settings.translationTarget,
             decoration: InputDecoration(labelText: tx.traducirAl),
             items: [
@@ -247,7 +249,7 @@ class GeminiConsentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tx.antesDeUsarGemini)),
+      appBar: AppBar(title: BarTitle(tx.antesDeUsarGemini)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [

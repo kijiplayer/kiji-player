@@ -66,7 +66,11 @@ class ImportBundle {
     this.playlists = const [],
     this.liked = const [],
     this.history = const [],
+    this.maybeCut = false,
   });
+
+  /// La página pública del enlace corta las listas largas y puede que falten canciones (se avisa).
+  final bool maybeCut;
 
   /// "Echo / Metrolist (.backup)", "Exportify (.csv)", "mis_temas.m3u8"…
   final String source;

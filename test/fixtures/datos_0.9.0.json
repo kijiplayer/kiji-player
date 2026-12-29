@@ -1,0 +1,288 @@
+{
+ "settings.json": {
+  "version": 1,
+  "rememberQueue": true,
+  "reduceMotion": false,
+  "streamCacheLimitBytes": 314572800,
+  "hideShortAudios": false,
+  "musicFolderChoices": {
+   "/storage/emulated/0/Music": true
+  },
+  "searchHistoryOn": true,
+  "pauseOnMute": false,
+  "resumeOnBluetooth": true,
+  "batteryAsked": false,
+  "style": "graphite",
+  "styleChosen": true,
+  "personalized": true,
+  "playerMode": "compact",
+  "playerButtonLabels": true,
+  "librarySort": "title",
+  "libraryFilter": "all",
+  "libraryView": "list",
+  "libraryTab": "playlists",
+  "phoneMusic": "on",
+  "libraryEntries": [
+   "playlists",
+   "songs",
+   "downloads",
+   "folders"
+  ],
+  "sponsorBlock": true,
+  "startWithWindows": false,
+  "startupResume": true,
+  "dailyQuotes": true,
+  "realGlass": true,
+  "streakCard": true,
+  "liquidGlassPro": true,
+  "sponsorBlockCategories": [
+   "music_offtopic",
+   "intro",
+   "outro"
+  ],
+  "ytSync": false,
+  "theaterReactions": true,
+  "theaterVibration": true,
+  "ytConnectCardHidden": false,
+  "ytSyncOffered": false,
+  "crossfadeSeconds": 5,
+  "dataSaver": true,
+  "downloadLyrics": true,
+  "matchIconToStyle": false,
+  "autoBackup": true,
+  "excludedFolders": [
+   "/storage/emulated/0/Ringtones"
+  ],
+  "disabledLyricsSources": [],
+  "translationTarget": "es",
+  "useGemini": false,
+  "geminiEnabled": false,
+  "checkUpdates": true,
+  "autoExtractorTests": true,
+  "ytDlpAccepted": false,
+  "saveLogs": true,
+  "offerErrorReports": true,
+  "lyricsSourceOrder": [
+   "lrclib",
+   "youlyplus",
+   "paxsenix",
+   "unison",
+   "betterlyrics",
+   "kugou",
+   "youtubeSubtitles",
+   "youtubeMusic"
+  ],
+  "accountPromptsOff": false,
+  "language": "en",
+  "timeFormat": "system",
+  "downloadLiked": false,
+  "accent": "custom",
+  "customAccent": 4281558732,
+  "backgroundKind": "image",
+  "backgroundBlur": 12.0,
+  "backgroundOpacity": 0.6,
+  "theme": "light",
+  "font": "inter",
+  "lyricsSize": "large",
+  "lyricsAlign": "start",
+  "lyricsLayout": "auto",
+  "lyricsPanel": "full",
+  "showcaseMark": false,
+  "lastSeenVersion": "0.9.0",
+  "closeAction": "tray",
+  "globalHotkeys": false,
+  "hotkeys": {},
+  "highPerformance": false
+ },
+ "playlists.json": {
+  "version": 1,
+  "playlists": [
+   {
+    "id": "pl-1",
+    "name": "Late Night Drive",
+    "tracks": [
+     {
+      "id": "yt-aaaaaaaaaaa",
+      "title": "Glass Harbor",
+      "artist": "The Velvet Tides",
+      "coverColor": 4286340351,
+      "source": "youtube",
+      "album": "Low Tide Hymns",
+      "durationMs": 201000
+     },
+     {
+      "id": "local-9001",
+      "title": "Paper Lanterns",
+      "artist": "Mira Solenne",
+      "coverColor": 4281239295,
+      "source": "local",
+      "audioUrl": "/storage/emulated/0/Music/paper.flac",
+      "album": "Night Orchard",
+      "durationMs": 180000,
+      "year": 2024,
+      "trackNumber": 3
+     }
+    ],
+    "createdAt": 1780000000000,
+    "updatedAt": 1780000000000,
+    "description": "Para la noche",
+    "color": 4286340351,
+    "coverFile": "pl-1.png",
+    "pinned": true
+   },
+   {
+    "id": "pl-2",
+    "name": "De la Cuenta",
+    "tracks": [
+     {
+      "id": "yt-bbbbbbbbbbb",
+      "title": "Slow Comet",
+      "artist": "The Velvet Tides",
+      "coverColor": 4286340351,
+      "source": "youtube",
+      "album": "Low Tide Hymns",
+      "durationMs": 201000
+     }
+    ],
+    "createdAt": 1780000000000,
+    "updatedAt": 1780000000000,
+    "yt": {
+     "id": "PLinventada",
+     "base": [
+      "bbbbbbbbbbb"
+     ]
+    }
+   }
+  ]
+ },
+ "favorites.json": [
+  {
+   "id": "yt-aaaaaaaaaaa",
+   "title": "Glass Harbor",
+   "artist": "The Velvet Tides",
+   "coverColor": 4286340351,
+   "source": "youtube",
+   "album": "Low Tide Hymns",
+   "durationMs": 201000
+  },
+  {
+   "id": "local-9001",
+   "title": "Paper Lanterns",
+   "artist": "Mira Solenne",
+   "coverColor": 4281239295,
+   "source": "local",
+   "audioUrl": "/storage/emulated/0/Music/paper.flac",
+   "album": "Night Orchard",
+   "durationMs": 180000,
+   "year": 2024,
+   "trackNumber": 3
+  }
+ ],
+ "history.json": [
+  {
+   "track": {
+    "id": "yt-aaaaaaaaaaa",
+    "title": "Glass Harbor",
+    "artist": "The Velvet Tides",
+    "coverColor": 4286340351,
+    "source": "youtube",
+    "album": "Low Tide Hymns",
+    "durationMs": 201000
+   },
+   "lastPlayed": 1780000000000,
+   "playCount": 7
+  },
+  {
+   "track": {
+    "id": "local-9001",
+    "title": "Paper Lanterns",
+    "artist": "Mira Solenne",
+    "coverColor": 4281239295,
+    "source": "local",
+    "audioUrl": "/storage/emulated/0/Music/paper.flac",
+    "album": "Night Orchard",
+    "durationMs": 180000,
+    "year": 2024,
+    "trackNumber": 3
+   },
+   "lastPlayed": 1780000000000,
+   "playCount": 2
+  }
+ ],
+ "moments.json": [
+  {
+   "id": "m1",
+   "track": {
+    "id": "yt-aaaaaaaaaaa",
+    "title": "Glass Harbor",
+    "artist": "The Velvet Tides",
+    "coverColor": 4286340351,
+    "source": "youtube",
+    "album": "Low Tide Hymns",
+    "durationMs": 201000
+   },
+   "positionMs": 42000,
+   "endMs": 60000,
+   "createdAt": "2026-05-28T15:26:40.000"
+  }
+ ],
+ "track_overrides.json": {
+  "yt-aaaaaaaaaaa": {
+   "title": "Glass Harbor (mía)",
+   "coverFile": "a.png"
+  }
+ },
+ "streaks.json": {
+  "version": 2,
+  "days": [
+   "2026-11-20",
+   "2026-11-21",
+   "2026-11-22",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27"
+  ],
+  "best": 30,
+  "achievements": {
+   "3": "2026-10-01",
+   "7": "2026-10-05",
+   "30": "2026-11-01"
+  }
+ },
+ "equalizer.json": {
+  "version": 2,
+  "enabled": true,
+  "perDevice": false,
+  "general": {
+   "preset": "flat"
+  },
+  "byOutput": {},
+  "userPresets": [],
+  "bass": 0.4,
+  "reverb": "off",
+  "keepSpeedPitch": false
+ },
+ "downloads/index.json": {
+  "tracks": [
+   {
+    "videoId": "aaaaaaaaaaa",
+    "title": "Glass Harbor",
+    "artist": "The Velvet Tides",
+    "coverColor": 4286340351,
+    "fileName": "aaaaaaaaaaa.m4a",
+    "sizeBytes": 4,
+    "downloadedAt": 1780000000000,
+    "durationMs": 201000
+   }
+  ]
+ },
+ "downloads/settings.json": {
+  "wifiOnly": false,
+  "limitBytes": 1073741824
+ },
+ "data_version.json": {
+  "version": 1
+ }
+}

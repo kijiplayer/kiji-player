@@ -11,7 +11,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:kiji_player/utils/webview_host.dart';
 import 'package:path/path.dart' as p;
@@ -20,14 +19,27 @@ import 'package:path_provider/path_provider.dart';
 import '../../../utils/idle_closer.dart';
 
 import '../domain/js_challenge_solver.dart';
+import 'solver_updates.dart';
 
 /// Código del Web Worker: el solver de yt-dlp y las funciones propias. El
 /// reproductor de YouTube se ejecuta aquí adentro, aislado de la página (al
 /// ejecutarse en la página, la dejaba vacía y se perdía todo lo preparado).
 /// yt-dlp también lo corre sin página (Deno, Node).
+///
+/// El puente sirve para las dos formas del solver: hasta ejs 0.8.0 el núcleo espera `meriyah` y
+/// `astring` como variables globales; desde la 0.9.0 los pide con `require(...)` (igual que hace
+/// yt-dlp en `jsc/_builtin/ejs.py`) y se llama con `jsc.default(...)`.
 const _workerBridge = r'''
 var meriyah = lib.meriyah;
 var astring = lib.astring;
+function require(name) {
+  var result = ((lib && lib.lib) || lib)[name];
+  if (!result) throw 'Missing library: ' + name;
+  return result;
+}
+if (typeof structuredClone !== 'function') {
+  self.structuredClone = function (x) { return JSON.parse(JSON.stringify(x)); };
+}
 ''';
 
 const _workerFunctions = r'''
@@ -43,8 +55,9 @@ function kijiUse(code) {
   kijiSolvers = result;
   return { n: typeof result.n === 'function', sig: typeof result.sig === 'function' };
 }
+var kijiJsc = typeof jsc === 'function' ? jsc : jsc.default;
 function kijiPrepare(player) {
-  var output = jsc({ type: 'player', player: player, requests: [], output_preprocessed: true });
+  var output = kijiJsc({ type: 'player', player: player, requests: [], output_preprocessed: true });
   if (output.type === 'error') return { error: String(output.error) };
   kijiPreparedCode = output.preprocessed_player;
   return kijiUse(output.preprocessed_player);
@@ -96,10 +109,15 @@ function kijiAsk(fn, args) {
 ''';
 
 class WebViewEjsSolver implements JsChallengeSolver {
-  WebViewEjsSolver({Future<Directory> Function()? directory})
-    : _directory = directory ?? getApplicationSupportDirectory;
+  WebViewEjsSolver({Future<Directory> Function()? directory, SolverUpdates? updates})
+    : _directory = directory ?? getApplicationSupportDirectory,
+      _updates = updates ?? SolverUpdates.instance;
 
   final Future<Directory> Function() _directory;
+  final SolverUpdates _updates;
+
+  /// El solver cargado en la WebView abierta (el incluido o uno bajado y firmado).
+  SolverScripts? _scripts;
   HeadlessInAppWebView? _webView;
   InAppWebViewController? _controller;
   Completer<InAppWebViewController>? _starting;
@@ -128,6 +146,7 @@ class WebViewEjsSolver implements JsChallengeSolver {
     _controller = null;
     _starting = null;
     _preparedHash = null;
+    _scripts = null;
     try {
       await webView.dispose().timeout(const Duration(seconds: 5));
       debugPrint('=== YTM solver: WebView cerrada ($why) ===');
@@ -206,6 +225,21 @@ class WebViewEjsSolver implements JsChallengeSolver {
         _controller = null;
         _starting = null;
         await WebViewHost.instance.renew('el solver no respondía');
+      } else {
+        final used = _scripts;
+        if (used != null && used.remote) {
+          // El solver bajado no sirvió: se vuelve al incluido desde el próximo pedido.
+          _updates.distrust(used);
+          await _closeIdle('el solver bajado falló');
+        } else if (used != null) {
+          // El incluido falló (YouTube cambió algo): se pregunta enseguida si el repo ya tiene
+          // uno nuevo y firmado; si llega, se usa desde el próximo pedido.
+          unawaited(
+            _updates.refresh(force: true).then((got) {
+              if (got) _queue = _queue.then((_) => _closeIdle('hay un solver nuevo'));
+            }),
+          );
+        }
       }
       return ChallengeAnswers(error: 'El solver falló: ${'$error'.split('\n').first}');
     }
@@ -218,16 +252,16 @@ class WebViewEjsSolver implements JsChallengeSolver {
     if (starting != null) return starting.future;
     final completer = _starting = Completer<InAppWebViewController>();
     try {
-      final scripts = [
-        for (final file in ['yt.solver.lib.js', 'yt.solver.core.js'])
-          await rootBundle.loadString('assets/solver/$file'),
-      ];
+      // El incluido en la app o uno más nuevo bajado del repo oficial (con la firma comprobada).
+      final solver = _scripts = await _updates.current();
+      // De paso, se pregunta si hay uno nuevo (como mucho cada 12 h; sirve desde la próxima WebView).
+      unawaited(_updates.refresh());
       // Los scripts van dentro de etiquetas <script>: se evita que un
       // "</script>" del texto corte la página.
       String tag(String code) => '<script>${code.replaceAll('</script', r'<\/script')}</script>';
       // yt.solver.lib.js deja meriyah y astring dentro de "lib"; el núcleo
-      // los espera como variables globales. Todo eso va al worker.
-      final worker = [scripts[0], _workerBridge, scripts[1], _workerFunctions].join('\n');
+      // los toma de ahí (ver _workerBridge). Todo eso va al worker.
+      final worker = [solver.lib, _workerBridge, solver.core, _workerFunctions].join('\n');
       final html =
           '<!DOCTYPE html><html><head><meta charset="utf-8">'
           '<script type="text/plain" id="kiji-worker">${worker.replaceAll('</script', r'<\/script')}</script>'
@@ -289,7 +323,8 @@ class WebViewEjsSolver implements JsChallengeSolver {
     try {
       final folder = Directory(p.join((await _directory()).path, 'player_js'));
       await folder.create(recursive: true);
-      cache = File(p.join(folder.path, '$hash.ejs.js'));
+      // Con la marca del solver: si cambia (incluido o bajado), no se reusa el preprocesado viejo.
+      cache = File(p.join(folder.path, '$hash-${_scripts?.tag ?? 'b0'}.ejs.js'));
       if (await cache.exists()) {
         final value = await _call(controller, 'kijiUse', [await cache.readAsString()]);
         if (value['n'] == true) {

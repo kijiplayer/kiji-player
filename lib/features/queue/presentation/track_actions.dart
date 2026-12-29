@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../audio_quality/presentation/track_info_screen.dart';
 import '../../../models/track.dart';
 import '../../../providers/downloads_provider.dart';
 import '../../../providers/playback_provider.dart';
@@ -15,6 +16,7 @@ import '../../local_library/presentation/tag_editor_sheet.dart';
 import '../../share_cards/now_playing_card.dart' show showShareCardScreen;
 import '../../../widgets/global_mini_player.dart' show kijiNavigatorKey;
 import '../../customize/presentation/customize_sheets.dart';
+import '../../favorites/favorites.dart';
 import '../../playback_extras/data/share_track.dart';
 import '../../playlists/presentation/playlist_screens.dart';
 import '../../sleep_timer/sleep_timer_provider.dart';
@@ -23,10 +25,17 @@ import '../../customize/presentation/track_text.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/widgets/nocturne/kiji_sheet.dart';
 import '../../../store_flavor.dart';
+import '../../../theme/kiji_tokens.dart';
 
 /// Menú de una canción (mantener presionado en el celular, clic derecho en la
 /// PC): "Reproducir a continuación" y "Agregar a la cola".
-Future<void> showTrackActions(BuildContext context, WidgetRef ref, Track track) {
+/// [extra]: lo propio de la lista desde donde se abre («Quitar de la playlist»), arriba de todo.
+Future<void> showTrackActions(
+  BuildContext context,
+  WidgetRef ref,
+  Track track, {
+  List<({Key? key, IconData icon, String label, VoidCallback onTap})> extra = const [],
+}) {
   final messenger = ScaffoldMessenger.of(context);
   // El de la pantalla de atrás: el de la hoja deja de servir al cerrarla.
   // Si quien abrió el menú ya no existe (la barra de selección se va al soltarla), el navegador
@@ -53,6 +62,33 @@ Future<void> showTrackActions(BuildContext context, WidgetRef ref, Track track) 
             subtitle: TrackArtistText(track, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           const Divider(height: 1),
+          for (final item in extra)
+            ListTile(
+              key: item.key,
+              leading: Icon(item.icon),
+              title: Text(item.label),
+              onTap: () {
+                Navigator.pop(context);
+                item.onTap();
+              },
+            ),
+          Consumer(
+            builder: (context, ref, _) {
+              final liked = ref.watch(favoritesProvider.select((f) => f.containsKey(track.id)));
+              return ListTile(
+                key: const Key('track-action-like'),
+                leading: Icon(
+                  liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  color: liked ? KijiColors.heart : null,
+                ),
+                title: Text(liked ? tx.quitarDeMeGusta : tx.agregarAMeGusta),
+                onTap: () {
+                  ref.read(favoritesProvider.notifier).toggle(track);
+                  Navigator.pop(context);
+                },
+              );
+            },
+          ),
           ListTile(
             leading: const Icon(Icons.playlist_play_rounded),
             title: Text(tx.reproducirAContinuacion),
@@ -77,6 +113,16 @@ Future<void> showTrackActions(BuildContext context, WidgetRef ref, Track track) 
             onTap: () {
               Navigator.pop(context);
               showAddToPlaylistSheet(context, ref, [track]);
+            },
+          ),
+          // Ficha de la pista (1.0): calidad, fuente y Rayos X.
+          ListTile(
+            key: const Key('track-action-info'),
+            leading: const Icon(Icons.info_outline_rounded),
+            title: Text(tx.fichaDeLaPista),
+            onTap: () {
+              Navigator.pop(context);
+              TrackInfoScreen.open(outer(), track);
             },
           ),
           // Descargar o, si ya está, «Quitar descarga» (0.9: en el mismo lugar donde se descarga).

@@ -1,11 +1,12 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 
 import '../../theme/kiji_tokens.dart';
 import 'liquid_glass.dart';
+import 'ornament_loop.dart';
 
 /// Fondo "aurora": manchas de luz con los colores de la portada que se mueven muy despacio (una
 /// vuelta cada uno o dos minutos). Elegante y quieto a la vista; no distrae.
@@ -26,7 +27,12 @@ class AuroraBackground extends StatefulWidget {
     this.intensity = 1,
     this.fadeOut = false,
     this.glassLayer = false,
+    this.pulse,
   });
+
+  /// Tema en vivo (1.0): el latido de la música (0..1, ver `MusicPulse`). Las manchas brillan y
+  /// crecen un poco con cada golpe. null = la aurora de siempre.
+  final ValueListenable<double>? pulse;
 
   /// Dos o tres colores (los de la portada). Al cambiar, pasan de unos a otros en ~1 s.
   final List<Color> colors;
@@ -52,7 +58,8 @@ class AuroraBackground extends StatefulWidget {
 }
 
 class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(_tick);
+  // La aurora se mueve tan despacio que ~30 imágenes por segundo alcanzan; en alto rendimiento, 60 (las partículas).
+  late final SparseTicker _ticker = SparseTicker(this, _tick);
   late final AppLifecycleListener _lifecycle;
 
   /// Segundos de "tiempo de aurora": avanza solo mientras se mueve (al pausar no salta).
@@ -91,9 +98,21 @@ class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerPr
     _sync();
   }
 
+  bool _listening = false;
+  ValueListenable<double>? _heard;
+
+  void _listenPulse() {
+    if (identical(_heard, widget.pulse) && _listening) return;
+    _heard?.removeListener(_onPulse);
+    _heard = widget.pulse;
+    _heard?.addListener(_onPulse);
+    _listening = true;
+  }
+
   @override
   void didUpdateWidget(AuroraBackground old) {
     super.didUpdateWidget(old);
+    _listenPulse();
     final next = _normalized(widget.colors);
     if (!_sameColors(next, _to)) {
       _from = _current();
@@ -138,6 +157,7 @@ class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerPr
   void dispose() {
     // Primero se saca de los vidrios; recién después se suelta la imagen.
     _backdrop?.remove('aurora');
+    _heard?.removeListener(_onPulse);
     _lifecycle.dispose();
     _ticker.dispose();
     _time.dispose();
@@ -147,7 +167,17 @@ class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerPr
   }
 
   bool get _shouldRun =>
-      KijiLook.nocturne && _visible && (widget.moving || _blend < 1) && !KijiEffects.still(context);
+      KijiLook.nocturne &&
+      _visible &&
+      (widget.moving || _blend < 1 || (widget.pulse?.value ?? 0) > 0.01) &&
+      !KijiEffects.still(context);
+
+  /// Con el tema en vivo, el latido mueve la aurora aunque no avance el tiempo.
+  void _onPulse() {
+    if (!mounted) return;
+    if (!_ticker.isActive) _sync();
+  }
+
 
   void _sync() {
     if (_shouldRun && !_ticker.isActive) {
@@ -166,16 +196,16 @@ class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerPr
     _lastTick = elapsed;
     if (_blend < 1) _blend = min(1, _blend + dt / 1.1);
     if (widget.moving) _time.value += dt;
-    // La aurora se mueve tan despacio que ~30 imágenes por segundo alcanzan, también en alto
-    // rendimiento (redibujarla a cada cuadro bajaba a ~50 fps en la PC). Las partículas, sí a
-    // cada cuadro.
-    if (elapsed - _lastPaint >= const Duration(milliseconds: 33) || _blend < 1) {
+    _ticker.fps = KijiEffects.rich ? 60 : 30;
+    // En alto rendimiento la aurora se redibuja una de cada dos veces (a cada cuadro bajaba a ~50 fps en la PC); en
+    // las otras se mueven solo las partículas.
+    if (elapsed - _lastPaint >= const Duration(milliseconds: 25) || _blend < 1) {
       _lastPaint = elapsed;
       _render();
     } else if (KijiEffects.rich && widget.moving) {
       _version.value++;
     }
-    if (!widget.moving && _blend >= 1) _ticker.stop();
+    if (!widget.moving && _blend >= 1 && (widget.pulse?.value ?? 0) <= 0.01) _ticker.stop();
   }
 
   List<Color> _current() => [
@@ -214,6 +244,7 @@ class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerPr
       intensity: widget.intensity,
       background: KijiColors.background,
       fadeOut: widget.fadeOut,
+      pulse: widget.pulse?.value ?? 0,
     );
     if (rich) canvas.restore();
     final picture = recorder.endRecording();
@@ -230,6 +261,7 @@ class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
+    _listenPulse();
     // Grafito y Papel no tienen aurora: queda el fondo liso del estilo.
     if (KijiLook.flat) {
       _sync();
@@ -323,10 +355,14 @@ class _AuroraPainter extends CustomPainter {
     required double intensity,
     required Color background,
     bool fadeOut = false,
+    double pulse = 0,
   }) {
     canvas.drawRect(Offset.zero & size, Paint()..color = background);
     final side = size.longestSide;
-    final strength = (light ? 0.30 : 0.46) * intensity * (rich ? 1.15 : 1);
+    // Tema en vivo: con cada golpe, hasta un 55 % más de luz y un 10 % más grandes. El velo de
+    // abajo no cambia: los textos se leen igual.
+    final beat = pulse.clamp(0.0, 1.0);
+    final strength = (light ? 0.30 : 0.46) * intensity * (rich ? 1.15 : 1) * (1 + 0.55 * beat);
     final count = rich ? 4 : 3;
     for (var i = 0; i < count; i++) {
       final p = _paths[i];
@@ -336,7 +372,7 @@ class _AuroraPainter extends CustomPainter {
         size.height * (p.cy + p.ay * cos(t * p.sy + p.py)),
       );
       // Respira apenas: ±8 % de tamaño.
-      final radius = side * p.r * (1 + 0.08 * sin(t * (p.sx + p.sy) + i));
+      final radius = side * p.r * (1 + 0.08 * sin(t * (p.sx + p.sy) + i)) * (1 + 0.10 * beat);
       final rect = Rect.fromCircle(center: center, radius: radius);
       canvas.drawCircle(
         center,

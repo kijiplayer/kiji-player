@@ -9,6 +9,7 @@ import 'package:kiji_player/features/settings/domain/app_settings.dart';
 import 'package:kiji_player/features/style/presentation/personalize_screen.dart';
 import 'package:kiji_player/features/style/presentation/style_parts.dart';
 import 'package:kiji_player/theme/kiji_tokens.dart';
+import 'package:kiji_player/widgets/mini_player.dart';
 
 /// Contraste de WCAG 2 entre dos colores opacos.
 double contrast(Color a, Color b) {
@@ -32,6 +33,20 @@ void main() {
       };
       for (final MapEntry(key: name, value: (fg, bg)) in pairs.entries) {
         expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '${style.name}: $name');
+      }
+    }
+  });
+
+  test('El mini-reproductor se lee sobre cualquier imagen con «Liquid Glass real» (celular, 29/12)', () {
+    for (final style in KijiStyle.values) {
+      for (final theme in ['dark', 'light']) {
+        final p = KijiPalette.forStyle(style, theme: theme);
+        for (final behind in [Colors.black, Colors.white, const Color(0xFFBE328C), const Color(0xFFC8B496)]) {
+          final bg = Color.alphaBlend(p.background.withValues(alpha: miniPlayerVeil), behind);
+          for (final fg in [p.text, miniPlayerArtist(p.muted, p.text)]) {
+            expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '${style.name} $theme sobre $behind');
+          }
+        }
       }
     }
   });
@@ -125,7 +140,7 @@ void main() {
     expect(find.text('Paso 1 de 4'), findsOneWidget);
     expect(find.text('¿Cómo quieres que se vea Kiji?'), findsOneWidget);
     // La vista previa en vivo y una miniatura por estilo.
-    expect(find.byType(StylePreview), findsNWidgets(4));
+    expect(find.byType(StylePreview), findsNWidgets(1 + KijiStyle.values.length));
 
     await tester.ensureVisible(find.text('Papel'));
     await tester.tap(find.text('Papel'));

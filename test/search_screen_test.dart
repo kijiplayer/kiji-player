@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/yt_music/data/ytm_browse_parser.dart';
 import 'package:kiji_player/features/yt_music/data/ytm_client.dart';
+import 'package:kiji_player/features/recommendations/data/home_feed_provider.dart';
 import 'package:kiji_player/features/recommendations/data/search_history.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
+import 'package:kiji_player/features/yt_music/presentation/collection_screens.dart';
 import 'package:kiji_player/features/yt_music/presentation/search_screen.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -32,6 +35,15 @@ class _FakeClient extends YtMusicClient {
         YtMusicSearchResult(videoId: 'p${page}c$i', title: 'Canción $page.$i', artist: 'Grupo Inventado'),
     ], page < 3 ? '${page + 1}' : null);
   }
+
+  @override
+  void warmUp() {}
+
+  @override
+  Future<List<YtSuggestion>> suggestions(String text) async => const [];
+
+  @override
+  Future<YtTrends> trends() async => const YtTrends();
 
   @override
   Future<YtTopResult?> searchTop(String query) async => null;
@@ -59,6 +71,47 @@ class _SlowCollections extends _FakeClient {
   }
 }
 
+/// YouTube frena las búsquedas ([status]) o, con null, no hay internet.
+class _Failing extends _FakeClient {
+  _Failing(this.status);
+  final int? status;
+
+  Never _fail() {
+    final options = RequestOptions(path: '/search');
+    throw DioException(
+      requestOptions: options,
+      type: status == null ? DioExceptionType.connectionError : DioExceptionType.badResponse,
+      response: status == null ? null : Response(requestOptions: options, statusCode: status),
+    );
+  }
+
+  @override
+  Future<YtSearchPage<YtMusicSearchResult>> searchSongsPage(String q, {bool songsOnly = true, String? continuation}) async =>
+      _fail();
+  @override
+  Future<YtTopResult?> searchTop(String query) async => _fail();
+  @override
+  Future<YtSearchPage<YtCollection>> searchCollectionsPage(String q, YtCollectionKind k, {String? continuation}) async =>
+      _fail();
+}
+
+/// Apunta en qué idioma se piden los géneros.
+class _Moods extends _FakeClient {
+  final asked = <String?>[];
+
+  @override
+  Future<List<YtMood>> moods({String? language}) async {
+    asked.add(language);
+    return const [];
+  }
+
+  @override
+  Future<List<YtShelf>> moodCategory(String params, {String? language}) async {
+    asked.add(language);
+    return const [];
+  }
+}
+
 class _Settings extends SettingsNotifier {
   @override
   AppSettings build() => const AppSettings();
@@ -66,36 +119,172 @@ class _Settings extends SettingsNotifier {
   Future<void> update(AppSettings Function(AppSettings) change) async => state = change(state);
 }
 
+/// Elige qué buscar desde el botón del buscador (los chips salen recién al escribir).
+Future<void> pickKind(WidgetTester tester, String name) async {
+  await tester.tap(find.byKey(const Key('search-options')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.tap(find.byKey(Key('kind-$name')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
-  testWidgets('Recientes: se pueden dejar de guardar (se borran y no se muestran más)', (tester) async {
+  testWidgets('Mientras se escribe no dice «Sin resultados»: todavía no se buscó (QA 1.0 en Android)', (tester) async {
+    Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(_Settings.new),
+          searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
+        ],
+        child: MaterialApp(home: Scaffold(body: SearchScreen(client: _FakeClient(pageSize: 0)))),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'inv');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(tx.sinResultados), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Ya se buscó y no hay nada: ahora sí.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(tx.sinResultados), findsOneWidget);
+  });
+
+  testWidgets('En el celular: la pestaña elegida queda a la vista y el aviso largo, centrado y con margen', (tester) async {
+    tester.view
+      ..physicalSize = const Size(360, 740)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(_Settings.new),
+          searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
+        ],
+        child: MaterialApp(home: Scaffold(body: SearchScreen(client: _Failing(403)))),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'inventada');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.ensureVisible(find.text(tx.playlists));
+    await tester.pump();
+    await tester.tap(find.text(tx.playlists), warnIfMissed: false);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final chip = tester.getRect(find.widgetWithText(ChoiceChip, tx.playlists));
+    expect(chip.left, greaterThanOrEqualTo(0));
+    expect(chip.right, lessThanOrEqualTo(360));
+    final message = tester.getRect(find.text(tx.busquedaFrenada));
+    expect(message.left, greaterThanOrEqualTo(32));
+    expect(tester.widget<Text>(find.text(tx.busquedaFrenada)).textAlign, TextAlign.center);
+  });
+
+  test('Los géneros se piden en el idioma recién elegido, no en el anterior (QA 1.0 en Android)', () async {
+    setKijiLocale(const Locale('en'));
+    addTearDown(() => setKijiLocale(const Locale('es')));
+    final client = _Moods();
+    final container = ProviderContainer(
+      overrides: [settingsProvider.overrideWith(_Settings.new), ytMusicClientProvider.overrideWithValue(client)],
+    );
+    addTearDown(container.dispose);
+    container.listen(moodsProvider, (_, _) {});
+    container.listen(moodCategoryProvider('p1'), (_, _) {});
+    await container.read(settingsProvider.notifier).update((s) => s.copyWith(language: 'en'));
+    await container.pump();
+    client.asked.clear();
+    // La app aplica el idioma nuevo después (al dibujarse): acá sigue el anterior.
+    await container.read(settingsProvider.notifier).update((s) => s.copyWith(language: 'es'));
+    await container.pump();
+    expect(kijiLanguage, 'en');
+    expect(client.asked, ['es', 'es']);
+  });
+
+  for (final (status, reason) in [(403, 'YouTube frena'), (null, 'sin internet')]) {
+    testWidgets('Buscar cuando no se puede: el aviso dice lo que pasa ($reason, QA 1.0 en Android)', (tester) async {
+      Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith(_Settings.new),
+            searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
+          ],
+          child: MaterialApp(home: Scaffold(body: SearchScreen(client: _Failing(status)))),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'inventada');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text(status == null ? tx.noSePudoBuscarRevisaTu : tx.busquedaFrenada), findsOneWidget);
+    });
+  }
+
+  testWidgets('Recientes: Ocultar y Mostrar, siempre en el mismo lugar y sin borrar nada (David, 29/12)', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final dir = Directory.systemTemp.createTempSync('kiji_busquedas');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
     final c = ProviderContainer(overrides: [
       settingsProvider.overrideWith(_Settings.new),
-      searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: () async => dir.path)),
+      searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
     ]);
     addTearDown(c.dispose);
-    c.read(searchHistoryProvider.notifier).add('búsqueda inventada');
+    c.read(searchHistoryProvider.notifier)
+      ..add('búsqueda inventada')
+      ..add('otra inventada');
     await tester.pumpWidget(UncontrolledProviderScope(
       container: c,
       child: MaterialApp(home: Scaffold(body: SearchScreen(client: _FakeClient()))),
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const Key('recent-searches-toggle'));
+    expect(find.text('búsqueda inventada'), findsOneWidget);
+    final right = tester.getTopRight(toggle);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('búsqueda inventada'), findsNothing);
+    expect(find.text(tx.mostrar), findsOneWidget, reason: 'antes el botón desaparecía');
+    expect(tester.getTopRight(toggle), right, reason: 'en el mismo lugar');
+    expect(c.read(searchHistoryProvider), hasLength(2), reason: 'ocultar no borra');
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
     expect(find.text('búsqueda inventada'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('search-history-off')));
-    await tester.pump();
-    expect(find.text('búsqueda inventada'), findsNothing);
-    expect(c.read(searchHistoryProvider), isEmpty, reason: 'se borran');
-    expect(c.read(settingsProvider).searchHistoryOn, isFalse);
-
-    // Una búsqueda nueva no se guarda.
-    await tester.enterText(find.byType(TextField), 'otra búsqueda');
-    await tester.testTextInput.receiveAction(TextInputAction.search);
+    // Quitar una.
+    await tester.tap(find.byTooltip(tx.quitarBusqueda('otra inventada')));
     await tester.pumpAndSettle();
+    expect(c.read(searchHistoryProvider), ['búsqueda inventada']);
+
+    // Con el historial apagado (Privacidad, o el botón de antes): se vuelve a prender desde acá.
+    await setSearchHistoryOnFor(c, false);
+    await tester.pumpAndSettle();
+    expect(find.text('búsqueda inventada'), findsNothing);
+    expect(find.text(tx.volverAGuardarlas), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(c.read(settingsProvider).searchHistoryOn, isTrue);
+    expect(c.read(settingsProvider).recentSearchesOpen, isTrue);
+    // Prendido y todavía sin búsquedas, la tarjeta sigue ahí y se puede volver a apagar.
+    expect(find.text(tx.aquiTusBusquedas), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(c.read(settingsProvider).searchHistoryOn, isFalse);
+    expect(find.text(tx.volverAGuardarlas), findsOneWidget);
+  });
+
+  test('Con «Guardar búsquedas recientes» apagado, se borran las que hay', () async {
+    Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
+    final c = ProviderContainer(overrides: [
+      settingsProvider.overrideWith(_Settings.new),
+      searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
+    ]);
+    addTearDown(c.dispose);
+    c.read(searchHistoryProvider.notifier).add('búsqueda inventada');
+    await setSearchHistoryOnFor(c, false);
     expect(c.read(searchHistoryProvider), isEmpty);
   });
 
@@ -126,7 +315,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(home: Scaffold(body: SearchScreen(client: client))),
     ));
-    await tester.tap(find.text('Canciones'));
+    await pickKind(tester, 'songs');
     await tester.enterText(find.byType(TextField), 'algo inventado');
     await tester.pump(const Duration(milliseconds: 600)); // la espera mientras se escribe
     for (var i = 0; i < 10; i++) {
@@ -146,7 +335,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(home: Scaffold(body: SearchScreen(client: client))),
     ));
-    await tester.tap(find.text('Canciones'));
+    await pickKind(tester, 'songs');
     await tester.enterText(find.byType(TextField), 'algo inventado');
     await tester.pump(const Duration(milliseconds: 600));
     for (var i = 0; i < 10; i++) {

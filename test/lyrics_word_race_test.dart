@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kiji_player/features/lyrics/lyrics_provider.dart';
+import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:kiji_player/features/lyrics/data/lrclib_client.dart';
@@ -109,5 +112,38 @@ void main() {
     now = now.add(const Duration(minutes: 20));
     await again.search(_request);
     expect(broken.calls, 3);
+  });
+
+  test('Pasando canciones rápido solo se busca la letra de la última (QA 1.0 en Android)', () async {
+    final source = _Fake(LyricsSource.lrclib, lyrics: _byLine);
+    final container = ProviderContainer(
+      overrides: [
+        lyricsRepositoryProvider.overrideWithValue(repo([source])),
+        settingsProvider.overrideWith(() => SettingsNotifier(directory: () async => dir)),
+      ],
+    );
+    addTearDown(container.dispose);
+    LyricsRequest song(int i) =>
+        (id: 'yt-$i', title: 'Canción $i', artist: 'Grupo Inventado', album: null, durationMs: 180000, localPath: null);
+    for (var i = 0; i < 20; i++) {
+      final watching = container.listen(lyricsProvider(song(i)), (_, _) {});
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      if (i < 19) watching.close();
+    }
+    final last = await container.read(lyricsProvider(song(19)).future);
+    expect(last.isEmpty, isFalse);
+    expect(source.calls, 1);
+  });
+
+  test('Si LRCLIB frena a Kiji (429), se le deja descansar 5 minutos', () async {
+    var now = DateTime(2026, 12, 23, 12);
+    final lrclib = _Fake(LyricsSource.lrclib, fails: true);
+    final r = repo([lrclib, _Fake(LyricsSource.kugou, lyrics: _byLine)], clock: () => now);
+    await r.search(_request);
+    await r.search(_request);
+    expect(lrclib.calls, 1);
+    now = now.add(const Duration(minutes: 6));
+    await r.search(_request);
+    expect(lrclib.calls, 2);
   });
 }

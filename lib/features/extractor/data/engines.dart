@@ -16,6 +16,12 @@ abstract class ExtractionEngine {
   /// Si funciona en esta plataforma.
   bool get isSupported;
 
+  /// Si no contestó en este tiempo, el motor siguiente empieza a buscar también y gana el primero. null: se lo espera.
+  Duration? get patience => null;
+
+  /// Tope: pasado este tiempo se sigue sin él. Un motor trabado nunca deja la música cargando para siempre.
+  Duration get limit => const Duration(seconds: 90);
+
   /// [skip]: formas que ya fallaron con esta canción. [order]: orden preferido de las formas.
   Future<EngineResult> resolve(
     String videoId, {
@@ -42,6 +48,13 @@ class InnerTubeXEngine extends ExtractionEngine {
 
   @override
   bool get isSupported => !kIsWeb && Platform.isAndroid;
+
+  // Sano tarda menos de 2 s. A veces se atasca por dentro varios minutos (medido el 26/12: más de 3).
+  @override
+  Duration get patience => const Duration(seconds: 5);
+
+  @override
+  Duration get limit => const Duration(seconds: 25);
 
   @override
   Future<EngineResult> resolve(
@@ -139,6 +152,8 @@ EngineResult innerTubeXResult(String videoId, Map<String, Object?>? map) {
       headers: {for (final e in ((map['headers'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'},
       mime: map['mime'] as String?,
       kbps: map['kbps'] as int?,
+      sampleRate: map['sampleRate'] as int?,
+      loudnessDb: (map['loudnessDb'] as num?)?.toDouble(),
       expiresAt: expires == null ? null : DateTime.fromMillisecondsSinceEpoch(expires),
       contentLength: (map['contentLength'] as num?)?.toInt(),
       chunkSize: (map['chunkSize'] as num?)?.toInt(),
@@ -185,6 +200,10 @@ class KijiEngine extends ExtractionEngine {
           headers: {'User-Agent': stream.userAgent},
           contentLength: stream.contentLength,
           isHls: stream.isHls,
+          mime: stream.quality.mime,
+          kbps: stream.quality.kbps,
+          sampleRate: stream.quality.sampleRate,
+          loudnessDb: stream.quality.loudnessDb,
         ),
       );
     }

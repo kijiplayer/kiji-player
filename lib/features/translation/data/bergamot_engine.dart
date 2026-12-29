@@ -42,7 +42,13 @@ async function kijiEngine() {
   var wasm = await (await fetch('engine.wasm')).arrayBuffer();
   kijiBergamot = await new Promise(function (resolve, reject) {
     var b = loadBergamot({ INITIAL_MEMORY: 41943040, wasmBinary: wasm, print: function () {},
-      onAbort: function () { reject(new Error('No se pudo cargar el motor')); },
+      // Sin esto lo compila de forma directa, que las WebView de antes de 2023 no permiten en la página.
+      instantiateWasm: function (info, receive) {
+        WebAssembly.instantiate(wasm, info).then(function (r) { receive(r.instance, r.module); },
+          function (e) { reject(new Error('No se pudo cargar el motor: ' + e)); });
+        return {};
+      },
+      onAbort: function (why) { reject(new Error('No se pudo cargar el motor: ' + why)); },
       onRuntimeInitialized: function () { Promise.resolve().then(function () { resolve(b); }); } });
   });
   kijiService = new kijiBergamot.BlockingService({ cacheSize: 0 });

@@ -1,9 +1,10 @@
-Kiji Player is a free, open-source music player. It plays the music on your phone and, without an account, music from YouTube Music. No ads, no payments, no tracking: everything that is yours (queue, playlists, history and downloads) stays on your device.
+Kiji Player is a free, open-source music player. It plays the music on your phone, YouTube Music without an account, and your own server (Navidrome, Subsonic or WebDAV). No ads, no payments, no tracking: everything that is yours (queue, playlists, history and downloads) stays on your device.
 
 <b>Listen</b>
 <ul>
 <li>Your music files and YouTube Music, in one place, with a smooth queue, shuffle and repeat.</li>
 <li>Download songs or whole playlists to listen offline. Downloads stay inside Kiji.</li>
+<li>The Shuffle wheel and DJ Kiji, for when you can't decide. Free music in FLAC from the Internet Archive.</li>
 <li>Crossfade between songs, equalizer with per-device profiles and a sleep timer that fades out.</li>
 <li>Background playback with notification, lock screen and headphone controls.</li>
 </ul>
@@ -17,6 +18,9 @@ Kiji Player is a free, open-source music player. It plays the music on your phon
 
 <b>Yours</b>
 <ul>
+<li>Seven styles, community themes, an immersive player and widgets.</li>
+<li>Your recap by week, month or year, worked out on your device.</li>
+<li>Sync your phone with Kiji on your PC over your Wi‑Fi, encrypted, with no cloud.</li>
 <li>Playlists, smart lists, "Moments" (save a second or a passage of a song) and custom covers.</li>
 <li>Import playlists, likes and history from Echo Music, Metrolist, InnerTune or OuterTune (.backup), .m3u and CSV.</li>
 <li>Daily backup to a folder you can see, and restore with a preview.</li>

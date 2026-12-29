@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/kiji_tokens.dart';
+import 'ornament_loop.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 
@@ -30,7 +31,7 @@ class BreathingPlayButton extends StatefulWidget {
 }
 
 class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(vsync: this, duration: KijiMotion.breath);
+  late final OrnamentLoop _breath = OrnamentLoop(vsync: this, period: KijiMotion.breath, reverse: true);
 
   /// Play que se transforma en pausa.
   late final AnimationController _morph = AnimationController(
@@ -61,7 +62,7 @@ class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerPr
   @override
   void initState() {
     super.initState();
-    if (_animate) _breath.repeat(reverse: true);
+    if (_animate) _breath.repeat();
   }
 
   @override
@@ -72,10 +73,9 @@ class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerPr
       widget.reduceMotion ? _morph.value = target : _morph.animateTo(target, curve: Curves.easeInOut);
     }
     if (_animate && !_breath.isAnimating) {
-      _breath.repeat(reverse: true);
+      _breath.repeat();
     } else if (!_animate && _breath.isAnimating) {
-      _breath.stop();
-      _breath.value = 0;
+      _breath.reset();
     }
   }
 
@@ -101,22 +101,17 @@ class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerPr
             final t = Curves.easeInOut.transform(_breath.value);
             final ringScale = 1.0 + 0.12 * t;
             final ringOpacity = widget.isPlaying ? 0.35 + 0.35 * (1 - t) : 0.18;
-            final glowOpacity = (0.25 + 0.2 * t) / 0.45;
+            final glowOpacity = 0.25 + 0.2 * t;
             if (KijiLook.flat) return Center(child: child);
             return Stack(
               alignment: Alignment.center,
               children: [
-                // El brillo y el anillo se dibujan una sola vez (capas propias) y solo se escalan y
-                // atenúan: recalcular la sombra desenfocada en cada cuadro costaba tiempo de dibujo.
                 Transform.scale(
                   scale: ringScale,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Opacity(
-                        opacity: glowOpacity.clamp(0.0, 1.0),
-                        child: _RingGlow(size: size * 1.18),
-                      ),
+                      _RingGlow(size: size * 1.18, opacity: glowOpacity),
                       if (widget.breathingRing)
                         Opacity(
                           opacity: (ringOpacity / 0.7).clamp(0.0, 1.0),
@@ -130,6 +125,7 @@ class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerPr
             );
           },
           child: Semantics(
+            container: true,
             button: true,
             label: widget.isPlaying ? tx.pausar : tx.reproducir,
             child: Tooltip(
@@ -179,21 +175,21 @@ class _BreathingPlayButtonState extends State<BreathingPlayButton> with TickerPr
   }
 }
 
-/// Brillo violeta detrás del anillo (con la intensidad máxima; se atenúa con Opacity).
+/// Brillo violeta detrás del anillo. La intensidad va en el color y no en un `Opacity`: en Android (Impeller) una
+/// sombra sola ignora la opacidad de su capa, así que no respiraba, y dejaba un error por cuadro en el registro.
 class _RingGlow extends StatelessWidget {
-  const _RingGlow({required this.size});
+  const _RingGlow({required this.size, required this.opacity});
 
   final double size;
+  final double opacity;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: SizedBox.square(
-      dimension: size,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: KijiColors.violet.withValues(alpha: 0.45), blurRadius: 30, spreadRadius: 1)],
-        ),
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: KijiColors.violet.withValues(alpha: opacity), blurRadius: 30, spreadRadius: 1)],
       ),
     ),
   );

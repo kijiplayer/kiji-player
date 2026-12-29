@@ -8,6 +8,7 @@
 
 #include "app_icon.h"
 #include "media_controls.h"
+#include "spatial_audio.h"
 #include "win32_window.h"
 
 // Evento con nombre que se activa cuando Kiji dibuja su primer cuadro (lo mira otra instancia
@@ -43,6 +44,9 @@ class FlutterWindow : public Win32Window {
 
   // Ícono de la ventana a juego con el estilo (canal `kiji/icon`).
   std::unique_ptr<AppIcon> app_icon_;
+
+  // Sonido 8D (canal `kiji/spatial`).
+  std::unique_ptr<SpatialAudio> spatial_audio_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

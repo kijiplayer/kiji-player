@@ -47,5 +47,6 @@ class NoSystemMediaControls implements SystemMediaControls {
     required MediaProcessing processing,
     required Duration position,
     required Duration bufferedPosition,
+    double speed = 1,
   }) {}
 }

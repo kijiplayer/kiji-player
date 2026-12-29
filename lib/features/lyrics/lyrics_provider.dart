@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/track.dart';
@@ -31,12 +33,33 @@ LyricsRequest lyricsRequestFor(Track track) => (
 /// canción (con "Bajar la letra con las descargas", que se puede apagar): nada sale del teléfono
 /// sin que el usuario lo pida.
 final lyricsProvider = FutureProvider.autoDispose.family<Lyrics, LyricsRequest>(
-  (ref, request) => ref.watch(lyricsRepositoryProvider).get(
-        request,
-        disabled: ref.watch(settingsProvider.select((s) => s.disabledLyricsSources)),
-        order: ref.watch(settingsProvider.select((s) => s.lyricsSourceOrder)),
-      ),
+  (ref, request) {
+    final settled = Completer<bool>();
+    Timer? timer;
+    void settle(bool wanted) {
+      timer?.cancel();
+      if (!settled.isCompleted) settled.complete(wanted);
+    }
+
+    ref.onDispose(() => settle(false));
+    return ref
+        .watch(lyricsRepositoryProvider)
+        .get(
+          request,
+          disabled: ref.watch(settingsProvider.select((s) => s.disabledLyricsSources)),
+          order: ref.watch(settingsProvider.select((s) => s.lyricsSourceOrder)),
+          // Pasando canciones rápido, solo se busca la de la canción en la que se queda: preguntar por
+          // todas hacía que LRCLIB frenara a Kiji (429) y además mandaba títulos que nadie quiso ver.
+          stillWanted: () {
+            if (!settled.isCompleted) timer = Timer(lyricsSettleDelay, () => settle(true));
+            return settled.future;
+          },
+        );
+  },
 );
+
+/// Cuánto hay que quedarse en una canción para que se busque su letra en internet.
+const lyricsSettleDelay = Duration(milliseconds: 500);
 
 /// Desfase de la letra de una canción, guardado por canción.
 final lyricsOffsetProvider = FutureProvider.autoDispose.family<Duration, String>(

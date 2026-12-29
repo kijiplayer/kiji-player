@@ -40,7 +40,7 @@ void main() {
 
   testWidgets('Dos opciones claras y la IA marcada como Beta', (tester) async {
     await open(tester);
-    expect(find.text('Traducción en el teléfono'), findsOneWidget);
+    expect(find.text('Traducción en el dispositivo'), findsOneWidget);
     expect(find.text('Traducción con IA'), findsOneWidget);
     expect(find.text('BETA'), findsOneWidget);
     expect(find.text('Ajustes de traducción'), findsOneWidget);
@@ -48,7 +48,7 @@ void main() {
 
   testWidgets('"En el teléfono": un toque elige y traduce', (tester) async {
     await open(tester);
-    await tester.tap(find.text('Traducción en el teléfono'));
+    await tester.tap(find.text('Traducción en el dispositivo'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).useGemini, isFalse);
     expect(container.read(lyricsTranslationOnProvider), isTrue);

@@ -7,9 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/import/domain/imported.dart';
 
 import 'package:kiji_player/features/import/data/link_import.dart';
+import 'package:kiji_player/features/yt_music/data/ytm_client.dart';
 
 // Páginas inventadas con la misma forma que las reales (datos inventados).
-String _spotify() {
+String _spotify({int repeat = 1}) {
   final data = {
     'props': {
       'pageProps': {
@@ -18,8 +19,10 @@ String _spotify() {
             'entity': {
               'name': 'Lista Inventada',
               'trackList': [
-                {'title': 'Glass Harbor', 'subtitle': 'The Velvet Tides', 'duration': 201000},
-                {'title': 'Slow Comet', 'subtitle': 'Aurelio Fen, Mira Solenne', 'duration': 254000},
+                for (var i = 0; i < repeat; i++) ...[
+                  {'title': 'Glass Harbor', 'subtitle': 'The Velvet Tides', 'duration': 201000},
+                  {'title': 'Slow Comet', 'subtitle': 'Aurelio Fen, Mira Solenne', 'duration': 254000},
+                ],
               ],
             },
           },
@@ -92,6 +95,109 @@ class _FakePage implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Una playlist inventada de 230 canciones en tres páginas, como las manda YouTube Music. La primera trae al pie
+/// otra lista (relacionadas) con su propia marca, que no hay que seguir.
+class _FakeYouTube implements HttpClientAdapter {
+  _FakeYouTube({this.failAt});
+
+  final String? failAt;
+  final asked = <String>[];
+
+  Map<String, dynamic> _row(int n) => {
+    'musicResponsiveListItemRenderer': {
+      'playlistItemData': {'videoId': 'inventado${'$n'.padLeft(2, '0')}'},
+      'flexColumns': [
+        for (final text in ['Canción $n', 'Grupo Inventado'])
+          {
+            'musicResponsiveListItemFlexColumnRenderer': {
+              'text': {
+                'runs': [
+                  {'text': text},
+                ],
+              },
+            },
+          },
+      ],
+    },
+  };
+
+  Map<String, dynamic> _next(String token) => {
+    'continuationItemRenderer': {
+      'continuationEndpoint': {
+        'continuationCommand': {'token': token},
+      },
+    },
+  };
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    final body = options.data as Map;
+    final what = '${body['browseId'] ?? body['continuation'] ?? body['playlistId']}';
+    asked.add(what);
+    if (what == failAt) return ResponseBody.fromString('{}', 404);
+    final json = switch (what) {
+      'VLPLinventada' => {
+        'contents': {
+          'tabs': {
+            'musicResponsiveHeaderRenderer': {
+              'title': {
+                'runs': [
+                  {'text': 'Mareas Inventadas'},
+                ],
+              },
+            },
+          },
+          'secondaryContents': {
+            'sectionListRenderer': {
+              'continuations': [
+                {
+                  'nextContinuationData': {'continuation': 'relacionadas'},
+                },
+              ],
+              'contents': [
+                {
+                  'musicPlaylistShelfRenderer': {
+                    'contents': [for (var i = 0; i < 100; i++) _row(i), _next('pag-1')],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+      'pag-1' || 'pag-2' => {
+        'onResponseReceivedActions': [
+          {
+            'appendContinuationItemsAction': {
+              'continuationItems': [
+                if (what == 'pag-1') ...[for (var i = 100; i < 200; i++) _row(i), _next('pag-2')] else for (var i = 200; i < 230; i++) _row(i),
+              ],
+            },
+          },
+        ],
+      },
+      _ => {
+        'contents': {
+          'playlistPanelVideoRenderer': {
+            'videoId': 'inventadoXX',
+            'title': {
+              'runs': [
+                {'text': 'Canción de la cola'},
+              ],
+            },
+          },
+        },
+      },
+    };
+    return ResponseBody.fromString(jsonEncode(json), 200, headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    });
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 void main() {
   test('Enlace de Spotify: pide la página pública del reproductor y arma la playlist', () async {
     final fake = _FakePage(_spotify());
@@ -100,6 +206,39 @@ void main() {
     expect(fake.urls.single, 'https://open.spotify.com/embed/playlist/37i9dQZF1DXinventado');
     expect(bundle.playlists.single.name, 'Lista Inventada');
     expect(bundle.playlists.single.songs.map((s) => s.title), ['Glass Harbor', 'Slow Comet']);
+  });
+
+  // QA 1.0 en Android: una de 100 se importaba cortada a 50, sin avisar, y con el nombre «YouTube Music».
+  test('Enlace de YouTube Music: todas las páginas y el nombre de la playlist', () async {
+    final yt = _FakeYouTube();
+    final link = parsePlaylistLink('https://music.youtube.com/playlist?list=PLinventada')!;
+    final bundle = await fetchLinkBundle(link, youtube: YtMusicClient(adapter: yt));
+    expect(bundle.playlists.single.name, 'Mareas Inventadas');
+    expect(bundle.playlists.single.songs, hasLength(230));
+    expect(yt.asked, ['VLPLinventada', 'pag-1', 'pag-2']);
+  });
+
+  test('Enlace de YouTube Music: si una página falla no se da por completa', () async {
+    final link = parsePlaylistLink('https://music.youtube.com/playlist?list=PLinventada')!;
+    await expectLater(
+      fetchLinkBundle(link, youtube: YtMusicClient(adapter: _FakeYouTube(failAt: 'pag-2'))),
+      throwsA(isA<ImportFormatException>()),
+    );
+  });
+
+  test('Enlace de una «mix» (sin página propia): sale de la cola', () async {
+    final link = parsePlaylistLink('https://music.youtube.com/playlist?list=RDinventada')!;
+    final bundle = await fetchLinkBundle(link, youtube: YtMusicClient(adapter: _FakeYouTube(failAt: 'VLRDinventada')));
+    expect(bundle.playlists.single.songs.single.title, 'Canción de la cola');
+  });
+
+  test('Si la página pública puede venir cortada, se avisa (Cero Sorpresas)', () async {
+    Future<bool> cut(String url, String page) async =>
+        (await fetchLinkBundle(parsePlaylistLink(url)!, dio: Dio()..httpClientAdapter = _FakePage(page))).maybeCut;
+    const spotify = 'https://open.spotify.com/playlist/37inventada';
+    expect(await cut(spotify, _spotify()), isFalse);
+    expect(await cut(spotify, _spotify(repeat: 50)), isTrue, reason: '100 justas: puede haber más');
+    expect(await cut('https://soundcloud.com/alguien/sets/set-inventado', _soundcloud()), isTrue);
   });
 
   test('Página caída o sin canciones: un mensaje simple, nunca un error técnico', () async {
@@ -157,7 +296,9 @@ void main() {
   test('SoundCloud: las canciones completas de la página (las que solo traen id, no)', () {
     final pl = parseSoundCloudPage(_soundcloud());
     expect(pl.name, 'Set Inventado');
-    expect(pl.songs.single.title, 'Neon Rainfall');
-    expect(pl.songs.single.artist, 'kaiyo_lanterns');
+    final readable = pl.songs.where((s) => s.isUsable);
+    expect(readable.single.title, 'Neon Rainfall');
+    expect(readable.single.artist, 'kaiyo_lanterns');
+    expect(pl.songs, hasLength(2), reason: 'la que no se puede leer se cuenta, para avisar que falta');
   });
 }

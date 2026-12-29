@@ -53,6 +53,29 @@ class YtMusicSearchResult {
   final int? durationMs;
 }
 
+/// Lo que es tendencia ahora, según las listas de éxitos de YouTube Music.
+class YtTrends {
+  const YtTrends({this.artists = const [], this.songs = const []});
+
+  final List<YtCollection> artists;
+  final List<YtMusicSearchResult> songs;
+
+  static String _key(String text) => text.trim().toLowerCase();
+
+  bool isTrending(YtSuggestion suggestion) {
+    if (suggestion.collection case final c?) {
+      return c.kind == YtCollectionKind.artist && artists.any((a) => a.browseId == c.browseId);
+    }
+    if (suggestion.song case final s?) {
+      return songs.any(
+        (t) => t.videoId == s.videoId || (_key(t.title) == _key(s.title) && _key(t.artist) == _key(s.artist)),
+      );
+    }
+    final q = _key(suggestion.query ?? '');
+    return artists.any((a) => _key(a.title) == q) || songs.any((t) => _key(t.title) == q);
+  }
+}
+
 /// URL de audio lista para reproducir, con el cliente de YouTube que la
 /// entregó. El reproductor manda el mismo `User-Agent`
 /// y, si falla a mitad de canción, reintenta excluyendo ese cliente.
@@ -63,10 +86,14 @@ class YtStream {
     required this.userAgent,
     this.isHls = false,
     this.contentLength,
+    this.quality = const AudioFormatInfo(),
   });
 
   /// Tamaño del archivo de audio, si se sabe.
   final int? contentLength;
+
+  /// Formato y volumen que dijo YouTube (1.0: etiqueta de calidad y «Volumen parejo»).
+  final AudioFormatInfo quality;
 
   final String url;
   final String client;
@@ -90,6 +117,7 @@ class YtMusicClient {
     PlayerScriptSource? playerScripts,
     PoTokenProvider? poTokens,
     @visibleForTesting Dio? playerDio,
+    @visibleForTesting HttpClientAdapter? adapter,
   }) : _playerDio =
            playerDio ??
            Dio(BaseOptions(connectTimeout: const Duration(seconds: 15), receiveTimeout: const Duration(seconds: 15))),
@@ -109,7 +137,9 @@ class YtMusicClient {
           connectTimeout: const Duration(seconds: 15),
           receiveTimeout: const Duration(seconds: 15),
         ),
-      );
+      ) {
+    if (adapter != null) _dio.httpClientAdapter = adapter;
+  }
 
   /// Una sola WebView y un solo reproductor para toda la app.
   static final JsChallengeSolver sharedSolver = WebViewEjsSolver();
@@ -133,9 +163,11 @@ class YtMusicClient {
 
   // `hl`: el idioma de la app. YouTube devuelve en ese idioma los estados de ánimo, los géneros y
   // los subtítulos ("Playlist" / "Lista de reproducción"); antes iba fijo en español.
-  Map<String, dynamic> get _context => {
+  Map<String, dynamic> get _context => _contextIn(ytLanguage);
+
+  static Map<String, dynamic> _contextIn(String language) => {
     'context': {
-      'client': {'clientName': 'WEB_REMIX', 'clientVersion': '1.20260213.01.00', 'hl': ytLanguage, 'gl': 'US'},
+      'client': {'clientName': 'WEB_REMIX', 'clientVersion': '1.20260213.01.00', 'hl': language, 'gl': 'US'},
     },
   };
 
@@ -161,6 +193,27 @@ class YtMusicClient {
           .post<void>('/music/get_search_suggestions', queryParameters: {'key': _apiKey}, data: {..._context, 'input': ''})
           .then<void>((_) {}, onError: (Object error) => debugPrint('=== YTM: precalentar falló: ${error.runtimeType} ==='));
     }
+  }
+
+  /// Sugerencias mientras se escribe (anónimo; el mismo texto que ya manda la búsqueda).
+  Future<List<YtSuggestion>> suggestions(String text) async {
+    if (text.trim().isEmpty) return const [];
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/music/get_search_suggestions',
+      queryParameters: {'key': _apiKey},
+      data: {..._context, 'input': text},
+    );
+    final data = response.data;
+    return data == null ? const [] : parseSuggestions(data);
+  }
+
+  /// Lo que es tendencia ahora en YouTube Music (sus listas de éxitos, anónimo): artistas y canciones.
+  Future<YtTrends> trends() async {
+    final data = await _browse('FEmusic_charts');
+    if (data == null) return const YtTrends();
+    final charts = parseCharts(data);
+    final id = charts.trendingPlaylistId;
+    return YtTrends(artists: charts.artists, songs: id == null ? const [] : (await playlist(id)).tracks);
   }
 
   /// Busca de forma anónima. Con [songsOnly], solo canciones (sin videos).
@@ -231,11 +284,11 @@ class YtMusicClient {
     return response.data;
   }
 
-  Future<Map<String, dynamic>?> _browse(String browseId) async {
+  Future<Map<String, dynamic>?> _browse(String browseId, {String? language}) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/browse',
       queryParameters: {'key': _apiKey},
-      data: {..._context, 'browseId': browseId},
+      data: {..._contextIn(language ?? ytLanguage), 'browseId': browseId},
     );
     return response.data;
   }
@@ -354,21 +407,61 @@ class YtMusicClient {
     ];
   }
 
-  /// Pistas de una playlist de YouTube Music (sin el prefijo `VL`).
-  Future<List<YtMusicSearchResult>> playlistTracks(String playlistId) => _next({'playlistId': playlistId});
+  /// Una playlist pública de YouTube Music entera (sin el prefijo `VL`): su nombre y todas sus canciones, de a 100
+  /// por página. Si una página falla, falla todo: una lista cortada no se da por completa. Las listas sin página
+  /// propia (las «mix», `RD…`) salen de la cola del reproductor, que trae hasta 50.
+  Future<YtPlaylist> playlist(String playlistId) async {
+    Map<String, dynamic>? data;
+    try {
+      data = await _browse('VL$playlistId');
+    } on DioException catch (error) {
+      // Sin respuesta es que no hay internet; con respuesta, que esa lista no tiene página.
+      if (error.response == null) rethrow;
+      debugPrint('=== YTM: la lista no tiene página (${error.response?.statusCode}); se lee de la cola ===');
+    }
+    final name = data == null ? null : parsePlaylistName(data);
+    final tracks = <String, YtMusicSearchResult>{};
+    for (var page = 0; data != null && page < _maxPlaylistPages; page++) {
+      final part = parsePlaylistPage(data);
+      for (final t in part.items) {
+        tracks.putIfAbsent(t.videoId, () => t);
+      }
+      final token = part.continuation;
+      if (token == null || part.items.isEmpty) break;
+      data = await _browseMore(token);
+    }
+    if (tracks.isEmpty) return YtPlaylist(name, await _next({'playlistId': playlistId}));
+    return YtPlaylist(name, tracks.values.toList());
+  }
 
-  /// Géneros y estados de ánimo ("Para empezar", anónimo).
-  Future<List<YtMood>> moods() async {
-    final data = await _browse('FEmusic_moods_and_genres');
+  /// 5.000 canciones, el máximo de una playlist de YouTube.
+  static const _maxPlaylistPages = 50;
+
+  Future<Map<String, dynamic>?> _browseMore(String token) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/browse',
+      queryParameters: {'key': _apiKey, 'ctoken': token, 'continuation': token, 'type': 'next'},
+      data: {..._context, 'continuation': token},
+    );
+    return response.data;
+  }
+
+  /// Géneros y estados de ánimo ("Para empezar", anónimo), en [language] ('es' o 'en').
+  Future<List<YtMood>> moods({String? language}) async {
+    final data = await _browse('FEmusic_moods_and_genres', language: language);
     return data == null ? const [] : parseMoods(data);
   }
 
   /// Carruseles de playlists de un género o estado de ánimo.
-  Future<List<YtShelf>> moodCategory(String params) async {
+  Future<List<YtShelf>> moodCategory(String params, {String? language}) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/browse',
       queryParameters: {'key': _apiKey},
-      data: {..._context, 'browseId': 'FEmusic_moods_and_genres_category', 'params': params},
+      data: {
+        ..._contextIn(language ?? ytLanguage),
+        'browseId': 'FEmusic_moods_and_genres_category',
+        'params': params,
+      },
     );
     final data = response.data;
     return data == null ? const [] : parseMoodCategory(data);
@@ -489,6 +582,10 @@ class YtMusicClient {
   // ---------------------------------------------------------------------
 
   String? _visitorData;
+
+  /// Pruebas: un visitorData fijo, para no salir a internet a pedirlo.
+  @visibleForTesting
+  set debugVisitorData(String value) => _visitorData = value;
 
   /// Pide un `visitorData` (identificador anónimo de visitante) a la web de
   /// YouTube Music. Es público y no identifica a nadie: es lo que cualquier
@@ -614,7 +711,15 @@ class YtMusicClient {
 
     var offline = visitorData == null;
     for (final client in rested.isEmpty ? candidates : rested) {
-      final attempt = await tryClient(videoId, client, lowQuality: lowQuality);
+      // Si una forma revienta (solver, PO token, WebView), la cadena sigue con la siguiente:
+      // así la PC también cae a VISIONOS, como el teléfono.
+      StreamAttempt attempt;
+      try {
+        attempt = await tryClient(videoId, client, lowQuality: lowQuality);
+      } catch (error) {
+        debugPrint('=== YTM stream [${client.label}]: error inesperado, se sigue con la siguiente: $error ===');
+        attempt = StreamAttempt(client.label, reason: tx.laFormaFallo('$error'.split('\n').first));
+      }
       attempts?.add(attempt);
       if (attempt.ok) {
         _benchedUntil.remove(client.label);
@@ -624,6 +729,7 @@ class YtMusicClient {
           userAgent: client.userAgent,
           isHls: attempt.isHls,
           contentLength: attempt.contentLength,
+          quality: attempt.quality,
         );
       }
       if (attempt.offline) continue;
@@ -812,6 +918,7 @@ class YtMusicClient {
       url: url,
       elapsed: watch.elapsed,
       contentLength: int.tryParse('${format['contentLength']}'),
+      quality: AudioFormatInfo.fromYouTube(format, data),
     );
   }
 
@@ -884,7 +991,14 @@ class YtMusicClient {
         '=== YTM stream [${client.label}]: lista HLS lista, ${segments.length} segmentos, '
         '${duration.inSeconds} s (${watch.elapsedMilliseconds} ms) ===',
       );
-      return StreamAttempt(client.label, url: audio, isHls: true, duration: duration, elapsed: watch.elapsed);
+      return StreamAttempt(
+        client.label,
+        url: audio,
+        isHls: true,
+        duration: duration,
+        elapsed: watch.elapsed,
+        quality: AudioFormatInfo(loudnessDb: AudioFormatInfo.youTubeLoudnessDb(data)),
+      );
     } catch (error) {
       return _isOffline(error) ? fail(tx.sinConexion) : fail(tx.laListaHlsFallo('$error'.split('\n').first));
     }
@@ -976,9 +1090,13 @@ class StreamAttempt {
     this.duration,
     this.elapsed = Duration.zero,
     this.contentLength,
+    this.quality = const AudioFormatInfo(),
   });
 
   final bool isHls;
+
+  /// Formato elegido y volumen que dijo YouTube.
+  final AudioFormatInfo quality;
 
   /// Tamaño del archivo de audio, si YouTube lo dijo.
   final int? contentLength;
@@ -995,4 +1113,45 @@ class StreamAttempt {
   final Duration elapsed;
 
   bool get ok => url != null;
+}
+
+/// Lo que YouTube dice del audio elegido (1.0): para la etiqueta de calidad y «Volumen parejo». Sale de la
+/// misma respuesta del reproductor: ningún pedido de más.
+class AudioFormatInfo {
+  const AudioFormatInfo({this.mime, this.kbps, this.sampleRate, this.loudnessDb});
+
+  /// `format` es uno de `streamingData.adaptiveFormats`; `data`, la respuesta entera.
+  factory AudioFormatInfo.fromYouTube(Map format, Map data) {
+    final bitrate = (format['averageBitrate'] ?? format['bitrate']) as num?;
+    return AudioFormatInfo(
+      mime: format['mimeType'] as String?,
+      kbps: bitrate == null ? null : (bitrate / 1000).round(),
+      sampleRate: int.tryParse('${format['audioSampleRate'] ?? ''}'),
+      loudnessDb: youTubeLoudnessDb(data, format),
+    );
+  }
+
+  /// Cuánto más fuerte que −14 LUFS suena la canción, según YouTube. Cada forma lo dice distinto: el del
+  /// formato elegido, `audioConfig.loudnessDb` (WEB_REMIX) o el volumen absoluto
+  /// (`trackAbsoluteLoudnessLkfs`, VISIONOS y TV) menos la referencia.
+  static double? youTubeLoudnessDb(Map data, [Map? format]) {
+    double? number(Object? v) => v is num ? v.toDouble() : null;
+    final perFormat = number(format?['loudnessDb']);
+    if (perFormat != null) return perFormat;
+    final config = jsonAt(data, const ['playerConfig', 'audioConfig']);
+    if (config is! Map) return null;
+    final relative = number(config['loudnessDb']);
+    if (relative != null) return relative;
+    final absolute = number(config['trackAbsoluteLoudnessLkfs']);
+    if (absolute == null) return null;
+    return absolute - (number(config['loudnessTargetLkfs']) ?? -14);
+  }
+
+  /// `audio/webm; codecs="opus"`.
+  final String? mime;
+  final int? kbps;
+  final int? sampleRate;
+
+  /// Cuánto más fuerte que la referencia de YouTube suena la canción, en dB.
+  final double? loudnessDb;
 }

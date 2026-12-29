@@ -32,9 +32,17 @@ const backedUpFiles = [
   'streaks.json',
   // Lo leído de YouTube Music (0.9). Los vínculos de cada playlist van en playlists.json.
   'yt_sync.json',
+  // Registro de escucha (1.0): Tu semana, Tu resumen y los logros.
+  'listening_stats.json',
+  // Servidores y carpetas en red (1.0), sin contraseñas: esas no salen del dispositivo.
+  'remote/servers.json',
   // Versión del formato de los datos: al restaurar una copia vieja se ponen al día.
   dataVersionFile,
 ];
+
+/// Los que las copias anteriores a la 1.0 no traen: si faltan, los de ahora se quedan (que no estén
+/// no significa que estuvieran vacíos).
+const newerFiles = {'listening_stats.json', 'remote/servers.json'};
 
 /// La lista de descargas va aparte: al restaurar no se pisa el índice (los
 /// archivos de audio no están en la copia); se ofrece volver a bajarlas.
@@ -208,7 +216,7 @@ class BackupService {
       final target = File(p.join(data.path, name));
       if (entry != null) {
         await _writeAtomically(target, entry.content as List<int>);
-      } else if (await target.exists()) {
+      } else if (!newerFiles.contains(name) && await target.exists()) {
         // En la copia no estaba: ese dato estaba de fábrica.
         await target.delete();
       }

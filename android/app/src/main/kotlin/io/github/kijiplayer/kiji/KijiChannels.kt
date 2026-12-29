@@ -1,11 +1,14 @@
 package io.github.kijiplayer.kiji
 
+import android.Manifest
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -37,10 +40,11 @@ import javax.crypto.spec.GCMParameterSpec
  * notificación (antes vivían en la actividad y ahí fallaban con MissingPluginException).
  */
 object KijiChannels {
-    /** El motor de Flutter se destruye: se sueltan los efectos de audio. */
+    /** El motor de Flutter se destruye (Kiji se cierra): se sueltan los efectos de audio y los widgets. */
     @JvmStatic
     fun unregister() {
         SoundEffects.release()
+        KijiWidgets.unregister()
     }
 
     @JvmStatic
@@ -49,6 +53,9 @@ object KijiChannels {
 
         // Ecualizador, refuerzo de bajos y reverb de "Sonido" (SoundEffects.kt).
         SoundEffects.register(messenger)
+
+        // Salida bit-perfect por un DAC USB (BitPerfect.kt).
+        BitPerfect.register(app, messenger)
 
         // Ícono a juego con el estilo (AppIcon.kt).
         AppIcon.register(app, messenger)
@@ -87,9 +94,13 @@ object KijiChannels {
                         }
                     }
                 }
-                // Carpeta pública Documentos, para la copia de seguridad.
+                // Carpeta pública Documentos, para la copia de seguridad. En Android 10 o menos hace falta el permiso
+                // de almacenamiento para escribir ahí: sin él, null, y las copias van a la carpeta de la app.
                 "documentsDir" -> result.success(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS).absolutePath
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q &&
+                        app.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+                    ) null
+                    else Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS).absolutePath
                 )
                 else -> result.notImplemented()
             }

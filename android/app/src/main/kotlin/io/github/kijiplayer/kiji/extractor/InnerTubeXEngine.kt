@@ -34,8 +34,13 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
 /**
@@ -71,6 +76,39 @@ class InnerTubeXEngine(context: Context) {
     if (event.level == InnerTubeLogLevel.DEBUG) return@InnerTubeLogger
     val details = if (event.details.isEmpty()) "" else event.details.entries.joinToString(prefix = " [", postfix = "]") { "${it.key}=${it.value}" }
     Log.i(TAG, "ITX ${event.tag}: ${event.message}$details")
+    // VISIONOS no pide cuenta ni token: si YouTube la rechaza, lo que no le sirve es la sesión anónima.
+    if (event.message.startsWith("player request failed") && "${event.details["client"]}" == "VISIONOS" &&
+      "${event.details["exceptionType"]}" == "InnerTubeHttpException"
+    ) {
+      rejections.tryEmit(Unit)
+    }
+  }
+
+  private class SessionRejected : Exception()
+
+  private val rejections = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+  @Volatile private var renewedAt = -RENEW_EVERY_MS
+
+  /**
+   * YouTube a veces rechaza todo lo que se pide con cierta sesión anónima (visitorData). InnerTubeX no pide otra: prueba las
+   * formas lentas una por una, y tardaba minutos (26/12/2026). Aquí se corta, se pide una nueva y se intenta otra vez.
+   */
+  private suspend fun <T> renewingSession(block: suspend () -> T): T {
+    if (SystemClock.elapsedRealtime() - renewedAt < RENEW_EVERY_MS) return block()
+    return try {
+      coroutineScope {
+        val watch = launch(start = CoroutineStart.UNDISPATCHED) {
+          rejections.first()
+          throw SessionRejected()
+        }
+        block().also { watch.cancel() }
+      }
+    } catch (_: SessionRejected) {
+      Log.w(TAG, "YouTube rechazó la sesión anónima; se pide otra")
+      renewedAt = SystemClock.elapsedRealtime()
+      innerTube.visitorData = null
+      block()
+    }
   }
 
   /**
@@ -143,12 +181,12 @@ class InnerTubeXEngine(context: Context) {
 
   /**
    * Busca el audio de [videoId]. Devuelve un mapa para Dart: si salió bien, `url`, `headers`,
-   * `mime`, `kbps`, `client`, `profileId`, `expiresAtMs`, `contentLength`, `chunkSize` y `isHls`;
+   * `mime`, `kbps`, `sampleRate`, `loudnessDb`, `client`, `profileId`, `expiresAtMs`, `contentLength`, `chunkSize` y `isHls`;
    * si no, `error` con `kind` = `content` (la canción) o `form` (la forma) y `reason`.
    */
   suspend fun extract(videoId: String, quality: String, skip: Set<String>, onlyProfile: String? = null): Map<String, Any?> {
     return try {
-      val stream =
+      val stream = renewingSession {
         extractor.extract(
           videoId = videoId,
           // SABR todavía no (just_audio no lo entiende); HLS sí; rangos acotados sí (la fuente de Kiji pide por pedazos).
@@ -159,7 +197,8 @@ class InnerTubeXEngine(context: Context) {
           excludedClients = excludedFor(videoId) + skip + RETIRED_PROFILES,
           audioQuality = if (quality == "low") AudioQuality.LOW else AudioQuality.AUTO,
           clientPlaybackNonce = generateClientPlaybackNonce(),
-        ) ?: return mapOf("error" to "form", "reason" to "no_stream", "message" to "Ninguna forma de InnerTubeX dio audio")
+        )
+      } ?: return mapOf("error" to "form", "reason" to "no_stream", "message" to "Ninguna forma de InnerTubeX dio audio")
       if (stream.sabrBootstrap != null) {
         return mapOf("error" to "form", "reason" to "sabr_only", "message" to "Solo ofrece SABR")
       }
@@ -172,6 +211,9 @@ class InnerTubeXEngine(context: Context) {
         "headers" to stream.headers,
         "mime" to if (stream.codecs.isNullOrBlank()) mime else "$mime; codecs=\"${stream.codecs}\"",
         "kbps" to (stream.bitrate ?: 0) / 1000,
+        "sampleRate" to stream.sampleRate,
+        // Para «Volumen parejo»: cuánto más fuerte que −14 LUFS. Si solo viene el volumen absoluto, se le resta eso.
+        "loudnessDb" to (stream.loudnessDb ?: stream.perceptualLoudnessDb?.plus(14)),
         "client" to stream.clientName,
         "profileId" to stream.profileId,
         "expiresAtMs" to stream.expiresAt?.toEpochMilliseconds(),
@@ -216,6 +258,9 @@ class InnerTubeXEngine(context: Context) {
       "https://raw.githubusercontent.com/ZemerTeam/zemer-cipher/master/library/src/main/assets/player_configs.json"
     private const val EXCLUDE_MS = 10 * 60 * 1000L
     private const val MAX_REMEMBERED = 64
+
+    /** Cada cuánto se puede pedir otra sesión anónima: si la nueva tampoco sirve, el problema es otro. */
+    private const val RENEW_EVERY_MS = 60_000L
 
     /** Errores del CONTENIDO (marcan la canción, nunca la forma). */
     private val CONTENT_REASONS =

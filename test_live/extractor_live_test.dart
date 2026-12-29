@@ -8,6 +8,7 @@
 //
 // Deja un resumen en build/extractor_live.md y el resultado en build/extractor_live.json:
 //   "ok"      la búsqueda y el audio andan;
+//   "aviso"   el audio anda y solo falla la búsqueda (YouTube la frena en una IP que buscó mucho);
 //   "bloqueo" la búsqueda anda y el audio falla SOLO con "confirma que no eres un bot": YouTube
 //             bloquea esa IP (pasa con los servidores de GitHub), no es una rotura de Kiji;
 //   "falla"   cualquier otra cosa (versión vieja, 403, corte al minuto, búsqueda rota…).

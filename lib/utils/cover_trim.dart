@@ -7,9 +7,12 @@ import 'package:image/image.dart' as img;
 /// veces de un color liso) arriba y abajo. Se recortan las franjas de un solo color de los cuatro
 /// lados, también si vienen una dentro de otra (negro dentro de lila). Si no hay franjas, o si la
 /// imagen es casi toda de un color, no se toca nada (devuelve null).
+///
+/// Una portada cuadrada nunca se recorta (1.0): es la oficial, y su fondo liso es parte del diseño. Recortada
+/// dejaba de ser cuadrada y al llenar el cuadro se veía borrosa y con otro encuadre.
 Uint8List? trimFlatBorders(Uint8List bytes) {
   final decoded = img.decodeImage(bytes);
-  if (decoded == null) return null;
+  if (decoded == null || isSquareCover(decoded.width, decoded.height)) return null;
   var left = 0, top = 0, right = decoded.width, bottom = decoded.height;
 
   // ¿La fila (o columna) es casi toda del color del borde?
@@ -56,13 +59,28 @@ Uint8List? trimFlatBorders(Uint8List bytes) {
   // Nada que recortar (menos de un 2 % por lado) o casi toda lisa: se deja como estaba.
   final trimmed = 1 - (width * height) / (decoded.width * decoded.height);
   if (trimmed < 0.04) return null;
-  if (width < decoded.width * 0.3 || height < decoded.height * 0.3) return null;
+  if (width < decoded.width * 0.5 || height < decoded.height * 0.5) return null;
   final cropped = img.copyCrop(decoded, x: left, y: top, width: width, height: height);
   return Uint8List.fromList(img.encodeJpg(cropped, quality: 92));
 }
 
 bool _close(img.Pixel a, img.Pixel b) =>
     (a.r - b.r).abs() <= 18 && (a.g - b.g).abs() <= 18 && (a.b - b.b).abs() <= 18;
+
+/// ¿Es la portada oficial (cuadrada)? Con hasta 1 % de diferencia entre los lados.
+bool isSquareCover(int width, int height) => (width - height).abs() <= (width > height ? width : height) * 0.01;
+
+/// Ancho y alto de la imagen guardada en [path], leyendo solo su encabezado. null si no se puede.
+Future<(int, int)?> coverFileSize(String path) async {
+  try {
+    final bytes = await File(path).readAsBytes();
+    final info = img.findDecoderForData(bytes)?.startDecode(bytes);
+    return info == null ? null : (info.width, info.height);
+  } catch (error) {
+    debugPrint('=== PORTADAS: no se pudo medir una portada (${error.runtimeType}) ===');
+    return null;
+  }
+}
 
 /// Recorta las franjas de la portada guardada en [path] (en otro hilo). true si la cambió.
 Future<bool> trimCoverFile(String path) async {

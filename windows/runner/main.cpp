@@ -44,7 +44,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // Una sola Kiji a la vez. Si ya hay una que dibujó su primer cuadro, se trae al frente y esta
   // termina. Si la otra quedó trabada antes de dibujar (pasaba: proceso invisible de 150-190 MB),
   // se cierra y esta arranca normalmente.
-  HANDLE instance_mutex = ::CreateMutexW(nullptr, FALSE, L"Local\\KijiPlayer.Instancia");
+  // KIJI_PRUEBAS=1 (solo las pruebas de integration_test, con sus datos en una carpeta temporal): convive
+  // con la Kiji de siempre, sin traerla al frente ni cerrarla.
+  const bool testing = ::GetEnvironmentVariableW(L"KIJI_PRUEBAS", nullptr, 0) > 0;
+  HANDLE instance_mutex = testing ? nullptr : ::CreateMutexW(nullptr, FALSE, L"Local\\KijiPlayer.Instancia");
   if (instance_mutex && ::GetLastError() == ERROR_ALREADY_EXISTS) {
     HANDLE ready = ::OpenEventW(SYNCHRONIZE, FALSE, kFirstFrameEvent);
     const bool other_ready = ready && ::WaitForSingleObject(ready, 3000) == WAIT_OBJECT_0;

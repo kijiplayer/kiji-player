@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/theme/app_theme.dart';
 import 'package:kiji_player/theme/kiji_tokens.dart';
+import 'package:kiji_player/widgets/kiji_logo.dart';
 
 import 'style_test.dart' show contrast;
 
@@ -37,6 +38,33 @@ const _idle = <WidgetState>{};
 
 void main() {
   tearDown(() => _use(KijiStyle.nocturne, KijiPalette.nocturne));
+
+  test('el logo se distingue en todos los estilos (en Papel y Recorte era un cuadro negro)', () {
+    final looks = {
+      ..._looks,
+      for (final style in KijiStyle.values) style.name: (style, KijiPalette.forStyle(style)),
+    };
+    for (final MapEntry(key: name, value: (_, palette)) in looks.entries) {
+      final tile = kijiLogoTile(palette.violet, palette.cyan);
+      for (final bar in [palette.violet, palette.cyan]) {
+        expect(contrast(bar, tile), greaterThanOrEqualTo(2.5), reason: name);
+      }
+    }
+  });
+
+  test('botones tonales y flotantes: legibles y del color del estilo (en Papel salían verdes; en Recorte, celestes)', () {
+    for (final MapEntry(key: name, value: (style, palette)) in _looks.entries) {
+      _use(style, palette);
+      final scheme = AppTheme.darkWith().colorScheme;
+      for (final (ink, tone) in [
+        (scheme.onPrimaryContainer, scheme.primaryContainer),
+        (scheme.onSecondaryContainer, scheme.secondaryContainer),
+      ]) {
+        expect(contrast(ink, tone), greaterThanOrEqualTo(4.5), reason: name);
+        expect(tone, Color.alphaBlend(palette.violet.withValues(alpha: 0.22), palette.surface), reason: name);
+      }
+    }
+  });
 
   test('todo lo "elegido" se lee (texto 4,5:1; interruptores, radios y casillas 3:1)', () {
     for (final MapEntry(key: name, value: (style, palette)) in _looks.entries) {

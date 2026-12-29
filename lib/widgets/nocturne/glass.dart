@@ -106,7 +106,7 @@ class GlassIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
-    this.size = 44,
+    this.size = 48,
     this.label,
     this.active = false,
     this.foreground,
@@ -132,13 +132,21 @@ class GlassIconButton extends StatelessWidget {
       valueListenable: LiquidGlassPro.active,
       builder: (context, pro, _) => !pro
           ? _classic(context)
-          : Tooltip(
-              message: tooltip,
-              child: lgw.GlassIconButton(
-                icon: Icon(icon, color: active ? KijiColors.cyan : null),
-                onPressed: onPressed,
-                size: size,
-                semanticLabel: tooltip,
+          // Un solo nodo: el del paquete y el del Tooltip se leían dos veces.
+          : Semantics(
+              container: true,
+              button: true,
+              enabled: onPressed != null,
+              label: tooltip,
+              onTap: onPressed,
+              excludeSemantics: true,
+              child: Tooltip(
+                message: tooltip,
+                child: lgw.GlassIconButton(
+                  icon: Icon(icon, color: active ? KijiColors.cyan : null),
+                  onPressed: onPressed,
+                  size: size,
+                ),
               ),
             ),
     );

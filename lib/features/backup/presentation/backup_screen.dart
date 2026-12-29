@@ -19,6 +19,7 @@ import '../domain/backup_manifest.dart';
 import '../data/backup_folder.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Configuración → Copia de seguridad → "Copia de seguridad de Kiji".
 class BackupScreen extends ConsumerWidget {
@@ -36,7 +37,7 @@ class BackupScreen extends ConsumerWidget {
     final last = backup.lastBackup;
 
     return Scaffold(
-      appBar: AppBar(title: Text(tx.copiaDeSeguridad)),
+      appBar: AppBar(title: BarTitle(tx.copiaDeSeguridad)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [

@@ -1,0 +1,111 @@
+# El mecánico: después de cada prueba diaria del extractor, si el solver ya no descifra el reproductor de
+# YouTube, prueba la última versión de yt-dlp/ejs y, si funciona, abre un PR con ella SIN FIRMAR.
+# Nunca une, firma ni publica: eso lo hace una persona (docs/MANTENIMIENTO.md).
+#
+# Dos trabajos, a propósito: el que ejecuta código bajado de internet solo puede LEER el repo; el que
+# escribe la rama y el PR no ejecuta nada de lo bajado.
+#
+# Para que pueda abrir el PR: Settings → Actions → General → "Allow GitHub Actions to create and approve
+# pull requests". Sin ese permiso deja la rama lista y avisa en un issue con el enlace.
+name: Mecánico del solver
+
+on:
+  workflow_run:
+    workflows: ['Prueba diaria del extractor']
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mecanico
+  cancel-in-progress: false
+
+jobs:
+  probar:
+    name: Buscar un arreglo
+    # Solo la prueba diaria de la rama principal de este repo (nunca la de un fork).
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.head_branch == github.event.repository.default_branch && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      resultado: ${{ steps.leer.outputs.resultado }}
+      version: ${{ steps.leer.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Probar el solver y, si falla, la última versión de yt-dlp/ejs
+        run: node tool/solver_mechanic.mjs
+      - name: Resultado
+        id: leer
+        run: |
+          jq -r '"**Mecánico: \(.resultado).** \(.motivo)"' build/mecanico/resultado.json >> "$GITHUB_STEP_SUMMARY"
+          echo "resultado=$(jq -r .resultado build/mecanico/resultado.json | tr -cd 'a-z-')" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r '.version // ""' build/mecanico/resultado.json | tr -cd '0-9.')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v6
+        if: steps.leer.outputs.resultado == 'arreglo'
+        with:
+          name: candidato
+          path: build/mecanico
+          retention-days: 30
+
+  proponer:
+    name: Abrir el PR (sin firmar)
+    needs: probar
+    if: needs.probar.outputs.resultado == 'arreglo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.probar.outputs.version }}
+      BASE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v6
+        with:
+          name: candidato
+          path: ${{ runner.temp }}/candidato
+      - name: Rama y PR
+        run: |
+          rama="mecanico/solver-$VERSION"
+          titulo="Solver de YouTube: yt-dlp/ejs $VERSION (falta firmar)"
+          if git ls-remote --exit-code --heads origin "$rama" >/dev/null; then
+            echo "La rama $rama ya existe: el arreglo ya está propuesto." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Solo el candidato: ni la firma ni el solver publicado se tocan.
+          jq -e '.format == 1 and (.serial | type) == "number" and (.lib | type) == "string" and (.core | type) == "string"' \
+            "$RUNNER_TEMP/candidato/solver.json" >/dev/null
+          mkdir -p solver/candidato
+          cp "$RUNNER_TEMP/candidato/solver.json" solver/candidato/solver.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$rama"
+          git add solver/candidato/solver.json
+          git commit -m "Solver: candidato yt-dlp/ejs $VERSION, sin firmar"
+          git push origin "$rama"
+          if gh pr create --base "$BASE" --head "$rama" --title "$titulo" --body-file "$RUNNER_TEMP/candidato/pr.md"; then
+            exit 0
+          fi
+          # Sin permiso para abrir PR: un issue con el enlace para abrirlo con un clic.
+          {
+            echo "La rama está lista, pero GitHub no deja que las Actions abran PR en este repo."
+            echo
+            echo "Ábrelo aquí: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$rama?expand=1"
+            echo
+            cat "$RUNNER_TEMP/candidato/pr.md"
+          } > aviso.md
+          gh issue create --title "$titulo" --body-file aviso.md

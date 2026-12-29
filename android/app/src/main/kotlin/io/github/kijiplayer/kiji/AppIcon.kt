@@ -8,7 +8,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * "Ícono a juego con el estilo" (0.8.3): cada variante es un `activity-alias` del manifiesto con
+ * "Ícono a juego con el estilo" (0.8.3) y paquetes de íconos (1.0): cada variante es un `activity-alias` del manifiesto con
  * su ícono (mismo logo de onda, colores del estilo). Se prende uno y se apagan los demás; ".MainActivity"
  * es el de siempre. Dart lo pide solo al salir de Kiji y sin música sonando (en algunos teléfonos el
  * lanzador cierra la app un momento al cambiar el ícono).
@@ -26,6 +26,16 @@ object AppIcon {
         "ocean" to "IconOcean",
         "graphite" to "IconGraphite",
         "paper" to "IconPaper",
+        "marea" to "IconMarea",
+        "recorte" to "IconRecorte",
+        "consola" to "IconConsola",
+        "tocadiscos" to "IconTocadiscos",
+        "neon" to "IconNeon",
+        "neon_lima" to "IconNeonLima",
+        "minimal" to "IconMinimal",
+        "minimal_dark" to "IconMinimalDark",
+        "pastel" to "IconPastel",
+        "pastel_lila" to "IconPastelLila",
     )
 
     fun register(context: Context, messenger: BinaryMessenger) {

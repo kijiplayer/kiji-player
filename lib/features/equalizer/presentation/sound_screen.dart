@@ -4,6 +4,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../settings/data/settings_store.dart';
@@ -11,10 +12,13 @@ import '../../../widgets/nocturne/kiji_sheet.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/nocturne/glass.dart';
 import '../../settings/domain/app_settings.dart';
+import '../../audio_quality/domain/audio_quality.dart';
+import '../../bit_perfect/bit_perfect.dart';
 import '../data/equalizer_notifier.dart';
 import '../domain/equalizer_model.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 /// "Sonido": ecualizador, presets, bajos, velocidad y tono, reverb y mezcla entre canciones, en
 /// una sola pantalla. Se abre en un toque desde el reproductor y desde Configuración. Lo que el
@@ -54,7 +58,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
     final profile = settings.profileFor(editing);
 
     return Scaffold(
-      appBar: AppBar(title: Text(tx.sonido)),
+      appBar: AppBar(title: BarTitle(tx.sonido)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [
@@ -113,6 +117,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             _card(
               _sliderRow(
                 value: _bassDrag ?? settings.bass,
+                name: tx.refuerzoDeBajos,
                 label: '${((_bassDrag ?? settings.bass) * 100).round()} %',
                 divisions: 20,
                 onChanged: (value) {
@@ -137,8 +142,45 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
               onSelectionChanged: (selection) => _notifier.setReverb(selection.first),
             ),
           ],
+          // Sonido 8D (1.0, Android y Windows). Apagado de fábrica.
+          if (eq.capabilities.spatial)
+            _card(
+              SwitchListTile(
+                key: const Key('sound-spatial'),
+                secondary: const Icon(Icons.surround_sound_rounded),
+                title: Text(tx.sonido8d),
+                subtitle: Text(tx.sonido8dNota),
+                // Como la reverb: tocarlo enciende los efectos (antes quedaba gris, sin decir por qué).
+                value: settings.enabled && settings.spatial,
+                onChanged: _notifier.setSpatial,
+              ),
+            ),
+          if (ref.watch(bitPerfectProvider.select((s) => s.available))) _bitPerfect(),
           _title(tx.mezclaEntreCanciones),
           _crossfade(),
+          _card(
+            SwitchListTile(
+              key: const Key('sound-gapless'),
+              secondary: const Icon(Icons.linear_scale_rounded),
+              title: Text(tx.sinSilenciosEntreCanciones),
+              subtitle: Text(tx.sinSilenciosEntreCancionesNota),
+              value: ref.watch(settingsProvider.select((s) => s.gapless)),
+              onChanged: ref.watch(settingsProvider.select((s) => s.crossfadeSeconds)) > 0
+                  ? null
+                  : (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(gapless: on)),
+            ),
+          ),
+          _title(tx.volumenParejo),
+          _card(
+            SwitchListTile(
+              key: const Key('sound-normalize'),
+              secondary: const Icon(Icons.equalizer_rounded),
+              title: Text(tx.volumenParejo),
+              subtitle: Text(tx.volumenParejoNota),
+              value: ref.watch(settingsProvider.select((s) => s.normalizeVolume)),
+              onChanged: (on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(normalizeVolume: on)),
+            ),
+          ),
         ],
       ),
     );
@@ -158,6 +200,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
   Widget _sliderRow({
     required double value,
     required String label,
+    required String name,
     double min = 0,
     double max = 1,
     int? divisions,
@@ -173,6 +216,8 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             max: max,
             divisions: divisions,
             value: value.clamp(min, max),
+            // Sin esto, el lector de pantalla decía solo un porcentaje («33 %»).
+            semanticFormatterCallback: (_) => '$name: $label',
             onChanged: onChanged,
             onChangeEnd: onChangeEnd,
           ),
@@ -327,18 +372,25 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
                           height: 200,
                           child: RotatedBox(
                             quarterTurns: 3,
-                            child: Slider(
-                              min: bands.minDb,
-                              max: bands.maxDb,
-                              value: (_dragging[i] ?? gains[i]).clamp(bands.minDb, bands.maxDb),
-                              onChanged: (value) {
-                                setState(() => _dragging[i] = value);
-                                _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)), persist: false);
-                              },
-                              onChangeEnd: (value) async {
-                                await _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)));
-                                if (mounted) setState(() => _dragging.remove(i));
-                              },
+                            child: ThumbOnly(
+                              enabled: !desktop,
+                              fraction:
+                                  ((_dragging[i] ?? gains[i]).clamp(bands.minDb, bands.maxDb) - bands.minDb) /
+                                  (bands.maxDb - bands.minDb),
+                              child: Slider(
+                                min: bands.minDb,
+                                max: bands.maxDb,
+                                value: (_dragging[i] ?? gains[i]).clamp(bands.minDb, bands.maxDb),
+                                semanticFormatterCallback: (value) => '${_spokenHz(bands.centers[i])}: ${_db(value)} dB', // l10n-ignore
+                                onChanged: (value) {
+                                  setState(() => _dragging[i] = value);
+                                  _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)), persist: false);
+                                },
+                                onChangeEnd: (value) async {
+                                  await _notifier.setBand(editing, i, double.parse(value.toStringAsFixed(1)));
+                                  if (mounted) setState(() => _dragging.remove(i));
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -370,6 +422,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             min: minSpeed,
             max: maxSpeed,
             divisions: 30,
+            name: tx.velocidad,
             label: '${speed.toStringAsFixed(2)}x',
             onChanged: (value) {
               setState(() => _speedDrag = value);
@@ -386,6 +439,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             min: -maxSemitones.toDouble(),
             max: maxSemitones.toDouble(),
             divisions: maxSemitones * 2,
+            name: tx.tono,
             label: '${settings.semitones > 0 ? '+' : ''}${settings.semitones}',
             onChanged: (value) => _notifier.setSemitones(value.round()),
           ),
@@ -411,6 +465,36 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
     );
   }
 
+  /// Salida bit-perfect por un DAC USB (experimental): el interruptor y cómo está ahora.
+  Widget _bitPerfect() {
+    final dac = ref.watch(bitPerfectProvider);
+    final on = ref.watch(settingsProvider.select((s) => s.bitPerfect));
+    final rate = dac.trackRate;
+    final now = dac.device == null
+        ? tx.bitPerfectSinDac
+        : rate == null
+        ? null
+        : dac.active
+        ? tx.bitPerfectActiva(AudioQuality.formatKhz(rate), dac.device!)
+        : tx.bitPerfectNoAcepta(AudioQuality.formatKhz(rate));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _title(tx.bitPerfectTitulo),
+        _card(
+          SwitchListTile(
+            key: const Key('sound-bit-perfect'),
+            secondary: const Icon(Icons.usb_rounded),
+            title: Text(tx.bitPerfectInterruptor),
+            subtitle: Text([tx.bitPerfectNota, if (on) ?now].join('\n\n')),
+            value: on,
+            onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(bitPerfect: value)),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _crossfade() {
     final saved = ref.watch(settingsProvider.select((s) => s.crossfadeSeconds));
     final seconds = (_crossfadeDrag ?? saved.toDouble()).round();
@@ -429,6 +513,7 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
             value: seconds.toDouble(),
             max: AppSettings.maxCrossfadeSeconds.toDouble(),
             divisions: AppSettings.maxCrossfadeSeconds,
+            name: tx.mezclaEntreCanciones,
             label: seconds == 0 ? tx.no : '$seconds s',
             onChanged: (value) => setState(() => _crossfadeDrag = value),
             onChangeEnd: (value) async {
@@ -449,7 +534,46 @@ class _SoundScreenState extends ConsumerState<SoundScreen> {
 
   static String _db(double db) => '${db > 0 ? '+' : ''}${db.toStringAsFixed(1)}';
 
+  /// Para el lector de pantalla: «1 kHz», no «1.0k Hz».
+  static String _spokenHz(double hz) => hz >= 1000 ? '${(hz / 1000).round()} kHz' : '${hz.round()} Hz'; // l10n-ignore
+
   static String _hz(double hz) => hz >= 1000 ? '${(hz / 1000).toStringAsFixed(hz >= 10000 ? 0 : 1)}k' : '${hz.round()}';
+}
+
+/// Deja tocar un [Slider] solo por su botón. En el teléfono, las bandas verticales ocupan todo el ancho
+/// de una pantalla que se desplaza: al deslizar para bajar, el dedo se llevaba una banda a +15 dB.
+/// [fraction] es dónde está el botón, de 0 a 1. Con [enabled] en falso no cambia nada (con ratón).
+class ThumbOnly extends SingleChildRenderObjectWidget {
+  const ThumbOnly({super.key, required this.enabled, required this.fraction, required super.child});
+
+  final bool enabled;
+  final double fraction;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderThumbOnly(enabled, fraction);
+
+  @override
+  void updateRenderObject(BuildContext context, covariant RenderObject renderObject) => (renderObject as _RenderThumbOnly)
+    ..enabled = enabled
+    ..fraction = fraction;
+}
+
+class _RenderThumbOnly extends RenderProxyBox {
+  _RenderThumbOnly(this.enabled, this.fraction);
+
+  bool enabled;
+  double fraction;
+
+  /// Medio lado de la zona del botón (48 px en total, el mínimo cómodo para el dedo).
+  static const _reach = 24.0;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    // El Slider deja un margen de 24 px a cada lado de su línea.
+    final thumb = _reach + fraction * (size.width - _reach * 2);
+    if (enabled && (position.dx - thumb).abs() > _reach) return false;
+    return super.hitTest(result, position: position);
+  }
 }
 
 /// Pide el nombre de un preset propio. El campo es suyo: se suelta cuando el diálogo termina de

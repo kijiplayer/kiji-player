@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:kiji_player/features/customize/presentation/track_text.dart';
+import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/features/lyrics/data/screen_mode_impl.dart';
 import 'package:kiji_player/features/lyrics/domain/screen_mode.dart';
 import 'package:kiji_player/features/lyrics/presentation/lyrics_fullscreen.dart';
@@ -80,7 +82,7 @@ void main() {
   });
 
   for (final style in KijiStyle.values) {
-    for (final (mode, full) in [('normal', false), ('compact', false), ('normal', true)]) {
+    for (final (mode, full) in [('normal', false), ('compact', false), ('immersive', false), ('normal', true)]) {
       for (final size in const [Size(360, 560), Size(420, 860), Size(800, 500), Size(1440, 900)]) {
         final name = full ? 'pantalla completa' : mode;
         testWidgets('Reproductor $name en ${style.name}, ${size.width.toInt()}×${size.height.toInt()}: sin desbordes', (
@@ -102,6 +104,28 @@ void main() {
     }
   }
 
+  testWidgets('Teléfono en horizontal o ventana mínima: el play entero a la vista, en todos los modos', (tester) async {
+    for (final mode in ['normal', 'compact', 'immersive']) {
+      for (final size in const [Size(915, 412), Size(360, 560), Size(360, 640), Size(360, 760)]) {
+        await _pump(tester, size, mode: mode);
+        final play = tester.getRect(find.byType(ProgressPlayButton));
+        expect(play.bottom, lessThanOrEqualTo(size.height), reason: '$mode, $size');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
+  testWidgets('Teléfono bajo y angosto: el título se lee (antes quedaba una letra al lado de los botones)', (tester) async {
+    for (final size in const [Size(320, 560), Size(360, 640), Size(412, 660), Size(915, 412)]) {
+      await _pump(tester, size);
+      final title = tester.getRect(find.byType(TrackTitleText).first);
+      expect(title.width, greaterThan(100), reason: '$size');
+      expect(find.byTooltip(tx.agregarAPlaylist).hitTestable(), findsOneWidget, reason: '$size');
+      expect(tester.takeException(), isNull, reason: '$size');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('El menú ⋯ con el teléfono en horizontal no se desborda (se desplaza)', (tester) async {
     await _pump(tester, const Size(960, 432));
     final errors = <String>[];
@@ -115,10 +139,62 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Lo que suena desde internet no dice «Ya suena sin conexión» (QA 1.0 en Android)', (tester) async {
+    for (final (source, says) in [(TrackSource.remote, findsNothing), (TrackSource.local, findsOneWidget)]) {
+      final track = Track(
+        id: 'inventada-${source.name}',
+        title: 'Canción inventada',
+        artist: 'Grupo Inventado',
+        coverColor: const Color(0xFF3A6EA5),
+        audioUrl: '',
+        source: source,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [settingsProvider.overrideWith(() => SettingsNotifier(directory: _noDisk))],
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, ref, _) =>
+                  TextButton(onPressed: () => showPlayerMenu(context, ref, track), child: const Text('menú')),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('menú'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ya suena sin conexión'), says, reason: source.name);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('Inmersivo: el ⋯ lleva a Sonido, temporizador, momento, playlist y ficha (QA 1.0 en Android)', (
+    tester,
+  ) async {
+    for (final key in ['sound', 'timer', 'moment', 'playlist', 'info']) {
+      await _pump(tester, const Size(420, 860), mode: 'immersive');
+      await tester.tap(find.byTooltip('Más opciones'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final item = find.byKey(Key('player-menu-$key'));
+      await tester.ensureVisible(item);
+      await tester.pump();
+      await tester.tap(item);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.takeException(), isNull, reason: key);
+      expect(item, findsNothing, reason: '$key: el menú se cerró');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('Pantalla completa: desde el ⋯, las barras se esconden solas y Esc sale', (tester) async {
     final screen = _Mode();
     final container = await _pump(tester, const Size(1280, 800), screen: screen);
     await tester.tap(find.byTooltip('Más opciones'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('player-fullscreen')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('player-fullscreen')));
     await tester.pumpAndSettle();

@@ -40,6 +40,7 @@ import 'lyrics_share.dart';
 import 'lyrics_sources_sheet.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/centered_message.dart';
 
 /// Desfase que se está ajustando ahora (null = no se está ajustando).
 final _adjustingOffsetProvider = StateProvider.autoDispose<bool>((ref) => false);
@@ -72,7 +73,7 @@ class LyricsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(playbackProvider.select((p) => p.track));
     if (track == null) {
-      return Scaffold(body: Center(child: Text(tx.eligeUnaCancion)));
+      return Scaffold(body: CenteredMessage(tx.eligeUnaCancion));
     }
     final request = _requestFor(ref, track);
     final lyrics = ref.watch(lyricsProvider(request));
@@ -193,7 +194,7 @@ class LyricsScreen extends ConsumerWidget {
                             const HideWhenIdle(
                               child: Padding(
                                 padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                                child: FittedBox(fit: BoxFit.scaleDown, child: PlaybackControlsRow(compact: true)),
+                                child: FittedBox(fit: BoxFit.scaleDown, child: LyricsControlsPill()),
                               ),
                             ),
                           ],
@@ -205,7 +206,15 @@ class LyricsScreen extends ConsumerWidget {
                         return Column(
                           children: [
                             Expanded(child: column),
-                            LyricsSimplePanel(track: track, compact: true),
+                            // Pantalla muy baja o letra muy grande (pantalla dividida, 200 %): el panel entero no
+                            // dejaba lugar para la letra y se salía. Quedan solo los controles.
+                            if (box.maxHeight < 360 + MediaQuery.textScalerOf(context).scale(76))
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                                child: FittedBox(fit: BoxFit.scaleDown, child: LyricsControlsPill()),
+                              )
+                            else
+                              LyricsSimplePanel(track: track, compact: true),
                           ],
                         );
                       }
@@ -336,6 +345,7 @@ Future<void> importLrc(BuildContext context, WidgetRef ref, LyricsRequest reques
     ref.invalidate(lyricsOffsetProvider(request.id));
     if (context.mounted) _say(context, tx.letraImportada);
   } catch (error) {
+    debugPrint('=== LETRAS: el archivo elegido no sirve: ${error.runtimeType} ===');
     if (context.mounted) _say(context, tx.eseArchivoNoTieneUnaLetra);
   }
 }
@@ -1001,8 +1011,9 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // En una ventana baja o con letra grande no entra entero: se desplaza en vez de cortarse.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1087,6 +1098,23 @@ class _LyricsBackdropState extends ConsumerState<LyricsBackdrop> {
         ),
         if (widget.reactive) ReactiveGlow(track: track, accent: accent),
       ],
+    );
+  }
+}
+
+/// Los controles de la letra a pantalla completa. El fondo de la letra es oscuro en todos los estilos: con un tema
+/// claro, los botones (oscuros) van sobre una píldora clara para que se vean.
+class LyricsControlsPill extends StatelessWidget {
+  const LyricsControlsPill({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const row = PlaybackControlsRow(compact: true);
+    if (!KijiColors.palette.isLight) return row;
+    return DecoratedBox(
+      key: const Key('lyrics-controls-pill'),
+      decoration: BoxDecoration(color: KijiColors.background, borderRadius: BorderRadius.circular(KijiRadii.pill)),
+      child: const Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: row),
     );
   }
 }

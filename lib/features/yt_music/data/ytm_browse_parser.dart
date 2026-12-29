@@ -35,6 +35,14 @@ class ArtistPage {
   final String? thumbnailUrl;
 }
 
+/// Una playlist pública entera. [name]: null si YouTube no lo dice.
+class YtPlaylist {
+  const YtPlaylist(this.name, this.tracks);
+
+  final String? name;
+  final List<YtMusicSearchResult> tracks;
+}
+
 class AlbumPage {
   const AlbumPage({
     required this.title,
@@ -521,8 +529,97 @@ List<YtShelf> parseMoodCategory(Map<String, dynamic> json) {
   return shelves;
 }
 
+/// Una sugerencia de YouTube Music mientras se escribe: un texto para buscar, una canción o un artista, álbum o
+/// playlist.
+class YtSuggestion {
+  const YtSuggestion.query(String this.query) : song = null, collection = null;
+  const YtSuggestion.song(YtMusicSearchResult this.song) : query = null, collection = null;
+  const YtSuggestion.collection(YtCollection this.collection) : query = null, song = null;
+
+  final String? query;
+  final YtMusicSearchResult? song;
+  final YtCollection? collection;
+}
+
+/// Las sugerencias, en el orden de YouTube. Tolera los dos formatos que manda (una sección o un estante).
+List<YtSuggestion> parseSuggestions(Map<String, dynamic> json) {
+  final found = <YtSuggestion>[];
+  void walk(Object? n) {
+    if (n is Map) {
+      if (n['searchSuggestionRenderer'] case final Map r) {
+        final query = (jsonStringAt(r, const ['navigationEndpoint', 'searchEndpoint', 'query']) ?? '').trim();
+        final text = query.isEmpty ? _runsText(r['suggestion']).trim() : query;
+        if (text.isNotEmpty) found.add(YtSuggestion.query(text));
+        return;
+      }
+      if (n['musicResponsiveListItemRenderer'] case final Map r) {
+        for (final kind in YtCollectionKind.values) {
+          final row = parseCollectionResults({'contents': n}, kind).firstOrNull;
+          if (row != null) {
+            found.add(YtSuggestion.collection(row));
+            return;
+          }
+        }
+        // En las sugerencias, el video viene en el toque de la fila.
+        final id = jsonStringAt(r, const ['navigationEndpoint', 'watchEndpoint', 'videoId']);
+        final song = _songRows({
+          'musicResponsiveListItemRenderer': {
+            ...r,
+            if (id != null) 'playlistItemData': {'videoId': id},
+          },
+        }).firstOrNull;
+        if (song != null) found.add(YtSuggestion.song(song));
+        return;
+      }
+      n.values.forEach(walk);
+    } else if (n is List) {
+      n.forEach(walk);
+    }
+  }
+
+  walk(json['contents']);
+  return found;
+}
+
+/// Las listas de éxitos de YouTube Music (anónimo): los artistas principales y la playlist de tendencias.
+({List<YtCollection> artists, String? trendingPlaylistId}) parseCharts(Map<String, dynamic> json) => (
+  artists: parseCollectionResults(json, YtCollectionKind.artist),
+  trendingPlaylistId: parseMoodCategory(json).firstOrNull?.playlists.firstOrNull?.playlistId,
+);
+
 /// Las canciones de una página (playlist, "Me gusta" de la cuenta).
 List<YtMusicSearchResult> parseSongRows(Map<String, dynamic> json) => _songRows(json);
+
+/// El nombre de una playlist (la cabecera de su página).
+String? parsePlaylistName(Map<String, dynamic> json) {
+  final header = _firstOf(json, 'musicResponsiveHeaderRenderer') ?? _firstOf(json, 'musicDetailHeaderRenderer');
+  final name = header is Map ? _runsText(header['title']).trim() : '';
+  return name.isEmpty ? null : name;
+}
+
+/// Las canciones de una página de playlist y la marca de la siguiente. Solo del estante de la playlist: al pie
+/// puede haber otras listas (relacionadas) con su propia marca.
+YtSearchPage<YtMusicSearchResult> parsePlaylistPage(Map<String, dynamic> json) {
+  final shelf = _firstOf(json, 'musicPlaylistShelfRenderer') ?? json['onResponseReceivedActions'] ?? json['continuationContents'];
+  return shelf == null
+      ? const YtSearchPage([], null)
+      : YtSearchPage(_songRows(shelf), parseBrowseContinuation({'': shelf}));
+}
+
+/// Lo primero que haya en [root] con la clave [key].
+Object? _firstOf(Object? root, String key) {
+  if (root is Map) {
+    if (root[key] case final found?) return found;
+    for (final v in root.values) {
+      if (_firstOf(v, key) case final found?) return found;
+    }
+  } else if (root is List) {
+    for (final v in root) {
+      if (_firstOf(v, key) case final found?) return found;
+    }
+  }
+  return null;
+}
 
 /// La marca de la página siguiente de una lista larga (playlist, "Me gusta", biblioteca), en
 /// cualquiera de las dos formas que usa YouTube: `continuationItemRenderer` (la nueva) o

@@ -2,11 +2,13 @@
 // Archivos de referencia: app/src/main/kotlin/.../playback/DownloadUtil.kt y
 // ExoDownloadService.kt (descarga a almacenamiento privado, reanudable).
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../audio_quality/data/yt_audio_info_store.dart';
 import '../../extractor/data/engines.dart';
 import '../../extractor/data/stream_resolver.dart';
 import '../../extractor/domain/resolved_stream.dart';
@@ -121,6 +123,8 @@ class DownloadService {
       }
     }
     debugPrint('=== DESCARGAS: $videoId por ${stream.path} ===');
+    // Así «Volumen parejo» ya lo sabe cuando suene sin conexión, sin analizar el archivo.
+    if (stream.loudnessDb != null) unawaited(YtAudioInfoStore.instance.rememberStream(videoId, stream));
     return EstimateOutcome.ok(DownloadEstimate(
       url: url,
       extension: stream.extension,
@@ -219,20 +223,27 @@ class DownloadService {
   /// Si falla no pasa nada: la descarga vale igual.
   static const hqThumbnailSuffix = '.hq.jpg';
 
+  /// En alta calidad y con su encuadre entero (1.0). Las que terminan solo en [hqThumbnailSuffix] pudieron quedar
+  /// recortadas: ver [CoverUpgrade].
+  static const fullThumbnailSuffix = '.full$hqThumbnailSuffix';
+
   Future<String?> downloadThumbnail(String videoId, String? url) async {
-    if (url == null) return null;
-    try {
-      // ".hq": guardada en alta calidad (las de antes de la 0.8.0 eran las chicas de la búsqueda).
-      final fileName = '$videoId$hqThumbnailSuffix';
-      // En alta calidad: es la que se ve sin internet, también en el reproductor.
-      final path = await _repository.pathFor(fileName);
-      await _dio.download(fullThumbnailUrl(url), path);
-      // Sin las franjas negras (o lisas) de las miniaturas de video (0.9).
-      await trimCoverFile(path);
-      return fileName;
-    } catch (error) {
-      debugPrint('=== DESCARGAS: no se pudo bajar la portada de $videoId: $error ===');
-      return null;
+    // ".hq": guardada en alta calidad (las de antes de la 0.8.0 eran las chicas de la búsqueda).
+    final fileName = '$videoId$fullThumbnailSuffix';
+    Object? last;
+    // En alta calidad: es la que se ve sin internet, también en el reproductor.
+    for (final candidate in coverCandidates(videoId, url)) {
+      try {
+        final path = await _repository.pathFor(fileName);
+        await _dio.download(candidate, path);
+        // Sin las franjas negras (o lisas) de las miniaturas de video (0.9). Las cuadradas no se tocan.
+        await trimCoverFile(path);
+        return fileName;
+      } catch (error) {
+        last = error;
+      }
     }
+    debugPrint('=== DESCARGAS: no se pudo bajar la portada de $videoId: ${last.runtimeType} ===');
+    return null;
   }
 }

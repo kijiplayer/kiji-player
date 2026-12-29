@@ -18,8 +18,13 @@ final appIconSyncProvider = Provider<void>((ref) {
 
   String desired() {
     final s = ref.read(settingsProvider);
-    if (!s.matchIconToStyle) return defaultAppIcon;
-    return appIconFor(style: KijiStyle.parse(s.style), accent: s.accent, customAccent: s.customAccent);
+    return desiredAppIcon(
+      chosen: s.appIcon,
+      matchStyle: s.matchIconToStyle,
+      style: KijiStyle.parse(s.style),
+      accent: s.accent,
+      customAccent: s.customAccent,
+    );
   }
 
   final lifecycle = WidgetsBinding.instance.lifecycleState;
@@ -42,7 +47,7 @@ final appIconSyncProvider = Provider<void>((ref) {
   }
 
   ref.listen(
-    settingsProvider.select((s) => (s.matchIconToStyle, s.style, s.accent, s.customAccent)),
+    settingsProvider.select((s) => (s.appIcon, s.matchIconToStyle, s.style, s.accent, s.customAccent)),
     (_, _) {
       pending = desired();
       unawaited(tryApply());

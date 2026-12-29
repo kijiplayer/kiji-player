@@ -34,7 +34,15 @@ class ResolvedStream {
     this.contentLength,
     this.chunkSize,
     this.isHls = false,
+    this.sampleRate,
+    this.loudnessDb,
   });
+
+  /// Frecuencia de muestreo, si la forma la dijo (etiqueta de calidad, 1.0).
+  final int? sampleRate;
+
+  /// Volumen de la canción según YouTube, en dB sobre su referencia («Volumen parejo», 1.0).
+  final double? loudnessDb;
 
   final String videoId;
   final String url;

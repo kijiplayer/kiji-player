@@ -140,7 +140,10 @@ class _SleepTimerSheetState extends ConsumerState<_SleepTimerSheet> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
               onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(labelText: tx.otroNumeroDeMinutos, helperText: tx.de1A600),
+              decoration: InputDecoration(
+                // Entero aunque haya poco lugar (ventana mínima, letra grande).
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(tx.otroNumeroDeMinutos)),
+                helperText: tx.de1A600),
             ),
           ),
           const SizedBox(width: 12),
@@ -246,9 +249,9 @@ Future<Duration?> showExactMomentDialog(BuildContext context, Duration duration,
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  OutlinedButton(onPressed: () => move(-5), child: const Text('−5 s')),
+                  OutlinedButton(onPressed: selected > Duration.zero ? () => move(-5) : null, child: const Text('−5 s')),
                   const SizedBox(width: 12),
-                  OutlinedButton(onPressed: () => move(5), child: const Text('+5 s')),
+                  OutlinedButton(onPressed: selected < duration ? () => move(5) : null, child: const Text('+5 s')),
                 ],
               ),
             ],

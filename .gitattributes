@@ -19,3 +19,9 @@ lib/l10n/app_localizations*.dart linguist-generated
 # Código de terceros, copiado sin modificar (ver CREDITS.md).
 assets/solver/** linguist-vendored
 assets/translation/** linguist-vendored
+
+# Solver firmado (docs/SOLVER.md): los bytes no se tocan nunca (la firma Ed25519 es sobre ellos).
+solver/** -text linguist-vendored
+
+# Tienda de estilos: los temas se comprueban por su SHA-256 (catalog.json); sin cambiar finales de línea.
+themes/** -text

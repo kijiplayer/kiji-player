@@ -12,9 +12,11 @@ import 'features/desktop/desktop_window.dart';
 import 'features/dev_tools/frame_stats.dart';
 import 'features/migrations/data_migrations.dart';
 import 'features/reports/data/error_reporter.dart';
+import 'features/settings/data/settings_store.dart';
 import 'features/system_media/data/system_media_controls_factory.dart';
 import 'providers/system_media_provider.dart';
 import 'utils/app_log.dart';
+import 'utils/first_frame.dart';
 import 'utils/startup_log.dart';
 import 'features/desktop/startup_entry.dart' show KijiLaunch;
 
@@ -66,6 +68,8 @@ Future<void> main(List<String> args) async {
   // Búfer de cada reproductor de mpv: 8 MB son más de 6 minutos de audio (de fábrica son 32 MB,
   // y con la mezcla entre canciones hay dos reproductores).
   JustAudioMediaKit.bufferSize = 8 * 1024 * 1024;
+  // Sin silencios entre canciones (1.0): mpv abre la siguiente de la lista antes de que termine la actual.
+  JustAudioMediaKit.prefetchPlaylist = true;
   JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
   StartupLog.mark('media_kit registrado');
 
@@ -80,12 +84,12 @@ Future<void> main(List<String> args) async {
   if (isDevBuild || const bool.fromEnvironment('KIJI_FRAME_STATS')) FrameStats.start();
   StartupLog.mark('runApp');
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        systemMediaControlsProvider.overrideWithValue(systemMediaControls),
-      ],
-      child: const KijiApp(),
-    ),
+  final container = ProviderContainer(
+    overrides: [
+      systemMediaControlsProvider.overrideWithValue(systemMediaControls),
+    ],
   );
+  // Que no se vea el estilo de fábrica antes del elegido.
+  holdFirstFrameFor(container.read(settingsProvider.notifier).loaded);
+  runApp(UncontrolledProviderScope(container: container, child: const KijiApp()));
 }

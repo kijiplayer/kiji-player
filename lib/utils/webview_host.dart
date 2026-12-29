@@ -7,6 +7,15 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+/// Si esta plataforma tiene WebView. En Linux no (ver `packages/flutter_inappwebview_linux`): sin inicio de sesión ni
+/// traducción en el dispositivo; YouTube suena igual con los clientes que no necesitan descifrado.
+/// (`flutter test` corre en Linux en el CI: ahí se prueba la Kiji de todos, salvo que la prueba pida lo contrario.)
+bool get hasWebView =>
+    debugHasWebView ?? (!kIsWeb && (!Platform.isLinux || Platform.environment.containsKey('FLUTTER_TEST')));
+
+@visibleForTesting
+bool? debugHasWebView;
+
 /// No se pudo crear una WebView ni después de renovar el entorno. Quien la pidió lo maneja sin
 /// avisos técnicos (el solver y el PO token prueban otro camino; la traducción avisa con amabilidad).
 class WebViewUnavailable implements Exception {

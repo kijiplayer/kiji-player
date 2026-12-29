@@ -63,6 +63,7 @@ class AudioServiceControls implements SystemMediaControls {
     required MediaProcessing processing,
     required Duration position,
     required Duration bufferedPosition,
+    double speed = 1,
   }) {
     if (playing) _askNotificationPermissionOnce();
     _handler.playbackState.add(
@@ -71,6 +72,7 @@ class AudioServiceControls implements SystemMediaControls {
         processing: processing,
         position: position,
         bufferedPosition: bufferedPosition,
+        speed: speed,
       ),
     );
   }
@@ -113,6 +115,7 @@ PlaybackState kijiPlaybackState({
   required MediaProcessing processing,
   required Duration position,
   required Duration bufferedPosition,
+  double speed = 1,
 }) {
   return PlaybackState(
     controls: [
@@ -132,6 +135,7 @@ PlaybackState kijiPlaybackState({
     playing: playing,
     updatePosition: position,
     bufferedPosition: bufferedPosition,
+    speed: speed,
   );
 }
 

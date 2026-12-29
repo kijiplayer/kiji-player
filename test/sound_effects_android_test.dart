@@ -86,6 +86,54 @@ void main() {
     await engine.dispose();
   });
 
+  test('El margen va en el ecualizador si Android lo aplica ahí, y si no, en el volumen: nunca en los dos', () async {
+    // Con el margen en el volumen, Android lo aplicaba después del limitador: con bajos y ecualizador la música bajaba dos veces.
+    var own = true;
+    nativeAnswers((call) => switch (call.method) {
+      'capabilities' => {'equalizer': true, 'bass': true, 'reverb': true, 'spatial': true},
+      'bands' => {'centers': tenBands, 'minDb': -15.0, 'maxDb': 15.0},
+      'apply' => {'eq': true, 'bass': true, 'reverb': true, 'spatial': true, 'headroom': own},
+      _ => null,
+    });
+    final dir = Directory.systemTemp.createTempSync('kiji_margen');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final engine = AndroidSoundEngine();
+    final c = ProviderContainer(overrides: [
+      equalizerEngineProvider.overrideWithValue(engine),
+      audioOutputMonitorProvider.overrideWithValue(const FixedOutputMonitor()),
+      equalizerProvider.overrideWith(() => EqualizerNotifier(directory: () async => dir)),
+    ]);
+    addTearDown(c.dispose);
+    final eq = c.read(equalizerProvider.notifier);
+    c.read(equalizerProvider);
+    await eq.loaded;
+    await eq.selectPreset(AudioOutputKind.speaker, 'bass');
+    await eq.setBass(1);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(c.read(equalizerProvider).playerHeadroom, lessThan(0.6), reason: 'todavía sin sesión: el margen va en el volumen');
+
+    engine.setAudioSession(5);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final state = c.read(equalizerProvider);
+    expect(state.headroom, closeTo(0.224, 0.001));
+    expect(state.playerHeadroom, 1, reason: 'el margen ya va en el ecualizador');
+    expect(calls.lastWhere((call) => call.method == 'apply').arguments['headroomDb'], closeTo(-13, 0.01));
+
+    // Android no pudo crear el de 10 bandas (queda el del sistema): el margen vuelve al volumen.
+    own = false;
+    engine.setAudioSession(6);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(c.read(equalizerProvider).playerHeadroom, closeTo(0.224, 0.001));
+
+    own = true;
+    engine.setAudioSession(7);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(c.read(equalizerProvider).playerHeadroom, 1);
+    engine.setAudioSession(null);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(c.read(equalizerProvider).playerHeadroom, closeTo(0.224, 0.001), reason: 'sin efectos');
+  });
+
   test('Sonido marca "no disponible" sin romper los ajustes', () async {
     final engine = _UnavailableEngine();
     addTearDown(engine.controller.close);

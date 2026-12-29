@@ -75,6 +75,12 @@ class PlaylistsNotifier extends Notifier<List<Playlist>> {
 
   Playlist? byId(String id) => state.where((pl) => pl.id == id).firstOrNull;
 
+  /// Sincronización con el teléfono o la PC (1.0): las playlists ya juntadas (nunca quita ninguna).
+  void replaceFromSync(List<Playlist> merged) {
+    state = merged;
+    unawaited(_save());
+  }
+
   void _replace(Playlist updated) {
     state = [for (final pl in state) pl.id == updated.id ? updated : pl];
     unawaited(_save());

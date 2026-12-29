@@ -15,7 +15,7 @@ import '../../translation/domain/languages.dart';
 import '../data/welcome_store.dart';
 import 'kiji_notes_logo.dart';
 
-/// Bienvenida para quien recién instala Kiji (diseño Nocturne): 5 pantallas, "Saltar" en todas.
+/// Bienvenida para quien recién instala Kiji (diseño Nocturne): 6 pantallas, "Saltar" en todas.
 /// Se muestra sola una única vez (ver [WelcomeStore]); después, desde Acerca de.
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key, this.store, this.playSound = true});
@@ -42,7 +42,7 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 }
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
-  static const _pages = 5;
+  static const _pages = 6;
   final _controller = PageController();
   int _page = 0;
   late bool _muted = !widget.playSound;
@@ -105,6 +105,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       children: [
                         _HelloPage(muted: _muted, still: still),
                         const _WhatPage(),
+                        const _TryPage(),
                         const _StoryPage(),
                         const _OptionsPage(),
                         const _PrivacyPage(),
@@ -344,7 +345,28 @@ class _Card extends StatelessWidget {
   }
 }
 
-// --- 3 · La historia ---------------------------------------------------------------------------
+// --- 3 · Para empezar (lo de la 1.0) ------------------------------------------------------------
+
+class _TryPage extends StatelessWidget {
+  const _TryPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return _Page(
+      children: [
+        Text(tx.bienvenidaPrueba, style: KijiText.title(size: 30)),
+        const SizedBox(height: 8),
+        Text(tx.bienvenidaPruebaNota, style: TextStyle(color: KijiColors.muted, height: 1.4)),
+        const SizedBox(height: 20),
+        _Card(icon: Icons.casino_outlined, title: tx.bienvenidaPrueba1Titulo, text: tx.bienvenidaPrueba1Texto),
+        _Card(icon: Icons.auto_graph_rounded, title: tx.bienvenidaPrueba2Titulo, text: tx.bienvenidaPrueba2Texto),
+        _Card(icon: Icons.palette_outlined, title: tx.bienvenidaPrueba3Titulo, text: tx.bienvenidaPrueba3Texto),
+      ],
+    );
+  }
+}
+
+// --- 4 · La historia ---------------------------------------------------------------------------
 
 class _StoryPage extends StatelessWidget {
   const _StoryPage();
@@ -370,7 +392,7 @@ class _StoryPage extends StatelessWidget {
   }
 }
 
-// --- 4 · Opcional -----------------------------------------------------------------------------
+// --- 5 · Opcional -----------------------------------------------------------------------------
 
 class _OptionsPage extends ConsumerWidget {
   const _OptionsPage();
@@ -464,7 +486,7 @@ class _OptionsPage extends ConsumerWidget {
   }
 }
 
-// --- 5 · Privacidad ---------------------------------------------------------------------------
+// --- 6 · Privacidad ---------------------------------------------------------------------------
 
 class _PrivacyPage extends StatelessWidget {
   const _PrivacyPage();
@@ -533,8 +555,10 @@ class _GradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       label: label,
+      onTap: onPressed,
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(

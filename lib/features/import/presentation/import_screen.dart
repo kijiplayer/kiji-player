@@ -7,6 +7,7 @@ import '../../../providers/local_library_provider.dart';
 import '../../../theme/kiji_tokens.dart';
 import '../../../widgets/nocturne/glass.dart';
 import '../../account/data/account_store.dart';
+import '../../../utils/webview_host.dart' show hasWebView;
 import '../../account/presentation/account_screens.dart' show signInToYouTubeMusic;
 import '../../playlists/playlists_provider.dart';
 import '../../settings/data/settings_store.dart';
@@ -22,6 +23,7 @@ import '../domain/import_matcher.dart';
 import '../domain/imported.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
+import '../../../widgets/bar_title.dart';
 
 enum _Step { idle, reading, searching, preview, done }
 
@@ -198,7 +200,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Widget build(BuildContext context) {
     final history = ref.watch(importsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tx.importarYExportar)),
+      appBar: AppBar(title: BarTitle(tx.importarYExportar)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [
@@ -266,7 +268,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           ),
           // La otra forma: con la cuenta, sin pegar enlaces (opcional).
           const SizedBox(height: 12),
-          if (ref.watch(accountProvider) == null)
+          if (!hasWebView)
+            const SizedBox.shrink()
+          else if (ref.watch(accountProvider) == null)
             ListTile(
               key: const Key('import-sign-in'),
               contentPadding: EdgeInsets.zero,
@@ -311,6 +315,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                     ),
                   if (plan.bundle.playlists.length > 8)
                     Text(tx.yMas(plan.bundle.playlists.length - 8), style: TextStyle(color: KijiColors.muted)),
+                  if (plan.bundle.maybeCut) ...[
+                    const SizedBox(height: 8),
+                    Text(tx.importarPuedeFaltar(plan.bundle.source, plan.bundle.allSongs.length)),
+                  ],
                   if (plan.unresolved.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     ExpansionTile(

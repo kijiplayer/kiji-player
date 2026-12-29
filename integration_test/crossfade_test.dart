@@ -1,7 +1,7 @@
 // Mezcla real, solo PC: dos tonos de prueba como canciones locales; con la mezcla en
 // 5 s, al acercarse el final la "cola" sigue sonando mientras la segunda ya está cargada.
 // SOLO EN PC: flutter test integration_test/crossfade_test.dart -d windows
-// (los tonos de prueba se generan con ffmpeg).
+// (los tonos se arman en la propia prueba).
 
 import 'dart:io';
 
@@ -16,12 +16,14 @@ import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
 import 'package:kiji_player/providers/system_media_provider.dart';
 
-Track _tone(String name) => Track(
+import 'support/demo_app.dart';
+
+Track _tone(Directory dir, String name) => Track(
       id: 'local-$name',
       title: 'Tono $name',
       artist: 'Prueba',
       coverColor: const Color(0xFF7C5CFF),
-      audioUrl: 'test_assets/tonos/tono_$name.mp3',
+      audioUrl: (File('${dir.path}/tono_$name.wav')..writeAsBytesSync(demoTone(20, name == 'a' ? 220 : 330))).path,
       source: TrackSource.local,
       durationMs: 20000,
     );
@@ -41,7 +43,7 @@ void main() {
     await container.read(settingsProvider.notifier).update((s) => s.copyWith(crossfadeSeconds: 5, rememberQueue: false));
     final notifier = container.read(playbackProvider.notifier);
     await tester.runAsync(() async {
-      await notifier.playQueue([_tone('a'), _tone('b')]);
+      await notifier.playQueue([_tone(dir, 'a'), _tone(dir, 'b')]);
       await notifier.changeVolume(-1); // en silencio
       await Future<void>.delayed(const Duration(seconds: 1));
       await notifier.seekTo(const Duration(seconds: 11));

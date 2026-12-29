@@ -8,6 +8,10 @@ String styleName(KijiStyle style) => switch (style) {
   KijiStyle.nocturne => tx.estiloNocturne,
   KijiStyle.graphite => tx.estiloGrafito,
   KijiStyle.paper => tx.estiloPapel,
+  KijiStyle.marea => tx.estiloMarea,
+  KijiStyle.recorte => tx.estiloRecorte,
+  KijiStyle.consola => tx.estiloConsola,
+  KijiStyle.tocadiscos => tx.estiloTocadiscos,
 };
 
 /// Nombre de cada opción de "Tipografía" (las fuentes van con su nombre propio).
@@ -24,6 +28,10 @@ String _phrase(KijiStyle style) => switch (style) {
   KijiStyle.nocturne => tx.estiloNocturneFrase,
   KijiStyle.graphite => tx.estiloGrafitoFrase,
   KijiStyle.paper => tx.estiloPapelFrase,
+  KijiStyle.marea => tx.estiloMareaFrase,
+  KijiStyle.recorte => tx.estiloRecorteFrase,
+  KijiStyle.consola => tx.estiloConsolaFrase,
+  KijiStyle.tocadiscos => tx.estiloTocadiscosFrase,
 };
 
 /// Un estilo con su miniatura, para elegirlo ("Personaliza Kiji", paso 1).
@@ -53,9 +61,11 @@ class StyleCard extends StatelessWidget {
     );
     // Un solo anuncio por tarjeta: "Papel. Claro y tranquilo…".
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: '${styleName(style)}. ${_phrase(style)}',
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: KijiColors.surface,
@@ -117,12 +127,14 @@ class StylePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = this.palette ?? KijiPalette.forStyle(style);
-    final nocturne = style == KijiStyle.nocturne;
+    final nocturne = style.base == KijiStyle.nocturne;
     final titleFont = this.titleFont ?? KijiText.titleFamilyOf(style);
     final coverRadius = switch (style) {
-      KijiStyle.nocturne => 10.0,
+      KijiStyle.nocturne || KijiStyle.marea => 10.0,
+      KijiStyle.tocadiscos => 999.0, // un disco
       KijiStyle.graphite => 3.0,
-      KijiStyle.paper => 2.0,
+      KijiStyle.paper || KijiStyle.recorte => 2.0,
+      KijiStyle.consola => 0.0,
     };
     final accent = LinearGradient(colors: [palette.violet, palette.cyan]);
     return ExcludeSemantics(
@@ -135,7 +147,7 @@ class StylePreview extends StatelessWidget {
             border: Border.all(color: palette.glassBorder),
             // Nocturne: un rastro de la aurora (en la miniatura, fija). Grafito: la portada en
             // blanco y negro, desenfocada, detrás de todo.
-            gradient: switch (style) {
+            gradient: switch (style.base) {
               KijiStyle.nocturne => RadialGradient(
                 center: const Alignment(-0.4, -0.7),
                 radius: 1.1,
@@ -146,7 +158,7 @@ class StylePreview extends StatelessWidget {
                 radius: 0.9,
                 colors: [const Color(0xFF2B2B2E), palette.background],
               ),
-              KijiStyle.paper => null,
+              _ => null,
             },
           ),
           child: Padding(
@@ -170,7 +182,7 @@ class StylePreview extends StatelessWidget {
                               : DecoratedBox(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(coverRadius),
-                              gradient: switch (style) {
+                              gradient: switch (style.base) {
                                 KijiStyle.nocturne => LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
@@ -181,11 +193,11 @@ class StylePreview extends StatelessWidget {
                                   end: Alignment.bottomRight,
                                   colors: [Color(0xFF8A8A8E), Color(0xFF3A3A3E), Color(0xFF1E1E20)],
                                 ),
-                                KijiStyle.paper => null,
+                                _ => null,
                               },
-                              color: style == KijiStyle.paper ? const Color(0xFFCFC9BC) : null,
+                              color: style.base == KijiStyle.paper ? palette.waveRest : null,
                               // Grafito: una foto en blanco y negro, detrás de vidrio.
-                              border: style == KijiStyle.graphite ? Border.all(color: palette.glassBorder) : null,
+                              border: style.base == KijiStyle.graphite ? Border.all(color: palette.glassBorder) : null,
                               boxShadow: nocturne
                                   ? [BoxShadow(color: palette.violet.withValues(alpha: 0.5), blurRadius: 14)]
                                   : null,
@@ -236,7 +248,7 @@ class StylePreview extends StatelessWidget {
                       ),
                     ),
                     // Grafito: los botones de vidrio esmerilado de abajo (Letra, Cola).
-                    if (style == KijiStyle.graphite) ...[
+                    if (style.base == KijiStyle.graphite) ...[
                       SizedBox(height: w * 0.05),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,

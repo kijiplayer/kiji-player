@@ -16,6 +16,10 @@ class AppSettings {
     this.hideShortAudios = false,
     this.musicFolderChoices = const {},
     this.searchHistoryOn = true,
+    this.playlistsSort = 'recent',
+    this.shelvesSuggested = false,
+    this.libraryStyle = 'carousel',
+    this.recentSearchesOpen = true,
     this.pauseOnMute = false,
     this.resumeOnBluetooth = true,
     this.batteryAsked = false,
@@ -24,6 +28,12 @@ class AppSettings {
     this.personalized = false,
     this.playerMode = 'normal',
     this.playerButtonLabels = true,
+    this.playerLyrics = false,
+    this.normalizeVolume = false,
+    this.gapless = true,
+    this.bitPerfect = false,
+    this.musicIsland = true,
+    this.density = 'comfortable',
     this.librarySort = 'recent',
     this.libraryFilter = 'all',
     this.libraryView = 'list',
@@ -31,10 +41,12 @@ class AppSettings {
     this.phoneMusic = 'ask',
     this.libraryEntries = defaultLibraryEntries,
     this.sponsorBlock = false,
+    this.solverUpdates = true,
     this.startWithWindows = false,
     this.startupResume = true,
     this.dailyQuotes = true,
     this.realGlass = true,
+    this.liveTheme = false,
     this.streakCard = true,
     this.liquidGlassPro = false,
     this.sponsorBlockCategories = const ['music_offtopic', 'intro', 'outro'], // l10n-ignore
@@ -47,6 +59,7 @@ class AppSettings {
     this.dataSaver = false,
     this.downloadLyrics = true,
     this.matchIconToStyle = false,
+    this.appIcon = '',
     this.autoBackup = true,
     this.backupFolder,
     this.excludedFolders,
@@ -56,6 +69,8 @@ class AppSettings {
     this.geminiEnabled = false,
     this.geminiModel,
     this.checkUpdates = true,
+    this.updateChannel = 'stable',
+    this.surpriseFilters = const {},
     this.autoExtractorTests = true,
     this.ytDlpAccepted = false,
     this.saveLogs = true,
@@ -68,6 +83,7 @@ class AppSettings {
     this.accent = 'nocturne',
     this.customAccent,
     this.backgroundFile,
+    this.themeColors,
     this.backgroundKind = 'image',
     this.backgroundBlur = 12,
     this.backgroundOpacity = 0.6,
@@ -114,8 +130,9 @@ class AppSettings {
   /// Tipografía: la del estilo, una de las incluidas en la app (OFL, `assets/fonts`) o la del sistema.
   static const fonts = ['kiji', 'spacegrotesk', 'inter', 'newsreader', 'jetbrainsmono', 'system'];
 
-  /// Estilos de Kiji (ver `KijiStyle`): Nocturne (de fábrica), Grafito y Papel.
-  static const styles = ['nocturne', 'graphite', 'paper'];
+  /// Estilos de Kiji (ver `KijiStyle`): Nocturne (de fábrica), Grafito y Papel; desde la 1.0,
+  /// Marea, Recorte, Consola y Tocadiscos.
+  static const styles = ['nocturne', 'graphite', 'paper', 'marea', 'recorte', 'consola', 'tocadiscos'];
 
   /// Tamaño de la letra de las canciones.
   static const lyricsSizes = ['small', 'normal', 'large'];
@@ -152,6 +169,20 @@ class AppSettings {
   /// Guardar y mostrar las búsquedas recientes (apagado: no se guardan ni se muestran).
   final bool searchHistoryOn;
 
+  /// Orden de las playlists en la Biblioteca.
+  final String playlistsSort;
+  static const playlistsSorts = ['recent', 'name', 'count']; // l10n-ignore
+
+  /// Ya se sugirió la Estantería (una sola vez, con muchas playlists).
+  final bool shelvesSuggested;
+
+  /// Biblioteca: carrusel y lista (de fábrica) o estantería. Solo cambia cuando la persona lo elige.
+  final String libraryStyle;
+  static const libraryStyles = ['carousel', 'shelves']; // l10n-ignore
+
+  /// Buscar: la tarjeta «Recientes» abierta (Ocultar y Mostrar solo la pliegan: no borran nada).
+  final bool recentSearchesOpen;
+
   /// Reproductor: pausar si el volumen del teléfono llega a cero y
   /// seguir al subirlo (solo si fue esa la causa de la pausa).
   final bool pauseOnMute;
@@ -174,10 +205,31 @@ class AppSettings {
 
   /// Modo del reproductor: 'normal' o 'compact' (todo en menos espacio, para una ventana chica).
   final String playerMode;
-  static const playerModes = ['normal', 'compact'];
+  static const playerModes = ['normal', 'compact', 'immersive'];
 
   /// La fila de abajo del reproductor muestra el nombre de cada botón (si no, solo los íconos).
   final bool playerButtonLabels;
+
+  /// Reproductor inmersivo: la letra grande bajo la portada. Apagada hasta que la persona toca
+  /// «Letra» (la letra nunca se busca sola).
+  final bool playerLyrics;
+
+  /// «Volumen parejo» (1.0): baja las canciones más fuertes para que todas suenen parecido. Solo baja,
+  /// nunca sube (no satura). Apagado de fábrica.
+  final bool normalizeVolume;
+
+  /// Salida bit-perfect por un DAC USB (1.0, experimental, Android 14+; ver features/bit_perfect). Apagada de fábrica.
+  final bool bitPerfect;
+
+  /// «Sin silencios entre canciones» (1.0): la siguiente entra sin corte (sin mezcla entre canciones).
+  final bool gapless;
+
+  /// Isla de música (1.0): la cápsula de arriba que avisa la canción nueva.
+  final bool musicIsland;
+
+  /// Densidad de la interfaz: 'comfortable' (de fábrica) o 'compact' (filas y botones más juntos).
+  final String density;
+  static const densities = ['comfortable', 'compact'];
 
   /// Biblioteca → Canciones: el orden ('recent', 'title', 'artist', 'duration'), qué se muestra
   /// ('all', 'downloaded', 'local') y la vista de canciones y playlists ('list' o 'grid').
@@ -207,6 +259,10 @@ class AppSettings {
   /// del hash del ID del video a SponsorBlock.
   final bool sponsorBlock;
 
+  /// Bajar del repo oficial un descifrador (solver) nuevo y firmado cuando YouTube cambia (0.9.1).
+  /// Prendido de fábrica: es una descarga de GitHub sin datos del usuario.
+  final bool solverUpdates;
+
   /// PC: iniciar Kiji al encender la PC (en la bandeja, sin sonar). Apagado de fábrica.
   final bool startWithWindows;
 
@@ -219,6 +275,9 @@ class AppSettings {
   /// Vidrio líquido real (0.9): refracción con la GPU donde el dispositivo la soporta (Android con
   /// Impeller y Flutter GPU). Apagado, o si el dispositivo no puede, queda el vidrio de siempre.
   final bool realGlass;
+
+  /// Tema en vivo (1.0): el fondo (la aurora) late con la música que suena. Apagado de fábrica.
+  final bool liveTheme;
 
   /// La tarjeta de racha arriba de Inicio (0.9); se puede ocultar.
   final bool streakCard;
@@ -260,6 +319,10 @@ class AppSettings {
   /// El ícono de la app con los colores del estilo (y del acento). Apagado de fábrica.
   final bool matchIconToStyle;
 
+  /// Paquetes de íconos (1.0): el ícono elegido a mano (una variante o 'default'); vacío = ninguno
+  /// elegido (manda "Ícono a juego con el estilo").
+  final String appIcon;
+
   /// Copia de seguridad: una copia por día, automática.
   final bool autoBackup;
 
@@ -294,6 +357,13 @@ class AppSettings {
 
   /// Buscar actualizaciones en GitHub una vez por día. Se puede apagar.
   final bool checkUpdates;
+
+  /// Qué versiones se buscan (1.0): 'stable' (las finales) o 'beta' (también las pre-releases de GitHub).
+  final String updateChannel;
+  static const updateChannels = ['stable', 'beta']; // l10n-ignore
+
+  /// Los filtros de «Sorpréndeme» (1.0), como los guarda `SurpriseFilters`.
+  final Map<String, Object?> surpriseFilters;
 
   /// Pruebas automáticas del extractor con canciones de control. Se puede apagar.
   final bool autoExtractorTests;
@@ -331,6 +401,10 @@ class AppSettings {
 
   /// Fondo propio: el archivo copiado en `<datos de Kiji>/backgrounds/` (null = sin fondo propio).
   final String? backgroundFile;
+
+  /// Tema de la comunidad aplicado (1.0, `.kijitheme`): sus colores mandan sobre los del estilo
+  /// mientras el estilo sea el suyo. null = los colores de siempre.
+  final ThemeColors? themeColors;
 
   /// 'image' (también GIF) o 'video'.
   final String backgroundKind;
@@ -384,6 +458,10 @@ class AppSettings {
     bool? hideShortAudios,
     Map<String, bool>? musicFolderChoices,
     bool? searchHistoryOn,
+    String? playlistsSort,
+    bool? shelvesSuggested,
+    String? libraryStyle,
+    bool? recentSearchesOpen,
     bool? pauseOnMute,
     bool? resumeOnBluetooth,
     bool? batteryAsked,
@@ -392,6 +470,12 @@ class AppSettings {
     bool? personalized,
     String? playerMode,
     bool? playerButtonLabels,
+    bool? playerLyrics,
+    bool? normalizeVolume,
+    bool? gapless,
+    bool? bitPerfect,
+    bool? musicIsland,
+    String? density,
     String? librarySort,
     String? libraryFilter,
     String? libraryView,
@@ -399,10 +483,12 @@ class AppSettings {
     String? phoneMusic,
     List<String>? libraryEntries,
     bool? sponsorBlock,
+    bool? solverUpdates,
     bool? startWithWindows,
     bool? startupResume,
     bool? dailyQuotes,
     bool? realGlass,
+    bool? liveTheme,
     bool? streakCard,
     bool? liquidGlassPro,
     List<String>? sponsorBlockCategories,
@@ -415,6 +501,7 @@ class AppSettings {
     bool? dataSaver,
     bool? downloadLyrics,
     bool? matchIconToStyle,
+    String? appIcon,
     bool? autoBackup,
     String? backupFolder,
     bool defaultBackupFolder = false,
@@ -426,6 +513,8 @@ class AppSettings {
     bool? geminiEnabled,
     String? geminiModel,
     bool? checkUpdates,
+    String? updateChannel,
+    Map<String, Object?>? surpriseFilters,
     bool? autoExtractorTests,
     bool? ytDlpAccepted,
     bool? saveLogs,
@@ -439,6 +528,8 @@ class AppSettings {
     int? customAccent,
     String? backgroundFile,
     bool clearBackground = false,
+    ThemeColors? themeColors,
+    bool clearThemeColors = false,
     String? backgroundKind,
     double? backgroundBlur,
     double? backgroundOpacity,
@@ -462,6 +553,10 @@ class AppSettings {
         hideShortAudios: hideShortAudios ?? this.hideShortAudios,
         musicFolderChoices: musicFolderChoices ?? this.musicFolderChoices,
         searchHistoryOn: searchHistoryOn ?? this.searchHistoryOn,
+        playlistsSort: playlistsSort ?? this.playlistsSort,
+        shelvesSuggested: shelvesSuggested ?? this.shelvesSuggested,
+        libraryStyle: libraryStyle ?? this.libraryStyle,
+        recentSearchesOpen: recentSearchesOpen ?? this.recentSearchesOpen,
         pauseOnMute: pauseOnMute ?? this.pauseOnMute,
         resumeOnBluetooth: resumeOnBluetooth ?? this.resumeOnBluetooth,
         batteryAsked: batteryAsked ?? this.batteryAsked,
@@ -470,6 +565,12 @@ class AppSettings {
         personalized: personalized ?? this.personalized,
         playerMode: playerMode ?? this.playerMode,
         playerButtonLabels: playerButtonLabels ?? this.playerButtonLabels,
+        playerLyrics: playerLyrics ?? this.playerLyrics,
+        normalizeVolume: normalizeVolume ?? this.normalizeVolume,
+        gapless: gapless ?? this.gapless,
+        bitPerfect: bitPerfect ?? this.bitPerfect,
+        musicIsland: musicIsland ?? this.musicIsland,
+        density: density ?? this.density,
         librarySort: librarySort ?? this.librarySort,
         libraryFilter: libraryFilter ?? this.libraryFilter,
         libraryView: libraryView ?? this.libraryView,
@@ -477,10 +578,12 @@ class AppSettings {
         phoneMusic: phoneMusic ?? this.phoneMusic,
         libraryEntries: libraryEntries ?? this.libraryEntries,
         sponsorBlock: sponsorBlock ?? this.sponsorBlock,
+        solverUpdates: solverUpdates ?? this.solverUpdates,
         startWithWindows: startWithWindows ?? this.startWithWindows,
         startupResume: startupResume ?? this.startupResume,
         dailyQuotes: dailyQuotes ?? this.dailyQuotes,
         realGlass: realGlass ?? this.realGlass,
+        liveTheme: liveTheme ?? this.liveTheme,
         streakCard: streakCard ?? this.streakCard,
         liquidGlassPro: liquidGlassPro ?? this.liquidGlassPro,
         sponsorBlockCategories: sponsorBlockCategories ?? this.sponsorBlockCategories,
@@ -493,6 +596,7 @@ class AppSettings {
         dataSaver: dataSaver ?? this.dataSaver,
         downloadLyrics: downloadLyrics ?? this.downloadLyrics,
         matchIconToStyle: matchIconToStyle ?? this.matchIconToStyle,
+        appIcon: appIcon ?? this.appIcon,
         autoBackup: autoBackup ?? this.autoBackup,
         backupFolder: defaultBackupFolder ? null : (backupFolder ?? this.backupFolder),
         excludedFolders: defaultExcludedFolders ? null : (excludedFolders ?? this.excludedFolders),
@@ -502,6 +606,8 @@ class AppSettings {
         geminiEnabled: geminiEnabled ?? this.geminiEnabled,
         geminiModel: geminiModel ?? this.geminiModel,
         checkUpdates: checkUpdates ?? this.checkUpdates,
+        updateChannel: updateChannel ?? this.updateChannel,
+        surpriseFilters: surpriseFilters ?? this.surpriseFilters,
         autoExtractorTests: autoExtractorTests ?? this.autoExtractorTests,
         ytDlpAccepted: ytDlpAccepted ?? this.ytDlpAccepted,
         saveLogs: saveLogs ?? this.saveLogs,
@@ -514,6 +620,7 @@ class AppSettings {
         accent: accent ?? this.accent,
         customAccent: customAccent ?? this.customAccent,
         backgroundFile: clearBackground ? null : backgroundFile ?? this.backgroundFile,
+        themeColors: clearThemeColors ? null : themeColors ?? this.themeColors,
         backgroundKind: backgroundKind ?? this.backgroundKind,
         backgroundBlur: backgroundBlur ?? this.backgroundBlur,
         backgroundOpacity: backgroundOpacity ?? this.backgroundOpacity,
@@ -539,6 +646,10 @@ class AppSettings {
         'hideShortAudios': hideShortAudios,
         if (musicFolderChoices.isNotEmpty) 'musicFolderChoices': musicFolderChoices,
         'searchHistoryOn': searchHistoryOn,
+        'playlistsSort': playlistsSort,
+        'shelvesSuggested': shelvesSuggested,
+        'libraryStyle': libraryStyle,
+        'recentSearchesOpen': recentSearchesOpen,
         'pauseOnMute': pauseOnMute,
         'resumeOnBluetooth': resumeOnBluetooth,
         'batteryAsked': batteryAsked,
@@ -547,6 +658,12 @@ class AppSettings {
         'personalized': personalized,
         'playerMode': playerMode,
         'playerButtonLabels': playerButtonLabels,
+        'playerLyrics': playerLyrics,
+        'normalizeVolume': normalizeVolume,
+        'gapless': gapless,
+        'bitPerfect': bitPerfect,
+        'musicIsland': musicIsland,
+        'density': density,
         'librarySort': librarySort,
         'libraryFilter': libraryFilter,
         'libraryView': libraryView,
@@ -554,10 +671,12 @@ class AppSettings {
         'phoneMusic': phoneMusic,
         'libraryEntries': libraryEntries,
         'sponsorBlock': sponsorBlock,
+        'solverUpdates': solverUpdates,
         'startWithWindows': startWithWindows,
         'startupResume': startupResume,
         'dailyQuotes': dailyQuotes,
         'realGlass': realGlass,
+        'liveTheme': liveTheme,
         'streakCard': streakCard,
         'liquidGlassPro': liquidGlassPro,
         'sponsorBlockCategories': sponsorBlockCategories,
@@ -570,6 +689,7 @@ class AppSettings {
         'dataSaver': dataSaver,
         'downloadLyrics': downloadLyrics,
         'matchIconToStyle': matchIconToStyle,
+        'appIcon': appIcon,
         'autoBackup': autoBackup,
         if (backupFolder != null) 'backupFolder': backupFolder,
         'excludedFolders': ?excludedFolders,
@@ -579,6 +699,8 @@ class AppSettings {
         'geminiEnabled': geminiEnabled,
         if (geminiModel != null) 'geminiModel': geminiModel,
         'checkUpdates': checkUpdates,
+        'updateChannel': updateChannel,
+        'surpriseFilters': surpriseFilters,
         'autoExtractorTests': autoExtractorTests,
         'ytDlpAccepted': ytDlpAccepted,
         'saveLogs': saveLogs,
@@ -591,6 +713,7 @@ class AppSettings {
         'accent': accent,
         'customAccent': ?customAccent,
         'backgroundFile': ?backgroundFile,
+        'themeColors': ?themeColors?.toJson(),
         'backgroundKind': backgroundKind,
         'backgroundBlur': backgroundBlur,
         'backgroundOpacity': backgroundOpacity,
@@ -626,6 +749,10 @@ class AppSettings {
             if (key is String && value is bool) key: value,
       },
       searchHistoryOn: read('searchHistoryOn', d.searchHistoryOn),
+      playlistsSort: playlistsSorts.contains(json['playlistsSort']) ? json['playlistsSort'] as String : d.playlistsSort,
+      shelvesSuggested: read('shelvesSuggested', d.shelvesSuggested),
+      libraryStyle: libraryStyles.contains(json['libraryStyle']) ? json['libraryStyle'] as String : d.libraryStyle,
+      recentSearchesOpen: read('recentSearchesOpen', d.recentSearchesOpen),
       pauseOnMute: read('pauseOnMute', d.pauseOnMute),
       resumeOnBluetooth: read('resumeOnBluetooth', d.resumeOnBluetooth),
       batteryAsked: read('batteryAsked', d.batteryAsked),
@@ -634,6 +761,12 @@ class AppSettings {
       personalized: read('personalized', d.personalized),
       playerMode: playerModes.contains(json['playerMode']) ? json['playerMode'] as String : d.playerMode,
       playerButtonLabels: read('playerButtonLabels', d.playerButtonLabels),
+      playerLyrics: read('playerLyrics', d.playerLyrics),
+      normalizeVolume: read('normalizeVolume', d.normalizeVolume),
+      gapless: read('gapless', d.gapless),
+      bitPerfect: read('bitPerfect', d.bitPerfect),
+      musicIsland: read('musicIsland', d.musicIsland),
+      density: densities.contains(json['density']) ? json['density'] as String : d.density,
       librarySort: librarySorts.contains(json['librarySort']) ? json['librarySort'] as String : d.librarySort,
       libraryFilter: libraryFilters.contains(json['libraryFilter']) ? json['libraryFilter'] as String : d.libraryFilter,
       libraryView: libraryViews.contains(json['libraryView']) ? json['libraryView'] as String : d.libraryView,
@@ -646,10 +779,12 @@ class AppSettings {
             ]
           : d.libraryEntries,
       sponsorBlock: read('sponsorBlock', d.sponsorBlock),
+      solverUpdates: read('solverUpdates', d.solverUpdates),
       startWithWindows: read('startWithWindows', d.startWithWindows),
       startupResume: read('startupResume', d.startupResume),
       dailyQuotes: read('dailyQuotes', d.dailyQuotes),
       realGlass: read('realGlass', d.realGlass),
+      liveTheme: read('liveTheme', d.liveTheme),
       streakCard: read('streakCard', d.streakCard),
       liquidGlassPro: read('liquidGlassPro', d.liquidGlassPro),
       sponsorBlockCategories: json['sponsorBlockCategories'] is List
@@ -667,6 +802,7 @@ class AppSettings {
       dataSaver: read('dataSaver', d.dataSaver),
       downloadLyrics: read('downloadLyrics', d.downloadLyrics),
       matchIconToStyle: read('matchIconToStyle', d.matchIconToStyle),
+      appIcon: read<String>('appIcon', d.appIcon).replaceAll(RegExp(r'[^a-z_]'), ''),
       autoBackup: read('autoBackup', d.autoBackup),
       backupFolder: json['backupFolder'] is String && (json['backupFolder'] as String).isNotEmpty
           ? json['backupFolder'] as String
@@ -683,6 +819,11 @@ class AppSettings {
       geminiEnabled: read('geminiEnabled', d.geminiEnabled),
       geminiModel: json['geminiModel'] is String ? json['geminiModel'] as String : null,
       checkUpdates: read('checkUpdates', d.checkUpdates),
+      updateChannel: updateChannels.contains(json['updateChannel']) ? json['updateChannel'] as String : d.updateChannel,
+      surpriseFilters: {
+        if (json['surpriseFilters'] case final Map map)
+          for (final MapEntry(:key, :value) in map.entries) '$key': value,
+      },
       autoExtractorTests: read('autoExtractorTests', d.autoExtractorTests),
       ytDlpAccepted: read('ytDlpAccepted', d.ytDlpAccepted),
       saveLogs: read('saveLogs', d.saveLogs),
@@ -700,6 +841,7 @@ class AppSettings {
       backgroundFile: json['backgroundFile'] is String && !(json['backgroundFile'] as String).contains(RegExp(r'[\\/]'))
           ? json['backgroundFile'] as String
           : null,
+      themeColors: ThemeColors.fromJson(json['themeColors']),
       backgroundKind: json['backgroundKind'] == 'video' ? 'video' : 'image',
       backgroundBlur: (json['backgroundBlur'] as num?)?.toDouble().clamp(0, maxBackgroundBlur) ?? d.backgroundBlur,
       backgroundOpacity: (json['backgroundOpacity'] as num?)?.toDouble().clamp(minBackgroundOpacity, 1) ?? d.backgroundOpacity,
@@ -753,3 +895,43 @@ double lyricsScaleFor(String size) => switch (size) {
   'large' => 1.2,
   _ => 1.0,
 };
+
+/// Los colores de un tema de la comunidad (`.kijitheme`), ya revisados: el [name] para mostrarlo,
+/// el [style] al que pertenecen y cada color (`#RRGGBB` → ARGB opaco) por su nombre
+/// ([keys]: fondo, superficie, texto, gris secundario, acento, segundo acento y "me gusta").
+class ThemeColors {
+  const ThemeColors({required this.name, required this.style, required this.colors});
+
+  static const keys = ['background', 'surface', 'text', 'muted', 'accent', 'accent2', 'like'];
+  static const required = ['background', 'text', 'muted', 'accent'];
+
+  final String name;
+  final String style;
+  final Map<String, int> colors;
+
+  Map<String, Object> toJson() => {'name': name, 'style': style, 'colors': colors};
+
+  /// null si falta algo o tiene otro tipo (un archivo viejo o roto no rompe nada).
+  static ThemeColors? fromJson(Object? json) {
+    if (json is! Map || json['name'] is! String || !AppSettings.styles.contains(json['style'])) return null;
+    final raw = json['colors'];
+    if (raw is! Map) return null;
+    final colors = <String, int>{
+      for (final MapEntry(:key, :value) in raw.entries)
+        if (keys.contains(key) && value is int) key as String: 0xFF000000 | value,
+    };
+    if (!required.every(colors.containsKey)) return null;
+    return ThemeColors(name: json['name'] as String, style: json['style'] as String, colors: colors);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ThemeColors &&
+      other.name == name &&
+      other.style == style &&
+      other.colors.length == colors.length &&
+      colors.entries.every((e) => other.colors[e.key] == e.value);
+
+  @override
+  int get hashCode => Object.hash(name, style, Object.hashAllUnordered(colors.entries.map((e) => Object.hash(e.key, e.value))));
+}

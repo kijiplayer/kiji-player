@@ -10,6 +10,7 @@ import 'quotes.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../utils/share_image.dart';
+import '../../widgets/bar_title.dart';
 
 /// En Inicio: la frase de ahora, con su autor y su fuente, y «Compartir».
 class DailyQuoteCard extends ConsumerWidget {
@@ -146,7 +147,7 @@ class _QuoteShareScreenState extends State<_QuoteShareScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tx.compartirFrase)),
+    appBar: AppBar(title: BarTitle(tx.compartirFrase)),
     body: SafeArea(
       child: Column(
         children: [

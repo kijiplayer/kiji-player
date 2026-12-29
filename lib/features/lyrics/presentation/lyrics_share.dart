@@ -17,6 +17,7 @@ import '../../../widgets/kiji_logo.dart';
 
 import 'package:kiji_player/l10n/l10n.dart';
 import '../../../utils/share_image.dart';
+import '../../../widgets/bar_title.dart';
 
 /// Texto para compartir unas líneas: entre comillas y con la canción.
 String lyricsShareText(List<String> lines, Track track) =>
@@ -354,7 +355,7 @@ class _ShareCardScreenState extends State<_ShareCardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tx.compartirComoImagen)),
+      appBar: AppBar(title: BarTitle(tx.compartirComoImagen)),
       body: SafeArea(
         child: Column(
           children: [
