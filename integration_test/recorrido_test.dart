@@ -571,6 +571,8 @@ void main() {
             await page('06-tocadiscos', () => PlayerScreen.open(_ctx));
             await look('consola', 'normal');
             await _shot(tester, '$where-$language-07-consola');
+            await look('nocturne', 'normal');
+            await _tab(tester, Icons.library_music_rounded, '$where-$language-08-biblioteca');
           } else {
             await look('nocturne', 'immersive');
             await page('02-inmersivo', () => PlayerScreen.open(_ctx));
@@ -582,7 +584,19 @@ void main() {
             await _shot(tester, '$where-$language-04-resumen');
             await kijiNavigatorKey.currentState?.maybePop();
             await _settle(tester);
+            await look('nocturne', 'normal');
             await _tab(tester, Icons.library_music_rounded, '$where-$language-05-biblioteca');
+            Future<void> library(String style) async {
+              final settings = container.read(settingsProvider.notifier);
+              await tester.runAsync(() => settings.update((s) => s.copyWith(libraryStyle: style)));
+              await _settle(tester);
+            }
+
+            await library('shelves');
+            await _shot(tester, '$where-$language-10-estanteria');
+            await library('carousel');
+            await page('11-playlist', () => PlaylistScreen.open(_ctx, 'pl-demo0'));
+            await _tab(tester, Icons.search_rounded, '$where-$language-12-buscar');
             for (final (n, style) in [('06', 'tocadiscos'), ('07', 'marea'), ('08', 'consola'), ('09', 'paper')]) {
               await look(style, 'normal');
               await page('$n-$style', () => PlayerScreen.open(_ctx));

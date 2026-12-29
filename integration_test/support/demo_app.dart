@@ -242,11 +242,30 @@ Future<List<Track>> seedDemo(
         tracks: launch ? tracks : [tracks[0], tracks[3], tracks[5], tracks[1]],
         createdAt: now,
         updatedAt: now,
-        colorValue: 0xFF7C5CFF,
+        colorValue: launch ? null : 0xFF7C5CFF,
         pinned: true,
       ).toJson(),
       Playlist(id: 'pl-demo1', name: 'Sunday Morning', tracks: [tracks[4], tracks[2]], createdAt: now, updatedAt: now)
           .toJson(),
+      // En las capturas oficiales la Biblioteca tiene varias, dos de ellas de YouTube Music.
+      if (launch)
+        for (final (i, (es, en, first)) in const [
+          ('Para el viaje', 'Road trip', 5),
+          ('Mareas', 'Tides', 1),
+          ('Concentración', 'Deep focus', 10),
+          ('Fiesta en casa', 'House party', 3),
+          ('Otoño', 'Autumn', 6),
+          ('Clásicos de siempre', 'All-time favorites', 8),
+          ('Atardeceres', 'Sunsets', 11),
+        ].indexed)
+          Playlist(
+            id: 'pl-launch$i',
+            name: language == 'es' ? es : en,
+            tracks: [for (var k = 0; k < 5 + i; k++) tracks[(first + k) % tracks.length]],
+            createdAt: now,
+            updatedAt: now.subtract(Duration(days: i + 1)),
+            yt: i == 1 || i == 3 ? YtLink(id: 'inventada$i', base: const []) : null,
+          ).toJson(),
     ],
   });
   write('history.json', [
