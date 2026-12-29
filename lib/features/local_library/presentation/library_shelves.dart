@@ -90,10 +90,10 @@ class LibraryShortcuts extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      const gap = 10.0;
+      final gap = c.maxWidth < 400 ? 8.0 : 10.0;
       final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
       final double fit = (c.maxWidth - 32 - gap * (shortcuts.length - 1)) / shortcuts.length;
-      final width = math.min<double>(150, math.max<double>(fit, 66 * math.max<double>(1, scale)));
+      final width = math.min<double>(150, math.max<double>(fit, 56 * math.max<double>(1, scale)));
       return SideScroller(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,

@@ -329,6 +329,11 @@ void main() {
     expect(c.read(settingsProvider).libraryStyle, 'shelves');
   });
 
+  testWidgets('En un teléfono de 360 px entran los cinco accesos', (tester) async {
+    await pump(tester, few, size: const Size(360, 740));
+    expect(tester.getRect(find.byKey(const Key('library-shortcut-more'))).right, lessThanOrEqualTo(345));
+  });
+
   testWidgets('«Me gusta» vacía: el menú no ofrece reproducir', (tester) async {
     await pump(tester, few);
     await tester.tap(find.byKey(const Key('library-shortcut-liked')));
