@@ -302,6 +302,21 @@ void main() {
       expect(neighbourAddresses(const []), isEmpty);
     });
 
+    test('con la PC apagada, sola insiste cada vez menos (1, 5, 15 y 60 min) y vuelve a empezar al lograrlo', () {
+      var now = DateTime(2026);
+      final backoff = SyncBackoff(now: () => now);
+      expect(backoff.ready, isTrue);
+      for (final minutes in [1, 5, 15, 60, 60]) {
+        expect(backoff.failed(), Duration(minutes: minutes));
+        now = now.add(Duration(minutes: minutes) - const Duration(seconds: 1));
+        expect(backoff.ready, isFalse);
+        now = now.add(const Duration(seconds: 1));
+        expect(backoff.ready, isTrue);
+      }
+      backoff.reset();
+      expect(backoff.failed(), const Duration(minutes: 1));
+    });
+
     test('apagada en la PC, el teléfono no se conecta', () async {
       await pc.sync.setEnabled(true);
       final offer = pc.state.offer!;

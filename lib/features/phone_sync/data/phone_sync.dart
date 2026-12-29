@@ -161,10 +161,37 @@ final phoneSyncConfigProvider = Provider<PhoneSyncConfig>(
 
 final phoneSyncProvider = NotifierProvider<PhoneSyncNotifier, PhoneSyncState>(PhoneSyncNotifier.new);
 
+/// Con la PC apagada, sincronizar solo cada vez que se vuelve a Kiji es insistir en vano: 1, 5, 15 y 60 minutos entre
+/// intentos. «Sincronizar ahora» no espera nunca.
+class SyncBackoff {
+  SyncBackoff({DateTime Function()? now}) : _now = now ?? DateTime.now;
+
+  static const waits = [Duration(minutes: 1), Duration(minutes: 5), Duration(minutes: 15), Duration(hours: 1)];
+  final DateTime Function() _now;
+  int _failures = 0;
+  DateTime? _until;
+
+  bool get ready => _until == null || !_now().isBefore(_until!);
+
+  /// No se pudo: cuánto falta para el próximo intento.
+  Duration failed() {
+    final wait = waits[_failures < waits.length ? _failures : waits.length - 1];
+    _failures++;
+    _until = _now().add(wait);
+    return wait;
+  }
+
+  void reset() {
+    _failures = 0;
+    _until = null;
+  }
+}
+
 /// La sincronización teléfono–PC (1.0). Ver `sync_protocol.dart` y `sync_merge.dart`.
 class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
   static const _secretName = 'phone_sync_secret';
 
+  final _backoff = SyncBackoff();
   late PhoneSyncConfig _config;
   late SecretStore _secrets;
   JsonFile? _file;
@@ -441,8 +468,9 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
 
   /// Sincroniza ahora con la PC. Devuelve cuántas cosas cambiaron acá (null si no se pudo). Con [search] (lo pidió la
   /// persona), si la PC no está donde estaba se la busca en la red de la casa.
-  Future<int?> syncNow({bool search = false}) async {
+  Future<int?> syncNow({bool search = false, bool auto = false}) async {
     await ready;
+    if (auto && !_backoff.ready) return null;
     final peer = state.peer, cipher = _cipher;
     if (isHost || peer?.host == null || peer?.port == null || cipher == null) return null;
     state = state.copyWith(status: SyncStatus.working);
@@ -451,7 +479,7 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
       final body = {'name': _nameOrDefault, 'data': _snapshot().toJson()};
       SyncMessage reply;
       try {
-        reply = await _exchange(peer!.host!, peer.port!, cipher, 'sync', body, attempts: search ? 1 : 3);
+        reply = await _exchange(peer!.host!, peer.port!, cipher, 'sync', body, attempts: search ? 1 : 3, quiet: auto);
       } on SocketException {
         if (!search) rethrow;
         final host = await _findPeer(peer!, cipher);
@@ -465,10 +493,17 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
       final changes = await _apply(SyncSnapshot.fromJson(Map<String, Object?>.from(reply.body['data'] as Map? ?? const {})));
       state = state.copyWith(status: SyncStatus.done, lastSync: DateTime.now, lastChanges: changes);
       await _save();
+      _backoff.reset();
       debugPrint('=== SINCRONIZAR: listo, $changes cambios ===');
       return changes;
     } catch (error) {
-      debugPrint('=== SINCRONIZAR: no se pudo sincronizar: $error ===');
+      // La PC apagada es lo normal, no un error: un solo aviso, y cada vez se intenta menos seguido.
+      final wait = _backoff.failed();
+      debugPrint(
+        error is SocketException
+            ? '=== SINCRONIZAR: la PC no está a la vista; sola se intenta otra vez en ${wait.inMinutes} min ==='
+            : '=== SINCRONIZAR: no se pudo sincronizar: $error ===',
+      );
       state = state.copyWith(status: SyncStatus.failed);
       return null;
     }
@@ -481,13 +516,14 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
     String kind,
     Map<String, Object?> body, {
     int attempts = 3,
+    bool quiet = false,
     Duration timeout = const Duration(seconds: 60),
     Duration connectTimeout = const Duration(seconds: 4),
   }) async {
     final address = InternetAddress.tryParse(host);
     // Nunca fuera de la red local (ni un nombre de dominio).
     if (address == null || !isLanAddress(address)) throw const SyncRejected('fuera de la red local');
-    final socket = await _connect(address, port, attempts: attempts, timeout: connectTimeout);
+    final socket = await _connect(address, port, attempts: attempts, timeout: connectTimeout, quiet: quiet);
     try {
       writeSyncFrame(socket, await cipher.seal(kind, state.deviceId, body));
       await socket.flush();
@@ -543,13 +579,13 @@ class PhoneSyncNotifier extends Notifier<PhoneSyncState> {
 
   /// Después de un rato sin hablarse, el Wi‑Fi del teléfono o de la PC puede estar dormido y perder los primeros
   /// intentos: a los pocos segundos ya responde. Se insiste antes de decir que no se pudo.
-  Future<Socket> _connect(InternetAddress address, int port, {required int attempts, required Duration timeout}) async {
+  Future<Socket> _connect(InternetAddress address, int port, {required int attempts, required Duration timeout, bool quiet = false}) async {
     for (var attempt = 1; ; attempt++) {
       try {
         return await Socket.connect(address, port, timeout: timeout);
       } on SocketException catch (error) {
         if (attempt >= attempts) rethrow;
-        debugPrint('=== SINCRONIZAR: la PC no respondió (intento $attempt): ${error.osError?.message ?? error.message} ===');
+        if (!quiet) debugPrint('=== SINCRONIZAR: la PC no respondió (intento $attempt): ${error.osError?.message ?? error.message} ===');
         await Future<void>.delayed(const Duration(seconds: 1));
       }
     }
@@ -687,7 +723,7 @@ final phoneAutoSyncProvider = Provider<void>((ref) {
     final notifier = ref.read(phoneSyncProvider.notifier);
     await notifier.ready;
     final s = ref.read(phoneSyncProvider);
-    if (s.enabled && s.paired && s.status != SyncStatus.working) await notifier.syncNow();
+    if (s.enabled && s.paired && s.status != SyncStatus.working) await notifier.syncNow(auto: true);
   }
 
   // Un momento después de abrir: que no compita con el arranque.
