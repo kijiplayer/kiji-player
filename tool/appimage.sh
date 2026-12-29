@@ -73,6 +73,9 @@ find "$appdir/usr" -path "$sueltas" -prune -o -type f \( -name '*.so*' -o -name 
   [ -e "$appdir/usr/lib/$name" ] && continue
   mkdir -p "$sueltas/$name"
   cp -L "$path" "$sueltas/$name/$name"
+  # Lo que ella necesita puede estar entre las de adentro: sin esto no lo busca ahí.
+  chmod u+w "$sueltas/$name/$name"
+  patchelf --set-rpath '$ORIGIN/../../lib' "$sueltas/$name/$name"
 done
 echo "Librerías de respaldo: $(ls "$sueltas" | tr '\n' ' ')"
 mkdir -p "$appdir/apprun-hooks"

@@ -63,7 +63,7 @@ ls "$HOME/.local/share" 2> /dev/null
 [ -n "$pruebas" ] || exit $((fallas > 0))
 export KIJI_PRUEBAS=1
 for prueba in "${@:-linux}"; do
-  export TMPDIR="$(mktemp -d)" QA_PRUEBA="${prueba%%:*}" QA_PARTE=""
+  export TMPDIR="$(mktemp -d /tmp/kiji.XXXXXX)" QA_PRUEBA="${prueba%%:*}" QA_PARTE=""
   case "$prueba" in *:*) QA_PARTE="${prueba#*:}" ;; esac
   registro="$out/${prueba//[:\/]/-}.log"
   if [ "$prueba" = linux ]; then parec -d nula.monitor --format=s16le --channels=1 --rate=8000 > "$out/salida.raw" & grabadora=$!; fi
