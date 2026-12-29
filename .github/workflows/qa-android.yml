@@ -5,7 +5,7 @@
 # esté en master; la rama nube/smb corre solo SMB. Las capturas quedan como artefactos: «capturas-…» (todas) y «laminas-…» (una hoja por combinación).
 #
 # El emulador va fijo en 36.1.9: el 37 se cierra solo al dibujar Kiji, la 0.9.0 y la 1.0 por igual (29/12/2026).
-# Con sonido, música y SMB es al revés: se cae swangle y no swiftshader. Rama nube/funciones: todo menos lo visual.
+# Dibujando mucho (visual, casos, recorrido, funciones) se cae swiftshader; con sonido y SMB, swangle. Rama nube/funciones: todo menos lo visual.
 name: QA Android
 
 on:
@@ -90,7 +90,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect
           # 36.1.9: la 37 se cierra sola al dibujar Kiji (la 0.9.0 y la 1.0 por igual), con cualquier dibujante.
           emulator-build: 13823996
           disable-animations: false
@@ -150,7 +150,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.grupo == 'sonido' && 'swiftshader_indirect' || 'swangle_indirect' }}
           # 36.1.9: la 37 se cierra sola al dibujar Kiji (la 0.9.0 y la 1.0 por igual), con cualquier dibujante.
           emulator-build: 13823996
           disable-animations: false
