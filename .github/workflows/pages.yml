@@ -1,7 +1,8 @@
 # Página de descarga: publica docs/site/ en GitHub Pages.
 #
 # Corre al publicar una release, cuando termina bien el workflow Release (una release creada con
-# GITHUB_TOKEN no dispara "release: published") o a mano ("Run workflow"). Nada más.
+# GITHUB_TOKEN no dispara "release: published") o a mano ("Run workflow"). Nada más: una corrida de prueba de Release
+# (lanzada a mano, sin etiqueta) no la vuelve a publicar.
 #
 # Está APAGADO hasta que el mantenedor lo prenda (este archivo no cambia la configuración del
 # repo). Para prenderlo:
@@ -30,7 +31,7 @@ concurrency:
 jobs:
   publicar:
     name: Publicar en GitHub Pages
-    if: vars.KIJI_PAGES == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: vars.KIJI_PAGES == 'true' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'workflow_dispatch'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

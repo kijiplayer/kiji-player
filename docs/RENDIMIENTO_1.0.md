@@ -22,7 +22,9 @@ inventadas, carpeta de datos temporal, tres vueltas después de una de preparaci
 **Peor:** al deslizar Inicio por primera vez hay 2 o 3 cuadros de unos 30 ms. Inicio tiene ahora más secciones; la causa
 exacta no está confirmada (probablemente, dibujar cada sección por primera vez). El resto del deslizamiento va bien.
 
-El teléfono no está medido todavía.
+El teléfono no está medido todavía; Android, abajo, en un emulador.
+
+@@ANDROID@@
 
 ## Repetirlo
 

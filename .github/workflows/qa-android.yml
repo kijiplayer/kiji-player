@@ -3,6 +3,8 @@
 #
 # Se corre subiendo un commit a una rama «nube/…» (git push origin v1.0:nube/qa) o a mano desde Actions cuando el archivo ya
 # esté en master; la rama nube/smb corre solo SMB. Las capturas quedan como artefactos: «capturas-…» (todas) y «laminas-…» (una hoja por combinación).
+#
+# -gpu swangle_indirect: con swiftshader_indirect el emulador (37.1) se cae al dibujar Kiji, la 0.9.0 y la 1.0 por igual (29/12/2026).
 name: QA Android
 
 on:
@@ -87,7 +89,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect
           disable-animations: false
           script: chmod +x build/qa_android && build/qa_android visual --partes 50 --tramo ${{ matrix.tramo }}/10
       - name: Láminas y resumen
@@ -118,7 +120,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # «quieto» no está: el emulador de estas máquinas se cae al medirlo. Se corre en un emulador local.
+        # «quieto» no está: se corre en un emulador local, con la GPU de la PC.
         # Traducir pide un WebView de 2021 o más nuevo: solo en API 34.
         api: [29, 31, 34]
         grupo: [casos, recorrido, sonido, funciones]
@@ -145,7 +147,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect
           disable-animations: false
           script: chmod +x build/qa_android && build/qa_android integracion --solo ${{ matrix.pruebas }}${{ matrix.grupo == 'funciones' && matrix.api == 34 && ',translation' || '' }}
       - name: Resumen
@@ -194,7 +196,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect
           disable-animations: false
           script: chmod +x build/qa_android && build/qa_android integracion --solo smb
       - run: bash tool/qa_laminas.sh salida

@@ -66,6 +66,8 @@ for prueba in "${@:-linux}"; do
   export TMPDIR="$(mktemp -d /tmp/kiji.XXXXXX)" QA_PRUEBA="${prueba%%:*}" QA_PARTE=""
   case "$prueba" in *:*) QA_PARTE="${prueba#*:}" ;; esac
   registro="$out/${prueba//[:\/]/-}.log"
+  # Rayos X arma sus canciones con ffmpeg. Se instala recién aquí (por eso va al final): trae librerías que el AppImage debe llevar.
+  if [ "$prueba" = rayos_x ]; then { dnf install -y -q ffmpeg-free || apt-get install -y -qq ffmpeg; } >> "$out/paquetes.log" 2>&1; fi
   if [ "$prueba" = linux ]; then parec -d nula.monitor --format=s16le --channels=1 --rate=8000 > "$out/salida.raw" & grabadora=$!; fi
   inicio=$SECONDS
   timeout 900 "$pruebas" > "$registro" 2>&1 &

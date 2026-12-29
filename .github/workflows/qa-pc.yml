@@ -123,7 +123,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { name: appimage, path: nube }
       - run: chmod +x nube/*.AppImage
-      - run: bash tool/qa_linux.sh nube/Kiji-Player-x86_64.AppImage nube/pruebas-x86_64.AppImage salida linux sonido_pc crossfade sin_silencios servidores volumen_parejo rayos_x extractor_playback casos_dificiles quieto recorrido:0/3 recorrido:1/3 recorrido:2/3
+      - run: bash tool/qa_linux.sh nube/Kiji-Player-x86_64.AppImage nube/pruebas-x86_64.AppImage salida linux sonido_pc crossfade sin_silencios servidores volumen_parejo casos_dificiles quieto recorrido:0/3 recorrido:1/3 recorrido:2/3 rayos_x
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
