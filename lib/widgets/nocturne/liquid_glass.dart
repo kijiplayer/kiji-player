@@ -525,7 +525,8 @@ class RenderLiquidGlass extends RenderProxyBox {
     // Y una franja diagonal que cruza el vidrio al deslizar (solo donde está).
     final band = rect.width * 0.7;
     final startX = rect.left - band + (rect.width + band) * (1 - t);
-    final bandRect = Rect.fromLTRB(startX - band * 0.6, rect.top, startX + band * 1.6, rect.bottom).intersect(rect);
+    // Baja en diagonal (0,55 de lado por cada 1 de alto): en una tarjeta alta llega más a la izquierda, y ahí no se corta.
+    final bandRect = Rect.fromLTRB(startX - rect.height * 0.55, rect.top, startX + band * 1.31, rect.bottom).intersect(rect);
     if (!bandRect.isEmpty && bandRect.width > 0) {
       canvas.drawRect(
         bandRect,
