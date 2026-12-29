@@ -43,6 +43,8 @@ import 'package:kiji_player/features/updates/whats_new_screen.dart';
 import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/features/style/presentation/personalize_screen.dart';
 import 'package:kiji_player/features/welcome/presentation/welcome_screen.dart';
+import 'package:kiji_player/features/recommendations/data/home_feed_provider.dart';
+import 'package:kiji_player/features/yt_music/data/ytm_browse_parser.dart';
 import 'package:kiji_player/features/yt_music/presentation/extractor_health_screen.dart';
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
@@ -397,6 +399,21 @@ Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container,
   );
 }
 
+/// Géneros y ánimos de muestra para las capturas del lanzamiento.
+List<YtMood> _sampleMoods(String language) {
+  final es = language == 'es';
+  final moods = es
+      ? ['Feliz', 'Relajación', 'Energía', 'Tristeza', 'Concentración', 'Romance'] // l10n-ignore
+      : ['Feel good', 'Chill', 'Energize', 'Sad', 'Focus', 'Romance'];
+  final genres = es
+      ? ['Pop', 'Rock', 'Hip-hop', 'Latino', 'Electrónica', 'Clásica', 'Jazz', 'R&B y soul'] // l10n-ignore
+      : ['Pop', 'Rock', 'Hip-hop', 'Latin', 'Dance & electronic', 'Classical', 'Jazz', 'R&B & soul'];
+  return [
+    for (final m in moods) YtMood(title: m, params: m, isGenre: false),
+    for (final g in genres) YtMood(title: g, params: g, isGenre: true),
+  ];
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
@@ -547,6 +564,8 @@ void main() {
             overrides: [
               screenModeProvider.overrideWithValue(NoScreenMode()),
               localLibrarySourceProvider.overrideWithValue(DemoSource(tracks)),
+              // Sin red en las capturas: los géneros y ánimos son nombres comunes, de muestra.
+              moodsProvider.overrideWith((ref) async => _sampleMoods(language)),
             ],
           );
           addTearDown(container.dispose);

@@ -177,8 +177,18 @@ void main() {
     await appears('music-island');
     expect(find.text('Marea baja'), findsWidgets);
     await shot('exp-isla');
-    await tester.tap(find.byKey(const Key('music-island')));
-    await wait(const Duration(milliseconds: 600));
+    // La isla llega deslizándose y se va a los 4 s: en un emulador lento, el toque se hace cuando
+    // ya está quieta y, si se fue antes, se la vuelve a llamar cambiando de canción.
+    final open = find.byKey(const Key('music-island-play'));
+    for (var i = 0; i < 40 && open.evaluate().isEmpty; i++) {
+      final island = find.byKey(const Key('music-island')).hitTestable();
+      if (island.evaluate().isNotEmpty) {
+        await tester.tap(island.first, warnIfMissed: false);
+      } else if (i % 10 == 9) {
+        await tester.runAsync(i % 20 == 9 ? playback.previousTrack : playback.nextTrack);
+      }
+      await wait(const Duration(milliseconds: 300));
+    }
     await appears('music-island-play');
     await shot('exp-isla-abierta');
     // Y se va sola.
