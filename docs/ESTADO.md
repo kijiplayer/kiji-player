@@ -36,6 +36,8 @@ Decisiones tomadas sin preguntar, para revisar:
 - Una playlist se oculta por repetida solo si tiene el mismo nombre y las mismas canciones que su par de YouTube Music. Si difieren en algo, se ven las dos.
 - «Según tu momento» usa la hora del dispositivo. Sin conexión, Sorpréndeme elige de tu música.
 - Las capturas públicas de `lanzamiento-1.0\` muestran las pantallas viejas: hay que rehacer las de Biblioteca, Playlist y Buscar.
+- 29/12/2026: Sorpréndeme con filtros guardados, canal Estable / Beta (la 1.0 sale como final) y plan de `docs/KIJI-WIDGETS.md` (sin programar).
+- Por arreglar: textos grises del reproductor poco legibles cuando la portada da un fondo claro (visto en el teléfono).
 
 ## Prueba en Android (23 a 25/12, EN PAUSA)
 
@@ -232,9 +234,9 @@ Hecho, con pruebas y capturas con datos inventados (`test/capturas_inicio_test.d
   - **Modo mini (PC):** botón junto a la cola en la barra de arriba. La ventana pasa a 380×172, siempre encima, sin
     barra de título, con portada, título, onda, anterior/play/siguiente y «Ampliar» (vuelve al tamaño y lugar de antes).
     La app queda debajo sin desarmarse (`lib/features/desktop/mini_mode.dart`).
-  - **Isla de música** (teléfono y PC, ajuste en Apariencia, encendida): al cambiar de canción baja una cápsula arriba
-    4 s; al tocarla se abre con controles (8 s); tocar el título abre el reproductor. No aparece con el reproductor ni
-    la letra abiertos (`lib/widgets/music_island.dart`).
+  - **Isla de música** (teléfono y PC, ajuste en Apariencia, encendida): en el teléfono está siempre junto a la cámara mientras haya algo en la cola
+    (29/12/2026); se estira al cambiar de canción y se abre con controles y progreso. No sale en el reproductor girado ni en el modo auto. En la PC ancha
+    aparece solo al cambiar de canción (`lib/widgets/music_island.dart`).
   - **«Tu resumen»** (estilo Wrapped, solo en el dispositivo): semana, mes o año, con historial (meses y años
     anteriores). Tarjetas: minutos, artistas, canciones (con «Escuchar»), tu momento del día y póster para compartir.
     Se abre desde «Tu semana», el acceso «Estadísticas» y la pantalla Estadísticas. El registro guarda canciones y
