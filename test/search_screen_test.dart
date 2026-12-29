@@ -200,35 +200,64 @@ void main() {
     });
   }
 
-  testWidgets('Recientes: se pueden dejar de guardar (se borran y no se muestran más)', (tester) async {
+  testWidgets('Recientes: Ocultar y Mostrar, siempre en el mismo lugar y sin borrar nada (David, 29/12)', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final dir = Directory.systemTemp.createTempSync('kiji_busquedas');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
     final c = ProviderContainer(overrides: [
       settingsProvider.overrideWith(_Settings.new),
-      searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: () async => dir.path)),
+      searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
     ]);
     addTearDown(c.dispose);
-    c.read(searchHistoryProvider.notifier).add('búsqueda inventada');
+    c.read(searchHistoryProvider.notifier)
+      ..add('búsqueda inventada')
+      ..add('otra inventada');
     await tester.pumpWidget(UncontrolledProviderScope(
       container: c,
       child: MaterialApp(home: Scaffold(body: SearchScreen(client: _FakeClient()))),
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const Key('recent-searches-toggle'));
+    expect(find.text('búsqueda inventada'), findsOneWidget);
+    final right = tester.getTopRight(toggle);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('búsqueda inventada'), findsNothing);
+    expect(find.text(tx.mostrar), findsOneWidget, reason: 'antes el botón desaparecía');
+    expect(tester.getTopRight(toggle), right, reason: 'en el mismo lugar');
+    expect(c.read(searchHistoryProvider), hasLength(2), reason: 'ocultar no borra');
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
     expect(find.text('búsqueda inventada'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('search-history-off')));
-    await tester.pump();
-    expect(find.text('búsqueda inventada'), findsNothing);
-    expect(c.read(searchHistoryProvider), isEmpty, reason: 'se borran');
-    expect(c.read(settingsProvider).searchHistoryOn, isFalse);
-
-    // Una búsqueda nueva no se guarda.
-    await tester.enterText(find.byType(TextField), 'otra búsqueda');
-    await tester.testTextInput.receiveAction(TextInputAction.search);
+    // Quitar una.
+    await tester.tap(find.byTooltip(tx.quitarBusqueda('otra inventada')));
     await tester.pumpAndSettle();
+    expect(c.read(searchHistoryProvider), ['búsqueda inventada']);
+
+    // Con el historial apagado (Privacidad, o el botón de antes): se vuelve a prender desde acá.
+    await setSearchHistoryOnFor(c, false);
+    await tester.pumpAndSettle();
+    expect(find.text('búsqueda inventada'), findsNothing);
+    expect(find.text(tx.volverAGuardarlas), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(c.read(settingsProvider).searchHistoryOn, isTrue);
+    expect(c.read(settingsProvider).recentSearchesOpen, isTrue);
+  });
+
+  test('Con «Guardar búsquedas recientes» apagado, se borran las que hay', () async {
+    Future<String> noDisk() async => throw const FileSystemException('sin disco en el test');
+    final c = ProviderContainer(overrides: [
+      settingsProvider.overrideWith(_Settings.new),
+      searchHistoryProvider.overrideWith(() => SearchHistoryNotifier(directory: noDisk)),
+    ]);
+    addTearDown(c.dispose);
+    c.read(searchHistoryProvider.notifier).add('búsqueda inventada');
+    await setSearchHistoryOnFor(c, false);
     expect(c.read(searchHistoryProvider), isEmpty);
   });
 

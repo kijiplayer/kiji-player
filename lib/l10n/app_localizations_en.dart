@@ -6955,4 +6955,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formatoCuadrado => 'Square';
+
+  @override
+  String get recientesTitulo => 'Recent';
+
+  @override
+  String nBusquedas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count searches',
+      one: '1 search',
+      zero: 'No searches',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ocultar => 'Hide';
+
+  @override
+  String get mostrar => 'Show';
+
+  @override
+  String get busquedasSinGuardar => 'Kiji isn\'t saving your searches.';
+
+  @override
+  String get volverAGuardarlas => 'Turn on';
+
+  @override
+  String quitarBusqueda(String query) {
+    return 'Remove “$query”';
+  }
 }

@@ -188,4 +188,51 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(container.read(playlistsProvider).single.tracks.map((t) => t.id), isNot(playlist.tracks.map((t) => t.id)));
   });
+
+  testWidgets('Buscar en la playlist con el teclado abierto: el cuadro no se cierra y deja escribir (David, 29/12)', (
+    tester,
+  ) async {
+    Future<Directory> noDisk() async => throw const FileSystemException('sin disco en el test');
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(
+      overrides: [
+        playlistsProvider.overrideWith(() => PlaylistsNotifier(directory: noDisk)),
+        playbackProvider.overrideWith(_EmptyPlayback.new),
+        downloadsProvider.overrideWith(_SomeDownloads.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    final playlist = container
+        .read(playlistsProvider.notifier)
+        .create('Mía', tracks: [for (final id in ['a', 'b', 'c', 'd', 'e']) _t(id)]);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(home: PlaylistScreen(playlistId: playlist.id)),
+      ),
+    );
+    await tester.pump();
+    final field = find.byType(TextField);
+    await tester.tap(field);
+    await tester.pump();
+    bool focused() => tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus;
+    expect(focused(), isTrue);
+    // El teclado sube de a poco, como en el teléfono.
+    for (final keyboard in [120.0, 260.0, 380.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(focused(), isTrue, reason: 'teclado de $keyboard px');
+    }
+    // Lo que llega del teclado va al mismo cuadro (sin volver a tocarlo).
+    tester.testTextInput.enterText('Canción d');
+    await tester.pump();
+    expect(find.text('Canción d').hitTestable(), findsWidgets);
+    expect(find.text('Canción a'), findsNothing);
+    // Al cerrar el teclado, lo escrito sigue.
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, 'Canción d');
+  });
 }

@@ -3799,5 +3799,19 @@
   "formatoHistoria": "Historia",
   "@formatoHistoria": {"description": "Tarjeta para compartir: formato vertical 9:16, para historias."},
   "formatoPublicacion": "Publicación",
-  "formatoCuadrado": "Cuadrado"
+  "formatoCuadrado": "Cuadrado",
+  "recientesTitulo": "Recientes",
+  "@recientesTitulo": {"description": "Buscar: título de la tarjeta de búsquedas recientes"},
+  "nBusquedas": "{count, plural, =0{Sin búsquedas} =1{1 búsqueda} other{{count} búsquedas}}",
+  "@nBusquedas": {"placeholders": {"count": {"type": "int"}}},
+  "ocultar": "Ocultar",
+  "@ocultar": {"description": "Botón que pliega la tarjeta Recientes"},
+  "mostrar": "Mostrar",
+  "@mostrar": {"description": "Botón que despliega la tarjeta Recientes"},
+  "busquedasSinGuardar": "Kiji no guarda tus búsquedas.",
+  "@busquedasSinGuardar": {"description": "Tarjeta Recientes con el historial apagado en Privacidad"},
+  "volverAGuardarlas": "Activar",
+  "@volverAGuardarlas": {"description": "Botón de la tarjeta Recientes con el historial apagado"},
+  "quitarBusqueda": "Quitar «{query}»",
+  "@quitarBusqueda": {"placeholders": {"query": {"type": "String"}}}
 }

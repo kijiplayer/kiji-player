@@ -11038,6 +11038,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuadrado'**
   String get formatoCuadrado;
+
+  /// Buscar: título de la tarjeta de búsquedas recientes
+  ///
+  /// In es, this message translates to:
+  /// **'Recientes'**
+  String get recientesTitulo;
+
+  /// No description provided for @nBusquedas.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin búsquedas} =1{1 búsqueda} other{{count} búsquedas}}'**
+  String nBusquedas(int count);
+
+  /// Botón que pliega la tarjeta Recientes
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar'**
+  String get ocultar;
+
+  /// Botón que despliega la tarjeta Recientes
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar'**
+  String get mostrar;
+
+  /// Tarjeta Recientes con el historial apagado en Privacidad
+  ///
+  /// In es, this message translates to:
+  /// **'Kiji no guarda tus búsquedas.'**
+  String get busquedasSinGuardar;
+
+  /// Botón de la tarjeta Recientes con el historial apagado
+  ///
+  /// In es, this message translates to:
+  /// **'Activar'**
+  String get volverAGuardarlas;
+
+  /// No description provided for @quitarBusqueda.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar «{query}»'**
+  String quitarBusqueda(String query);
 }
 
 class _AppLocalizationsDelegate

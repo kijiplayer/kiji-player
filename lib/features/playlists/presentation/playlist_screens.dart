@@ -773,64 +773,38 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
       // La barra de la selección va encima de la cabecera: la lista no se corre bajo el dedo.
       body: Stack(
         children: [
-          LayoutBuilder(
-            builder: (context, box) {
-              // Teléfono en horizontal (o ventana baja): la cabecera se desplaza con la lista. Fija, no dejaba verla.
-              final short = box.maxHeight < 520;
+          // Una sola disposición, sin mirar el alto: al abrirse el teclado la pantalla queda baja, y cambiar de una a otra
+          // destruía el buscador (se cerraba solo y no dejaba escribir).
+          Builder(
+            builder: (context) {
               void move(int from, int to) {
                 // Las claves son lugares: al mover, la selección ya no vale.
                 _selection.clear();
                 notifier.moveTrack(playlist.id, from, to);
               }
 
-              // Con búsqueda o filtro, la lista no se reordena (los lugares visibles no son los reales).
-              final reorderable = filter == _TrackFilter.all && !searching;
-              final nothing = CenteredMessage(tx.ningunaCancionConEsteFiltro);
-              if (short) {
-                return CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header),
-                    ),
-                    if (reorderable)
-                      SliverReorderableList(
-                        itemCount: playlist.tracks.length,
-                        onReorderItem: move,
-                        // La fila que se arrastra va suelta sobre la pantalla: necesita su propio Material.
-                        proxyDecorator: (child, _, _) => Material(color: KijiColors.surface, child: child),
-                        itemBuilder: (context, index) => tile(index, reorderable: true),
-                      )
-                    else if (visible.isEmpty)
-                      SliverToBoxAdapter(child: nothing)
-                    else
-                      SliverList.builder(
-                        itemCount: visible.length,
-                        itemBuilder: (context, i) => tile(visible[i], reorderable: false),
-                      ),
-                    const SliverPadding(padding: EdgeInsets.only(bottom: 120)),
-                  ],
-                );
-              }
-              return Column(
-                children: [
-                  ...header,
-                  Expanded(
-                    child: reorderable
-                        ? ReorderableListView.builder(
-                            buildDefaultDragHandles: false,
-                            padding: const EdgeInsets.only(bottom: 120),
-                            itemCount: playlist.tracks.length,
-                            onReorderItem: move,
-                            itemBuilder: (context, index) => tile(index, reorderable: true),
-                          )
-                        : visible.isEmpty
-                        ? nothing
-                        : ListView.builder(
-                            padding: const EdgeInsets.only(bottom: 120),
-                            itemCount: visible.length,
-                            itemBuilder: (context, i) => tile(visible[i], reorderable: false),
-                          ),
+              return CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header),
                   ),
+                  // Con búsqueda o filtro, la lista no se reordena (los lugares visibles no son los reales).
+                  if (filter == _TrackFilter.all && !searching)
+                    SliverReorderableList(
+                      itemCount: playlist.tracks.length,
+                      onReorderItem: move,
+                      // La fila que se arrastra va suelta sobre la pantalla: necesita su propio Material.
+                      proxyDecorator: (child, _, _) => Material(color: KijiColors.surface, child: child),
+                      itemBuilder: (context, index) => tile(index, reorderable: true),
+                    )
+                  else if (visible.isEmpty)
+                    SliverToBoxAdapter(child: CenteredMessage(tx.ningunaCancionConEsteFiltro))
+                  else
+                    SliverList.builder(
+                      itemCount: visible.length,
+                      itemBuilder: (context, i) => tile(visible[i], reorderable: false),
+                    ),
+                  const SliverPadding(padding: EdgeInsets.only(bottom: 120)),
                 ],
               );
             },

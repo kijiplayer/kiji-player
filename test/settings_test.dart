@@ -68,6 +68,7 @@ void main() {
         'playerMode': 'compact',
         'librarySort': 'title',
         'libraryView': 'grid',
+        'libraryStyle': 'shelves',
         'libraryTab': 'albums',
         'libraryFilter': 'downloaded',
         'phoneMusic': 'on',

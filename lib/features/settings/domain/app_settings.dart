@@ -16,6 +16,9 @@ class AppSettings {
     this.hideShortAudios = false,
     this.musicFolderChoices = const {},
     this.searchHistoryOn = true,
+    this.shelvesSuggested = false,
+    this.libraryStyle = 'carousel',
+    this.recentSearchesOpen = true,
     this.pauseOnMute = false,
     this.resumeOnBluetooth = true,
     this.batteryAsked = false,
@@ -162,6 +165,16 @@ class AppSettings {
 
   /// Guardar y mostrar las búsquedas recientes (apagado: no se guardan ni se muestran).
   final bool searchHistoryOn;
+
+  /// Ya se sugirió la Estantería (una sola vez, con muchas playlists).
+  final bool shelvesSuggested;
+
+  /// Biblioteca: carrusel y lista (de fábrica) o estantería. Solo cambia cuando la persona lo elige.
+  final String libraryStyle;
+  static const libraryStyles = ['carousel', 'shelves']; // l10n-ignore
+
+  /// Buscar: la tarjeta «Recientes» abierta (Ocultar y Mostrar solo la pliegan: no borran nada).
+  final bool recentSearchesOpen;
 
   /// Reproductor: pausar si el volumen del teléfono llega a cero y
   /// seguir al subirlo (solo si fue esa la causa de la pausa).
@@ -431,6 +444,9 @@ class AppSettings {
     bool? hideShortAudios,
     Map<String, bool>? musicFolderChoices,
     bool? searchHistoryOn,
+    bool? shelvesSuggested,
+    String? libraryStyle,
+    bool? recentSearchesOpen,
     bool? pauseOnMute,
     bool? resumeOnBluetooth,
     bool? batteryAsked,
@@ -520,6 +536,9 @@ class AppSettings {
         hideShortAudios: hideShortAudios ?? this.hideShortAudios,
         musicFolderChoices: musicFolderChoices ?? this.musicFolderChoices,
         searchHistoryOn: searchHistoryOn ?? this.searchHistoryOn,
+        shelvesSuggested: shelvesSuggested ?? this.shelvesSuggested,
+        libraryStyle: libraryStyle ?? this.libraryStyle,
+        recentSearchesOpen: recentSearchesOpen ?? this.recentSearchesOpen,
         pauseOnMute: pauseOnMute ?? this.pauseOnMute,
         resumeOnBluetooth: resumeOnBluetooth ?? this.resumeOnBluetooth,
         batteryAsked: batteryAsked ?? this.batteryAsked,
@@ -607,6 +626,9 @@ class AppSettings {
         'hideShortAudios': hideShortAudios,
         if (musicFolderChoices.isNotEmpty) 'musicFolderChoices': musicFolderChoices,
         'searchHistoryOn': searchHistoryOn,
+        'shelvesSuggested': shelvesSuggested,
+        'libraryStyle': libraryStyle,
+        'recentSearchesOpen': recentSearchesOpen,
         'pauseOnMute': pauseOnMute,
         'resumeOnBluetooth': resumeOnBluetooth,
         'batteryAsked': batteryAsked,
@@ -704,6 +726,9 @@ class AppSettings {
             if (key is String && value is bool) key: value,
       },
       searchHistoryOn: read('searchHistoryOn', d.searchHistoryOn),
+      shelvesSuggested: read('shelvesSuggested', d.shelvesSuggested),
+      libraryStyle: libraryStyles.contains(json['libraryStyle']) ? json['libraryStyle'] as String : d.libraryStyle,
+      recentSearchesOpen: read('recentSearchesOpen', d.recentSearchesOpen),
       pauseOnMute: read('pauseOnMute', d.pauseOnMute),
       resumeOnBluetooth: read('resumeOnBluetooth', d.resumeOnBluetooth),
       batteryAsked: read('batteryAsked', d.batteryAsked),

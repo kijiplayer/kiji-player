@@ -23,6 +23,7 @@ import '../../../theme/app_theme.dart' show KijiSelected;
 import '../data/ytm_browse_parser.dart';
 import '../data/ytm_client.dart';
 import 'collection_screens.dart';
+import 'recent_searches_card.dart';
 import '../domain/yt_track_mapper.dart';
 import '../../customize/presentation/track_text.dart';
 import '../../history/listening_history.dart';
@@ -412,43 +413,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   /// Antes de escribir: búsquedas recientes y sugerencias.
   Widget _buildBeforeTyping() {
-    final recent = ref.watch(settingsProvider.select((s) => s.searchHistoryOn))
-        ? ref.watch(searchHistoryProvider)
-        : const <String>[];
     final isNew = ref.watch(listeningHistoryProvider).isEmpty;
     final feed = isNew ? null : ref.watch(homeFeedProvider).value;
     final suggestions = feed == null ? const <Track>[] : (feed.discover.isNotEmpty ? feed.discover : feed.mix);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 180),
       children: [
-        if (recent.isNotEmpty) ...[
-          Row(
-            children: [
-              Expanded(child: Text(tx.recientes, style: KijiText.mono(size: 11))),
-              TextButton(onPressed: () => ref.read(searchHistoryProvider.notifier).clear(), child: Text(tx.borrar)),
-              // Dejar de guardarlas (y borrar las que hay): también en Configuración → Privacidad.
-              IconButton(
-                key: const Key('search-history-off'),
-                tooltip: tx.noGuardarBusquedas,
-                icon: const Icon(Icons.visibility_off_outlined, size: 20),
-                onPressed: () => setSearchHistoryOn(ref, false),
-              ),
-            ],
-          ),
-          for (final query in recent.take(8))
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.history_rounded, color: KijiColors.muted),
-              title: Text(query, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: IconButton(
-                tooltip: tx.quitar,
-                icon: const Icon(Icons.close_rounded, size: 18),
-                onPressed: () => ref.read(searchHistoryProvider.notifier).remove(query),
-              ),
-              onTap: () => _searchFor(query),
-            ),
-          const SizedBox(height: 16),
-        ],
+        RecentSearchesCard(onSearch: _searchFor),
         if (suggestions.isNotEmpty)
           TrackShelf(title: tx.tePuedeGustar, note: tx.segunLoQueEscuchas, tracks: suggestions),
         isNew

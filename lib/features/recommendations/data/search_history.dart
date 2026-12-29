@@ -10,9 +10,13 @@ import '../../settings/data/settings_store.dart';
 
 
 /// «Guardar búsquedas recientes»: apagarlo borra las que hay (y no se guardan más).
-Future<void> setSearchHistoryOn(WidgetRef ref, bool on) async {
-  await ref.read(settingsProvider.notifier).update((s) => s.copyWith(searchHistoryOn: on));
-  if (!on) ref.read(searchHistoryProvider.notifier).clear();
+Future<void> setSearchHistoryOn(WidgetRef ref, bool on) =>
+    setSearchHistoryOnFor(ProviderScope.containerOf(ref.context, listen: false), on);
+
+/// Con el contenedor: la tarjeta que lo pide puede desaparecer mientras se guarda.
+Future<void> setSearchHistoryOnFor(ProviderContainer container, bool on) async {
+  await container.read(settingsProvider.notifier).update((s) => s.copyWith(searchHistoryOn: on));
+  if (!on) container.read(searchHistoryProvider.notifier).clear();
 }
 
 /// Búsquedas recientes. Se guardan solo en este dispositivo

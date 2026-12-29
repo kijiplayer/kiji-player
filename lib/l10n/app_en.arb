@@ -1842,5 +1842,12 @@
   "novedades10PcTexto": "An always-on-top mini mode, the music island, a panel with lyrics and queue, and lists in columns.",
   "formatoHistoria": "Story",
   "formatoPublicacion": "Post",
-  "formatoCuadrado": "Square"
+  "formatoCuadrado": "Square",
+  "recientesTitulo": "Recent",
+  "nBusquedas": "{count, plural, =0{No searches} =1{1 search} other{{count} searches}}",
+  "ocultar": "Hide",
+  "mostrar": "Show",
+  "busquedasSinGuardar": "Kiji isn't saving your searches.",
+  "volverAGuardarlas": "Turn on",
+  "quitarBusqueda": "Remove “{query}”"
 }
