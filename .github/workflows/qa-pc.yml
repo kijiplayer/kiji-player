@@ -106,7 +106,7 @@ jobs:
           retention-days: 7
 
   linux-distros:
-    name: Linux en ${{ matrix.distro }}
+    name: Linux en ${{ matrix.distro }} (${{ matrix.grupo }})
     needs: linux
     runs-on: ubuntu-latest
     container:
@@ -116,6 +116,12 @@ jobs:
       fail-fast: false
       matrix:
         distro: ['ubuntu:22.04', 'ubuntu:24.04', 'fedora:latest', 'debian:12']
+        # Sin placa de video, cada parte del recorrido tarda unos 10 min.
+        grupo: [funciones, recorrido-1, recorrido-2]
+        include:
+          - { grupo: funciones, pruebas: 'linux sonido_pc crossfade sin_silencios servidores volumen_parejo casos_dificiles quieto rayos_x' }
+          - { grupo: recorrido-1, pruebas: 'recorrido:0/6 recorrido:1/6 recorrido:2/6' }
+          - { grupo: recorrido-2, pruebas: 'recorrido:3/6 recorrido:4/6 recorrido:5/6' }
     timeout-minutes: 60
     steps:
       - run: if command -v dnf; then dnf install -y -q git tar gzip; else apt-get update -qq && apt-get install -y -qq git ca-certificates; fi
@@ -123,7 +129,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { name: appimage, path: nube }
       - run: chmod +x nube/*.AppImage
-      - run: bash tool/qa_linux.sh nube/Kiji-Player-x86_64.AppImage nube/pruebas-x86_64.AppImage salida linux sonido_pc crossfade sin_silencios servidores volumen_parejo casos_dificiles quieto recorrido:0/3 recorrido:1/3 recorrido:2/3 rayos_x
+      - run: bash tool/qa_linux.sh nube/Kiji-Player-x86_64.AppImage nube/pruebas-x86_64.AppImage salida ${{ matrix.pruebas }}
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:

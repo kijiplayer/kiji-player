@@ -529,6 +529,64 @@ List<YtShelf> parseMoodCategory(Map<String, dynamic> json) {
   return shelves;
 }
 
+/// Una sugerencia de YouTube Music mientras se escribe: un texto para buscar, una canción o un artista, álbum o
+/// playlist.
+class YtSuggestion {
+  const YtSuggestion.query(String this.query) : song = null, collection = null;
+  const YtSuggestion.song(YtMusicSearchResult this.song) : query = null, collection = null;
+  const YtSuggestion.collection(YtCollection this.collection) : query = null, song = null;
+
+  final String? query;
+  final YtMusicSearchResult? song;
+  final YtCollection? collection;
+}
+
+/// Las sugerencias, en el orden de YouTube. Tolera los dos formatos que manda (una sección o un estante).
+List<YtSuggestion> parseSuggestions(Map<String, dynamic> json) {
+  final found = <YtSuggestion>[];
+  void walk(Object? n) {
+    if (n is Map) {
+      if (n['searchSuggestionRenderer'] case final Map r) {
+        final query = (jsonStringAt(r, const ['navigationEndpoint', 'searchEndpoint', 'query']) ?? '').trim();
+        final text = query.isEmpty ? _runsText(r['suggestion']).trim() : query;
+        if (text.isNotEmpty) found.add(YtSuggestion.query(text));
+        return;
+      }
+      if (n['musicResponsiveListItemRenderer'] case final Map r) {
+        for (final kind in YtCollectionKind.values) {
+          final row = parseCollectionResults({'contents': n}, kind).firstOrNull;
+          if (row != null) {
+            found.add(YtSuggestion.collection(row));
+            return;
+          }
+        }
+        // En las sugerencias, el video viene en el toque de la fila.
+        final id = jsonStringAt(r, const ['navigationEndpoint', 'watchEndpoint', 'videoId']);
+        final song = _songRows({
+          'musicResponsiveListItemRenderer': {
+            ...r,
+            if (id != null) 'playlistItemData': {'videoId': id},
+          },
+        }).firstOrNull;
+        if (song != null) found.add(YtSuggestion.song(song));
+        return;
+      }
+      n.values.forEach(walk);
+    } else if (n is List) {
+      n.forEach(walk);
+    }
+  }
+
+  walk(json['contents']);
+  return found;
+}
+
+/// Las listas de éxitos de YouTube Music (anónimo): los artistas principales y la playlist de tendencias.
+({List<YtCollection> artists, String? trendingPlaylistId}) parseCharts(Map<String, dynamic> json) => (
+  artists: parseCollectionResults(json, YtCollectionKind.artist),
+  trendingPlaylistId: parseMoodCategory(json).firstOrNull?.playlists.firstOrNull?.playlistId,
+);
+
 /// Las canciones de una página (playlist, "Me gusta" de la cuenta).
 List<YtMusicSearchResult> parseSongRows(Map<String, dynamic> json) => _songRows(json);
 

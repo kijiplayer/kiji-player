@@ -11254,6 +11254,330 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esta playlist está vacía. Agrega canciones desde el menú «…» de cualquier canción.'**
   String get playlistVacia;
+
+  /// No description provided for @sorprendemePregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No sabes qué escuchar?'**
+  String get sorprendemePregunta;
+
+  /// No description provided for @sorprendeme.
+  ///
+  /// In es, this message translates to:
+  /// **'Sorpréndeme'**
+  String get sorprendeme;
+
+  /// No description provided for @sorprendemeDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descubre algo nuevo según tu momento'**
+  String get sorprendemeDetalle;
+
+  /// No description provided for @sorprendemeBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Ponle play!'**
+  String get sorprendemeBoton;
+
+  /// No description provided for @sorprendemeGenero.
+  ///
+  /// In es, this message translates to:
+  /// **'Género'**
+  String get sorprendemeGenero;
+
+  /// No description provided for @sorprendemeDecada.
+  ///
+  /// In es, this message translates to:
+  /// **'Década'**
+  String get sorprendemeDecada;
+
+  /// No description provided for @sorprendemeAnimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ánimo'**
+  String get sorprendemeAnimo;
+
+  /// No description provided for @sorprendemePais.
+  ///
+  /// In es, this message translates to:
+  /// **'País o idioma'**
+  String get sorprendemePais;
+
+  /// No description provided for @sorprendemeNunca.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca escuché'**
+  String get sorprendemeNunca;
+
+  /// No description provided for @alAzar.
+  ///
+  /// In es, this message translates to:
+  /// **'Al azar'**
+  String get alAzar;
+
+  /// No description provided for @sorprendemeSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: te sorprendo con tu música'**
+  String get sorprendemeSinRed;
+
+  /// No description provided for @sorprendemeSinMusica.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay música para sorprenderte. Conéctate o agrega canciones.'**
+  String get sorprendemeSinMusica;
+
+  /// No description provided for @sorprendemeTodoEscuchado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya escuchaste toda tu música: va algo nuevo'**
+  String get sorprendemeTodoEscuchado;
+
+  /// No description provided for @sorprendemeDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Sorpréndeme · {p0}'**
+  String sorprendemeDesde(String p0);
+
+  /// No description provided for @anosDecada.
+  ///
+  /// In es, this message translates to:
+  /// **'Años {p0}'**
+  String anosDecada(String p0);
+
+  /// No description provided for @buscaExitosDecada.
+  ///
+  /// In es, this message translates to:
+  /// **'éxitos de los años {p0}'**
+  String buscaExitosDecada(String p0);
+
+  /// No description provided for @buscaMusicaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'lo mejor de la música {p0}'**
+  String buscaMusicaDe(String p0);
+
+  /// No description provided for @accesosPorAnimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Accesos rápidos por ánimo'**
+  String get accesosPorAnimo;
+
+  /// No description provided for @animoFeliz.
+  ///
+  /// In es, this message translates to:
+  /// **'Feliz'**
+  String get animoFeliz;
+
+  /// No description provided for @animoTranquilo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tranquilo'**
+  String get animoTranquilo;
+
+  /// No description provided for @animoConEnergia.
+  ///
+  /// In es, this message translates to:
+  /// **'Con energía'**
+  String get animoConEnergia;
+
+  /// No description provided for @animoMelancolico.
+  ///
+  /// In es, this message translates to:
+  /// **'Melancólico'**
+  String get animoMelancolico;
+
+  /// No description provided for @animoConcentrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Concentrado'**
+  String get animoConcentrado;
+
+  /// No description provided for @animoRomantico.
+  ///
+  /// In es, this message translates to:
+  /// **'Romántico'**
+  String get animoRomantico;
+
+  /// No description provided for @exploraPorGenero.
+  ///
+  /// In es, this message translates to:
+  /// **'Explora por género'**
+  String get exploraPorGenero;
+
+  /// No description provided for @animosYGeneros.
+  ///
+  /// In es, this message translates to:
+  /// **'Ánimos y géneros'**
+  String get animosYGeneros;
+
+  /// No description provided for @sugerenciasMientrasEscribes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencias mientras escribes'**
+  String get sugerenciasMientrasEscribes;
+
+  /// No description provided for @tendencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Tendencia'**
+  String get tendencia;
+
+  /// No description provided for @completarCon.
+  ///
+  /// In es, this message translates to:
+  /// **'Completar con «{p0}»'**
+  String completarCon(String p0);
+
+  /// No description provided for @busqueda.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda'**
+  String get busqueda;
+
+  /// No description provided for @cancion1.
+  ///
+  /// In es, this message translates to:
+  /// **'Canción'**
+  String get cancion1;
+
+  /// No description provided for @tipoConDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{p0} · {p1}'**
+  String tipoConDetalle(String p0, String p1);
+
+  /// No description provided for @enTuPc.
+  ///
+  /// In es, this message translates to:
+  /// **'En tu computadora'**
+  String get enTuPc;
+
+  /// No description provided for @enMiTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'En mi teléfono'**
+  String get enMiTelefono;
+
+  /// No description provided for @enMiPc.
+  ///
+  /// In es, this message translates to:
+  /// **'En mi computadora'**
+  String get enMiPc;
+
+  /// No description provided for @queBuscar.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué buscar'**
+  String get queBuscar;
+
+  /// No description provided for @borrarTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar lo escrito'**
+  String get borrarTexto;
+
+  /// No description provided for @paisLatino.
+  ///
+  /// In es, this message translates to:
+  /// **'Latina'**
+  String get paisLatino;
+
+  /// No description provided for @paisEspana.
+  ///
+  /// In es, this message translates to:
+  /// **'Española'**
+  String get paisEspana;
+
+  /// No description provided for @paisMexico.
+  ///
+  /// In es, this message translates to:
+  /// **'Mexicana'**
+  String get paisMexico;
+
+  /// No description provided for @paisColombia.
+  ///
+  /// In es, this message translates to:
+  /// **'Colombiana'**
+  String get paisColombia;
+
+  /// No description provided for @paisArgentina.
+  ///
+  /// In es, this message translates to:
+  /// **'Argentina'**
+  String get paisArgentina;
+
+  /// No description provided for @paisBrasil.
+  ///
+  /// In es, this message translates to:
+  /// **'Brasileña'**
+  String get paisBrasil;
+
+  /// No description provided for @paisEstadosUnidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadounidense'**
+  String get paisEstadosUnidos;
+
+  /// No description provided for @paisReinoUnido.
+  ///
+  /// In es, this message translates to:
+  /// **'Británica'**
+  String get paisReinoUnido;
+
+  /// No description provided for @paisFrancia.
+  ///
+  /// In es, this message translates to:
+  /// **'Francesa'**
+  String get paisFrancia;
+
+  /// No description provided for @paisItalia.
+  ///
+  /// In es, this message translates to:
+  /// **'Italiana'**
+  String get paisItalia;
+
+  /// No description provided for @paisAlemania.
+  ///
+  /// In es, this message translates to:
+  /// **'Alemana'**
+  String get paisAlemania;
+
+  /// No description provided for @paisJapon.
+  ///
+  /// In es, this message translates to:
+  /// **'Japonesa'**
+  String get paisJapon;
+
+  /// No description provided for @paisCorea.
+  ///
+  /// In es, this message translates to:
+  /// **'Coreana'**
+  String get paisCorea;
+
+  /// No description provided for @paisIndia.
+  ///
+  /// In es, this message translates to:
+  /// **'India'**
+  String get paisIndia;
+
+  /// No description provided for @paisArabe.
+  ///
+  /// In es, this message translates to:
+  /// **'Árabe'**
+  String get paisArabe;
+
+  /// No description provided for @paisAfrica.
+  ///
+  /// In es, this message translates to:
+  /// **'Africana'**
+  String get paisAfrica;
+
+  /// No description provided for @sugerenciaTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'En tu teléfono'**
+  String get sugerenciaTelefono;
 }
 
 class _AppLocalizationsDelegate

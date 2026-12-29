@@ -4,7 +4,7 @@
 # Se corre subiendo un commit a una rama «nube/…» (git push origin v1.0:nube/qa) o a mano desde Actions cuando el archivo ya
 # esté en master; la rama nube/smb corre solo SMB. Las capturas quedan como artefactos: «capturas-…» (todas) y «laminas-…» (una hoja por combinación).
 #
-# -gpu swangle_indirect: con swiftshader_indirect el emulador (37.1) se cae al dibujar Kiji, la 0.9.0 y la 1.0 por igual (29/12/2026).
+# El emulador va fijo en 36.1.9: el 37 se cierra solo al dibujar Kiji, la 0.9.0 y la 1.0 por igual (29/12/2026).
 # Con sonido, música y SMB es al revés: se cae swangle y no swiftshader. Rama nube/funciones: todo menos lo visual.
 name: QA Android
 
@@ -90,7 +90,9 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          # 36.1.9: la 37 se cierra sola al dibujar Kiji (la 0.9.0 y la 1.0 por igual), con cualquier dibujante.
+          emulator-build: 13823996
           disable-animations: false
           script: chmod +x build/qa_android && build/qa_android visual --partes 50 --tramo ${{ matrix.tramo }}/10
       - name: Láminas y resumen
@@ -138,13 +140,6 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      # Los dos dibujantes por software del emulador (swiftshader y swangle) lo cierran a mitad de una prueba larga; con una
-      # pantalla virtual y Mesa, el emulador cree que hay una placa de video y no se cae.
-      - name: Pantalla virtual con Mesa
-        run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-vulkan-drivers libxcb-cursor0 libxkbcommon-x11-0 mesa-utils
-          Xvfb :99 -screen 0 1280x1024x24 +extension GLX > /dev/null 2>&1 &
-          sleep 2; echo "DISPLAY=:99" >> "$GITHUB_ENV"; DISPLAY=:99 glxinfo -B | head -20
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           QA_SALIDA: ${{ github.workspace }}/salida
@@ -155,7 +150,9 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-audio -no-boot-anim -no-snapshot -gpu host
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          # 36.1.9: la 37 se cierra sola al dibujar Kiji (la 0.9.0 y la 1.0 por igual), con cualquier dibujante.
+          emulator-build: 13823996
           disable-animations: false
           script: chmod +x build/qa_android && build/qa_android integracion --solo ${{ matrix.pruebas }}${{ matrix.grupo == 'funciones' && matrix.api == 34 && ',translation' || '' }}
       - name: Resumen
@@ -205,6 +202,8 @@ jobs:
           ram-size: 4096M
           disk-size: 8G
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          # 36.1.9: la 37 se cierra sola al dibujar Kiji (la 0.9.0 y la 1.0 por igual), con cualquier dibujante.
+          emulator-build: 13823996
           disable-animations: false
           script: chmod +x build/qa_android && build/qa_android integracion --solo smb
       - run: bash tool/qa_laminas.sh salida

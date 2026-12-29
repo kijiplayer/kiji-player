@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
@@ -117,7 +118,15 @@ Stream<List<ConnectivityResult>> _connectivityChanges() {
   if (_changes case final changes?) return changes.stream;
   // ignore: close_sinks (vive mientras viva la app, a propósito)
   final changes = _changes = StreamController<List<ConnectivityResult>>.broadcast();
+  unawaited(_listenConnectivity(changes));
+  return changes.stream;
+}
+
+Future<void> _listenConnectivity(StreamController<List<ConnectivityResult>> changes) async {
   try {
+    // En una Linux sin NetworkManager, escuchar tira un error que nadie puede atajar: primero se pregunta. Kiji sigue
+    // igual, sin enterarse de los cambios de conexión.
+    if (Platform.isLinux) await Connectivity().checkConnectivity();
     Connectivity().onConnectivityChanged.listen(
       changes.add,
       onError: (Object error) => debugPrint('=== DESCARGAS AUTO: error de la conexión: $error ==='),
@@ -125,7 +134,6 @@ Stream<List<ConnectivityResult>> _connectivityChanges() {
   } catch (error) {
     debugPrint('=== DESCARGAS AUTO: no se puede escuchar la conexión: $error ===');
   }
-  return changes.stream;
 }
 
 class AutoDownloadsNotifier extends Notifier<AutoDownloadsState> {

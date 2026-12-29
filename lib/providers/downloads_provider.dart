@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/customize/data/artwork_cache.dart';
+import '../features/downloads/data/auto_downloads.dart' show connectivityChangesProvider;
 import '../features/downloads/data/cover_upgrade.dart';
 import '../features/favorites/favorites.dart';
 import '../features/lyrics/domain/lyrics.dart';
@@ -380,7 +381,7 @@ class DownloadsNotifier extends Notifier<DownloadsState> {
     if (_wifiForLyrics != null) return;
     debugPrint('=== DESCARGAS: letras pendientes hasta que haya WiFi ===');
     try {
-      _wifiForLyrics = Connectivity().onConnectivityChanged.listen((result) {
+      _wifiForLyrics = ref.read(connectivityChangesProvider).listen((result) {
         if (!result.contains(ConnectivityResult.wifi) && !result.contains(ConnectivityResult.ethernet)) return;
         unawaited(_wifiForLyrics?.cancel());
         _wifiForLyrics = null;

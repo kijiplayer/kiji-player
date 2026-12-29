@@ -53,6 +53,29 @@ class YtMusicSearchResult {
   final int? durationMs;
 }
 
+/// Lo que es tendencia ahora, según las listas de éxitos de YouTube Music.
+class YtTrends {
+  const YtTrends({this.artists = const [], this.songs = const []});
+
+  final List<YtCollection> artists;
+  final List<YtMusicSearchResult> songs;
+
+  static String _key(String text) => text.trim().toLowerCase();
+
+  bool isTrending(YtSuggestion suggestion) {
+    if (suggestion.collection case final c?) {
+      return c.kind == YtCollectionKind.artist && artists.any((a) => a.browseId == c.browseId);
+    }
+    if (suggestion.song case final s?) {
+      return songs.any(
+        (t) => t.videoId == s.videoId || (_key(t.title) == _key(s.title) && _key(t.artist) == _key(s.artist)),
+      );
+    }
+    final q = _key(suggestion.query ?? '');
+    return artists.any((a) => _key(a.title) == q) || songs.any((t) => _key(t.title) == q);
+  }
+}
+
 /// URL de audio lista para reproducir, con el cliente de YouTube que la
 /// entregó. El reproductor manda el mismo `User-Agent`
 /// y, si falla a mitad de canción, reintenta excluyendo ese cliente.
@@ -170,6 +193,27 @@ class YtMusicClient {
           .post<void>('/music/get_search_suggestions', queryParameters: {'key': _apiKey}, data: {..._context, 'input': ''})
           .then<void>((_) {}, onError: (Object error) => debugPrint('=== YTM: precalentar falló: ${error.runtimeType} ==='));
     }
+  }
+
+  /// Sugerencias mientras se escribe (anónimo; el mismo texto que ya manda la búsqueda).
+  Future<List<YtSuggestion>> suggestions(String text) async {
+    if (text.trim().isEmpty) return const [];
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/music/get_search_suggestions',
+      queryParameters: {'key': _apiKey},
+      data: {..._context, 'input': text},
+    );
+    final data = response.data;
+    return data == null ? const [] : parseSuggestions(data);
+  }
+
+  /// Lo que es tendencia ahora en YouTube Music (sus listas de éxitos, anónimo): artistas y canciones.
+  Future<YtTrends> trends() async {
+    final data = await _browse('FEmusic_charts');
+    if (data == null) return const YtTrends();
+    final charts = parseCharts(data);
+    final id = charts.trendingPlaylistId;
+    return YtTrends(artists: charts.artists, songs: id == null ? const [] : (await playlist(id)).tracks);
   }
 
   /// Busca de forma anónima. Con [songsOnly], solo canciones (sin videos).

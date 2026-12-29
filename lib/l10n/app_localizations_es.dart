@@ -7089,4 +7089,180 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get playlistVacia =>
       'Esta playlist está vacía. Agrega canciones desde el menú «…» de cualquier canción.';
+
+  @override
+  String get sorprendemePregunta => '¿No sabes qué escuchar?';
+
+  @override
+  String get sorprendeme => 'Sorpréndeme';
+
+  @override
+  String get sorprendemeDetalle => 'Descubre algo nuevo según tu momento';
+
+  @override
+  String get sorprendemeBoton => '¡Ponle play!';
+
+  @override
+  String get sorprendemeGenero => 'Género';
+
+  @override
+  String get sorprendemeDecada => 'Década';
+
+  @override
+  String get sorprendemeAnimo => 'Ánimo';
+
+  @override
+  String get sorprendemePais => 'País o idioma';
+
+  @override
+  String get sorprendemeNunca => 'Nunca escuché';
+
+  @override
+  String get alAzar => 'Al azar';
+
+  @override
+  String get sorprendemeSinRed => 'Sin conexión: te sorprendo con tu música';
+
+  @override
+  String get sorprendemeSinMusica =>
+      'Todavía no hay música para sorprenderte. Conéctate o agrega canciones.';
+
+  @override
+  String get sorprendemeTodoEscuchado =>
+      'Ya escuchaste toda tu música: va algo nuevo';
+
+  @override
+  String sorprendemeDesde(String p0) {
+    return 'Sorpréndeme · $p0';
+  }
+
+  @override
+  String anosDecada(String p0) {
+    return 'Años $p0';
+  }
+
+  @override
+  String buscaExitosDecada(String p0) {
+    return 'éxitos de los años $p0';
+  }
+
+  @override
+  String buscaMusicaDe(String p0) {
+    return 'lo mejor de la música $p0';
+  }
+
+  @override
+  String get accesosPorAnimo => 'Accesos rápidos por ánimo';
+
+  @override
+  String get animoFeliz => 'Feliz';
+
+  @override
+  String get animoTranquilo => 'Tranquilo';
+
+  @override
+  String get animoConEnergia => 'Con energía';
+
+  @override
+  String get animoMelancolico => 'Melancólico';
+
+  @override
+  String get animoConcentrado => 'Concentrado';
+
+  @override
+  String get animoRomantico => 'Romántico';
+
+  @override
+  String get exploraPorGenero => 'Explora por género';
+
+  @override
+  String get animosYGeneros => 'Ánimos y géneros';
+
+  @override
+  String get sugerenciasMientrasEscribes => 'Sugerencias mientras escribes';
+
+  @override
+  String get tendencia => 'Tendencia';
+
+  @override
+  String completarCon(String p0) {
+    return 'Completar con «$p0»';
+  }
+
+  @override
+  String get busqueda => 'Búsqueda';
+
+  @override
+  String get cancion1 => 'Canción';
+
+  @override
+  String tipoConDetalle(String p0, String p1) {
+    return '$p0 · $p1';
+  }
+
+  @override
+  String get enTuPc => 'En tu computadora';
+
+  @override
+  String get enMiTelefono => 'En mi teléfono';
+
+  @override
+  String get enMiPc => 'En mi computadora';
+
+  @override
+  String get queBuscar => 'Qué buscar';
+
+  @override
+  String get borrarTexto => 'Borrar lo escrito';
+
+  @override
+  String get paisLatino => 'Latina';
+
+  @override
+  String get paisEspana => 'Española';
+
+  @override
+  String get paisMexico => 'Mexicana';
+
+  @override
+  String get paisColombia => 'Colombiana';
+
+  @override
+  String get paisArgentina => 'Argentina';
+
+  @override
+  String get paisBrasil => 'Brasileña';
+
+  @override
+  String get paisEstadosUnidos => 'Estadounidense';
+
+  @override
+  String get paisReinoUnido => 'Británica';
+
+  @override
+  String get paisFrancia => 'Francesa';
+
+  @override
+  String get paisItalia => 'Italiana';
+
+  @override
+  String get paisAlemania => 'Alemana';
+
+  @override
+  String get paisJapon => 'Japonesa';
+
+  @override
+  String get paisCorea => 'Coreana';
+
+  @override
+  String get paisIndia => 'India';
+
+  @override
+  String get paisArabe => 'Árabe';
+
+  @override
+  String get paisAfrica => 'Africana';
+
+  @override
+  String get sugerenciaTelefono => 'En tu teléfono';
 }
