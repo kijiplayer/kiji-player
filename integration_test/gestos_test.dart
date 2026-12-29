@@ -112,6 +112,13 @@ void main() {
     await app.home();
     unawaited(PlaylistScreen.open(qaContext, 'pl-demo0'));
     await app.settle(15);
+    // Reordenar vive en «…»: ahí aparecen las asas.
+    await tester.tap(find.byKey(const Key('collection-more')));
+    await app.settle(15);
+    await tester.ensureVisible(find.byKey(const Key('option-reorder')));
+    await app.settle(5);
+    await tester.tap(find.byKey(const Key('option-reorder')));
+    await app.settle(20);
     List<double> tops() => [
       for (final t in [app.tracks[0], app.tracks[3]]) tester.getTopLeft(find.text(t.title).first).dy,
     ];

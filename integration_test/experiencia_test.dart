@@ -188,6 +188,7 @@ void main() {
     // 2. Tu resumen: el mes, con canciones y póster.
     WrappedScreen.open(kijiNavigatorKey.currentContext!).ignore();
     await wait(const Duration(seconds: 1));
+    await appears('wrapped-month');
     await tester.tap(find.byKey(const Key('wrapped-month')));
     await wait(const Duration(milliseconds: 500));
     await appears('wrapped-minutes');
