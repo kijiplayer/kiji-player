@@ -59,5 +59,33 @@ PATH="$(realpath "$work"):$PATH" "$work/linuxdeploy-x86_64.AppImage" "$@"
 # media_kit prueba primero «libmpv.so»: que encuentre siempre la de adentro y no una del sistema.
 ln -sf "$(basename "$mpv")" "$appdir/usr/lib/libmpv.so"
 
+# linuxdeploy deja afuera librerías que supone en cualquier sistema (libharfbuzz, libusb…), pero no siempre están: sin ellas Kiji
+# no abría. Se llevan aparte, cada una en su carpeta, y solo se usan las que falten en el sistema. Nunca la libc ni las de video.
+sueltas="$appdir/usr/sueltas"
+mkdir -p "$sueltas"
+find "$appdir/usr" -path "$sueltas" -prune -o -type f \( -name '*.so*' -o -name kiji_player \) -print | while read -r f; do ldd "$f" 2> /dev/null || true; done |
+  sed -n 's/^[[:space:]]*\([^ ]*\) => \(\/[^ ]*\) (.*/\1 \2/p' | sort -u | while read -r name path; do
+  case "$path" in *"/AppDir/"*) continue ;; esac
+  case "$name" in
+    ld-linux* | libc.so* | libm.so* | libdl.so* | libpthread.so* | librt.so* | libresolv.so* | libutil.so* | libnsl.so* | libnss_* | libanl.so*) continue ;;
+    libGL* | libEGL* | libOpenGL* | libdrm* | libgbm* | libglapi* | libvulkan* | libva* | libvdpau* | libOpenCL* | libasound*) continue ;;
+  esac
+  [ -e "$appdir/usr/lib/$name" ] && continue
+  mkdir -p "$sueltas/$name"
+  cp -L "$path" "$sueltas/$name/$name"
+done
+echo "Librerías de respaldo: $(ls "$sueltas" | tr '\n' ' ')"
+mkdir -p "$appdir/apprun-hooks"
+cat > "$appdir/apprun-hooks/kiji-sueltas.sh" <<'EOF'
+# Librerías de respaldo: solo las que este sistema no tiene.
+kiji_hay="$(/sbin/ldconfig -p 2> /dev/null || ldconfig -p 2> /dev/null || true)"
+if [ -n "$kiji_hay" ]; then
+  for kiji_dir in "$APPDIR"/usr/sueltas/*/; do
+    kiji_dir="${kiji_dir%/}"
+    case "$kiji_hay" in *"${kiji_dir##*/} "*) ;; *) export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$kiji_dir" ;; esac
+  done
+fi
+EOF
+
 OUTPUT="$out" LDAI_OUTPUT="$out" "$work/linuxdeploy-x86_64.AppImage" --appdir "$appdir" --output appimage
 ls -l "$out"
