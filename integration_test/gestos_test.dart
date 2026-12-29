@@ -119,6 +119,11 @@ void main() {
     await app.settle(5);
     await tester.tap(find.byKey(const Key('option-reorder')));
     await app.settle(20);
+    // En una pantalla baja, la cabecera deja las canciones más abajo: se las trae a la vista.
+    for (var i = 0; i < 6 && find.text(app.tracks[3].title).hitTestable().evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -120));
+      await app.settle(5);
+    }
     List<double> tops() => [
       for (final t in [app.tracks[0], app.tracks[3]]) tester.getTopLeft(find.text(t.title).first).dy,
     ];

@@ -7393,4 +7393,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sorprendemeSinRedFiltros =>
       'You’re offline: here’s your music, without the mood or country';
+
+  @override
+  String get islaDeMusicaNotaTelefono =>
+      'A pill at the top, always in view while there’s music. Tap it for the controls; tap outside to close it. Only inside Kiji.';
+
+  @override
+  String islaEnPausa(Object? p0, Object? p1) {
+    return 'Paused: $p0, by $p1';
+  }
 }

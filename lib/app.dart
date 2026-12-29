@@ -425,9 +425,12 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
                     key: _screenKey,
                     child: PlaybackShortcuts(
                       child: MiniModeHost(
-                        child: GlobalMiniPlayer(
+                        child: IslandSpace(
                           observer: _routes,
-                          child: KeyboardFocus(child: child ?? const SizedBox.shrink()),
+                          child: GlobalMiniPlayer(
+                            observer: _routes,
+                            child: KeyboardFocus(child: child ?? const SizedBox.shrink()),
+                          ),
                         ),
                       ),
                     ),

@@ -90,6 +90,8 @@ void main() {
         'backgroundBlur': 7.0,
         'backgroundOpacity': 0.5,
         'crossfadeSeconds': 5,
+        'updateChannel': 'beta',
+        'surpriseFilters': {'decade': '80', 'unheard': true},
       };
       final defaults = const AppSettings().toJson();
       final lost = <String>[];

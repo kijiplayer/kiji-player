@@ -574,17 +574,34 @@ class _TitleRow extends ConsumerWidget {
       ),
     ];
     if (compact) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [title, const SizedBox(height: 4), artist],
-            ),
-          ),
-          ...actions,
-        ],
+      final names = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [title, const SizedBox(height: 4), artist],
+      );
+      return LayoutBuilder(
+        builder: (context, box) {
+          // Teléfono angosto: al lado de los botones, al título le quedaba lugar para una letra. Van debajo.
+          final narrow = box.maxWidth - 48 * actions.length < MediaQuery.textScalerOf(context).scale(110);
+          return narrow
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    names,
+                    // Alineados con el título, no con el borde del botón.
+                    // En la pantalla más angosta (320) los cuatro no entran por poco: se achican juntos.
+                    Transform.translate(
+                      offset: const Offset(-12, 0),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                      ),
+                    ),
+                  ],
+                )
+              : Row(children: [Expanded(child: names), ...actions]);
+        },
       );
     }
     // El título usa todo el ancho; los botones van en la fila del artista.

@@ -38,7 +38,10 @@
 
 **Más cómoda**
 - **Mini-reproductor** con «Me gusta», anterior, pausa, siguiente y una barra fina de progreso.
-- **Isla de música:** al cambiar de canción, un aviso chico arriba, con controles al tocarlo.
+- **Isla de música:** en el teléfono, una cápsula negra arriba, siempre a la vista mientras hay música. Se estira con cada
+  canción nueva y se abre con los controles al tocarla. En la PC aparece al cambiar de canción. Se apaga en Configuración.
+- **Filtros de Sorpréndeme:** género, década, ánimo, país, solo lo que nunca escuchaste o solo descargadas. Se recuerdan.
+- **Canal de actualizaciones,** Estable o Beta, en Acerca de. Viene en Estable.
 - **Modo auto,** con botones gigantes.
 - **En la PC:** modo mini siempre encima, Inicio en dos columnas, panel con la letra y la cola, listas en columnas y
   densidad compacta.
@@ -94,7 +97,10 @@ Al actualizar, tus playlists, «Me gusta», rachas, descargas y ajustes se queda
 
 **More comfortable**
 - **Mini player** with like, previous, pause, next and a thin progress bar.
-- **Music island:** when the song changes, a small notice at the top, with controls when you tap it.
+- **Music island:** on the phone, a black pill at the top, always in view while there’s music. It stretches with each new
+  song and opens with the controls when you tap it. On PC it shows up when the song changes. You can turn it off in Settings.
+- **Surprise me filters:** genre, decade, mood, country, only what you’ve never played, or downloaded only. Kiji remembers them.
+- **Update channel,** Stable or Beta, in About. It comes set to Stable.
 - **Car mode,** with giant buttons.
 - **On PC:** an always-on-top mini mode, a two-column Home, a panel with lyrics and queue, lists in columns and a compact
   density.

@@ -19,7 +19,8 @@ name: Release
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    # vX.Y.Z publica la versión final; vX.Y.Z-beta.N, una pre-release para el canal Beta (docs/MANTENIMIENTO.md).
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+']
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -267,8 +268,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${RELEASE_TAG#v}"
+          # Una beta nunca es la «última»: la página, Scoop, Obtainium y el canal Estable miran releases/latest.
+          if [[ "$version" == *-* ]]; then canal=(--prerelease --latest=false); else canal=(--latest); fi
           gh release create "$RELEASE_TAG" dist/* \
             --title "Kiji Player $version" \
             --notes-file notas.md \
             --verify-tag \
-            --latest
+            "${canal[@]}"

@@ -155,11 +155,16 @@ void main() {
     }
     unawaited(app.player.playFromQueue(3));
     await until(app, () => now(app).currentIndex == 3 && now(app).isPlaying, 'quedó la cuarta');
+    // Tras 26 cambios seguidos, la salida de audio de una máquina virtual tarda en arrancar: se espera a que la canción
+    // avance de verdad, y desde ahí tiene que seguir de corrido. Si quedara trabada, no llegaría nunca.
+    final since = Stopwatch()..start();
     await wait(app, const Duration(milliseconds: 600));
+    await until(app, () => now(app).position > const Duration(milliseconds: 800), 'avanza');
+    debugPrint('=== PRUEBA: después de los cambios rápidos avanza a los ${since.elapsedMilliseconds} ms ===');
     final from = now(app).position;
     await wait(app, const Duration(milliseconds: 1500));
     expect(now(app).track!.id, app.tracks[3].id);
-    expect(now(app).position - from, greaterThan(const Duration(milliseconds: 700)), reason: 'avanza');
+    expect(now(app).position - from, greaterThan(const Duration(milliseconds: 700)), reason: 'sigue de corrido');
     expect(now(app).duration.inSeconds, inInclusiveRange(23, 25), reason: 'la duración es la de esa canción');
 
     expect(zero, isEmpty, reason: 'duración 0:00 a la vista');

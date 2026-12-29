@@ -42,7 +42,7 @@ class SurpriseFiltersButton extends ConsumerWidget {
           isLabelVisible: count > 0,
           backgroundColor: KijiColors.cyan,
           smallSize: 8,
-          child: const Icon(Icons.tune_rounded, size: 18),
+          child: const Icon(Icons.filter_alt_rounded, size: 18),
         ),
         label: Text(tx.filtros),
       ),

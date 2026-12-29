@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:kiji_player/features/customize/presentation/track_text.dart';
+import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/features/lyrics/data/screen_mode_impl.dart';
 import 'package:kiji_player/features/lyrics/domain/screen_mode.dart';
 import 'package:kiji_player/features/lyrics/presentation/lyrics_fullscreen.dart';
@@ -110,6 +112,17 @@ void main() {
         expect(play.bottom, lessThanOrEqualTo(size.height), reason: '$mode, $size');
         await tester.pumpWidget(const SizedBox());
       }
+    }
+  });
+
+  testWidgets('Teléfono bajo y angosto: el título se lee (antes quedaba una letra al lado de los botones)', (tester) async {
+    for (final size in const [Size(320, 560), Size(360, 640), Size(412, 660), Size(915, 412)]) {
+      await _pump(tester, size);
+      final title = tester.getRect(find.byType(TrackTitleText).first);
+      expect(title.width, greaterThan(100), reason: '$size');
+      expect(find.byTooltip(tx.agregarAPlaylist).hitTestable(), findsOneWidget, reason: '$size');
+      expect(tester.takeException(), isNull, reason: '$size');
+      await tester.pumpWidget(const SizedBox());
     }
   });
 

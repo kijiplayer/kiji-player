@@ -31,6 +31,7 @@ import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/downloads_provider.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
 import 'package:kiji_player/providers/shell_provider.dart';
+import 'package:kiji_player/screens/player/player_screen.dart';
 import 'package:kiji_player/widgets/global_mini_player.dart' show kijiNavigatorKey;
 
 const _captures = String.fromEnvironment('KIJI_CAPTURAS');
@@ -78,6 +79,8 @@ class _Playback extends PlaybackNotifier {
   );
   @override
   Future<void> togglePlayPause() async => state = state.copyWith(isPlaying: !state.isPlaying);
+
+  void advance() => state = state.copyWith(track: _tracks[3], currentIndex: 3);
 }
 
 final _names = [
@@ -242,6 +245,13 @@ void main() {
     tester.view
       ..physicalSize = size * ratio
       ..devicePixelRatio = ratio;
+    // Teléfono: el lugar de la barra de estado y la cámara.
+    if (size.width < 1000) {
+      final bar = FakeViewPadding(top: (size.height > size.width ? 38 : 24) * ratio);
+      tester.view
+        ..padding = bar
+        ..viewPadding = bar;
+    }
     addTearDown(tester.view.reset);
     binding.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(binding.platformDispatcher.clearTextScaleFactorTestValue);
@@ -252,7 +262,7 @@ void main() {
         playingFromProvider.overrideWith((ref) => _names.first),
         settingsProvider.overrideWith(
           () => _Settings(
-            AppSettings(personalized: true, styleChosen: true, style: style, theme: theme, phoneMusic: 'off', shelvesSuggested: name != 'telefono-nocturne'),
+            AppSettings(personalized: true, styleChosen: true, style: style, theme: theme, phoneMusic: 'off', shelvesSuggested: name != 'telefono-nocturne', musicIsland: !const bool.fromEnvironment('KIJI_SIN_ISLA')),
           ),
         ),
         playlistsProvider.overrideWith(_Playlists.new),
@@ -302,6 +312,41 @@ void main() {
     final nav = kijiNavigatorKey.currentState!;
     const only = String.fromEnvironment('KIJI_SOLO');
     bool want(String part) => only.isEmpty || only.contains(part);
+    if (want('isla')) {
+      final island = find.byKey(const Key('music-island'));
+      await shot('isla-inicio');
+      (container.read(playbackProvider.notifier) as _Playback).advance();
+      await settle();
+      await shot('isla-cancion');
+      await tester.tap(island, warnIfMissed: false);
+      await settle();
+      await shot('isla-abierta');
+      nav.maybePop().ignore();
+      await settle();
+      PlayerScreen.open(nav.context).ignore();
+      await settle();
+      await shot('isla-reproductor');
+      nav.pop();
+      await settle();
+      container.read(shellTabProvider.notifier).state = ShellTab.search;
+      await settle();
+      final filters = find.byKey(const Key('surprise-filters'));
+      await tester.ensureVisible(filters);
+      await settle();
+      await shot('filtros-boton');
+      await tester.tap(filters);
+      await settle();
+      for (final key in ['filter-genre-g1', 'filter-decade-80']) {
+        if (find.byKey(Key(key)).evaluate().isNotEmpty) await tester.tap(find.byKey(Key(key)), warnIfMissed: false);
+        await settle();
+      }
+      await shot('filtros');
+      nav.pop();
+      await settle();
+      await shot('filtros-puestos');
+      container.read(shellTabProvider.notifier).state = ShellTab.home;
+      await settle();
+    }
     if (want('playlist')) {
       PlaylistScreen.open(nav.context, 'pl-0').ignore();
       await settle();

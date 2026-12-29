@@ -7398,4 +7398,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sorprendemeSinRedFiltros =>
       'Sin conexión: va tu música, sin el ánimo ni el país';
+
+  @override
+  String get islaDeMusicaNotaTelefono =>
+      'Una cápsula arriba, siempre a la vista mientras haya música. Tócala para ver los controles; toca fuera para cerrarla. Solo dentro de Kiji.';
+
+  @override
+  String islaEnPausa(Object? p0, Object? p1) {
+    return 'En pausa: $p0, de $p1';
+  }
 }

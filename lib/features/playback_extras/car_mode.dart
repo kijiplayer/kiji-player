@@ -7,6 +7,7 @@ import 'package:kiji_player/l10n/l10n.dart';
 import '../../providers/playback_provider.dart';
 import '../../widgets/nocturne/loading_ring.dart';
 import '../customize/presentation/track_text.dart';
+import '../../widgets/global_mini_player.dart' show KijiRoutes;
 import '../favorites/favorites.dart';
 
 /// Modo auto (1.0): pantalla negra con botones gigantes (anterior, reproducir y siguiente, me gusta)
@@ -18,7 +19,7 @@ class CarModeScreen extends ConsumerStatefulWidget {
   static Future<void> open(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       // Nombre de pantalla propio: el mini-reproductor y la isla no se muestran encima.
-      settings: const RouteSettings(name: 'player'),
+      settings: const RouteSettings(name: KijiRoutes.car),
       builder: (_) => const CarModeScreen(),
     ),
   );

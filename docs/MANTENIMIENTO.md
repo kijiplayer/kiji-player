@@ -124,3 +124,42 @@ Para que el mecánico pueda abrir PR (una sola vez): Settings → Actions → Ge
 1. Abre Kiji y pon una canción de YouTube.
 2. Mira la pestaña Actions: la prueba diaria debe estar en verde.
 3. Mira los issues con la etiqueta `error`.
+
+## 6. Publicar una beta (cuando haya algo que probar)
+
+En Kiji, «Configuración → Acerca de → Canal de actualizaciones» viene en **Estable**. Quien elige **Beta** recibe también las pre-releases de GitHub. Los
+demás no se enteran: la página de descarga, Scoop y Kiji en Estable solo miran la última versión final. **La 1.0 sale como versión final, no como beta.**
+
+1. Con los cambios unidos a `master` y el CI en verde, sube la versión con `-beta.N`:
+
+   ```powershell
+   git switch master; git pull
+   git switch -c beta/1.1.0-beta.1
+   dart run tool/version.dart 1.1.0-beta.1
+   ```
+
+   El número de compilación sube solo, también en las betas. No lo toques: Android no deja instalar encima uno más bajo.
+2. Escribe las notas en `CHANGELOG.md` y en los dos `changelogs/N.txt` de fastlane, igual que en una versión normal. La primera línea dice que es una
+   versión de prueba y qué hay que probar.
+3. Abre el PR, espera el CI y únelo. Después, la etiqueta:
+
+   ```powershell
+   git switch master; git pull
+   git tag v1.1.0-beta.1
+   git push origin v1.1.0-beta.1
+   ```
+
+   `release.yml` ve el `-beta.` y la publica como **pre-release**, firmada con la misma clave.
+4. Comprueba en la página de Releases que diga **Pre-release** y que la de arriba con **Latest** siga siendo la final. Si no, edita la release y marca
+   «Set as a pre-release».
+5. En un teléfono con el canal en Beta: «Buscar ahora» tiene que ofrecerla.
+
+**Si la beta sale mal:** arregla y publica `-beta.2`. No borres la anterior ni publiques un número más bajo: a quien ya la instaló no le llegaría.
+
+**Cuando esté lista:** `dart run tool/version.dart 1.1.0` y sección 2, paso 7. Los del canal Beta también reciben la final, porque `1.1.0` es más nueva que
+`1.1.0-beta.N`.
+
+**Volver a Estable** no desinstala la beta: Kiji se queda en ella hasta que salga una final más nueva. Para volver antes hay que hacer una copia de
+seguridad, desinstalar e instalar la final.
+
+No subas las betas a itch.io, SourceForge, winget ni Scoop: esas tiendas no distinguen una beta de una final.

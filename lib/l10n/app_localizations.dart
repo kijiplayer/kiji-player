@@ -11806,6 +11806,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión: va tu música, sin el ánimo ni el país'**
   String get sorprendemeSinRedFiltros;
+
+  /// No description provided for @islaDeMusicaNotaTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Una cápsula arriba, siempre a la vista mientras haya música. Tócala para ver los controles; toca fuera para cerrarla. Solo dentro de Kiji.'**
+  String get islaDeMusicaNotaTelefono;
+
+  /// No description provided for @islaEnPausa.
+  ///
+  /// In es, this message translates to:
+  /// **'En pausa: {p0}, de {p1}'**
+  String islaEnPausa(Object? p0, Object? p1);
 }
 
 class _AppLocalizationsDelegate

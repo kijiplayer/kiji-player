@@ -3950,5 +3950,8 @@
   "filtroSinGeneros": "Los géneros y ánimos aparecen cuando hay conexión.",
   "quitarFiltros": "Quitar filtros",
   "sorprendemeSinResultados": "Nada cumple con todos tus filtros. Quita alguno y prueba otra vez.",
-  "sorprendemeSinRedFiltros": "Sin conexión: va tu música, sin el ánimo ni el país"
+  "sorprendemeSinRedFiltros": "Sin conexión: va tu música, sin el ánimo ni el país",
+  "islaDeMusicaNotaTelefono": "Una cápsula arriba, siempre a la vista mientras haya música. Tócala para ver los controles; toca fuera para cerrarla. Solo dentro de Kiji.",
+  "islaEnPausa": "En pausa: {p0}, de {p1}",
+  "@islaEnPausa": {"placeholders": {"p0": {"type": "Object?"}, "p1": {"type": "Object?"}}}
 }
