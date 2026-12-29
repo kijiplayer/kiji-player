@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiji_player/features/discover/data/surprise.dart';
 import 'package:kiji_player/features/discover/domain/discover.dart';
+import 'package:kiji_player/features/discover/domain/surprise_filters.dart';
 import 'package:kiji_player/features/discover/presentation/genre_art.dart';
 import 'package:kiji_player/features/history/listening_history.dart';
 import 'package:kiji_player/features/listening_stats/listening_stats.dart' show listeningClockProvider;
@@ -303,7 +305,7 @@ void main() {
     test('Con conexión: una playlist del ánimo del momento, hasta 50 y al azar', () async {
       final client = _Client();
       final c = _container(client);
-      final result = await c.read(surpriseProvider.notifier).play(const SurpriseRequest.moment());
+      final result = await c.read(surpriseProvider.notifier).play(const SurpriseFilters());
       final playback = c.read(playbackProvider.notifier) as _Playback;
       expect(client.asked, ['playlist:de-calma'], reason: 'a las 23, calma');
       expect((result!.count, result.notice, playback.queue.length), (50, null, 50));
@@ -314,7 +316,7 @@ void main() {
     test('Década o país: se busca una playlist', () async {
       final client = _Client();
       final c = _container(client);
-      await c.read(surpriseProvider.notifier).play(SurpriseRequest.search('Años 80', tx.buscaExitosDecada('80')));
+      await c.read(surpriseProvider.notifier).play(const SurpriseFilters(decade: '80'));
       expect(client.asked, ['playlist:éxitos de los años 80', 'playlist:lista-éxitos de los años 80']);
       expect((c.read(playbackProvider.notifier) as _Playback).from, 'Sorpréndeme · Años 80');
     });
@@ -322,24 +324,141 @@ void main() {
     test('Sin conexión, o si YouTube falla: tu música, lo menos escuchado primero, y se avisa', () async {
       for (final online in [false, true]) {
         final c = _container(_Client()..offline = true, online: online, library: [_t('1'), _t('2'), _t('3')], heard: [_t('2')]);
-        final result = await c.read(surpriseProvider.notifier).play(SurpriseRequest.mood(_moods.first));
+        final result = await c.read(surpriseProvider.notifier).play(SurpriseFilters.of(_moods.first));
         expect(result!.notice, tx.sorprendemeSinRed);
         final queue = (c.read(playbackProvider.notifier) as _Playback).queue;
         expect(queue, hasLength(3));
         expect(queue.last.id, '2', reason: 'sonó ayer');
       }
       final empty = _container(_Client(), online: false);
-      final result = await empty.read(surpriseProvider.notifier).play(const SurpriseRequest.moment());
+      final result = await empty.read(surpriseProvider.notifier).play(const SurpriseFilters());
       expect((result!.count, result.notice), (0, tx.sorprendemeSinMusica));
     });
 
     test('Nunca escuché: solo lo que nunca sonó; si ya sonó todo, algo nuevo', () async {
       final c = _container(_Client(), library: [_t('1'), _t('2')], heard: [_t('2')]);
-      await c.read(surpriseProvider.notifier).play(const SurpriseRequest.unheard());
+      await c.read(surpriseProvider.notifier).play(const SurpriseFilters(unheard: true));
       expect([for (final t in (c.read(playbackProvider.notifier) as _Playback).queue) t.id], ['1']);
       final all = _container(_Client(), library: [_t('2')], heard: [_t('2')]);
-      final result = await all.read(surpriseProvider.notifier).play(const SurpriseRequest.unheard());
+      final result = await all.read(surpriseProvider.notifier).play(const SurpriseFilters(unheard: true));
       expect((result!.count, result.notice), (50, tx.sorprendemeTodoEscuchado));
+    });
+  });
+
+  group('Filtros de Sorpréndeme', () {
+    Track tagged(String id, {String? genre, int? year}) => Track(
+      id: id,
+      title: 'Tema $id',
+      artist: 'Luna Nova',
+      coverColor: const Color(0xFF333333),
+      audioUrl: '',
+      source: TrackSource.local,
+      genre: genre,
+      year: year,
+    );
+    final rock = _moods.firstWhere((m) => m.title == 'Rock');
+
+    Future<(SurpriseResult?, _Playback, _Client)> play(
+      SurpriseFilters saved, {
+      SurpriseFilters chosen = const SurpriseFilters(),
+      bool online = true,
+      List<Track> library = const [],
+      List<Track> heard = const [],
+      _Client? client,
+    }) async {
+      final used = client ?? _Client();
+      final c = _container(used, online: online, library: library, heard: heard);
+      await c.read(settingsProvider.notifier).update((s) => s.copyWith(surpriseFilters: saved.toJson()));
+      final result = await c.read(surpriseProvider.notifier).play(chosen);
+      return (result, c.read(playbackProvider.notifier) as _Playback, used);
+    }
+
+    test('Se guardan y se leen igual; lo que no se entiende se ignora', () {
+      final all = SurpriseFilters(
+        genre: rock, mood: _moods.first, decade: '80', place: 'japan', unheard: true, downloaded: true, //
+      );
+      final json = jsonDecode(jsonEncode(AppSettings(surpriseFilters: all.toJson()).toJson())) as Map<String, dynamic>;
+      final back = SurpriseFilters.fromJson(AppSettings.fromJson(json).surpriseFilters);
+      expect(back.toJson(), all.toJson());
+      expect((back.count, back.genre!.isGenre, back.mood!.isGenre), (6, true, false));
+      expect(const SurpriseFilters().toJson(), isEmpty);
+      expect(SurpriseFilters.fromJson(const {'decade': '1850', 'place': 'luna', 'genre': 'x', 'unheard': 1}).isEmpty, isTrue);
+    });
+
+    test('Género por la etiqueta del archivo, en los dos idiomas', () {
+      for (final (title, tag, matches) in [
+        ('Rock', 'Alternative Rock', true),
+        ('Clásica', 'Classical', true),
+        ('Electrónica', 'electronic', true),
+        ('Latino', 'Latin', true),
+        ('Hip-hop', 'Hip Hop/Rap', true),
+        ('R&B y soul', 'Soul', true),
+        ('R&B y soul', 'R&B', true),
+        ('Pop japonés', 'Pop', false),
+        ('Rock', 'Pop', false),
+        ('Rock', null, false),
+        ('Rock', '', false),
+      ]) {
+        expect(matchesGenre(title, tag), matches, reason: '$title / $tag');
+      }
+    });
+
+    test('Uno solo usa su página; combinados se buscan juntos, y un atajo se suma', () async {
+      var (_, playback, client) = await play(SurpriseFilters(genre: rock));
+      expect(client.asked, ['playlist:de-rock']);
+      expect(playback.from, 'Sorpréndeme · Rock');
+
+      (_, playback, client) = await play(SurpriseFilters(genre: rock, decade: '80', place: 'japan'));
+      expect(client.asked.first, 'playlist:lo mejor de la música japonesa Rock años 80');
+      expect(playback.from, 'Sorpréndeme · Rock · Años 80 · Japonesa');
+
+      (_, playback, client) = await play(SurpriseFilters(genre: rock), chosen: const SurpriseFilters(decade: '90'));
+      expect(client.asked.first, 'playlist:Rock años 90');
+    });
+
+    test('Solo lo que nunca escuché: también en lo que llega de YouTube', () async {
+      final heard = [for (var i = 0; i < 55; i++) _t('yt-de-rock-$i')];
+      final (result, playback, _) = await play(SurpriseFilters(genre: rock, unheard: true), heard: heard);
+      expect(result!.notice, isNull);
+      expect(playback.queue, isNotEmpty);
+      expect({for (final t in playback.queue) t.id}.intersection({for (final t in heard) t.id}), isEmpty);
+    });
+
+    test('Solo descargadas: nada de YouTube, y el género y la década salen del archivo', () async {
+      final library = [tagged('a', genre: 'Rock', year: 1984), tagged('b', genre: 'Rock', year: 1999), tagged('c')];
+      var (result, playback, client) = await play(const SurpriseFilters(downloaded: true), library: library);
+      expect((result!.count, client.asked.length), (3, 0));
+
+      (result, playback, client) = await play(
+        SurpriseFilters(genre: rock, decade: '80', downloaded: true),
+        library: library,
+      );
+      expect([for (final t in playback.queue) t.id], ['a']);
+
+      (result, playback, client) = await play(const SurpriseFilters(decade: '60', downloaded: true), library: library);
+      expect((result!.count, result.notice, playback.queue.length), (0, tx.sorprendemeSinResultados, 0));
+
+      // El ánimo de un archivo no se sabe: el guardado no cuenta; pedirlo en un atajo avisa.
+      (result, playback, client) = await play(SurpriseFilters(mood: _moods.first, downloaded: true), library: library);
+      expect(result!.count, 3);
+      (result, playback, client) = await play(
+        const SurpriseFilters(downloaded: true),
+        chosen: SurpriseFilters.of(_moods.first),
+        library: library,
+      );
+      expect((result!.count, result.notice), (0, tx.sorprendemeSinResultados));
+    });
+
+    test('Sin conexión se cumple lo que se puede saber y se avisa del resto', () async {
+      final library = [tagged('a', genre: 'Rock'), tagged('b', genre: 'Jazz')];
+      var (result, playback, _) = await play(SurpriseFilters(genre: rock), online: false, library: library);
+      expect((playback.queue.single.id, result!.notice), ('a', tx.sorprendemeSinRed));
+      (result, playback, _) = await play(
+        SurpriseFilters(genre: rock, place: 'japan'), online: false, library: library, //
+      );
+      expect((playback.queue.single.id, result!.notice), ('a', tx.sorprendemeSinRedFiltros));
+      (result, playback, _) = await play(const SurpriseFilters(decade: '80'), online: false, library: library);
+      expect((result!.count, result.notice), (0, tx.sorprendemeSinResultados));
     });
   });
 
@@ -463,6 +582,68 @@ void main() {
       await tester.pump(const Duration(seconds: 8));
       await tester.pumpAndSettle();
     });
+
+    testWidgets('Filtros: la hoja los guarda, el punto avisa y Sorpréndeme los respeta', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final (c, client) = await open(tester);
+      final button = find.byKey(const Key('surprise-filters'));
+      bool dot() => tester.widget<Badge>(find.byKey(const Key('surprise-filters-dot'))).isLabelVisible;
+      expect(dot(), isFalse);
+      expect(find.bySemanticsLabel(tx.filtros), findsOneWidget);
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      Future<void> touch(String key) async {
+        await tester.scrollUntilVisible(
+          find.byKey(Key(key)), 120,
+          scrollable: find.descendant(of: find.byKey(const Key('surprise-filters-sheet')), matching: find.byType(Scrollable)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
+
+      await touch('filter-unheard');
+      await touch('filter-genre-rock');
+      await touch('filter-decade-80');
+      expect(c.read(surpriseFiltersProvider).count, 3);
+      await touch('filter-decade-80'); // Tocar la elegida la quita.
+      expect(c.read(surpriseFiltersProvider).decade, isNull);
+      Navigator.of(tester.element(find.byKey(const Key('surprise-filters-sheet')))).pop();
+      await tester.pumpAndSettle();
+      expect(dot(), isTrue);
+      expect(find.bySemanticsLabel('Filtros, 2 activos'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('surprise-play')));
+      await tester.pumpAndSettle();
+      expect(client.asked, contains('playlist:de-rock'));
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      // Con «Solo descargadas», el ánimo y el país no se pueden elegir.
+      await tester.tap(find.byKey(const Key('filter-downloaded')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('filter-place-japan')), 120,
+        scrollable: find.descendant(of: find.byKey(const Key('surprise-filters-sheet')), matching: find.byType(Scrollable)),
+      );
+      expect(tester.widget<ChoiceChip>(find.byKey(const Key('filter-place-japan'))).onSelected, isNull);
+      await touch('filters-clear');
+      expect(c.read(surpriseFiltersProvider).isEmpty, isTrue);
+      semantics.dispose();
+    });
+
+    for (final size in const [Size(320, 640), Size(800, 360), Size(1300, 800)]) {
+      testWidgets('Filtros con letra al 160 %, ${size.width.round()} × ${size.height.round()}', (tester) async {
+        await open(tester, size: size, scale: 1.6);
+        await tester.ensureVisible(find.byKey(const Key('surprise-filters')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('surprise-filters')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('surprise-filters-sheet')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('Ánimos y géneros abren lo suyo; «Ver todo» los muestra todos', (tester) async {
       await open(tester);

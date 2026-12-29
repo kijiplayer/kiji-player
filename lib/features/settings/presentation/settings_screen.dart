@@ -2,6 +2,7 @@
 // Archivos de referencia: app/src/main/kotlin/.../ui/screens/settings/ (secciones) y
 // SearchableSettings.kt (buscador de opciones).
 
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
@@ -41,6 +42,7 @@ import '../../lyrics/presentation/lyrics_menu_sheet.dart';
 import '../../lyrics/presentation/lyrics_views.dart' show lyricsPanelLabel;
 import '../../reports/presentation/reports_screen.dart';
 import '../../recommendations/data/search_history.dart';
+import '../../updates/update_checker.dart';
 import '../../updates/updates_screen.dart';
 import '../../updates/whats_new_screen.dart';
 import '../../translation/domain/languages.dart';
@@ -300,7 +302,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       all = [for (final o in all) if (!hidden.contains(o.title)) o];
     }
     if (!isPlayStore) return all;
-    final hidden = {tx.buscarActualizaciones, tx.paginaOficial, tx.queHayDeNuevo};
+    final hidden = {tx.buscarActualizaciones, tx.canalDeActualizaciones, tx.paginaOficial, tx.queHayDeNuevo};
     return [
       for (final o in all)
         if (o.section != SettingsSection.account && !hidden.contains(o.title)) o,
@@ -1588,6 +1590,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           subtitle: Text(tx.unaVezPorDiaPreguntaA2),
           value: ref.watch(settingsProvider).checkUpdates,
           onChanged: (value) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(checkUpdates: value)),
+        ),
+      ),
+      SettingOption(
+        section: SettingsSection.about,
+        title: tx.canalDeActualizaciones,
+        subtitle: tx.canalNota,
+        keywords: const ['canal', 'channel', 'beta', 'estable', 'stable', 'prueba', 'pre-release'], // l10n-ignore
+        builder: (context, ref) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            choiceTile<String>(
+              context,
+              icon: Icons.alt_route_rounded,
+              title: tx.canalDeActualizaciones,
+              value: ref.watch(settingsProvider.select((s) => s.updateChannel)),
+              options: AppSettings.updateChannels,
+              label: (option) => option == 'beta' ? tx.canalBeta : tx.canalEstable,
+              onChanged: (value) => unawaited(ref.read(updateProvider.notifier).setChannel(value)),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(56, 0, 16, 10),
+              child: Text(tx.canalNota, style: TextStyle(color: KijiColors.muted, fontSize: 13, height: 1.4)),
+            ),
+          ],
         ),
       ),
       SettingOption(

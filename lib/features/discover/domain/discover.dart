@@ -68,9 +68,28 @@ List<YtMood> featuredFirst(List<YtMood> genres) {
 /// Las décadas de «Sorpréndeme».
 const decades = ['60', '70', '80', '90', '2000', '2010', '2020'];
 
-/// Los países e idiomas de «Sorpréndeme».
-List<String> get musicPlaces => [
-  tx.paisLatino, tx.paisEspana, tx.paisMexico, tx.paisColombia, tx.paisArgentina, tx.paisBrasil, //
-  tx.paisEstadosUnidos, tx.paisReinoUnido, tx.paisFrancia, tx.paisItalia, tx.paisAlemania, tx.paisJapon,
-  tx.paisCorea, tx.paisIndia, tx.paisArabe, tx.paisAfrica,
+/// Los países e idiomas de «Sorpréndeme», con el nombre con que se guardan.
+const musicPlaceCodes = [
+  'latin', 'spain', 'mexico', 'colombia', 'argentina', 'brazil', 'usa', 'uk', //
+  'france', 'italy', 'germany', 'japan', 'korea', 'india', 'arabic', 'africa',
 ];
+
+/// Cómo se llama uno de [musicPlaceCodes] en el idioma de la app.
+String musicPlaceLabel(String code) => switch (code) {
+  'latin' => tx.paisLatino,
+  'spain' => tx.paisEspana,
+  'mexico' => tx.paisMexico,
+  'colombia' => tx.paisColombia,
+  'argentina' => tx.paisArgentina,
+  'brazil' => tx.paisBrasil,
+  'usa' => tx.paisEstadosUnidos,
+  'uk' => tx.paisReinoUnido,
+  'france' => tx.paisFrancia,
+  'italy' => tx.paisItalia,
+  'germany' => tx.paisAlemania,
+  'japan' => tx.paisJapon,
+  'korea' => tx.paisCorea,
+  'india' => tx.paisIndia,
+  'arabic' => tx.paisArabe,
+  _ => tx.paisAfrica,
+};

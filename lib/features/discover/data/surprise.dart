@@ -15,23 +15,17 @@ import '../../shuffle_wheel/data/wheel_pool.dart';
 import '../../theater/data/theater_store.dart';
 import '../../yt_music/data/ytm_browse_parser.dart';
 import '../../yt_music/presentation/collection_screens.dart' show ytMusicClientProvider;
+import '../../settings/data/settings_store.dart';
 import '../domain/discover.dart';
-
-/// Qué sorpresa se pidió. [query]: lo que se busca en YouTube Music; [mood]: un ánimo o género suyo.
-class SurpriseRequest {
-  const SurpriseRequest.moment() : label = null, query = null, mood = null, unheard = false;
-  const SurpriseRequest.unheard() : label = null, query = null, mood = null, unheard = true;
-  const SurpriseRequest.search(String this.label, String this.query) : mood = null, unheard = false;
-  SurpriseRequest.mood(YtMood this.mood) : label = mood.title, query = null, unheard = false;
-
-  final String? label;
-  final String? query;
-  final YtMood? mood;
-  final bool unheard;
-}
+import '../domain/surprise_filters.dart';
 
 /// Lo que se puso y, si no fue lo pedido, por qué.
 typedef SurpriseResult = ({int count, String? notice});
+
+/// Los filtros guardados (hoja «Filtros» de Buscar): valen en cada «Sorpréndeme».
+final surpriseFiltersProvider = Provider<SurpriseFilters>(
+  (ref) => SurpriseFilters.fromJson(ref.watch(settingsProvider.select((s) => s.surpriseFilters))),
+);
 
 /// Para las pruebas (sorpresas repetibles).
 final surpriseRandomProvider = Provider<Random>((ref) => Random());
@@ -40,6 +34,7 @@ final surpriseRandomProvider = Provider<Random>((ref) => Random());
 ///
 /// «Según tu momento» es la hora del dispositivo. Con conexión, una playlist pública de YouTube Music de ese ánimo;
 /// sin conexión, tu música, empezando por lo que hace más que no suena. Nada sale del dispositivo salvo la búsqueda.
+/// Los filtros guardados se respetan siempre: si nada los cumple, no suena otra cosa y se avisa.
 final surpriseProvider = NotifierProvider<SurpriseNotifier, bool>(SurpriseNotifier.new);
 
 class SurpriseNotifier extends Notifier<bool> {
@@ -50,70 +45,99 @@ class SurpriseNotifier extends Notifier<bool> {
 
   Random get _random => ref.read(surpriseRandomProvider);
 
-  /// null: ya había una en camino.
-  Future<SurpriseResult?> play(SurpriseRequest request) async {
+  /// [chosen]: lo elegido en un atajo (vacío: el botón grande). Se suma a los filtros guardados. null: ya había una en
+  /// camino.
+  Future<SurpriseResult?> play([SurpriseFilters chosen = const SurpriseFilters()]) async {
     if (state) return null;
     state = true;
     try {
-      var label = request.label;
-      String? notice;
-      var tracks = const <Track>[];
-      if (request.unheard) {
-        label = tx.sorprendemeNunca;
-        tracks = _unheard();
-        if (tracks.isEmpty) notice = tx.sorprendemeTodoEscuchado;
-      }
-      if (tracks.isEmpty && await ref.read(homeOnlineCheckProvider)()) {
-        try {
-          (label, tracks) = await _online(request, label);
-        } catch (error) {
-          debugPrint('=== SORPRÉNDEME: YouTube no respondió (${error.runtimeType}) ===');
-        }
-      }
-      if (tracks.isEmpty) {
-        tracks = _library();
-        label = tx.sorprendeme;
-        notice = tracks.isEmpty ? tx.sorprendemeSinMusica : tx.sorprendemeSinRed;
-      }
+      final saved = ref.read(surpriseFiltersProvider);
+      final (label, tracks, notice) = await _find(saved, chosen);
       if (tracks.isEmpty) return (count: 0, notice: notice);
       await ref
           .read(playbackProvider.notifier)
-          .playQueue(tracks, from: label == tx.sorprendeme ? label : tx.sorprendemeDesde(label!));
-      debugPrint('=== SORPRÉNDEME: ${tracks.length} canciones ===');
+          .playQueue(tracks, from: label == null ? tx.sorprendeme : tx.sorprendemeDesde(label));
+      debugPrint('=== SORPRÉNDEME: ${tracks.length} canciones, ${saved.count} filtros ===');
       return (count: tracks.length, notice: notice);
     } finally {
       state = false;
     }
   }
 
-  Future<(String, List<Track>)> _online(SurpriseRequest request, String? label) async {
+  Future<(String?, List<Track>, String?)> _find(SurpriseFilters saved, SurpriseFilters chosen) async {
+    final wanted = saved.merge(chosen);
+    if (wanted.downloaded) {
+      // El ánimo y el país de un archivo no se saben: un atajo que los pide no tiene qué poner.
+      final known = chosen.mood == null && chosen.place == null;
+      final tracks = known ? _owned(wanted) : const <Track>[];
+      final label = wanted.copyWith(mood: () => null, place: () => null).label;
+      return (label, tracks, tracks.isEmpty ? tx.sorprendemeSinResultados : null);
+    }
+    String? notice;
+    if (wanted.unheard && !wanted.searches) {
+      final tracks = _unheard();
+      if (tracks.isNotEmpty) return (wanted.label, tracks, null);
+      notice = tx.sorprendemeTodoEscuchado;
+    }
+    if (await ref.read(homeOnlineCheckProvider)()) {
+      try {
+        final (label, tracks) = await _online(wanted);
+        if (tracks.isNotEmpty) return (label, tracks, notice);
+        if (!saved.isEmpty) return (null, tracks, tx.sorprendemeSinResultados);
+      } catch (error) {
+        debugPrint('=== SORPRÉNDEME: YouTube no respondió (${error.runtimeType}) ===');
+      }
+    }
+    // Sin conexión, los guardados se cumplen en lo que se puede saber de cada canción; un atajo solo, si alcanza.
+    if (saved.isEmpty) {
+      final tracks = _owned(const SurpriseFilters());
+      return (null, tracks, tracks.isEmpty ? tx.sorprendemeSinMusica : tx.sorprendemeSinRed);
+    }
+    var tracks = _owned(wanted);
+    if (tracks.isEmpty) tracks = _owned(saved);
+    if (tracks.isEmpty) return (null, tracks, tx.sorprendemeSinResultados);
+    final unknown = wanted.mood != null || wanted.place != null;
+    return (null, tracks, unknown ? tx.sorprendemeSinRedFiltros : tx.sorprendemeSinRed);
+  }
+
+  Future<(String, List<Track>)> _online(SurpriseFilters wanted) async {
     final client = ref.read(ytMusicClientProvider);
     final moment = KijiMood.forMoment(ref.read(listeningClockProvider)());
-    final query = request.query;
-    if (query == null) {
-      final mood = request.mood ?? moment.among(await ref.read(moodsProvider.future));
+    // Un género o un ánimo solos (o el del momento) tienen su página; combinados, se buscan por texto.
+    final combined = wanted.decade != null || wanted.place != null || (wanted.genre != null && wanted.mood != null);
+    if (!combined) {
+      final mood = wanted.genre ?? wanted.mood ?? moment.among(await ref.read(moodsProvider.future));
       if (mood != null) {
+        final label = wanted.searches ? wanted.label : mood.title;
         final cards = [
           for (final shelf in await ref.read(moodCategoryProvider(mood.params).future)) ...shelf.playlists,
         ];
         for (final card in (cards..shuffle(_random)).take(3)) {
-          final tracks = await _playlist(card.playlistId);
-          if (tracks.isNotEmpty) return (label ?? mood.title, tracks);
+          final tracks = await _playlist(card.playlistId, unheard: wanted.unheard);
+          if (tracks.isNotEmpty) return (label, tracks);
         }
       }
     }
-    final found = await client.searchCollectionsPage(query ?? moment.label, YtCollectionKind.playlist);
+    final label = wanted.searches ? wanted.label : moment.label;
+    final query = wanted.searches ? wanted.query : moment.label;
+    final found = await client.searchCollectionsPage(query, YtCollectionKind.playlist);
     for (final list in (found.items.take(8).toList()..shuffle(_random)).take(3)) {
-      final tracks = await _playlist(list.browseId);
-      if (tracks.isNotEmpty) return (label ?? moment.label, tracks);
+      final tracks = await _playlist(list.browseId, unheard: wanted.unheard);
+      if (tracks.isNotEmpty) return (label, tracks);
     }
-    return (label ?? moment.label, const <Track>[]);
+    return (label, const <Track>[]);
   }
 
   /// Hasta [length] canciones de una playlist, al azar y sin las que abucheaste.
-  Future<List<Track>> _playlist(String id) async {
+  Future<List<Track>> _playlist(String id, {required bool unheard}) async {
     final tracks = await ref.read(ytPlaylistTracksProvider(id).future);
-    return _mix(tracks);
+    return _mix(unheard ? tracks.where(_neverPlayed()) : tracks);
+  }
+
+  /// Si una canción nunca sonó aquí.
+  bool Function(Track) _neverPlayed() {
+    final heard = {for (final h in ref.read(listeningHistoryProvider)) h.track.id};
+    return (t) => !heard.contains(t.id);
   }
 
   List<Track> _mix(Iterable<Track> tracks, {int limit = length}) {
@@ -128,16 +152,22 @@ class SurpriseNotifier extends Notifier<bool> {
 
   /// Lo de tu biblioteca (y lo que Kiji te recomienda) que nunca sonó.
   List<Track> _unheard() {
-    final heard = {for (final h in ref.read(listeningHistoryProvider)) h.track.id};
-    final mine = _mix(ref.read(wheelLibraryProvider).where((t) => !heard.contains(t.id)));
-    if (mine.isNotEmpty) return mine;
-    return _mix(ref.read(wheelYouTubeProvider).where((t) => !heard.contains(t.id)));
+    final never = _neverPlayed();
+    final mine = _mix(ref.read(wheelLibraryProvider).where(never));
+    return mine.isNotEmpty ? mine : _mix(ref.read(wheelYouTubeProvider).where(never));
   }
 
-  /// Sin conexión: tu música, primero lo que nunca sonó o hace más que no suena.
-  List<Track> _library() {
+  /// Lo que suena sin conexión y cumple [filters] (género y década, por sus datos): primero lo que nunca sonó o hace más
+  /// que no suena.
+  List<Track> _owned(SurpriseFilters filters) {
     final last = {for (final h in ref.read(listeningHistoryProvider)) h.track.id: h.lastPlayed};
-    final mine = ref.read(wheelLibraryProvider).where((t) => t.source == TrackSource.local || _downloaded(t)).toList();
+    final mine = [
+      for (final t in ref.read(wheelLibraryProvider))
+        if ((t.source == TrackSource.local || _downloaded(t)) &&
+            filters.matchesTags(t) &&
+            !(filters.unheard && last.containsKey(t.id)))
+          t,
+    ];
     final all = _mix(mine, limit: mine.length);
     final recent = ref.read(listeningClockProvider)().subtract(const Duration(days: 7));
     bool fresh(Track t) => last[t.id]?.isBefore(recent) ?? true;

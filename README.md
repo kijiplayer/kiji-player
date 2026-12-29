@@ -63,6 +63,11 @@ for (playing, searching, lyrics) and for a few checks you can turn off in Settin
   <img src="docs/capturas/resumen_en.png" width="180" alt="Your recap">
 </p>
 <p align="center">
+  <img src="docs/capturas/biblioteca_en.png" width="180" alt="Library">
+  <img src="docs/capturas/playlist_en.png" width="180" alt="Playlist with its own header">
+  <img src="docs/capturas/buscar_en.png" width="180" alt="Search: Surprise me, moods and genres">
+</p>
+<p align="center">
   <img src="docs/capturas/pc_en.png" width="744" alt="Kiji on Windows">
 </p>
 

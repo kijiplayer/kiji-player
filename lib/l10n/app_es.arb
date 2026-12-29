@@ -3933,5 +3933,22 @@
   "novedades10BibliotecaTitulo": "Biblioteca, playlists y Buscar",
   "novedades10BibliotecaTexto": "Elige entre carrusel y estantería, personaliza la cabecera de cada playlist y, en Buscar, toca el dado para que Kiji te sorprenda.",
   "aquiTusBusquedas": "Aquí aparecerán tus búsquedas.",
-  "dejarDeGuardarlas": "Desactivar"
+  "dejarDeGuardarlas": "Desactivar",
+  "canalDeActualizaciones": "Canal de actualizaciones",
+  "canalEstable": "Estable",
+  "canalBeta": "Beta",
+  "canalNota": "Estable: solo versiones finales. Beta: también las de prueba, que llegan antes y pueden fallar. Kiji solo lee la lista de versiones de GitHub; no envía ningún dato.",
+  "filtros": "Filtros",
+  "filtrosDeSorprendeme": "Filtros de Sorpréndeme",
+  "filtrosActivos": "{n, plural, =1{Filtros, 1 activo} other{Filtros, {n} activos}}",
+  "@filtrosActivos": {"placeholders": {"n": {"type": "int"}}},
+  "filtrosNota": "Se guardan y valen cada vez que tocas Sorpréndeme.",
+  "filtroCualquiera": "Cualquiera",
+  "filtroNunca": "Solo lo que nunca escuché",
+  "filtroDescargadas": "Solo descargadas",
+  "filtroDescargadasNota": "Tus descargas y la música del dispositivo. El género y la década se leen de cada archivo; el ánimo y el país no se pueden saber.",
+  "filtroSinGeneros": "Los géneros y ánimos aparecen cuando hay conexión.",
+  "quitarFiltros": "Quitar filtros",
+  "sorprendemeSinResultados": "Nada cumple con todos tus filtros. Quita alguno y prueba otra vez.",
+  "sorprendemeSinRedFiltros": "Sin conexión: va tu música, sin el ánimo ni el país"
 }

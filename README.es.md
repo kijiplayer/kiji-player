@@ -65,6 +65,11 @@ en la [política de privacidad](https://kijiplayer.github.io/kiji-player/privacy
   <img src="docs/capturas/resumen_es.png" width="180" alt="Tu resumen">
 </p>
 <p align="center">
+  <img src="docs/capturas/biblioteca_es.png" width="180" alt="Biblioteca">
+  <img src="docs/capturas/playlist_es.png" width="180" alt="Playlist con su cabecera">
+  <img src="docs/capturas/buscar_es.png" width="180" alt="Buscar: Sorpréndeme, ánimos y géneros">
+</p>
+<p align="center">
   <img src="docs/capturas/pc_es.png" width="744" alt="Kiji en Windows">
 </p>
 

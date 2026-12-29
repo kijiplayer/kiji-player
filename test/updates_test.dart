@@ -13,13 +13,15 @@ import 'package:kiji_player/features/updates/updates_screen.dart';
 /// GitHub falso: cuenta las consultas y responde lo que diga el test.
 class _FakeGitHub extends Interceptor {
   int calls = 0;
+  bool beta = false;
   int status = 200;
   Object? body;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     calls++;
-    expect(options.uri.toString(), 'https://api.github.com/repos/$kijiRepo/releases/latest');
+    expect(options.uri.toString(), 'https://api.github.com/repos/$kijiRepo/releases${beta ? '?per_page=20' : '/latest'}');
+    expect(options.data, isNull, reason: 'no se manda nada');
     handler.resolve(Response(requestOptions: options, statusCode: status, data: body));
   }
 }
@@ -138,6 +140,51 @@ void main() {
       now = now.add(const Duration(days: 1));
       await c.read(updateProvider.notifier).checkIfDue();
       expect(github.calls, 2);
+    });
+
+    Map<String, Object?> release(String version, {bool pre = false, bool draft = false}) => {
+      'tag_name': 'v$version',
+      'prerelease': pre,
+      'draft': draft,
+      'html_url': 'https://github.com/$kijiRepo/releases/tag/v$version',
+    };
+
+    test('Canal Beta: mira también las pre-releases y elige la más nueva, no la última de la lista', () async {
+      github
+        ..beta = true
+        ..body = [
+          release('9.0.1'),
+          release('9.2.0-beta.1', pre: true, draft: true),
+          release('9.1.0-beta.10', pre: true),
+          release('9.1.0-beta.2', pre: true),
+        ];
+      final c = container();
+      expect(c.read(settingsProvider).updateChannel, 'stable', reason: 'de fábrica');
+      await c.read(settingsProvider.notifier).loaded;
+      await c.read(updateProvider.notifier).setChannel('beta');
+      expect(github.calls, 1, reason: 'al cambiar de canal se consulta');
+      expect(c.read(updateProvider).latest?.version, '9.1.0-beta.10');
+
+      // Sale la final: quien está en Beta también la recibe.
+      github.body = [release('9.1.0'), release('9.1.0-beta.10', pre: true)];
+      await c.read(updateProvider.notifier).checkNow();
+      expect(c.read(updateProvider).latest?.version, '9.1.0');
+
+      // De vuelta en Estable: lo de Beta se olvida.
+      github
+        ..beta = false
+        ..body = release(kijiVersion);
+      await c.read(updateProvider.notifier).setChannel('stable');
+      expect((c.read(updateProvider).latest, c.read(updateProvider).note), (null, UpdateNote.upToDate));
+      await settle();
+    });
+
+    test('Cambiar de canal con la búsqueda apagada no consulta', () async {
+      final c = container(enabled: false);
+      await c.read(settingsProvider.notifier).loaded;
+      await c.read(updateProvider.notifier).setChannel('beta');
+      expect((github.calls, c.read(settingsProvider).updateChannel), (0, 'beta'));
+      await settle();
     });
 
     test('Misma versión o sin versiones publicadas: nada nuevo', () async {

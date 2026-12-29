@@ -69,6 +69,8 @@ class AppSettings {
     this.geminiEnabled = false,
     this.geminiModel,
     this.checkUpdates = true,
+    this.updateChannel = 'stable',
+    this.surpriseFilters = const {},
     this.autoExtractorTests = true,
     this.ytDlpAccepted = false,
     this.saveLogs = true,
@@ -356,6 +358,13 @@ class AppSettings {
   /// Buscar actualizaciones en GitHub una vez por día. Se puede apagar.
   final bool checkUpdates;
 
+  /// Qué versiones se buscan (1.0): 'stable' (las finales) o 'beta' (también las pre-releases de GitHub).
+  final String updateChannel;
+  static const updateChannels = ['stable', 'beta']; // l10n-ignore
+
+  /// Los filtros de «Sorpréndeme» (1.0), como los guarda `SurpriseFilters`.
+  final Map<String, Object?> surpriseFilters;
+
   /// Pruebas automáticas del extractor con canciones de control. Se puede apagar.
   final bool autoExtractorTests;
 
@@ -504,6 +513,8 @@ class AppSettings {
     bool? geminiEnabled,
     String? geminiModel,
     bool? checkUpdates,
+    String? updateChannel,
+    Map<String, Object?>? surpriseFilters,
     bool? autoExtractorTests,
     bool? ytDlpAccepted,
     bool? saveLogs,
@@ -595,6 +606,8 @@ class AppSettings {
         geminiEnabled: geminiEnabled ?? this.geminiEnabled,
         geminiModel: geminiModel ?? this.geminiModel,
         checkUpdates: checkUpdates ?? this.checkUpdates,
+        updateChannel: updateChannel ?? this.updateChannel,
+        surpriseFilters: surpriseFilters ?? this.surpriseFilters,
         autoExtractorTests: autoExtractorTests ?? this.autoExtractorTests,
         ytDlpAccepted: ytDlpAccepted ?? this.ytDlpAccepted,
         saveLogs: saveLogs ?? this.saveLogs,
@@ -686,6 +699,8 @@ class AppSettings {
         'geminiEnabled': geminiEnabled,
         if (geminiModel != null) 'geminiModel': geminiModel,
         'checkUpdates': checkUpdates,
+        'updateChannel': updateChannel,
+        'surpriseFilters': surpriseFilters,
         'autoExtractorTests': autoExtractorTests,
         'ytDlpAccepted': ytDlpAccepted,
         'saveLogs': saveLogs,
@@ -804,6 +819,11 @@ class AppSettings {
       geminiEnabled: read('geminiEnabled', d.geminiEnabled),
       geminiModel: json['geminiModel'] is String ? json['geminiModel'] as String : null,
       checkUpdates: read('checkUpdates', d.checkUpdates),
+      updateChannel: updateChannels.contains(json['updateChannel']) ? json['updateChannel'] as String : d.updateChannel,
+      surpriseFilters: {
+        if (json['surpriseFilters'] case final Map map)
+          for (final MapEntry(:key, :value) in map.entries) '$key': value,
+      },
       autoExtractorTests: read('autoExtractorTests', d.autoExtractorTests),
       ytDlpAccepted: read('ytDlpAccepted', d.ytDlpAccepted),
       saveLogs: read('saveLogs', d.saveLogs),

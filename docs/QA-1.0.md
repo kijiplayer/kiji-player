@@ -240,6 +240,15 @@ fuera de la ventana, y se miran las capturas.
 | 76 | Linux sin NetworkManager: un error sin capturar al escuchar la conexión. | `tool/qa_linux.sh` en Ubuntu, Debian y Fedora |
 | 77 | Mantener presionado el mini-reproductor (u otro vidrio) y soltar cuando ya se abrió otra pantalla dejaba un error en el registro. | `glass_release_test` |
 | 78 | Con «reducir animaciones», las tarjetas que cambian de alto daban un error de dibujo. | `discover_test`, `playlist_screen_test` |
+| 79 | Celular: al cerrar el buscador de una playlist, la barra encogida quedaba puesta y el teclado podía volver a salir solo. El cuadro ahora suelta el foco cuando se cierra el teclado, en toda la app (`KeyboardFocus`). | `playlist_screen_test`; celular |
+| 80 | Celular: con todas las playlists en YouTube Music, la Biblioteca decía «Todavía no tienes playlists» encima de ellas. Ahora es un solo estante. | `library_playlists_test`; celular |
+| 81 | Celular: la tarjeta «Recientes» desaparecía justo después de activarla, por no tener búsquedas todavía. Ahora queda siempre a la vista; con letra grande, el botón pasa debajo del texto. | `search_screen_test`, `l10n_layout_test`; celular |
+| 82 | Celular: TalkBack leía dos veces los botones redondos de vidrio. | `playlist_screen_test`; celular |
+| 83 | Celular: «8 h 42 min» se partía en dos líneas en la cabecera de la playlist. | Celular |
+| 84 | Celular: «Atrás» con canciones seleccionadas salía de la playlist. Ahora primero quita la selección, en todas las listas. | `playlist_screen_test`; celular |
+| 85 | Celular: el artista del mini-reproductor se leía mal sobre el vidrio real (2,4:1). Ahora pasa de 4,5:1 en los siete estilos. | `style_test`; celular |
+| 86 | Celular en horizontal: las filas de la playlist quedaban debajo de la cámara. | `playlist_screen_test`; celular |
+| 87 | Pruebas de la nube: «gestos», «experiencia» y el recorrido buscaban botones que el rediseño movió, o tocaban la isla antes de que terminara de llegar. Eran las pruebas, no la app. | `qa-android.yml` |
 
 ## 7. Todos los elementos
 

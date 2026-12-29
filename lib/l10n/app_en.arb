@@ -1954,5 +1954,21 @@
   "novedades10BibliotecaTitulo": "Library, playlists and Search",
   "novedades10BibliotecaTexto": "Pick carousel or shelves, personalize each playlist’s header and, in Search, tap the die and let Kiji surprise you.",
   "aquiTusBusquedas": "Your searches will show up here.",
-  "dejarDeGuardarlas": "Turn off"
+  "dejarDeGuardarlas": "Turn off",
+  "canalDeActualizaciones": "Update channel",
+  "canalEstable": "Stable",
+  "canalBeta": "Beta",
+  "canalNota": "Stable: final versions only. Beta: test versions too, which arrive sooner and may have bugs. Kiji only reads the list of versions on GitHub; it sends no data.",
+  "filtros": "Filters",
+  "filtrosDeSorprendeme": "Surprise me filters",
+  "filtrosActivos": "{n, plural, =1{Filters, 1 active} other{Filters, {n} active}}",
+  "filtrosNota": "They’re saved and apply every time you tap Surprise me.",
+  "filtroCualquiera": "Any",
+  "filtroNunca": "Only what I’ve never played",
+  "filtroDescargadas": "Downloaded only",
+  "filtroDescargadasNota": "Your downloads and the music on this device. Genre and decade are read from each file; mood and country can’t be known.",
+  "filtroSinGeneros": "Genres and moods show up when you’re online.",
+  "quitarFiltros": "Clear filters",
+  "sorprendemeSinResultados": "Nothing matches all your filters. Remove one and try again.",
+  "sorprendemeSinRedFiltros": "You’re offline: here’s your music, without the mood or country"
 }

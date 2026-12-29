@@ -42,10 +42,11 @@ class Release {
   /// Los archivos publicados (APK, instaladores y SHA256SUMS.txt).
   final List<ReleaseAsset> assets;
 
-  static Release? fromJson(Object? json) {
+  /// [beta]: acepta también las pre-releases (canal Beta).
+  static Release? fromJson(Object? json, {bool beta = false}) {
     if (json is! Map) return null;
     final tag = '${json['tag_name'] ?? ''}'.trim();
-    if (tag.isEmpty || json['draft'] == true || json['prerelease'] == true) return null;
+    if (tag.isEmpty || json['draft'] == true || (json['prerelease'] == true && !beta)) return null;
     final url = '${json['html_url'] ?? ''}';
     return Release(
       version: tag.replaceFirst(RegExp('^[vV]'), ''),
@@ -59,6 +60,15 @@ class Release {
       ],
     );
   }
+}
+
+/// La versión más nueva de una lista de GitHub (`/releases`), betas incluidas: GitHub la ordena por fecha y un arreglo
+/// de la estable puede salir después de una beta más nueva.
+Release? newestRelease(Object? json) {
+  if (json is! List) return null;
+  final releases = [for (final item in json) ?Release.fromJson(item, beta: true)];
+  if (releases.isEmpty) return null;
+  return releases.reduce((a, b) => compareVersions(b.version, a.version) > 0 ? b : a);
 }
 
 /// Compara versiones "1.2.10" > "1.2.9". Lo que no sea número cuenta como 0.
@@ -123,7 +133,7 @@ enum UpdateNote { noReleases, newer, upToDate, failed }
 
 /// Una vez por día (si está prendido) le pregunta a GitHub cuál es la última
 /// versión. GitHub ve esa consulta como cualquier visita a una página; no se
-/// manda nada más. Nunca descarga ni instala nada: solo muestra las novedades
+/// manda nada más, tampoco en el canal Beta: solo cambia qué lista se lee. Nunca descarga ni instala nada: solo muestra las novedades
 /// y un botón a la página oficial.
 class UpdateNotifier extends Notifier<UpdateState> {
   UpdateNotifier({Dio? dio, Future<String> Function()? directory, DateTime Function()? now})
@@ -173,13 +183,24 @@ class UpdateNotifier extends Notifier<UpdateState> {
     await checkNow();
   }
 
+  /// Cambiar de canal (1.0): lo encontrado en el otro ya no vale y, si la búsqueda está prendida, se consulta de nuevo.
+  Future<void> setChannel(String channel) async {
+    if (ref.read(settingsProvider).updateChannel == channel) return;
+    await ref.read(settingsProvider.notifier).update((s) => s.copyWith(updateChannel: channel));
+    state = UpdateState(lastCheck: state.lastCheck);
+    if (!isPlayStore && ref.read(settingsProvider).checkUpdates) await checkNow();
+  }
+
   /// "Buscar ahora".
   Future<void> checkNow() async {
     if (state.checking) return;
     state = UpdateState(lastCheck: state.lastCheck, latest: state.latest, checking: true);
     try {
+      // «latest» es la última estable: GitHub deja afuera las betas. El canal Beta mira la lista.
+      final channel = ref.read(settingsProvider).updateChannel;
+      final beta = channel == 'beta';
       final response = await _dio.get<Object>(
-        'https://api.github.com/repos/$kijiRepo/releases/latest',
+        'https://api.github.com/repos/$kijiRepo/releases${beta ? '?per_page=20' : '/latest'}',
         options: Options(validateStatus: (s) => s == 200 || s == 404),
       );
       final now = _now();
@@ -188,7 +209,11 @@ class UpdateNotifier extends Notifier<UpdateState> {
         state = UpdateState(lastCheck: now, note: UpdateNote.noReleases);
         return;
       }
-      final release = Release.fromJson(response.data);
+      final release = beta ? newestRelease(response.data) : Release.fromJson(response.data);
+      if (beta && release == null) {
+        state = UpdateState(lastCheck: now, note: UpdateNote.noReleases);
+        return;
+      }
       final newer = release != null && compareVersions(release.version, kijiVersion) > 0;
       state = UpdateState(
         lastCheck: now,
@@ -196,7 +221,7 @@ class UpdateNotifier extends Notifier<UpdateState> {
         note: newer ? UpdateNote.newer : UpdateNote.upToDate,
         noteVersion: newer ? release.version : kijiVersion,
       );
-      debugPrint('=== ACTUALIZACIONES: última ${release?.version ?? '?'}, esta $kijiVersion ===');
+      debugPrint('=== ACTUALIZACIONES ($channel): última ${release?.version ?? '?'}, esta $kijiVersion ===');
     } catch (error) {
       debugPrint('=== ACTUALIZACIONES: no se pudo consultar (${error.runtimeType}) ===');
       state = UpdateState(lastCheck: state.lastCheck, latest: state.latest, note: UpdateNote.failed);

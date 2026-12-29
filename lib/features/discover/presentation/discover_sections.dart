@@ -19,8 +19,10 @@ import '../../recommendations/presentation/home_sections.dart';
 import '../../yt_music/data/ytm_browse_parser.dart';
 import '../data/surprise.dart';
 import '../domain/discover.dart';
+import '../domain/surprise_filters.dart';
 import 'dice.dart';
 import 'genre_art.dart';
+import 'surprise_filters_sheet.dart';
 
 /// El título de una parte de Buscar, con «Ver todo» a la derecha.
 class DiscoverTitle extends StatelessWidget {
@@ -71,18 +73,18 @@ class _SurpriseCardState extends ConsumerState<SurpriseCard> with SingleTickerPr
     super.dispose();
   }
 
-  Future<void> _play(SurpriseRequest request) async {
+  Future<void> _play(SurpriseFilters chosen) async {
     if (ref.read(surpriseProvider)) return;
     unawaited(HapticFeedback.lightImpact());
     if (!reduceMotion(context, ref)) unawaited(_spin.forward(from: 0));
-    final result = await ref.read(surpriseProvider.notifier).play(request);
+    final result = await ref.read(surpriseProvider.notifier).play(chosen);
     if (mounted && result?.notice != null) showTopNotice(context, message: result!.notice!);
   }
 
   /// Los atajos: cada uno abre sus opciones; «Al azar» elige una.
-  Future<void> _choose(String title, List<(String, SurpriseRequest)> options) async {
-    if (options.isEmpty) return _play(const SurpriseRequest.moment());
-    final chosen = await showKijiSheet<SurpriseRequest>(
+  Future<void> _choose(String title, List<(String, SurpriseFilters)> options) async {
+    if (options.isEmpty) return _play(const SurpriseFilters());
+    final chosen = await showKijiSheet<SurpriseFilters>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -124,8 +126,8 @@ class _SurpriseCardState extends ConsumerState<SurpriseCard> with SingleTickerPr
   Widget build(BuildContext context) {
     final busy = ref.watch(surpriseProvider);
     final moods = ref.watch(moodsProvider).valueOrNull ?? const <YtMood>[];
-    List<(String, SurpriseRequest)> of(Iterable<YtMood> list) => [
-      for (final m in list) (m.title, SurpriseRequest.mood(m)),
+    List<(String, SurpriseFilters)> of(Iterable<YtMood> list) => [
+      for (final m in list) (m.title, SurpriseFilters.of(m)),
     ];
     final shortcuts = <(String, IconData, String, VoidCallback)>[
       (
@@ -140,7 +142,7 @@ class _SurpriseCardState extends ConsumerState<SurpriseCard> with SingleTickerPr
         tx.sorprendemeDecada,
         () => _choose(tx.sorprendemeDecada, [
           for (final d in decades)
-            (tx.anosDecada(d), SurpriseRequest.search(tx.anosDecada(d), tx.buscaExitosDecada(d))),
+            (tx.anosDecada(d), SurpriseFilters(decade: d)),
         ]),
       ),
       (
@@ -154,14 +156,14 @@ class _SurpriseCardState extends ConsumerState<SurpriseCard> with SingleTickerPr
         Icons.public_rounded,
         tx.sorprendemePais,
         () => _choose(tx.sorprendemePais, [
-          for (final p in musicPlaces) (p, SurpriseRequest.search(p, tx.buscaMusicaDe(p.toLowerCase()))),
+          for (final p in musicPlaceCodes) (musicPlaceLabel(p), SurpriseFilters(place: p)),
         ]),
       ),
       (
         'unheard',
         Icons.new_releases_rounded,
         tx.sorprendemeNunca,
-        () => unawaited(_play(const SurpriseRequest.unheard())),
+        () => unawaited(_play(const SurpriseFilters(unheard: true))),
       ),
     ];
     return Padding(
@@ -171,6 +173,8 @@ class _SurpriseCardState extends ConsumerState<SurpriseCard> with SingleTickerPr
         children: [
           GlowPanel(key: const Key('surprise-card'), radius: 24, strength: 0.7, child: _card(context, busy)),
           const SizedBox(height: 10),
+          const Align(alignment: AlignmentDirectional.centerStart, child: SurpriseFiltersButton()),
+          const SizedBox(height: 6),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
@@ -271,7 +275,7 @@ class _SurpriseCardState extends ConsumerState<SurpriseCard> with SingleTickerPr
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             textStyle: KijiText.title(size: 16),
                           ),
-                          onPressed: busy ? () {} : () => _play(const SurpriseRequest.moment()),
+                          onPressed: busy ? () {} : () => _play(const SurpriseFilters()),
                           iconAlignment: IconAlignment.end,
                           icon: busy
                               ? SizedBox.square(

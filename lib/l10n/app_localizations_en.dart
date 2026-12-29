@@ -7332,4 +7332,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dejarDeGuardarlas => 'Turn off';
+
+  @override
+  String get canalDeActualizaciones => 'Update channel';
+
+  @override
+  String get canalEstable => 'Stable';
+
+  @override
+  String get canalBeta => 'Beta';
+
+  @override
+  String get canalNota =>
+      'Stable: final versions only. Beta: test versions too, which arrive sooner and may have bugs. Kiji only reads the list of versions on GitHub; it sends no data.';
+
+  @override
+  String get filtros => 'Filters';
+
+  @override
+  String get filtrosDeSorprendeme => 'Surprise me filters';
+
+  @override
+  String filtrosActivos(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Filters, $n active',
+      one: 'Filters, 1 active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filtrosNota =>
+      'They’re saved and apply every time you tap Surprise me.';
+
+  @override
+  String get filtroCualquiera => 'Any';
+
+  @override
+  String get filtroNunca => 'Only what I’ve never played';
+
+  @override
+  String get filtroDescargadas => 'Downloaded only';
+
+  @override
+  String get filtroDescargadasNota =>
+      'Your downloads and the music on this device. Genre and decade are read from each file; mood and country can’t be known.';
+
+  @override
+  String get filtroSinGeneros => 'Genres and moods show up when you’re online.';
+
+  @override
+  String get quitarFiltros => 'Clear filters';
+
+  @override
+  String get sorprendemeSinResultados =>
+      'Nothing matches all your filters. Remove one and try again.';
+
+  @override
+  String get sorprendemeSinRedFiltros =>
+      'You’re offline: here’s your music, without the mood or country';
 }

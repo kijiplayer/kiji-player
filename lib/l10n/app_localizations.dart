@@ -11710,6 +11710,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desactivar'**
   String get dejarDeGuardarlas;
+
+  /// No description provided for @canalDeActualizaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Canal de actualizaciones'**
+  String get canalDeActualizaciones;
+
+  /// No description provided for @canalEstable.
+  ///
+  /// In es, this message translates to:
+  /// **'Estable'**
+  String get canalEstable;
+
+  /// No description provided for @canalBeta.
+  ///
+  /// In es, this message translates to:
+  /// **'Beta'**
+  String get canalBeta;
+
+  /// No description provided for @canalNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Estable: solo versiones finales. Beta: también las de prueba, que llegan antes y pueden fallar. Kiji solo lee la lista de versiones de GitHub; no envía ningún dato.'**
+  String get canalNota;
+
+  /// No description provided for @filtros.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get filtros;
+
+  /// No description provided for @filtrosDeSorprendeme.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros de Sorpréndeme'**
+  String get filtrosDeSorprendeme;
+
+  /// No description provided for @filtrosActivos.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Filtros, 1 activo} other{Filtros, {n} activos}}'**
+  String filtrosActivos(int n);
+
+  /// No description provided for @filtrosNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guardan y valen cada vez que tocas Sorpréndeme.'**
+  String get filtrosNota;
+
+  /// No description provided for @filtroCualquiera.
+  ///
+  /// In es, this message translates to:
+  /// **'Cualquiera'**
+  String get filtroCualquiera;
+
+  /// No description provided for @filtroNunca.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lo que nunca escuché'**
+  String get filtroNunca;
+
+  /// No description provided for @filtroDescargadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo descargadas'**
+  String get filtroDescargadas;
+
+  /// No description provided for @filtroDescargadasNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus descargas y la música del dispositivo. El género y la década se leen de cada archivo; el ánimo y el país no se pueden saber.'**
+  String get filtroDescargadasNota;
+
+  /// No description provided for @filtroSinGeneros.
+  ///
+  /// In es, this message translates to:
+  /// **'Los géneros y ánimos aparecen cuando hay conexión.'**
+  String get filtroSinGeneros;
+
+  /// No description provided for @quitarFiltros.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtros'**
+  String get quitarFiltros;
+
+  /// No description provided for @sorprendemeSinResultados.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada cumple con todos tus filtros. Quita alguno y prueba otra vez.'**
+  String get sorprendemeSinResultados;
+
+  /// No description provided for @sorprendemeSinRedFiltros.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: va tu música, sin el ánimo ni el país'**
+  String get sorprendemeSinRedFiltros;
 }
 
 class _AppLocalizationsDelegate
