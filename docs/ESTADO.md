@@ -1,4 +1,4 @@
-# Estado de Kiji (26/12/2026)
+# Estado de Kiji (29/12/2026)
 
 Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
 
@@ -17,6 +17,8 @@ Archivo vivo: se actualiza al empezar y al terminar cada sesión larga.
   `Policy-Test-1.2`, esperando a un moderador de Microsoft desde el 26/11. Nada que hacer de nuestro lado.
 
 ## Prueba en Android (23 a 25/12, EN PAUSA)
+
+**29/12:** arreglado que YouTube se quedara cargando en Android (sesión anónima rechazada); filas 68 a 70 de `docs/QA-1.0.md`.
 
 **La 1.0 aún no está lista para «publica».** Lo que falta, según dónde se puede hacer:
 

@@ -229,6 +229,9 @@ fuera de la ventana, y se miran las capturas.
 | 65 | En Android con teclado, ↑ y ↓ cambiaban un volumen propio de Kiji que en el teléfono no se ve: con unas teclas quedaba en silencio sin explicación. Ahora solo pasa en la PC, donde el volumen está en la barra. | `desktop_test` |
 | 66 | Al abrir, Kiji aparecía con el estilo de fábrica antes de pasar al elegido: un instante, pero un segundo entero la primera vez después de actualizar. Ahora la primera imagen espera a los ajustes. | `first_frame_test`, y una grabación en un teléfono |
 | 67 | Las carpetas compartidas (SMB) no servían de verdad: contra Samba el audio llegaba dañado y contra Windows la conexión se cortaba. La biblioteca que se usaba reutilizaba la memoria de una lectura en la siguiente y no firmaba. Ahora Kiji trae su propio cliente, con firma, y si el servidor se reinicia sigue desde donde iba. | `smb2_test` contra Samba y Windows de verdad (`qa-pc.yml`) |
+| 68 | Las canciones de YouTube se quedaban cargando y las descargas nuevas no empezaban: YouTube rechazaba la sesión anónima, el motor de Android probaba formas lentas durante minutos y Kiji lo esperaba sin límite. Ahora pide otra sesión y reintenta; si no contesta en 5 s, busca a la vez el otro motor. | `extractor_stuck_test` y, en el celular, dos rechazos reales (1,2 y 1,5 s), canciones seguidas y descargas nuevas |
+| 69 | Con la PC apagada, la sincronización reintentaba sin parar y llenaba el registro de errores. Ahora hay un solo aviso y los intentos se espacian (1, 5, 15 y 60 min). | `phone_sync_test` |
+| 70 | Al desplazarse, las tarjetas de vidrio altas mostraban una franja oscura a la izquierda. | `vidrio_alto_test` y capturas del celular |
 
 ## 7. Todos los elementos
 
