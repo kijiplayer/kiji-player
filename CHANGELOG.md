@@ -10,6 +10,9 @@
 - **Reproductor inmersivo.** La pantalla toma los colores de la portada, con un arco para avanzar y la letra grande,
   palabra por palabra, cuando la pides. En las instalaciones nuevas del teléfono viene puesto; si ya usas Kiji, sigue el
   tuyo y lo cambias en Configuración → Reproductor.
+- **Biblioteca, playlists y Buscar, rehechas.** La Biblioteca se ve como carrusel y lista o como una estantería, con tus
+  playlists y las de YouTube Music juntas. Cada playlist tiene su cabecera grande, que personalizas con tu imagen. En Buscar:
+  sugerencias mientras escribes, un dado que te sorprende, ánimos, géneros y décadas.
 - **Tu resumen.** Tus minutos, artistas, canciones y tu momento del día, por semana, mes o año, con pósters para
   compartir. Se calcula en tu dispositivo y se queda ahí.
 - **DJ Kiji.** Una mezcla hecha con lo que escuchas: favoritas, canciones para redescubrir y algo distinto. Sin servidores.
@@ -34,6 +37,7 @@
 - **Last.fm** (opcional y apagado), con tu propia clave.
 
 **Más cómoda**
+- **Mini-reproductor** con «Me gusta», anterior, pausa, siguiente y una barra fina de progreso.
 - **Isla de música:** al cambiar de canción, un aviso chico arriba, con controles al tocarlo.
 - **Modo auto,** con botones gigantes.
 - **En la PC:** modo mini siempre encima, Inicio en dos columnas, panel con la letra y la cola, listas en columnas y
@@ -62,6 +66,9 @@ Al actualizar, tus playlists, «Me gusta», rachas, descargas y ajustes se queda
 - **Immersive player.** The screen takes on the cover’s colors, with an arc to seek and big word-by-word lyrics when you ask
   for them. It’s the default on new phone installs; if you already use Kiji, yours stays, and you can switch in Settings →
   Player.
+- **Library, playlists and Search, rebuilt.** See your Library as a carousel and list or as shelves, with your playlists and
+  the ones from YouTube Music together. Each playlist has a big header you can personalize with your own image. In Search:
+  suggestions as you type, a die that surprises you, moods, genres and decades.
 - **Your recap.** Your minutes, artists, songs and time of day, by week, month or year, with posters to share. It’s worked
   out on your device and stays there.
 - **DJ Kiji.** A mix built from what you listen to: favorites, songs to rediscover and something different. No servers.
@@ -86,6 +93,7 @@ Al actualizar, tus playlists, «Me gusta», rachas, descargas y ajustes se queda
 - **Last.fm** (optional and off), with your own key.
 
 **More comfortable**
+- **Mini player** with like, previous, pause, next and a thin progress bar.
 - **Music island:** when the song changes, a small notice at the top, with controls when you tap it.
 - **Car mode,** with giant buttons.
 - **On PC:** an always-on-top mini mode, a two-column Home, a panel with lyrics and queue, lists in columns and a compact

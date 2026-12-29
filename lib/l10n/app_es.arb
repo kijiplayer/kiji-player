@@ -3791,7 +3791,7 @@
   "novedades10SonidoTitulo": "Mejor sonido",
   "novedades10SonidoTexto": "Sin silencios entre canciones, Volumen parejo, y Rayos X para ver la calidad real de un archivo.",
   "novedades10FuentesTitulo": "Más de dónde escuchar",
-  "novedades10FuentesTexto": "Música libre en FLAC del Internet Archive, y tu propio servidor Navidrome o WebDAV. En la Biblioteca.",
+  "novedades10FuentesTexto": "Música libre en FLAC del Internet Archive, y tu propio servidor Navidrome o WebDAV. En Biblioteca → Más.",
   "novedades10AndroidTitulo": "Isla, modo auto y widgets",
   "novedades10AndroidTexto": "Un aviso con controles al cambiar de canción, botones gigantes para el auto, y widgets e íconos nuevos.",
   "novedades10PcTitulo": "En la PC",
@@ -3929,5 +3929,7 @@
   "ningunaPlaylistConEsteFiltro": "Ninguna playlist con este filtro.",
   "todaviaSinPlaylists": "Todavía no tienes playlists. Crea una con «Nueva» o mantén presionada una canción → «Agregar a playlist».",
   "moverALaIzquierda": "Ver las anteriores",
-  "moverALaDerecha": "Ver las siguientes"
+  "moverALaDerecha": "Ver las siguientes",
+  "novedades10BibliotecaTitulo": "Biblioteca, playlists y Buscar",
+  "novedades10BibliotecaTexto": "Elige entre carrusel y estantería, personaliza la cabecera de cada playlist y, en Buscar, toca el dado para que Kiji te sorprenda."
 }

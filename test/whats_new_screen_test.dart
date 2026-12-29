@@ -19,7 +19,7 @@ void main() {
   test('las novedades de la 1.0: lo más importante primero, y lo del teléfono y lo de la PC en su lugar', () {
     final phone = whatsNewItems(desktop: false);
     final pc = whatsNewItems(desktop: true);
-    expect((phone.length, pc.length), (8, 8));
+    expect((phone.length, pc.length), (9, 9));
     expect(phone.first.title, 'Gira la ruleta');
     expect(phone.last.title, 'Isla, modo auto y widgets');
     expect(pc.last.title, 'En la PC');

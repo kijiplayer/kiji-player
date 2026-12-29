@@ -10994,7 +10994,7 @@ abstract class AppLocalizations {
   /// No description provided for @novedades10FuentesTexto.
   ///
   /// In es, this message translates to:
-  /// **'Música libre en FLAC del Internet Archive, y tu propio servidor Navidrome o WebDAV. En la Biblioteca.'**
+  /// **'Música libre en FLAC del Internet Archive, y tu propio servidor Navidrome o WebDAV. En Biblioteca → Más.'**
   String get novedades10FuentesTexto;
 
   /// No description provided for @novedades10AndroidTitulo.
@@ -11686,6 +11686,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver las siguientes'**
   String get moverALaDerecha;
+
+  /// No description provided for @novedades10BibliotecaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca, playlists y Buscar'**
+  String get novedades10BibliotecaTitulo;
+
+  /// No description provided for @novedades10BibliotecaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige entre carrusel y estantería, personaliza la cabecera de cada playlist y, en Buscar, toca el dado para que Kiji te sorprenda.'**
+  String get novedades10BibliotecaTexto;
 }
 
 class _AppLocalizationsDelegate

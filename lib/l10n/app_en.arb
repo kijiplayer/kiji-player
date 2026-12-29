@@ -1835,7 +1835,7 @@
   "novedades10SonidoTitulo": "Better sound",
   "novedades10SonidoTexto": "No gaps between songs, even volume, and X-ray to see a file’s real quality.",
   "novedades10FuentesTitulo": "More places to listen from",
-  "novedades10FuentesTexto": "Free music in FLAC from the Internet Archive, and your own Navidrome or WebDAV server. In the Library.",
+  "novedades10FuentesTexto": "Free music in FLAC from the Internet Archive, and your own Navidrome or WebDAV server. In Library → More.",
   "novedades10AndroidTitulo": "Island, car mode and widgets",
   "novedades10AndroidTexto": "A notice with controls when the song changes, giant buttons for the car, and new widgets and icons.",
   "novedades10PcTitulo": "On your PC",
@@ -1950,5 +1950,7 @@
   "ningunaPlaylistConEsteFiltro": "No playlists match this filter.",
   "todaviaSinPlaylists": "You don't have any playlists yet. Create one with “New”, or press and hold a song → “Add to playlist”.",
   "moverALaIzquierda": "Show previous",
-  "moverALaDerecha": "Show next"
+  "moverALaDerecha": "Show next",
+  "novedades10BibliotecaTitulo": "Library, playlists and Search",
+  "novedades10BibliotecaTexto": "Pick carousel or shelves, personalize each playlist’s header and, in Search, tap the die and let Kiji surprise you."
 }

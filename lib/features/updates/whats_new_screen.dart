@@ -20,6 +20,7 @@ typedef WhatsNewItem = ({IconData icon, String title, String text});
 List<WhatsNewItem> whatsNewItems({required bool desktop}) => [
   (icon: Icons.casino_outlined, title: tx.novedades10RuletaTitulo, text: tx.novedades10RuletaTexto),
   (icon: Icons.gradient_rounded, title: tx.novedades10InmersivoTitulo, text: tx.novedades10InmersivoTexto),
+  (icon: Icons.shelves, title: tx.novedades10BibliotecaTitulo, text: tx.novedades10BibliotecaTexto),
   (icon: Icons.auto_graph_rounded, title: tx.novedades10ResumenTitulo, text: tx.novedades10ResumenTexto),
   (icon: Icons.sync_rounded, title: tx.novedades10SincTitulo, text: tx.novedades10SincTexto),
   (icon: Icons.palette_outlined, title: tx.novedades10EstilosTitulo, text: tx.novedades10EstilosTexto),

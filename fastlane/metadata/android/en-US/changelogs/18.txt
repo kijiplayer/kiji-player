@@ -1,4 +1,5 @@
 • New Home with the “Shuffle” wheel and DJ Kiji.
+• Library, playlists and Search, rebuilt.
 • Immersive player, music island and car mode.
 • Your recap by week, month or year, with posters.
 • Phone and PC in sync over your Wi‑Fi, no cloud.

@@ -6931,7 +6931,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get novedades10FuentesTexto =>
-      'Free music in FLAC from the Internet Archive, and your own Navidrome or WebDAV server. In the Library.';
+      'Free music in FLAC from the Internet Archive, and your own Navidrome or WebDAV server. In Library → More.';
 
   @override
   String get novedades10AndroidTitulo => 'Island, car mode and widgets';
@@ -7319,4 +7319,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moverALaDerecha => 'Show next';
+
+  @override
+  String get novedades10BibliotecaTitulo => 'Library, playlists and Search';
+
+  @override
+  String get novedades10BibliotecaTexto =>
+      'Pick carousel or shelves, personalize each playlist’s header and, in Search, tap the die and let Kiji surprise you.';
 }
