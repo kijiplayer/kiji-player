@@ -423,7 +423,7 @@ class _TrackCollectionViewState extends ConsumerState<TrackCollectionView> {
     _search.clear();
     _searchFocus.unfocus();
     _query = '';
-    ref.read(playlistLooksProvider.notifier).update(widget.id, (l) => l.copyWith(sort: 'playlist'));
+    ref.read(playlistLooksProvider.notifier).update(widget.id, (l) => l.copyWith(sort: 'playlist')); // l10n-ignore
     _setView(filter: TrackFilter.all); // l10n-ignore
     setState(() => _reordering = true);
   }
@@ -627,7 +627,7 @@ class _TrackCollectionViewState extends ConsumerState<TrackCollectionView> {
                 ),
               )
             else
-              chip('artists', tx.artistas, _artists, () => _setView(filter: TrackFilter.all, artists: true)),
+              chip('artists', tx.artistas, _artists, () => _setView(filter: TrackFilter.all, artists: true)), // l10n-ignore
             Align(
               child: MenuChip<String>(
                 key: const Key('collection-sort'),
