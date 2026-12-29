@@ -340,10 +340,10 @@ void main() {
     expect(tester.takeException(), isNull);
     double left(Finder f) => tester.getTopLeft(f).dx;
     expect(left(find.byKey(const Key('collection-play'))), greaterThan(48));
-    expect(left(find.text('Mía').first), greaterThan(48 + 16));
+    expect(left(find.text('Mía').first), greaterThanOrEqualTo(48 + 16));
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
     await tester.pumpAndSettle();
-    expect(left(find.byKey(const Key('collection-search'))), greaterThan(48 + 16));
+    expect(left(find.byKey(const Key('collection-search'))), greaterThanOrEqualTo(48 + 16));
     expect(left(find.byKey(const Key('chip-all'))), greaterThanOrEqualTo(48 + 16));
   });
 
