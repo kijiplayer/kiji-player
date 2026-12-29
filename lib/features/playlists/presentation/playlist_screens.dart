@@ -292,7 +292,13 @@ class SmartListScreen extends ConsumerWidget {
       // La lista puede cambiar sola mientras se elige: la clave es la canción, no su lugar.
       keyOf: (i) => tracks[i].id,
       rowKeyPrefix: 'smart-',
-      onMore: (actions) => showSmartListOptions(context, ref, list, onPlay: actions.play, onShuffle: actions.shuffle),
+      onMore: (actions) => showSmartListOptions(
+        context,
+        ref,
+        list,
+        onPlay: tracks.isEmpty ? null : actions.play,
+        onShuffle: tracks.isEmpty ? null : actions.shuffle,
+      ),
       onRemove: liked ? (index) => removeLiked([tracks[index].id]) : null,
       remove: !liked
           ? null

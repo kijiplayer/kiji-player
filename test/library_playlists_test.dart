@@ -329,6 +329,17 @@ void main() {
     expect(c.read(settingsProvider).libraryStyle, 'shelves');
   });
 
+  testWidgets('«Me gusta» vacía: el menú no ofrece reproducir', (tester) async {
+    await pump(tester, few);
+    await tester.tap(find.byKey(const Key('library-shortcut-liked')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Más opciones').hitTestable().first);
+    await tester.pumpAndSettle();
+    for (final label in ['Reproducir', 'Aleatorio']) {
+      expect(tester.widget<ListTile>(find.widgetWithText(ListTile, label)).enabled, isFalse, reason: label);
+    }
+  });
+
   for (final style in ['carousel', 'shelves']) {
     for (final (name, size, scale) in [
       ('angosto con letra enorme', const Size(320, 640), 2.0),

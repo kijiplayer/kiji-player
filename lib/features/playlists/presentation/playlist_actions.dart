@@ -43,8 +43,9 @@ Future<void> showSmartListOptions(
   BuildContext context,
   WidgetRef ref,
   SmartList list, {
-  required VoidCallback onPlay,
-  required VoidCallback onShuffle,
+  // null: la lista está vacía.
+  required VoidCallback? onPlay,
+  required VoidCallback? onShuffle,
 }) => showKijiSheet<void>(
   context: context,
   showDragHandle: true,
@@ -59,11 +60,12 @@ Future<void> showSmartListOptions(
             (Icons.shuffle_rounded, tx.aleatorio, onShuffle),
           ])
             ListTile(
+              enabled: action != null,
               leading: Icon(icon),
               title: Text(label),
               onTap: () {
                 Navigator.pop(sheet);
-                action();
+                action!();
               },
             ),
           _HeaderOption(sheet: sheet, outer: context, id: 'smart:${list.name}'),

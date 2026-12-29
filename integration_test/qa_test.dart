@@ -222,6 +222,11 @@ class _Crawler {
       missing.add((c, how, path, place, entry));
       return null;
     }
+    if (!now.enabled) {
+      // Un paso anterior vació la lista: el botón se apagó.
+      entry['estado'] = 'desactivado';
+      return null;
+    }
     final before = _Snapshot(app);
     await app.settle(4);
     final idle = _Snapshot(app);
