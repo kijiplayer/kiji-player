@@ -18,6 +18,7 @@ import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/downloads_provider.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
 import 'package:kiji_player/theme/kiji_tokens.dart';
+import 'package:kiji_player/widgets/keyboard_focus.dart';
 
 class _EmptyPlayback extends PlaybackNotifier {
   @override
@@ -354,7 +355,10 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(home: PlaylistScreen(playlistId: playlist.id)),
+        child: MaterialApp(
+          builder: (_, child) => KeyboardFocus(child: child!),
+          home: PlaylistScreen(playlistId: playlist.id),
+        ),
       ),
     );
     await tester.pump();
@@ -378,5 +382,20 @@ void main() {
     tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pump(const Duration(milliseconds: 60));
     expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, 'Canción d');
+    // «Atrás» cerró el teclado: el foco se va con él (si no, volvía a salir solo al cerrar una hoja).
+    expect(focused(), isFalse);
+    // Y sin nada escrito vuelve la cabecera entera, sin la barra encogida encima (celular, 29/12).
+    await tester.tap(find.byTooltip(tx.borrarBusqueda));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('bar-play')), findsNothing);
+    expect(find.byKey(const Key('collection-share')).hitTestable(), findsOneWidget);
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('bar-play')), findsOneWidget);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 380);
+    await tester.pump(const Duration(milliseconds: 60));
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('bar-play')), findsNothing, reason: 'la barra se quedaba puesta');
   });
 }

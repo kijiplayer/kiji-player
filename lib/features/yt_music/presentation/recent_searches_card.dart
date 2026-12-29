@@ -24,10 +24,10 @@ class RecentSearchesCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (saving, open) = ref.watch(settingsProvider.select((s) => (s.searchHistoryOn, s.recentSearchesOpen)));
     final all = saving ? ref.watch(searchHistoryProvider) : const <String>[];
-    // Nada que mostrar ni que ocultar todavía.
-    if (saving && all.isEmpty) return const SizedBox.shrink();
     final recent = all.take(shown).toList();
-    final expanded = saving && open;
+    // Sin búsquedas todavía, la tarjeta sigue ahí: si desapareciera al tocar «Activar», no habría cómo volver.
+    final empty = saving && recent.isEmpty;
+    final expanded = saving && open && !empty;
     void setOpen(bool value) =>
         ref.read(settingsProvider.notifier).update((s) => s.copyWith(recentSearchesOpen: value));
 
@@ -50,7 +50,11 @@ class RecentSearchesCard extends ConsumerWidget {
                     children: [
                       Text(tx.recientesTitulo, style: KijiText.title(size: 16)),
                       Text(
-                        saving ? tx.nBusquedas(recent.length) : tx.busquedasSinGuardar,
+                        !saving
+                            ? tx.busquedasSinGuardar
+                            : empty
+                            ? tx.aquiTusBusquedas
+                            : tx.nBusquedas(recent.length),
                         style: TextStyle(color: KijiColors.muted, fontSize: 13),
                       ),
                     ],
@@ -60,12 +64,16 @@ class RecentSearchesCard extends ConsumerWidget {
                 TextButton.icon(
                   key: const Key('recent-searches-toggle'),
                   onPressed: () {
+                    if (empty) {
+                      setSearchHistoryOn(ref, false);
+                      return;
+                    }
                     if (!saving) setSearchHistoryOn(ref, true);
                     setOpen(!expanded);
                   },
                   iconAlignment: IconAlignment.end,
                   icon: Icon(
-                    !saving
+                    !saving || empty
                         ? Icons.history_toggle_off_rounded
                         : expanded
                         ? Icons.expand_less_rounded
@@ -74,6 +82,8 @@ class RecentSearchesCard extends ConsumerWidget {
                   label: Text(
                     !saving
                         ? tx.volverAGuardarlas
+                        : empty
+                        ? tx.dejarDeGuardarlas
                         : expanded
                         ? tx.ocultar
                         : tx.mostrar,

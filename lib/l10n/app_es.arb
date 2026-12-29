@@ -3819,7 +3819,7 @@
   "etiquetaListaInteligente": "LISTA INTELIGENTE",
   "minutosEnTotal": "{minutes} min",
   "@minutosEnTotal": {"placeholders": {"minutes": {"type": "int"}}},
-  "horasYMinutosEnTotal": "{hours} h {minutes} min",
+  "horasYMinutosEnTotal": "{hours} h {minutes} min",
   "@horasYMinutosEnTotal": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
   "filtroRecientes": "Recientes",
   "@filtroRecientes": {"description": "Chip de una playlist: lo que se escuchó hace poco"},
@@ -3931,5 +3931,7 @@
   "moverALaIzquierda": "Ver las anteriores",
   "moverALaDerecha": "Ver las siguientes",
   "novedades10BibliotecaTitulo": "Biblioteca, playlists y Buscar",
-  "novedades10BibliotecaTexto": "Elige entre carrusel y estantería, personaliza la cabecera de cada playlist y, en Buscar, toca el dado para que Kiji te sorprenda."
+  "novedades10BibliotecaTexto": "Elige entre carrusel y estantería, personaliza la cabecera de cada playlist y, en Buscar, toca el dado para que Kiji te sorprenda.",
+  "aquiTusBusquedas": "Aquí aparecerán tus búsquedas.",
+  "dejarDeGuardarlas": "Desactivar"
 }

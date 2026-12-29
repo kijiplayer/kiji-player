@@ -238,6 +238,8 @@ class _LibraryHomeState extends ConsumerState<LibraryHome> {
   List<Widget> _shelves(List<Playlist> all) {
     final mine = [for (final pl in all) if (pl.yt == null) pl];
     final youtube = [for (final pl in all) if (pl.yt != null) pl];
+    // Si todas vienen de YouTube Music, un solo estante: «Todavía no tienes playlists» encima de ellas confundía.
+    final onlyYoutube = mine.isEmpty && youtube.isNotEmpty;
     void open(PlaylistFilter filter) => AllPlaylistsScreen.open(context, filter);
     return [
       SliverToBoxAdapter(
@@ -252,17 +254,20 @@ class _LibraryHomeState extends ConsumerState<LibraryHome> {
             ],
             LibraryHeading(
               tx.tusPlaylistsTitulo,
-              onOpen: mine.isEmpty ? null : () => open(PlaylistFilter.mine),
-              actions: [_newButton()],
+              onOpen: all.isEmpty ? null : () => open(onlyYoutube ? PlaylistFilter.all : PlaylistFilter.mine),
+              actions: [if (onlyYoutube) const YtSyncButton(), _newButton()],
             ),
-            if (mine.isEmpty)
+            if (onlyYoutube) ...[
+              PlaylistShelf(id: 'youtube', playlists: youtube.take(20).toList(), turn: 1), // l10n-ignore
+              const YtAccountRows(),
+            ] else if (mine.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(tx.todaviaSinPlaylists, style: TextStyle(color: KijiColors.muted)),
               )
             else
               PlaylistShelf(id: 'mine', playlists: mine.take(20).toList(), turn: 3), // l10n-ignore
-            if (youtube.isNotEmpty || watchYtSyncOn(ref)) ...[
+            if (!onlyYoutube && (youtube.isNotEmpty || watchYtSyncOn(ref))) ...[
               const SizedBox(height: 10),
               LibraryHeading(
                 tx.playlistsDeYoutubeMusic,

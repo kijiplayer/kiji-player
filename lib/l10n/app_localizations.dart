@@ -11102,7 +11102,7 @@ abstract class AppLocalizations {
   /// No description provided for @horasYMinutosEnTotal.
   ///
   /// In es, this message translates to:
-  /// **'{hours} h {minutes} min'**
+  /// **'{hours} h {minutes} min'**
   String horasYMinutosEnTotal(int hours, int minutes);
 
   /// Chip de una playlist: lo que se escuchó hace poco
@@ -11698,6 +11698,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Elige entre carrusel y estantería, personaliza la cabecera de cada playlist y, en Buscar, toca el dado para que Kiji te sorprenda.'**
   String get novedades10BibliotecaTexto;
+
+  /// No description provided for @aquiTusBusquedas.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí aparecerán tus búsquedas.'**
+  String get aquiTusBusquedas;
+
+  /// No description provided for @dejarDeGuardarlas.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivar'**
+  String get dejarDeGuardarlas;
 }
 
 class _AppLocalizationsDelegate

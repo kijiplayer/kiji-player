@@ -40,6 +40,7 @@ import 'screens/home/home_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/kiji_tokens.dart';
 import 'widgets/global_mini_player.dart';
+import 'widgets/keyboard_focus.dart';
 import 'utils/clock_format.dart';
 import 'widgets/playback_shortcuts.dart';
 import 'widgets/nocturne/real_glass.dart';
@@ -424,7 +425,10 @@ class _KijiAppState extends ConsumerState<KijiApp> with WidgetsBindingObserver {
                     key: _screenKey,
                     child: PlaybackShortcuts(
                       child: MiniModeHost(
-                        child: GlobalMiniPlayer(observer: _routes, child: child ?? const SizedBox.shrink()),
+                        child: GlobalMiniPlayer(
+                          observer: _routes,
+                          child: KeyboardFocus(child: child ?? const SizedBox.shrink()),
+                        ),
                       ),
                     ),
                   ),

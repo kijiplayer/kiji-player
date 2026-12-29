@@ -1853,7 +1853,7 @@
   "etiquetaPlaylist": "PLAYLIST",
   "etiquetaListaInteligente": "SMART LIST",
   "minutosEnTotal": "{minutes} min",
-  "horasYMinutosEnTotal": "{hours} h {minutes} min",
+  "horasYMinutosEnTotal": "{hours} h {minutes} min",
   "filtroRecientes": "Recent",
   "filtrarCanciones": "Filter",
   "ordenDeLaPlaylist": "Playlist order",
@@ -1952,5 +1952,7 @@
   "moverALaIzquierda": "Show previous",
   "moverALaDerecha": "Show next",
   "novedades10BibliotecaTitulo": "Library, playlists and Search",
-  "novedades10BibliotecaTexto": "Pick carousel or shelves, personalize each playlist’s header and, in Search, tap the die and let Kiji surprise you."
+  "novedades10BibliotecaTexto": "Pick carousel or shelves, personalize each playlist’s header and, in Search, tap the die and let Kiji surprise you.",
+  "aquiTusBusquedas": "Your searches will show up here.",
+  "dejarDeGuardarlas": "Turn off"
 }

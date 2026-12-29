@@ -268,6 +268,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(settingsProvider).searchHistoryOn, isTrue);
     expect(c.read(settingsProvider).recentSearchesOpen, isTrue);
+    // Prendido y todavía sin búsquedas, la tarjeta sigue ahí y se puede volver a apagar.
+    expect(find.text(tx.aquiTusBusquedas), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(c.read(settingsProvider).searchHistoryOn, isFalse);
+    expect(find.text(tx.volverAGuardarlas), findsOneWidget);
   });
 
   test('Con «Guardar búsquedas recientes» apagado, se borran las que hay', () async {

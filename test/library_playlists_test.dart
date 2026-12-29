@@ -13,6 +13,7 @@ import 'package:kiji_player/features/playlists/domain/playlist.dart';
 import 'package:kiji_player/features/playlists/playlists_provider.dart';
 import 'package:kiji_player/features/settings/data/settings_store.dart';
 import 'package:kiji_player/features/settings/domain/app_settings.dart';
+import 'package:kiji_player/l10n/l10n.dart';
 import 'package:kiji_player/models/track.dart';
 import 'package:kiji_player/providers/downloads_provider.dart';
 import 'package:kiji_player/providers/playback_provider.dart';
@@ -154,7 +155,17 @@ void main() {
     first.read(playlistLooksProvider);
     await first.read(playlistLooksProvider.notifier).opened('x');
     first.read(playlistLooksProvider.notifier).update('x', (l) => l.copyWith(large: false, sort: 'title'));
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    // Hasta que llegue al disco (con la PC cargada tarda).
+    bool saved() => dir.listSync(recursive: true).whereType<File>().any((f) {
+      try {
+        return f.path.endsWith('.json') && f.readAsStringSync().contains('"title"');
+      } on FileSystemException {
+        return false; // justo se está reemplazando
+      }
+    });
+    for (var i = 0; i < 100 && !saved(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
     first.dispose();
     // Otra vez que se abre Kiji: abrir la playlist antes de que termine la lectura no borra lo elegido.
     final second = open();
@@ -307,6 +318,16 @@ void main() {
     await tester.tap(find.byKey(const Key('library-view-carousel')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('carousel-p0')), findsOneWidget);
+  });
+
+  testWidgets('Estantería con todas de YouTube Music: un solo estante, sin «Todavía no tienes playlists»', (tester) async {
+    const settings = AppSettings(phoneMusic: 'off', libraryStyle: 'shelves');
+    await pump(tester, [_pl('y1', 'Una', [1], yt: 'x'), _pl('y2', 'Dos', [2], yt: 'y')], settings: settings);
+    expect(find.text(tx.todaviaSinPlaylists), findsNothing);
+    expect(find.text(tx.playlistsDeYoutubeMusic), findsNothing);
+    expect(find.byKey(const Key('shelf-youtube-y1')), findsOneWidget);
+    await pump(tester, const [], settings: settings);
+    expect(find.text(tx.todaviaSinPlaylists), findsOneWidget);
   });
 
   testWidgets('La Estantería se sugiere una sola vez y nunca cambia sola', (tester) async {

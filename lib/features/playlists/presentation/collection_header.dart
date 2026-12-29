@@ -237,7 +237,8 @@ class DownloadAllButton extends StatelessWidget {
             child: Text(
               '$done/$total',
               key: const Key('download-count'),
-              semanticsLabel: tx.descargadasDeTotal(done, total),
+              // Completa, el botón ya lo dice.
+              semanticsLabel: complete ? '' : tx.descargadasDeTotal(done, total),
               style: KijiText.mono(size: 10, color: complete ? KijiColors.cyan : KijiColors.muted),
             ),
           ),

@@ -7001,7 +7001,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String horasYMinutosEnTotal(int hours, int minutes) {
-    return '$hours h $minutes min';
+    return '$hours h $minutes min';
   }
 
   @override
@@ -7326,4 +7326,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get novedades10BibliotecaTexto =>
       'Pick carousel or shelves, personalize each playlist’s header and, in Search, tap the die and let Kiji surprise you.';
+
+  @override
+  String get aquiTusBusquedas => 'Your searches will show up here.';
+
+  @override
+  String get dejarDeGuardarlas => 'Turn off';
 }

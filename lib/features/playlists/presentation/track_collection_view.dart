@@ -146,7 +146,15 @@ class _TrackCollectionViewState extends ConsumerState<TrackCollectionView> {
   void _onFocus() {
     if (_searchFocus.hasFocus && _scroll.hasClients && _scroll.offset > 0) _scroll.jumpTo(0);
     setState(() {});
+    _headerBack();
+  }
+
+  /// La barra encogida, al día con la cabecera, que recién vuelve a existir en el próximo cuadro.
+  void _headerBack() {
     _onScroll();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _onScroll();
+    });
   }
 
   void _onScroll() {
@@ -504,7 +512,7 @@ class _TrackCollectionViewState extends ConsumerState<TrackCollectionView> {
                           _search.clear();
                           _selection.clear();
                           setState(() => _query = '');
-                          _onScroll();
+                          _headerBack();
                         },
                       ),
               ),

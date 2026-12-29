@@ -72,7 +72,9 @@ for prueba in "${@:-linux}"; do
   if [ "$prueba" = rayos_x ]; then { dnf install -y -q ffmpeg-free || apt-get install -y -qq ffmpeg; } >> "$out/paquetes.log" 2>&1; fi
   if [ "$prueba" = linux ]; then parec -d nula.monitor --format=s16le --channels=1 --rate=8000 > "$out/salida.raw" & grabadora=$!; fi
   inicio=$SECONDS
-  timeout 900 "$pruebas" > "$registro" 2>&1 &
+  # Con la pantalla dibujada por software, Debian 12 y Ubuntu 22.04 tardan casi el doble en esta.
+  tope=900; [ "$prueba" = casos_dificiles ] && tope=1500
+  timeout "$tope" "$pruebas" > "$registro" 2>&1 &
   pid=$!
   fin="sin terminar"
   while kill -0 $pid 2> /dev/null; do
