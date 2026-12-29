@@ -334,6 +334,30 @@ void main() {
     expect(container.read(playlistsProvider).single.tracks.map((t) => t.id), isNot(playlist.tracks.map((t) => t.id)));
   });
 
+  testWidgets('Teléfono en horizontal con la cámara al costado: nada queda debajo (celular, 29/12)', (tester) async {
+    tester.view.padding = const FakeViewPadding(left: 48);
+    await open(tester, size: const Size(960, 432));
+    expect(tester.takeException(), isNull);
+    double left(Finder f) => tester.getTopLeft(f).dx;
+    expect(left(find.byKey(const Key('collection-play'))), greaterThan(48));
+    expect(left(find.text('Mía').first), greaterThan(48 + 16));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
+    await tester.pumpAndSettle();
+    expect(left(find.byKey(const Key('collection-search'))), greaterThan(48 + 16));
+    expect(left(find.byKey(const Key('chip-all'))), greaterThanOrEqualTo(48 + 16));
+  });
+
+  testWidgets('«Atrás» con canciones elegidas quita la selección, no sale de la playlist (celular, 29/12)', (tester) async {
+    await open(tester);
+    await tester.longPress(find.text('Canción a'));
+    await tester.pumpAndSettle();
+    expect(find.text(tx.nSeleccionadas(1)), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(tx.nSeleccionadas(1)), findsNothing);
+    expect(find.byType(PlaylistScreen), findsOneWidget);
+  });
+
   testWidgets('Buscar en la playlist con el teclado abierto: el cuadro no se cierra y deja escribir (David, 29/12)', (
     tester,
   ) async {

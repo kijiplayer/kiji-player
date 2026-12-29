@@ -24,9 +24,21 @@ String coverHeroTag(Track track) => 'kiji-cover-${track.id}';
 /// Alto del mini-reproductor (fila de 48, la barra de progreso y sus márgenes).
 const miniPlayerHeight = 76.0;
 
-/// El vidrio del mini-reproductor (o nada, si ya va adentro de otro vidrio).
-Widget _miniShell({required bool bare, required Widget child}) =>
-    bare ? child : GlowPanel(radius: KijiRadii.miniPlayer, floating: true, strength: 0.35, child: child);
+/// Sobre el «Liquid Glass real», que deja pasar entero el color de atrás: cuánto del fondo del estilo lleva el
+/// mini-reproductor, y el color del artista. Se lee sobre cualquier imagen (test/style_test.dart).
+const miniPlayerVeil = 0.68;
+Color miniPlayerArtist(Color muted, Color text) => Color.lerp(muted, text, 0.75)!;
+
+/// El vidrio del mini-reproductor (o solo su velo, si ya va adentro de otro vidrio).
+Widget _miniShell({required bool bare, required Widget child}) => bare
+    ? DecoratedBox(
+        decoration: ShapeDecoration(
+          color: KijiColors.background.withValues(alpha: miniPlayerVeil),
+          shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(KijiRadii.miniPlayer)),
+        ),
+        child: child,
+      )
+    : GlowPanel(radius: KijiRadii.miniPlayer, floating: true, strength: 0.35, child: child);
 
 /// Mini-reproductor de vidrio (1.0): portada, título, Me gusta, anterior, pausa y siguiente, y abajo la barra de progreso
 /// fina con su punto. Mantenerlo presionado abre las opciones de la canción (agregar a una playlist, compartir…). Sin
@@ -93,7 +105,10 @@ class MiniPlayer extends ConsumerWidget {
                                 track,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: KijiColors.muted, fontSize: 13),
+                                style: TextStyle(
+                                  color: bare ? miniPlayerArtist(KijiColors.muted, KijiColors.text) : KijiColors.muted,
+                                  fontSize: 13,
+                                ),
                               ),
                             ],
                           ),
@@ -153,7 +168,7 @@ class _MiniControls extends ConsumerWidget {
           button(
             const Key('mini-like'),
             liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            liked ? tx.quitarDeMeGusta : tx.meGusta,
+            liked ? tx.quitarDeMeGusta : tx.agregarAMeGusta,
             () => ref.read(favoritesProvider.notifier).toggle(track),
             color: liked ? KijiColors.heart : null,
             size: 23,

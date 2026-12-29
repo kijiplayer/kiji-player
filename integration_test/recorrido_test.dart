@@ -121,6 +121,12 @@ Future<void> _visit(WidgetTester tester, String name, FutureOr<void> Function() 
 Future<void> _tab(WidgetTester tester, IconData icon, String name) async {
   _where = name;
   final finder = find.byIcon(icon);
+  // En una ventana baja la barra lateral se desplaza y la pestaña puede haber quedado arriba.
+  final hidden = find.byIcon(icon, skipOffstage: false);
+  if (finder.evaluate().isEmpty && hidden.evaluate().isNotEmpty) {
+    await tester.ensureVisible(hidden.first);
+    await _settle(tester, 4);
+  }
   if (finder.evaluate().isEmpty) {
     _problems.add('$name: no se encontró la pestaña');
     return;

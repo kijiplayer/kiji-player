@@ -342,53 +342,56 @@ class _TrackCollectionViewState extends ConsumerState<TrackCollectionView> {
                       : KeyedSubtree(key: _headerKey, child: header),
                 ),
               ),
-              if (widget.banner != null) SliverToBoxAdapter(child: widget.banner),
-              if (tracks.length > 1) ...[
-                SliverToBoxAdapter(
-                  child: _searchField(filter, failed: failed, downloadable: fromYouTube > 0),
-                ),
-                SliverToBoxAdapter(
-                  child: _chips(filter, look.sort, downloadable: fromYouTube > 0, hasLiked: liked.isNotEmpty),
-                ),
-              ],
-              if (_reordering) SliverToBoxAdapter(child: _reorderBanner()),
-              if (columns && visible.isNotEmpty && !_artists)
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: TrackColumnsHeader(trailingWidth: _TrackRow.columnsTrailing, leadingWidth: 40),
+              for (final sliver in [
+                if (widget.banner != null) SliverToBoxAdapter(child: widget.banner),
+                if (tracks.length > 1) ...[
+                  SliverToBoxAdapter(
+                    child: _searchField(filter, failed: failed, downloadable: fromYouTube > 0),
                   ),
-                ),
-              if (tracks.isEmpty)
-                _message(widget.emptyText)
-              else if (_artists)
-                _artistsSliver(arranged)
-              else if (visible.isEmpty)
-                _message(filter == TrackFilter.recent ? tx.nadaRecienteEnLaPlaylist : tx.ningunaCancionConEsteFiltro)
-              else
-                _panel(
-                  _reordering
-                      ? SliverReorderableList(
-                          itemCount: tracks.length,
-                          onReorderItem: (from, to) {
-                            // Las claves son lugares: al mover, la selección ya no vale.
-                            _selection.clear();
-                            widget.onMove!(from, to);
-                          },
-                          // La fila que se arrastra va suelta sobre la pantalla: necesita su propio Material.
-                          proxyDecorator: (child, _, _) => Material(
-                            color: KijiColors.surfaceHigh,
-                            borderRadius: BorderRadius.circular(KijiRadii.tile),
-                            child: child,
+                  SliverToBoxAdapter(
+                    child: _chips(filter, look.sort, downloadable: fromYouTube > 0, hasLiked: liked.isNotEmpty),
+                  ),
+                ],
+                if (_reordering) SliverToBoxAdapter(child: _reorderBanner()),
+                if (columns && visible.isNotEmpty && !_artists)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: TrackColumnsHeader(trailingWidth: _TrackRow.columnsTrailing, leadingWidth: 40),
+                    ),
+                  ),
+                if (tracks.isEmpty)
+                  _message(widget.emptyText)
+                else if (_artists)
+                  _artistsSliver(arranged)
+                else if (visible.isEmpty)
+                  _message(filter == TrackFilter.recent ? tx.nadaRecienteEnLaPlaylist : tx.ningunaCancionConEsteFiltro)
+                else
+                  _panel(
+                    _reordering
+                        ? SliverReorderableList(
+                            itemCount: tracks.length,
+                            onReorderItem: (from, to) {
+                              // Las claves son lugares: al mover, la selección ya no vale.
+                              _selection.clear();
+                              widget.onMove!(from, to);
+                            },
+                            // La fila que se arrastra va suelta sobre la pantalla: necesita su propio Material.
+                            proxyDecorator: (child, _, _) => Material(
+                              color: KijiColors.surfaceHigh,
+                              borderRadius: BorderRadius.circular(KijiRadii.tile),
+                              child: child,
+                            ),
+                            itemBuilder: (context, index) => row(index),
+                          )
+                        : SliverList.builder(
+                            itemCount: visible.length,
+                            itemBuilder: (context, i) => row(visible[i], number: columns ? visible[i] + 1 : null),
                           ),
-                          itemBuilder: (context, index) => row(index),
-                        )
-                      : SliverList.builder(
-                          itemCount: visible.length,
-                          itemBuilder: (context, i) => row(visible[i], number: columns ? visible[i] + 1 : null),
-                        ),
-                ),
-              const SliverPadding(padding: EdgeInsets.only(bottom: 120)),
+                  ),
+                const SliverPadding(padding: EdgeInsets.only(bottom: 120)),
+              ])
+                SliverSafeArea(top: false, bottom: false, sliver: sliver),
             ],
           ),
           Positioned(

@@ -300,7 +300,8 @@ class CollectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final top = MediaQuery.paddingOf(context).top;
+      final sides = MediaQuery.paddingOf(context);
+      final top = sides.top;
       final wide = box.maxWidth >= 720;
       final height = imageHeight(
         look,
@@ -357,7 +358,8 @@ class CollectionHeader extends StatelessWidget {
               ),
             ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, height - (low ? 0 : _play / 2), 16, 14),
+            // En horizontal, la imagen llega al borde pero la tarjeta deja libre la cámara.
+            padding: EdgeInsets.fromLTRB(16 + sides.left, height - (low ? 0 : _play / 2), 16 + sides.right, 14),
             child: Stack(
               children: [
                 Padding(

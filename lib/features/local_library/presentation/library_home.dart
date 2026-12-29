@@ -416,7 +416,8 @@ class _LibraryHomeState extends ConsumerState<LibraryHome> {
     return PopScope(
       canPop: !_searching,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped && _searching) _closeSearch();
+        // Con canciones elegidas, primero se quita la selección (SelectionBar).
+        if (!popped && _searching && !_selection.active) _closeSearch();
       },
       child: Stack(
         children: [
