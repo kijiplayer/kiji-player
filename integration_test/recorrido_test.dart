@@ -22,6 +22,7 @@ import 'package:kiji_player/features/account/presentation/account_screens.dart';
 import 'package:kiji_player/features/backup/presentation/backup_screen.dart';
 import 'package:kiji_player/features/downloads/presentation/downloads_screen.dart';
 import 'package:kiji_player/features/downloads/presentation/download_button.dart';
+import 'package:kiji_player/features/local_library/presentation/local_library_screen.dart';
 import 'package:kiji_player/providers/local_library_provider.dart';
 import 'package:kiji_player/features/equalizer/presentation/sound_screen.dart';
 import 'package:kiji_player/features/import/presentation/import_screen.dart';
@@ -217,9 +218,7 @@ Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container,
   await _tab(tester, Icons.library_music_rounded, '$tag-biblioteca');
   // Biblioteca → Canciones, en lista y en cuadrícula (y de vuelta a la lista, la de fábrica).
   await _step(tester, '$tag-biblioteca-canciones', () async {
-    final songsTab = find.byKey(const Key('library-tab-songs'));
-    if (songsTab.evaluate().isEmpty) return;
-    await tester.tap(songsTab.first, warnIfMissed: false);
+    unawaited(LocalLibraryScreen.openSection(_ctx, LibraryTab.songs));
     await _settle(tester);
     await _shot(tester, '$tag-biblioteca-canciones');
     final toggle = find.byKey(const Key('library-view-toggle'));
@@ -228,6 +227,15 @@ Future<void> _walk(WidgetTester tester, String tag, ProviderContainer container,
     await _settle(tester);
     await _shot(tester, '$tag-biblioteca-cuadricula');
     await tester.tap(find.byKey(const Key('library-view-toggle')).first, warnIfMissed: false);
+    await _settle(tester);
+  });
+  // La otra vista de la Biblioteca (y de vuelta a la de fábrica).
+  await _step(tester, '$tag-biblioteca-estanteria', () async {
+    final settings = container.read(settingsProvider.notifier);
+    await tester.runAsync(() => settings.update((s) => s.copyWith(libraryStyle: 'shelves')));
+    await _settle(tester);
+    await _shot(tester, '$tag-biblioteca-estanteria');
+    await tester.runAsync(() => settings.update((s) => s.copyWith(libraryStyle: 'carousel')));
     await _settle(tester);
   }, pops: 0);
 

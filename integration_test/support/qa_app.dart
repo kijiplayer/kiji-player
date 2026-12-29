@@ -26,9 +26,11 @@ import 'package:kiji_player/features/equalizer/presentation/sound_screen.dart';
 import 'package:kiji_player/features/import/presentation/import_screen.dart';
 import 'package:kiji_player/features/listening_stats/wrapped_screen.dart';
 import 'package:kiji_player/features/local_library/presentation/excluded_folders_screen.dart';
+import 'package:kiji_player/features/discover/presentation/discover_sections.dart';
 import 'package:kiji_player/features/local_library/presentation/library_home.dart';
 import 'package:kiji_player/features/local_library/presentation/local_library_screen.dart';
 import 'package:kiji_player/features/local_library/presentation/tag_editor_sheet.dart';
+import 'package:kiji_player/features/playlists/presentation/header_sheet.dart';
 import 'package:kiji_player/features/lyrics/data/screen_mode_impl.dart';
 import 'package:kiji_player/features/lyrics/presentation/lyrics_fullscreen.dart';
 import 'package:kiji_player/features/lyrics/presentation/lyrics_screen.dart';
@@ -334,6 +336,10 @@ class QaApp {
       for (final mode in AppSettings.playerModes) 'reproductor-$mode',
       'letra-simple',
       'letra-showcase',
+      'biblioteca',
+      'biblioteca-estanteria',
+      'biblioteca-buscar',
+      'buscar-escribiendo',
     };
     if (screen.name.startsWith('configuracion-') || setsFirst.contains(screen.name)) {
       await opening;
@@ -382,13 +388,31 @@ Track _first(QaApp a) => a.tracks.first;
 final qaScreens = <QaScreen>[
   QaScreen('inicio', (_) {}, online: true),
   QaScreen('buscar', (_) {}, tab: ShellTab.search, online: true),
-  QaScreen('biblioteca', (_) {}, tab: ShellTab.library),
+  QaScreen('buscar-escribiendo', (a) async {
+    await a.tester.enterText(find.byType(TextField).first, 'mar');
+    await a.settle(12);
+  }, tab: ShellTab.search, online: true),
+  QaScreen('generos', (_) => GenresScreen.open(qaContext), online: true),
+  // Cada una deja puesta su vista de la Biblioteca.
+  QaScreen('biblioteca', (a) => a.setSettings((s) => s.copyWith(libraryStyle: 'carousel')), tab: ShellTab.library),
+  QaScreen('biblioteca-estanteria', (a) => a.setSettings((s) => s.copyWith(libraryStyle: 'shelves')),
+      tab: ShellTab.library),
+  QaScreen('biblioteca-mas', (_) => showLibraryMoreSheet(qaContext)),
+  QaScreen('biblioteca-buscar', (a) async {
+    await a.setSettings((s) => s.copyWith(libraryStyle: 'shelves'));
+    await a.settle(4);
+    await a.tester.tap(find.byKey(const Key('library-search')));
+    await a.settle(4);
+    await a.tester.enterText(find.byKey(const Key('list-search')), 'a');
+    await a.settle(4);
+  }, tab: ShellTab.library),
   for (final tab in LibraryTab.values)
     QaScreen('biblioteca-${tab.name}', (_) => LocalLibraryScreen.openSection(qaContext, tab)),
   QaScreen('biblioteca-que-ver', (_) => showLibraryEntriesSheet(qaContext)),
   QaScreen('listas-inteligentes', (_) => SmartListsScreen.open(qaContext)),
   for (final list in SmartList.values) QaScreen('lista-${list.name}', (_) => SmartListScreen.open(qaContext, list)),
   QaScreen('playlist', (_) => PlaylistScreen.open(qaContext, 'pl-demo0')),
+  QaScreen('playlist-cabecera', (_) => showHeaderSheet(qaContext, 'pl-demo0')),
   QaScreen('playlist-opciones', (a) {
     final list = a.container.read(playlistsProvider).firstWhere((p) => p.id == 'pl-demo0');
     return showPlaylistOptions(qaContext, a.ref, list, onPlay: () {}, onShuffle: () {}, onDelete: () {});
